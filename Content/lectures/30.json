@@ -8,89 +8,103 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "პოლიტიკის აგებულება",
-          "Requirement და handler",
-          "რატომ არ კმარა ატრიბუტი",
-          "IAuthorizationService",
-          "სიების ფილტრაცია",
+          "რისგან შედგება პოლიტიკა",
+          "როგორ დავწეროთ საკუთარი წესი",
+          "როგორ დავიცვათ „მხოლოდ ჩემი ჩანაწერი“",
           "403 თუ 404"
         ],
         "en": [
-          "How a policy is built",
-          "Requirement and handler",
-          "Why an attribute is not enough",
-          "IAuthorizationService",
-          "Filtering lists",
+          "What a policy is made of",
+          "How to write your own rule",
+          "How to protect “only my own record”",
           "403 or 404"
         ]
       }
     },
     {
       "title": {
-        "ka": "პოლიტიკის აგებულება",
-        "en": "How a policy is built"
+        "ka": "წარმოიდგინეთ საცხოვრებელი კორპუსი",
+        "en": "Imagine a block of flats"
       },
       "text": {
-        "ka": "პოლიტიკა შედგება მოთხოვნებისგან (requirements). ყველა მოთხოვნა უნდა დაკმაყოფილდეს; ერთი მოთხოვნისთვის კი საკმარისია ერთი handler-ის წარმატება.",
-        "en": "A policy is made of requirements. All requirements must be met, while for one requirement a single successful handler is enough."
+        "ka": "სადარბაზოში ყველა მობინადრე შედის. მაგრამ ბინის კარს მხოლოდ იმ ბინის გასაღები აღებს.",
+        "en": "Every resident may enter the building. But a flat door opens only with that flat's key."
       },
-      "diagram": {
-        "ka": [
-          "პოლიტიკა",
-          "Requirement",
-          "Handler",
-          "დაშვება ან უარი"
-        ],
-        "en": [
-          "Policy",
-          "Requirement",
-          "Handler",
-          "Allow or deny"
-        ]
+      "note": {
+        "ka": "როლი სადარბაზოს გასაღებია. მფლობელობის შემოწმება ბინის გასაღებია.",
+        "en": "A role is the key to the building. An ownership check is the key to the flat."
       }
     },
     {
       "title": {
-        "ka": "ჩაშენებული წესები",
-        "en": "Built-in rules"
+        "ka": "რისგან შედგება პოლიტიკა",
+        "en": "What a policy is made of"
+      },
+      "text": {
+        "ka": "requirement ამბობს, რა არის საჭირო. handler ამოწმებს, შესრულდა თუ არა.",
+        "en": "A requirement says what is needed. A handler checks whether it is met."
+      },
+      "diagram": {
+        "ka": [
+          "პოლიტიკა (სახელი)",
+          "Requirement (რა)",
+          "Handler (როგორ)",
+          "დაშვება ან უარი"
+        ],
+        "en": [
+          "Policy (a name)",
+          "Requirement (what)",
+          "Handler (how)",
+          "Allow or deny"
+        ]
+      },
+      "note": {
+        "ka": "პოლიტიკის ყველა requirement უნდა შესრულდეს. ერთი requirement-ისთვის ერთი წარმატებული handler-იც საკმარისია.",
+        "en": "All requirements of a policy must be met. For one requirement, one successful handler is enough."
+      }
+    },
+    {
+      "title": {
+        "ka": "მზა წესები",
+        "en": "Ready-made rules"
       },
       "table": {
         "headers": {
           "ka": [
             "მეთოდი",
-            "მოთხოვნა"
+            "რას ითხოვს"
           ],
           "en": [
             "Method",
-            "Requires"
+            "What it requires"
           ]
         },
         "rows": {
           "ka": [
             [
               "RequireAuthenticatedUser",
-              "შესული მომხმარებელი"
+              "შესულ მომხმარებელს"
             ],
             [
               "RequireRole",
-              "ჩამოთვლილი როლებიდან ერთი"
+              "ჩამოთვლილი როლებიდან ერთს"
             ],
             [
               "RequireClaim",
-              "claim (და საჭიროებისას მნიშვნელობა)"
+              "claim-ს (საჭიროებისას მნიშვნელობითაც)"
             ],
             [
               "RequireAssertion",
-              "საკუთარი ლოგიკური პირობა"
+              "თქვენს ლოგიკურ პირობას"
             ],
             [
               "AddRequirements",
-              "საკუთარი requirement"
+              "თქვენს requirement-ს"
             ]
           ],
           "en": [
@@ -104,11 +118,11 @@
             ],
             [
               "RequireClaim",
-              "A claim, optionally with a value"
+              "A claim, maybe with a value"
             ],
             [
               "RequireAssertion",
-              "Your own boolean condition"
+              "Your own true/false condition"
             ],
             [
               "AddRequirements",
@@ -120,63 +134,96 @@
     },
     {
       "title": {
-        "ka": "საკუთარი requirement",
-        "en": "A custom requirement"
+        "ka": "ნაბიჯი 1: ჩანაწერი და წესი",
+        "en": "Step 1: the record and the rule"
       },
       "text": {
-        "ka": "Requirement მხოლოდ მონაცემებს აღწერს, handler კი იღებს გადაწყვეტილებას. აქ წესია: დოკუმენტს ცვლის მფლობელი ან ადმინისტრატორი.",
-        "en": "The requirement only carries data and the handler makes the decision. The rule here: a note is changed by its owner or by an administrator."
+        "ka": "წესი ასეთია: ჩანაწერს ცვლის მისი მფლობელი ან ადმინისტრატორი.",
+        "en": "The rule: a note may be changed by its owner or by an administrator."
       },
-      "code": "public class Note\n{\n    public required int Id { get; init; }\n    public required Guid OwnerId { get; init; }\n    public required string Text { get; set; }\n}\n\npublic class OwnerRequirement : IAuthorizationRequirement\n{\n}"
+      "code": "// The thing we protect\npublic class Note\n{\n    public required int Id { get; init; }\n    public required Guid OwnerId { get; init; }\n    public required string Text { get; set; }\n}\n\n// A label for the rule. It has no logic.\npublic class OwnerRequirement : IAuthorizationRequirement\n{\n}"
     },
     {
       "title": {
-        "ka": "Authorization handler",
-        "en": "The authorization handler"
+        "ka": "ნაბიჯი 2: handler იღებს გადაწყვეტილებას",
+        "en": "Step 2: the handler decides"
       },
-      "code": "public class NoteOwnerHandler\n    : AuthorizationHandler<OwnerRequirement, Note>\n{\n    protected override Task HandleRequirementAsync(\n        AuthorizationHandlerContext context,\n        OwnerRequirement requirement,\n        Note note)\n    {\n        var userId = context.User.FindFirstValue(\"sub\");\n\n        if (userId == note.OwnerId.ToString()\n            || context.User.IsInRole(\"Admin\"))\n        {\n            context.Succeed(requirement);\n        }\n\n        return Task.CompletedTask;\n    }\n}"
+      "code": "public class NoteOwnerHandler\n    : AuthorizationHandler<OwnerRequirement, Note>\n{\n    protected override Task HandleRequirementAsync(\n        AuthorizationHandlerContext context,\n        OwnerRequirement requirement, Note note)\n    {\n        // 1. Who is asking?\n        var userId = context.User.FindFirstValue(\"sub\");\n\n        // 2. The owner or an admin?\n        if (userId == note.OwnerId.ToString()\n            || context.User.IsInRole(\"Admin\"))\n            context.Succeed(requirement); // 3. say yes\n\n        return Task.CompletedTask;\n    }\n}",
+      "note": {
+        "ka": "თუ Succeed არ გამოვიძახეთ, პასუხი ავტომატურად „არა“-ა.",
+        "en": "If we do not call Succeed, the answer is automatically “no”."
+      }
     },
     {
       "title": {
-        "ka": "რეგისტრაცია",
-        "en": "Registration"
+        "ka": "ნაბიჯი 3: დავარეგისტრიროთ",
+        "en": "Step 3: register it"
       },
-      "text": {
-        "ka": "Handler DI-ში რეგისტრირდება. Singleton მხოლოდ მაშინ, თუ ის scoped სერვისებს არ იყენებს.",
-        "en": "The handler is registered in DI. Use singleton only if it does not depend on scoped services."
-      },
-      "code": "builder.Services.AddSingleton<IAuthorizationHandler,\n    NoteOwnerHandler>();\nbuilder.Services.AddSingleton<NoteStore>();\n\nbuilder.Services.AddAuthorizationBuilder()\n    .AddPolicy(\"NoteOwner\", policy => policy\n        .RequireAuthenticatedUser()\n        .AddRequirements(new OwnerRequirement()));"
+      "code": "// 1. Tell DI about the handler\nbuilder.Services.AddSingleton<IAuthorizationHandler,\n    NoteOwnerHandler>();\n\n// 2. Give the rule a name\nbuilder.Services.AddAuthorizationBuilder()\n    .AddPolicy(\"NoteOwner\", policy => policy\n        .RequireAuthenticatedUser()\n        .AddRequirements(new OwnerRequirement()));",
+      "note": {
+        "ka": "Singleton მხოლოდ მაშინ გამოიყენეთ, თუ handler scoped სერვისებს არ იყენებს.",
+        "en": "Use singleton only if the handler does not use any scoped services."
+      }
     },
     {
       "title": {
-        "ka": "რატომ არ კმარა ატრიბუტი",
-        "en": "Why an attribute is not enough"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "[Authorize] action-ის შესრულებამდე მუშაობს და ჯერ არ იცის, ვისია ჩანაწერი. ამიტომ ჯერ რესურსს ვტვირთავთ, შემდეგ ვამოწმებთ.",
-        "en": "[Authorize] runs before the action and does not yet know who owns the record. So we load the resource first and check it afterwards."
+        "ka": "handler-მა Succeed არ გამოიძახა და სხვა handler არ არის. რა იქნება შედეგი?",
+        "en": "The handler did not call Succeed and there is no other handler. What is the result?"
+      },
+      "answer": {
+        "ka": "უარი. წვდომა მხოლოდ მაშინ ეძლევა, როცა წესი ცხადად შესრულდა.",
+        "en": "Denied. Access is given only when the rule is clearly met."
+      }
+    },
+    {
+      "title": {
+        "ka": "რატომ არ კმარა მხოლოდ [Authorize]",
+        "en": "Why [Authorize] alone is not enough"
+      },
+      "text": {
+        "ka": "[Authorize] action-ის შესრულებამდე მუშაობს და ჯერ არ იცის, ვისია ჩანაწერი. ამიტომ ჯერ ვტვირთავთ, მერე ვამოწმებთ.",
+        "en": "[Authorize] runs before the action and does not yet know who owns the record. So we load it first, then check."
       },
       "diagram": {
         "ka": [
-          "[Authorize]",
-          "რესურსის ჩატვირთვა",
-          "AuthorizeAsync",
+          "[Authorize]: შესულია?",
+          "ჩანაწერის ჩატვირთვა",
+          "AuthorizeAsync: მისია?",
           "ცვლილება"
         ],
         "en": [
-          "[Authorize]",
-          "Load resource",
-          "AuthorizeAsync",
+          "[Authorize]: signed in?",
+          "Load the record",
+          "AuthorizeAsync: theirs?",
           "Change it"
         ]
       }
     },
     {
       "title": {
-        "ka": "IAuthorizationService",
-        "en": "IAuthorizationService"
+        "ka": "ნაბიჯი 4: მოვითხოვოთ რაც გვჭირდება",
+        "en": "Step 4: ask for what we need"
       },
-      "code": "[ApiController, Route(\"api/notes\"), Authorize]\npublic class NotesController(\n    NoteStore notes, IAuthorizationService authorization)\n    : ControllerBase\n{\n    [HttpPut(\"{id:int}\")]\n    public async Task<IActionResult> Update(\n        int id, UpdateNoteRequest request)\n    {\n        var note = notes.Find(id);\n        if (note is null) return NotFound();\n\n        var result = await authorization.AuthorizeAsync(\n            User, note, \"NoteOwner\");\n        if (!result.Succeeded) return NotFound(); // hide existence\n\n        note.Text = request.Text;\n        return NoContent();\n    }\n}"
+      "text": {
+        "ka": "კონტროლერი ორ რამეს იღებს: ჩანაწერების საცავს და ავტორიზაციის სერვისს.",
+        "en": "The controller takes two things: the note store and the authorization service."
+      },
+      "code": "[ApiController, Route(\"api/notes\"), Authorize]\npublic partial class NotesController(\n    NoteStore notes,                     // 1. finds notes\n    IAuthorizationService authorization) // 2. checks rules\n    : ControllerBase\n{\n}",
+      "note": {
+        "ka": "partial ნიშნავს, რომ კლასის კოდი რამდენიმე ნაწილად წერია. შემდეგ სლაიდზე გაგრძელებას ნახავთ.",
+        "en": "partial means the class is written in several pieces. The next slide continues it."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 5: ჯერ შემოწმება, მერე ცვლილება",
+        "en": "Step 5: check first, then change"
+      },
+      "code": "[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, UpdateNoteRequest request)\n{\n    var note = notes.Find(id);                 // 1. load\n    if (note is null) return NotFound();\n\n    var result = await authorization.AuthorizeAsync(\n        User, note, \"NoteOwner\");              // 2. check\n    if (!result.Succeeded) return NotFound();  // hide that it exists\n\n    note.Text = request.Text;                  // 3. change\n    return NoContent();\n}"
     },
     {
       "title": {
@@ -184,45 +231,45 @@
         "en": "403 or 404"
       },
       "text": {
-        "ka": "ორივე პასუხი სწორი შეიძლება იყოს. აირჩიეთ ერთი წესი და მთელ API-ში დაიცავით.",
-        "en": "Both answers can be correct. Pick one rule and apply it across the whole API."
+        "ka": "ორივე პასუხი შეიძლება სწორი იყოს. აირჩიეთ ერთი წესი და მთელ API-ში დაიცავით.",
+        "en": "Both answers can be right. Pick one rule and keep it in the whole API."
       },
       "table": {
         "headers": {
           "ka": [
             "პასუხი",
             "როდის",
-            "შედეგი"
+            "რას ხედავს კლიენტი"
           ],
           "en": [
             "Answer",
             "When",
-            "Effect"
+            "What the client learns"
           ]
         },
         "rows": {
           "ka": [
             [
               "403 Forbid()",
-              "რესურსის არსებობა საიდუმლო არ არის",
-              "კლიენტი ხედავს, რომ უფლება არ აქვს"
+              "ჩანაწერის არსებობა საიდუმლო არ არის",
+              "უფლება არ აქვს"
             ],
             [
               "404 NotFound()",
-              "რესურსი პირადია",
-              "სხვისი ID-ები არ მჟღავნდება"
+              "ჩანაწერი პირადია",
+              "არც კი იცის, არსებობს თუ არა"
             ]
           ],
           "en": [
             [
               "403 Forbid()",
-              "Existence is not a secret",
-              "Client sees it lacks permission"
+              "It is no secret that the record exists",
+              "No permission"
             ],
             [
               "404 NotFound()",
-              "The resource is private",
-              "Others' IDs are not revealed"
+              "The record is private",
+              "Not even whether it exists"
             ]
           ]
         }
@@ -230,91 +277,153 @@
     },
     {
       "title": {
-        "ka": "სიები და ძებნა",
-        "en": "Lists and search"
+        "ka": "სიაც უნდა გაიფილტროს",
+        "en": "Lists must be filtered too"
       },
       "text": {
-        "ka": "ერთი ჩანაწერის შემოწმება სიას არ იცავს. სია სერვერზე მომხმარებლის მიხედვით უნდა გაიფილტროს.",
-        "en": "Checking single records does not protect a list. The list must be filtered by user on the server."
+        "ka": "ერთი ჩანაწერის შემოწმება სიას არ იცავს.",
+        "en": "Checking single records does not protect a list."
       },
-      "code": "[HttpGet]\npublic ActionResult<List<NoteDto>> GetMine()\n{\n    var userId = User.FindFirstValue(\"sub\");\n\n    return notes.All()\n        .Where(n => n.OwnerId.ToString() == userId)\n        .Select(n => new NoteDto { Id = n.Id, Text = n.Text })\n        .ToList();\n}"
+      "code": "[HttpGet]\npublic ActionResult<List<NoteDto>> GetMine()\n{\n    var userId = User.FindFirstValue(\"sub\"); // 1. from token\n\n    return notes.All()\n        .Where(n => n.OwnerId.ToString() == userId) // 2. only mine\n        .Select(n => new NoteDto { Id = n.Id, Text = n.Text })\n        .ToList();\n}"
     },
     {
       "title": {
-        "ka": "OWASP: ობიექტის დონის ავტორიზაცია",
-        "en": "OWASP: object-level authorization"
+        "ka": "მთავარი საფრთხე: სხვისი ID",
+        "en": "The main danger: someone else's ID"
       },
       "text": {
-        "ka": "სხვისი ჩანაწერის წაკითხვა ID-ის შეცვლით (BOLA / IDOR) OWASP API Security Top 10-ის პირველი რისკია.",
-        "en": "Reading someone else's record by changing the ID (BOLA / IDOR) is risk number one in the OWASP API Security Top 10."
+        "ka": "მომხმარებელი მისამართში /notes/5-ს /notes/6-ით ცვლის. თუ სხვისი ჩანაწერი გაიხსნა, ეს BOLA (IDOR) არის: OWASP API Security Top 10-ის პირველი რისკი.",
+        "en": "A user changes /notes/5 to /notes/6 in the address. If someone else's record opens, that is BOLA (IDOR): risk number one in the OWASP API Security Top 10."
       },
       "bullets": {
         "ka": [
-          "შეამოწმეთ წაკითხვაც, ცვლილებაც და წაშლაც",
-          "შემთხვევითი ID (Guid) ავტორიზაციას არ ცვლის",
-          "OwnerId აიღეთ ტოკენიდან, არა DTO-დან",
-          "დაწერეთ ტესტი: მომხმარებელი A ვერ ცვლის B-ს ჩანაწერს"
+          "შეამოწმეთ წაკითხვა, ცვლილება და წაშლა",
+          "OwnerId აიღეთ ტოკენიდან და არა DTO-დან",
+          "დაწერეთ ტესტი: A ვერ ცვლის B-ს ჩანაწერს"
         ],
         "en": [
-          "Check reads, updates and deletes",
-          "Random IDs (Guid) do not replace authorization",
+          "Check reading, updating and deleting",
           "Take OwnerId from the token, not from a DTO",
-          "Write a test: user A cannot change user B's record"
+          "Write a test: A cannot change B's record"
         ]
       }
     },
     {
       "title": {
-        "ka": "გავრცელებული შეცდომები",
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "თუ ID შემთხვევითი Guid-ია, მფლობელობის შემოწმება კიდევ საჭიროა?",
+        "en": "If the ID is a random Guid, do we still need the ownership check?"
+      },
+      "answer": {
+        "ka": "დიახ. ძნელად გამოსაცნობი ID უფლების შემოწმებას ვერ ცვლის: ბმული შეიძლება ვინმემ გააზიაროს.",
+        "en": "Yes. A hard-to-guess ID does not replace a permission check: someone may share the link."
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "handler DI-ში არ დარეგისტრირდა",
+              "ყოველთვის უარი",
+              "დაამატეთ builder.Services-ში"
+            ],
+            [
+              "context.Fail() ჩვეულებრივი უარისთვის",
+              "სხვა handler-ის „კი“-საც აუქმებს",
+              "უბრალოდ არ გამოიძახოთ Succeed"
+            ],
+            [
+              "AuthorizeAsync-ის შედეგი არ მოწმდება",
+              "ყველა გადის",
+              "შეამოწმეთ Succeeded"
+            ],
+            [
+              "შემოწმება ცვლილების შემდეგ",
+              "ჩანაწერი უკვე შეცვლილია",
+              "ჯერ შემოწმება"
+            ]
+          ],
+          "en": [
+            [
+              "Handler not registered in DI",
+              "Always denied",
+              "Add it to builder.Services"
+            ],
+            [
+              "context.Fail() for a normal miss",
+              "It cancels another handler's “yes”",
+              "Just do not call Succeed"
+            ],
+            [
+              "Ignoring the AuthorizeAsync result",
+              "Everyone gets through",
+              "Check Succeeded"
+            ],
+            [
+              "Checking after the change",
+              "The record is already changed",
+              "Check first"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
+      },
       "bullets": {
         "ka": [
-          "handler რეგისტრირებული არ არის DI-ში",
-          "context.Fail() ჩვეულებრივ უარისთვის: ის სხვა handler-ებსაც გადაფარავს",
-          "AuthorizeAsync-ის შედეგი არ მოწმდება",
-          "შემოწმება ცვლილების შემდეგ სრულდება",
-          "სია ყველას ჩანაწერებს აბრუნებს"
+          "პოლიტიკა = სახელი და requirement-ები, handler კი წყვეტს",
+          "მფლობელობა: ჯერ ჩატვირთვა, მერე AuthorizeAsync",
+          "სიები ყოველთვის გაფილტრეთ სერვერზე"
         ],
         "en": [
-          "The handler is not registered in DI",
-          "context.Fail() for an ordinary miss: it vetoes other handlers too",
-          "The result of AuthorizeAsync is ignored",
-          "The check runs after the change",
-          "A list returns everyone's records"
+          "A policy is a name plus requirements; a handler decides",
+          "Ownership: load first, then AuthorizeAsync",
+          "Always filter lists on the server"
         ]
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
       "bullets": {
         "ka": [
-          "პოლიტიკა = სახელი და requirements",
-          "handler იღებს გადაწყვეტილებას",
-          "მფლობელობის წესი: ჯერ ჩატვირთვა, მერე AuthorizeAsync",
-          "სიები გაფილტრეთ",
-          "403-სა და 404-ს შორის არჩევანი თანმიმდევრული უნდა იყოს"
+          "1. გააკეთეთ Notes API, ჩანაწერები მეხსიერებაში",
+          "2. დაწერეთ OwnerRequirement და handler",
+          "3. სიაში აჩვენეთ მხოლოდ საკუთარი, ადმინს კი ყველა",
+          "4. ორი სატესტო მომხმარებლით შეამოწმეთ, რომ სხვისი ID არ იხსნება"
         ],
         "en": [
-          "A policy is a name plus requirements",
-          "A handler makes the decision",
-          "Ownership rule: load first, then AuthorizeAsync",
-          "Filter lists",
-          "Choose between 403 and 404 consistently"
+          "1. Build a Notes API that keeps notes in memory",
+          "2. Write OwnerRequirement and its handler",
+          "3. Show users their own notes, and admins all of them",
+          "4. With two test users, check that another user's ID does not open"
         ]
-      }
-    },
-    {
-      "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
-      },
-      "text": {
-        "ka": "დაამატეთ Notes API მეხსიერებაში. მომხმარებელი ხედავს და ცვლის მხოლოდ საკუთარ ჩანაწერებს, ადმინისტრატორი ყველას. ორი სატესტო მომხმარებლით შეამოწმეთ, რომ სხვისი ID-ით წვდომა შეუძლებელია.",
-        "en": "Add an in-memory Notes API. A user sees and changes only their own notes and an administrator all of them. With two test users, verify that another user's ID gives no access."
       }
     }
   ]

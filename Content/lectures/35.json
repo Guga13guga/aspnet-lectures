@@ -8,26 +8,36 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "მიზანი და თემა",
-          "ფუნქციური და ტექნიკური მოთხოვნები",
-          "API-ის კონტრაქტი",
-          "არქიტექტურა და საქაღალდეები",
-          "DTO-ები, ვალიდაცია, საცავი",
-          "უსაფრთხოება და დაგეგმვა"
+          "რა უნდა ააგოთ",
+          "როგორ დაგეგმოთ კოდამდე",
+          "როგორ დააწყოთ საქაღალდეები",
+          "საიდან დაიწყოთ"
         ],
         "en": [
-          "Goal and topic",
-          "Functional and technical requirements",
-          "The API contract",
-          "Architecture and folders",
-          "DTOs, validation, storage",
-          "Security and planning"
+          "What you have to build",
+          "How to plan before coding",
+          "How to arrange folders",
+          "Where to start"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "წარმოიდგინეთ სახლის შენება",
+        "en": "Imagine building a house"
+      },
+      "text": {
+        "ka": "აგურს სანამ დადებთ, ნახაზი გჭირდებათ: რამდენი ოთახია, სად არის კარი, ვის აქვს გასაღები.",
+        "en": "Before laying a brick you need a drawing: how many rooms, where the doors are, who has the keys."
+      },
+      "note": {
+        "ka": "პროექტშიც ასეა: ჯერ გეგმა, მერე კოდი.",
+        "en": "A project is the same: plan first, code after."
       }
     },
     {
@@ -36,19 +46,19 @@
         "en": "Goal and topic"
       },
       "text": {
-        "ka": "ააგეთ პატარა, მაგრამ დასრულებული Web API, რომელიც კურსის მასალას აერთიანებს. ინტერფეისი საჭირო არ არის: API-ს OpenAPI-ით, .http ფაილით და ტესტებით ვაჩვენებთ.",
-        "en": "Build a small but finished Web API that brings the course material together. No user interface is needed: the API is shown with OpenAPI, an .http file and tests."
+        "ka": "ააგეთ პატარა, მაგრამ დასრულებული Web API. ინტერფეისი საჭირო არ არის: აჩვენებთ OpenAPI-ით, .http ფაილით და ტესტებით.",
+        "en": "Build a small but finished Web API. No user interface is needed: you show it with OpenAPI, an .http file and tests."
       },
       "bullets": {
         "ka": [
-          "ბიბლიოთეკა",
+          "თემის მაგალითი: ბიბლიოთეკა",
           "დავალებების მენეჯერი",
           "კურსებზე რეგისტრაცია",
           "მხოლოდ გამოგონილი მონაცემები"
         ],
         "en": [
-          "Library",
-          "Task manager",
+          "Example topic: a library",
+          "A task manager",
           "Course registration",
           "Made-up data only"
         ]
@@ -56,24 +66,28 @@
     },
     {
       "title": {
-        "ka": "ფუნქციური მოთხოვნები",
-        "en": "Functional requirements"
+        "ka": "რა უნდა შეეძლოს API-ს",
+        "en": "What the API must do"
       },
       "bullets": {
         "ka": [
-          "მინიმუმ სამი დაკავშირებული რესურსი",
-          "CRUD ოპერაციები სწორი HTTP მეთოდებით",
-          "ფილტრაცია, დალაგება და გვერდებად დაყოფა",
+          "მინიმუმ სამი დაკავშირებული რესურსი (მაგ.: წიგნი, ავტორი, გაცემა)",
+          "CRUD: შექმნა, წაკითხვა, შეცვლა, წაშლა",
+          "ფილტრაცია, დალაგება, გვერდებად დაყოფა",
           "რეგისტრაცია და შესვლა",
-          "მინიმუმ ორი როლი და მფლობელობის ერთი წესი"
+          "მინიმუმ ორი როლი და „მხოლოდ ჩემი“ ერთი წესი"
         ],
         "en": [
-          "At least three related resources",
-          "CRUD operations with the right HTTP methods",
-          "Filtering, sorting and paging",
+          "At least three related resources (e.g. book, author, loan)",
+          "CRUD: create, read, update, delete",
+          "Filtering, sorting, paging",
           "Registration and sign-in",
-          "At least two roles and one ownership rule"
+          "At least two roles and one “only mine” rule"
         ]
+      },
+      "note": {
+        "ka": "რესურსი არის „რამ“, რომელსაც API მართავს.",
+        "en": "A resource is a “thing” the API manages."
       }
     },
     {
@@ -142,23 +156,23 @@
     },
     {
       "title": {
-        "ka": "API-ის კონტრაქტი",
-        "en": "The API contract"
+        "ka": "ნაბიჯი 1: ჯერ endpoint-ების ცხრილი",
+        "en": "Step 1: first a table of endpoints"
       },
       "text": {
-        "ka": "კოდის წერამდე ჩამოწერეთ endpoint-ები, წვდომის წესი და პასუხის კოდები.",
-        "en": "Before writing code, list the endpoints, who may call them and the status codes."
+        "ka": "კოდამდე ჩამოწერეთ: რა მოთხოვნაა, ვის შეუძლია და რა პასუხი ბრუნდება.",
+        "en": "Before code, write down each request, who may send it and what comes back."
       },
       "table": {
         "headers": {
           "ka": [
             "მოთხოვნა",
-            "წვდომა",
+            "ვის შეუძლია",
             "პასუხი"
           ],
           "en": [
             "Request",
-            "Access",
+            "Who",
             "Response"
           ]
         },
@@ -166,12 +180,12 @@
           "ka": [
             [
               "GET /api/books",
-              "ყველა",
+              "ყველას",
               "200"
             ],
             [
               "GET /api/books/{id}",
-              "ყველა",
+              "ყველას",
               "200, 404"
             ],
             [
@@ -208,146 +222,245 @@
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "ეს ცხრილი თქვენი კონტრაქტია.",
+        "en": "This table is your contract."
       }
     },
     {
       "title": {
-        "ka": "არქიტექტურა",
-        "en": "Architecture"
+        "ka": "არქიტექტურა: ვინ რას აკეთებს",
+        "en": "Architecture: who does what"
       },
       "text": {
-        "ka": "ერთი API პროექტი მკაფიო საქაღალდეებით და ცალკე ტესტების პროექტი საკმარისია. კონტროლერი თხელია, ბიზნეს ლოგიკა სერვისშია, მონაცემები კი store-ში.",
-        "en": "One API project with clear folders plus a test project is enough. Controllers stay thin, business logic lives in services and data in the store."
+        "ka": "ერთი API პროექტი და ერთი ტესტების პროექტი საკმარისია.",
+        "en": "One API project and one test project are enough."
       },
       "diagram": {
         "ka": [
-          "კონტროლერი",
-          "სერვისი",
+          "კონტროლერი: HTTP",
+          "სერვისი: წესები",
           "Store ინტერფეისი",
           "მეხსიერება"
         ],
         "en": [
-          "Controller",
-          "Service",
+          "Controller: HTTP",
+          "Service: rules",
           "Store interface",
           "Memory"
         ]
+      },
+      "note": {
+        "ka": "კონტროლერი მიმტანია, სერვისი მზარეული, საცავი კი მაცივარი.",
+        "en": "The controller is the waiter, the service the cook, the store the fridge."
       }
     },
     {
       "title": {
-        "ka": "საქაღალდეები",
-        "en": "Folder structure"
+        "ka": "ნაბიჯი 2: საქაღალდეები",
+        "en": "Step 2: folders"
       },
       "code": "Library.Api/\n  Controllers/    // HTTP: routes, status codes\n  Contracts/      // request and response DTOs\n  Services/       // business rules\n  Storage/        // store interfaces, in-memory classes\n  Auth/           // tokens, policies, handlers\n  Middleware/     // custom middleware\n  Program.cs      // DI and pipeline\nLibrary.Tests/    // unit and integration tests"
     },
     {
       "title": {
-        "ka": "DTO და ვალიდაცია",
-        "en": "DTOs and validation"
+        "ka": "ნაბიჯი 3: DTO-ები",
+        "en": "Step 3: DTOs"
       },
       "text": {
-        "ka": "კლიენტი ხედავს მხოლოდ DTO-ებს. Id-ს და მფლობელს სერვერი განსაზღვრავს, ამიტომ მოთხოვნის DTO-ში ისინი არ არის.",
-        "en": "Clients see only DTOs. The server decides the Id and the owner, so the request DTO does not contain them."
+        "ka": "DTO არის ფორმა, რომელიც API-ში შედის და გამოდის. Id-ს სერვერი ირჩევს, ამიტომ მოთხოვნაში ის არ არის.",
+        "en": "A DTO is the shape that goes into and out of the API. The server picks the Id, so the request has none."
       },
-      "code": "public class CreateBookRequest\n{\n    [Required, StringLength(200)]\n    public required string Title { get; init; }\n\n    [Required, StringLength(100)]\n    public required string Author { get; init; }\n\n    [Range(1450, 2100)]\n    public int Year { get; init; }\n}\n\npublic class BookResponse\n{\n    public required int Id { get; init; }\n    public required string Title { get; init; }\n    public required string Author { get; init; }\n    public required int Year { get; init; }\n}"
+      "code": "public class CreateBookRequest   // what the client sends\n{\n    [Required, StringLength(200)]\n    public required string Title { get; init; }\n    [Required, StringLength(100)]\n    public required string Author { get; init; }\n    [Range(1450, 2100)]\n    public int Year { get; init; }\n}\n\npublic class BookResponse        // what we send back\n{\n    public required int Id { get; init; }\n    public required string Title { get; init; }\n    public required string Author { get; init; }\n    public required int Year { get; init; }\n}"
     },
     {
       "title": {
-        "ka": "საცავი მეხსიერებაში",
-        "en": "In-memory storage"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "ინტერფეისი იძლევა რეალიზაციის შეცვლას და ტესტირებას. Singleton საცავი პარალელური მოთხოვნებისთვის უსაფრთხო უნდა იყოს. გადატვირთვისას მონაცემები იკარგება.",
-        "en": "The interface lets you swap the implementation and test it. A singleton store must be safe for parallel requests. Data is lost on restart."
+        "ka": "რატომ არ უნდა იყოს CreateBookRequest-ში OwnerId?",
+        "en": "Why should CreateBookRequest not contain OwnerId?"
       },
-      "code": "public class InMemoryBookStore : IBookStore\n{\n    private readonly ConcurrentDictionary<int, Book> _books = new();\n    private int _lastId;\n\n    public Task<Book> AddAsync(Book book, CancellationToken ct)\n    {\n        book.Id = Interlocked.Increment(ref _lastId);\n        _books[book.Id] = book;\n        return Task.FromResult(book);\n    }\n\n    public Task<IReadOnlyList<Book>> GetAllAsync(CancellationToken ct) =>\n        Task.FromResult<IReadOnlyList<Book>>(_books.Values.ToList());\n}"
+      "answer": {
+        "ka": "კლიენტი სხვის ID-ს ჩაწერდა. მფლობელს სერვერი ტოკენიდან იღებს.",
+        "en": "A client could type someone else's ID. The server takes the owner from the token."
+      }
     },
     {
       "title": {
-        "ka": "სერვისი: ძებნა და გვერდები",
-        "en": "Service: search and paging"
+        "ka": "ნაბიჯი 4: მოდელი და ინტერფეისი",
+        "en": "Step 4: the model and the interface"
       },
       "text": {
-        "ka": "გვერდის ზომა სერვერზე შეზღუდეთ, რომ ერთმა მოთხოვნამ ყველაფერი არ წამოიღოს.",
-        "en": "Limit the page size on the server so that one request cannot fetch everything."
+        "ka": "სერვისმა უნდა იცოდეს მხოლოდ ინტერფეისი.",
+        "en": "The service should know only the interface."
       },
-      "code": "public class BookService(IBookStore store)\n{\n    public async Task<List<Book>> SearchAsync(\n        string? text, int page, int size, CancellationToken ct)\n    {\n        page = Math.Clamp(page, 1, 10_000);\n        size = Math.Clamp(size, 1, 50);\n        var books = await store.GetAllAsync(ct);\n\n        return books\n            .Where(b => string.IsNullOrWhiteSpace(text)\n                || b.Title.Contains(text,\n                       StringComparison.OrdinalIgnoreCase))\n            .OrderBy(b => b.Title).ThenBy(b => b.Id)\n            .Skip((page - 1) * size).Take(size)\n            .ToList();\n    }\n}"
+      "code": "public class Book          // what we keep inside\n{\n    public int Id { get; set; }\n    public required string Title { get; init; }\n    public required string Author { get; init; }\n    public required int Year { get; init; }\n}\n\npublic interface IBookStore\n{\n    Task<Book> AddAsync(Book book, CancellationToken ct);\n    Task<IReadOnlyList<Book>> GetAllAsync(CancellationToken ct);\n}",
+      "note": {
+        "ka": "მერე საცავს ბაზით რომ შეცვლით, სერვისი იგივე დარჩება.",
+        "en": "If you later swap in a database, the service stays the same."
+      }
     },
     {
       "title": {
-        "ka": "სამუშაოს დაგეგმვა",
-        "en": "Planning the work"
+        "ka": "ნაბიჯი 5: საცავი მეხსიერებაში",
+        "en": "Step 5: the in-memory store"
       },
-      "bullets": {
+      "code": "public class InMemoryBookStore : IBookStore\n{\n    // Safe when many requests arrive at once\n    private readonly ConcurrentDictionary<int, Book> _books = new();\n    private int _lastId;\n\n    public Task<Book> AddAsync(Book book, CancellationToken ct)\n    {\n        book.Id = Interlocked.Increment(ref _lastId); // next number\n        _books[book.Id] = book;\n        return Task.FromResult(book);\n    }\n\n    public Task<IReadOnlyList<Book>> GetAllAsync(CancellationToken ct) =>\n        Task.FromResult<IReadOnlyList<Book>>(_books.Values.ToList());\n}",
+      "note": {
+        "ka": "აპლიკაციის გადატვირთვისას მონაცემები იკარგება. საკურსოსთვის ეს ნორმალურია.",
+        "en": "Data is lost when the app restarts. That is fine for this project."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 6: სერვისი ძებნით და გვერდებით",
+        "en": "Step 6: a service with search and paging"
+      },
+      "code": "public class BookService(IBookStore store)\n{\n    public async Task<List<Book>> SearchAsync(\n        string? text, int page, int size, CancellationToken ct)\n    {\n        page = Math.Clamp(page, 1, 10_000); // 1. keep in range\n        size = Math.Clamp(size, 1, 50);     // 2. never too many\n        var books = await store.GetAllAsync(ct);\n\n        return books\n            .Where(b => string.IsNullOrWhiteSpace(text) // 3. search\n                || b.Title.Contains(\n                    text, StringComparison.OrdinalIgnoreCase))\n            .OrderBy(b => b.Title).ThenBy(b => b.Id)    // 4. sort\n            .Skip((page - 1) * size).Take(size)         // 5. page\n            .ToList();\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "რა რიგით იმუშაოთ",
+        "en": "In which order to work"
+      },
+      "text": {
+        "ka": "ტესტები ყოველ ნაბიჯთან ერთად დაწერეთ. გამოიყენეთ Git, მცირე commit-ებით, საიდუმლოების გარეშე.",
+        "en": "Write tests with every step. Use Git with small commits and no secrets."
+      },
+      "diagram": {
         "ka": [
-          "ჯერ ერთი რესურსი თავიდან ბოლომდე",
-          "შემდეგ ვალიდაცია და შეცდომები",
-          "შემდეგ ავთენტიფიკაცია და ავტორიზაცია",
-          "ტესტები ფუნქციასთან ერთად და არა ბოლოს",
-          "Git, მცირე commit-ები, საიდუმლოების გარეშე"
+          "ერთი რესურსი თავიდან ბოლომდე",
+          "ვალიდაცია და შეცდომები",
+          "შესვლა და უფლებები",
+          "დანარჩენი რესურსები"
         ],
         "en": [
-          "First one resource end to end",
-          "Then validation and errors",
-          "Then authentication and authorization",
-          "Write tests with each feature, not at the end",
-          "Git, small commits, no secrets"
+          "One resource end to end",
+          "Validation and errors",
+          "Sign-in and rights",
+          "The other resources"
         ]
       }
     },
     {
       "title": {
-        "ka": "გავრცელებული შეცდომები",
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "გაქვთ ხუთი რესურსის იდეა და ცოტა დრო. საიდან დაიწყებთ?",
+        "en": "You have ideas for five resources and little time. Where do you start?"
+      },
+      "answer": {
+        "ka": "ერთი რესურსით, თავიდან ბოლომდე: DTO, სერვისი, საცავი, კონტროლერი, ტესტი.",
+        "en": "With one resource, end to end: DTO, service, store, controller, test."
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "ძალიან დიდი თემა",
-          "კონტროლერები entity-ებს პირდაპირ იღებს და აბრუნებს",
-          "უსაფრთხოება ბოლო დღისთვის არის გადადებული",
-          "საცავში ჩვეულებრივი List პარალელური მოთხოვნებისთვის",
-          "ზედმეტი ფენები და აბსტრაქციები"
-        ],
-        "en": [
-          "A topic that is far too large",
-          "Controllers accept and return entities directly",
-          "Security is left for the last day",
-          "A plain List in a store used by parallel requests",
-          "Layers and abstractions nobody needs"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ძალიან დიდი თემა",
+              "ვერ დაასრულებთ",
+              "შეამცირეთ მოცულობა"
+            ],
+            [
+              "კონტროლერი შიდა მოდელს იღებს და აბრუნებს",
+              "ზედმეტი ველები ჩანს ან იცვლება",
+              "გამოიყენეთ DTO"
+            ],
+            [
+              "უსაფრთხოება ბოლო დღისთვის",
+              "ნაჩქარევი ხვრელები",
+              "დაგეგმეთ თავიდანვე"
+            ],
+            [
+              "ჩვეულებრივი List საერთო საცავში",
+              "პარალელური მოთხოვნები აფუჭებს მონაცემებს",
+              "ConcurrentDictionary"
+            ]
+          ],
+          "en": [
+            [
+              "A topic that is too big",
+              "You will not finish",
+              "Make it smaller"
+            ],
+            [
+              "Controller takes and returns the inner model",
+              "Extra fields are shown or changed",
+              "Use DTOs"
+            ],
+            [
+              "Security left to the last day",
+              "Rushed gaps",
+              "Plan it from the start"
+            ],
+            [
+              "A plain List in a shared store",
+              "Parallel requests corrupt data",
+              "Use ConcurrentDictionary"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "პატარა და დასრულებული სჯობს დიდ და ნახევრად გაკეთებულს",
-          "ჯერ კონტრაქტი, შემდეგ კოდი",
-          "თხელი კონტროლერი, ლოგიკა სერვისში",
-          "DTO-ები და ვალიდაცია საზღვარზე",
-          "საცავი ინტერფეისის უკან"
+          "პატარა და დასრულებული სჯობს დიდ და ნახევარს",
+          "ჯერ კონტრაქტი, მერე კოდი",
+          "თხელი კონტროლერი, ლოგიკა სერვისში"
         ],
         "en": [
-          "Small and finished beats large and half done",
+          "Small and finished beats big and half done",
           "Contract first, then code",
-          "Thin controllers, logic in services",
-          "DTOs and validation at the boundary",
-          "Storage behind an interface"
+          "Thin controllers, logic in services"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "მოამზადეთ პროექტის ერთგვერდიანი აღწერა: თემა, მომხმარებლის 5 სცენარი, რესურსები და კავშირები, endpoint-ების ცხრილი როლებით და სტატუს კოდებით. წარადგინეთ ლექტორთან დასამტკიცებლად.",
-        "en": "Prepare a one-page project description: topic, 5 user scenarios, resources and their relationships, and a table of endpoints with roles and status codes. Submit it to the lecturer for approval."
+      "bullets": {
+        "ka": [
+          "1. აირჩიეთ თემა და დაწერეთ მომხმარებლის 5 სცენარი",
+          "2. ჩამოწერეთ რესურსები და მათი კავშირები",
+          "3. შეადგინეთ endpoint-ების ცხრილი როლებით და სტატუს კოდებით",
+          "4. ერთი გვერდი წარუდგინეთ ლექტორს დასამტკიცებლად"
+        ],
+        "en": [
+          "1. Choose a topic and write 5 user scenarios",
+          "2. List the resources and how they connect",
+          "3. Make a table of endpoints with roles and status codes",
+          "4. Give the one-page plan to the lecturer for approval"
+        ]
       }
     }
   ]

@@ -8,48 +8,66 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
           "რა არის ფილტრი",
-          "ტიპები და შესრულების რიგი",
-          "Action ფილტრი და ატრიბუტი",
-          "რეგისტრაცია და DI",
-          "Resource, result და exception ფილტრები",
-          "ტიპური შეცდომები"
+          "ფილტრების ტიპები და რიგი",
+          "საკუთარი ფილტრის დაწერა",
+          "როგორ ჩავრთოთ ის",
+          "ხშირი შეცდომები"
         ],
         "en": [
           "What a filter is",
-          "Types and execution order",
-          "Action filters and attributes",
-          "Registration and DI",
-          "Resource, result and exception filters",
+          "Filter types and their order",
+          "Writing your own filter",
+          "How to switch it on",
           "Common mistakes"
         ]
       }
     },
     {
       "title": {
-        "ka": "რა არის ფილტრი",
-        "en": "What a filter is"
+        "ka": "წარმოიდგინეთ აეროპორტი",
+        "en": "Imagine an airport"
       },
       "text": {
-        "ka": "ფილტრი უშვებს კოდს action-ის დამუშავების გარკვეულ ეტაპამდე ან მის შემდეგ, რომ საერთო ამოცანები action-ებში არ განმეორდეს.",
-        "en": "A filter runs code before or after a stage of action processing, so shared concerns are not repeated in actions."
+        "ka": "თვითმფრინავამდე რამდენიმე შემოწმებას გადიხართ: ბილეთი, ბარგი, პასპორტი. პილოტი ამაზე არ ფიქრობს.",
+        "en": "Before the plane you pass several checks: ticket, luggage, passport. The pilot does not think about them."
+      },
+      "note": {
+        "ka": "ფილტრი საკონტროლო პუნქტია: action-ამდე და მის შემდეგ. action კი საქმეს აკეთებს.",
+        "en": "A filter is a checkpoint before and after an action. The action just does its job."
+      }
+    },
+    {
+      "title": {
+        "ka": "რატომ გვჭირდება",
+        "en": "Why we need them"
+      },
+      "text": {
+        "ka": "თუ ერთი და იგივე კოდი ათ action-ში მეორდება, ფილტრი ერთხელ გვაწერინებს.",
+        "en": "If the same code repeats in ten actions, a filter lets us write it once."
       },
       "bullets": {
         "ka": [
-          "მაგალითები: ლოგირება, ვალიდაცია, სათაურები, შეცდომები",
-          "Middleware მუშაობს ყველა მოთხოვნაზე HTTP-ის დონეზე",
-          "ფილტრმა იცის action, მისი არგუმენტები და შედეგი"
+          "ლოგირება: რა გაიშვა და რამდენ ხანს",
+          "შემოწმება: აქვს თუ არა საჭირო სათაური",
+          "სათაურის დამატება პასუხს",
+          "შეცდომის გარდაქმნა გასაგებ პასუხად"
         ],
         "en": [
-          "Examples: logging, validation, headers, errors",
-          "Middleware works on every request at HTTP level",
-          "A filter knows the action, its arguments and result"
+          "Logging: what ran and for how long",
+          "Checks: is the needed header there",
+          "Adding a header to the response",
+          "Turning an error into a clear answer"
         ]
+      },
+      "note": {
+        "ka": "middleware მუშაობს ყველა მოთხოვნაზე, ფილტრმა კი action და მისი მონაცემები იცის.",
+        "en": "Middleware runs for every request; a filter knows the action and its data."
       }
     },
     {
@@ -61,13 +79,13 @@
         "headers": {
           "ka": [
             "ტიპი",
-            "როდის სრულდება",
-            "ტიპური გამოყენება"
+            "როდის",
+            "მაგალითი"
           ],
           "en": [
             "Type",
-            "When it runs",
-            "Typical use"
+            "When",
+            "Example"
           ]
         },
         "rows": {
@@ -79,22 +97,22 @@
             ],
             [
               "Resource",
-              "model binding-ამდე და ბოლოს",
-              "ქეში, ფუნქციის გათიშვა"
+              "მონაცემის წაკითხვამდე",
+              "ფუნქციის გათიშვა"
             ],
             [
               "Action",
               "action-ის წინ და შემდეგ",
-              "ლოგირება, არგუმენტები"
+              "ლოგირება"
             ],
             [
               "Exception",
-              "დაუმუშავებელი გამონაკლისისას",
-              "შეცდომის გარდაქმნა"
+              "როცა შეცდომა მოხდა",
+              "409 პასუხი"
             ],
             [
               "Result",
-              "პასუხის ჩაწერის წინ და შემდეგ",
+              "პასუხის გაგზავნისას",
               "სათაურები"
             ]
           ],
@@ -102,26 +120,26 @@
             [
               "Authorization",
               "Very first",
-              "Permission checks"
+              "Permission check"
             ],
             [
               "Resource",
-              "Before model binding and last",
-              "Caching, feature switches"
+              "Before reading the data",
+              "Switching a feature off"
             ],
             [
               "Action",
               "Before and after the action",
-              "Logging, arguments"
+              "Logging"
             ],
             [
               "Exception",
-              "On an unhandled exception",
-              "Translating errors"
+              "When an error happens",
+              "A 409 answer"
             ],
             [
               "Result",
-              "Around writing the response",
+              "While sending the answer",
               "Headers"
             ]
           ]
@@ -130,159 +148,241 @@
     },
     {
       "title": {
-        "ka": "შესრულების გზა",
-        "en": "The execution path"
+        "ka": "რიგი",
+        "en": "The order"
       },
       "text": {
-        "ka": "მოთხოვნა ფილტრებს გარედან შიგნით გადის, პასუხი კი უკუმიმართულებით.",
-        "en": "A request passes the filters from the outside in, and the response goes back out."
+        "ka": "მოთხოვნა ფილტრებს რიგით გადის, როგორც აეროპორტში.",
+        "en": "A request goes through the filters one by one, like at the airport."
       },
       "diagram": {
         "ka": [
           "Authorization",
           "Resource",
           "Model binding",
-          "Action ფილტრი და action",
+          "Action",
           "Result"
         ],
         "en": [
           "Authorization",
           "Resource",
           "Model binding",
-          "Action filter and action",
+          "Action",
           "Result"
         ]
+      },
+      "note": {
+        "ka": "model binding არის მონაცემის წაკითხვა მოთხოვნიდან.",
+        "en": "Model binding is reading the data from the request."
       }
     },
     {
       "title": {
-        "ka": "Action ფილტრი",
-        "en": "An action filter"
+        "ka": "პირველი ფილტრი: დროის გაზომვა",
+        "en": "First filter: measuring time"
+      },
+      "code": "public class TimingFilter(ILogger<TimingFilter> logger)\n    : IAsyncActionFilter\n{\n    public async Task OnActionExecutionAsync(\n        ActionExecutingContext context, ActionExecutionDelegate next)\n    {\n        var watch = Stopwatch.StartNew();  // 1. before the action\n\n        await next();                      // 2. run the action\n\n        // 3. after the action\n        logger.LogInformation(\"{Action} took {Ms} ms\",\n            context.ActionDescriptor.DisplayName,\n            watch.ElapsedMilliseconds);\n    }\n}",
+      "note": {
+        "ka": "next() ნიშნავს „ახლა გაუშვი action“. მის ზემოთ კოდი წინ სრულდება, ქვემოთ კი შემდეგ.",
+        "en": "next() means “now run the action”. Code above it runs before, code below runs after."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "next()-მდე კოდი action-ის წინ სრულდება, შემდეგ კი action-ის შემდეგ.",
-        "en": "Code before next() runs before the action and code after it runs afterwards."
+        "ka": "რა მოხდება, თუ TimingFilter-ში await next() დაგვავიწყდა?",
+        "en": "What happens if we forget await next() in TimingFilter?"
       },
-      "code": "public class TimingFilter(ILogger<TimingFilter> logger)\n    : IAsyncActionFilter\n{\n    public async Task OnActionExecutionAsync(\n        ActionExecutingContext context, ActionExecutionDelegate next)\n    {\n        var watch = Stopwatch.StartNew();\n\n        await next(); // runs the action\n\n        logger.LogInformation(\"{Action} took {Ms} ms\",\n            context.ActionDescriptor.DisplayName,\n            watch.ElapsedMilliseconds);\n    }\n}"
+      "answer": {
+        "ka": "action საერთოდ არ შესრულდება: ფილტრმა მოთხოვნა გააჩერა.",
+        "en": "The action never runs: the filter stopped the request."
+      }
     },
     {
       "title": {
         "ka": "ფილტრი ატრიბუტად",
         "en": "A filter as an attribute"
       },
-      "text": {
-        "ka": "ActionFilterAttribute-ის მემკვიდრე კლასი პირდაპირ ატრიბუტად გამოიყენება.",
-        "en": "A class derived from ActionFilterAttribute is applied directly as an attribute."
-      },
-      "code": "public class RequireClientHeaderAttribute : ActionFilterAttribute\n{\n    public override void OnActionExecuting(ActionExecutingContext context)\n    {\n        var headers = context.HttpContext.Request.Headers;\n\n        if (!headers.ContainsKey(\"X-Client\"))\n        {\n            // Setting Result short-circuits: the action is skipped\n            context.Result = new BadRequestObjectResult(\n                new ProblemDetails { Title = \"X-Client is required\" });\n        }\n    }\n}"
+      "code": "public class RequireClientHeaderAttribute : ActionFilterAttribute\n{\n    public override void OnActionExecuting(\n        ActionExecutingContext context)\n    {\n        var headers = context.HttpContext.Request.Headers;\n\n        if (!headers.ContainsKey(\"X-Client\"))\n        {\n            // Setting Result stops here: the action is skipped\n            context.Result = new BadRequestObjectResult(\n                new ProblemDetails { Title = \"X-Client is required\" });\n        }\n    }\n}",
+      "note": {
+        "ka": "Result-ის მინიჭება ნიშნავს: „პასუხი უკვე მზადაა, შიგნით ნუ შეხვალ“.",
+        "en": "Setting Result means: “the answer is ready, do not go further in”."
+      }
     },
     {
       "title": {
-        "ka": "რეგისტრაცია",
-        "en": "Registration"
+        "ka": "გლობალურად ჩართვა",
+        "en": "Switching it on everywhere"
       },
-      "text": {
-        "ka": "გლობალური ფილტრი options.Filters-ში ემატება და მისი დამოკიდებულებები DI-დან მოდის.",
-        "en": "A global filter is added to options.Filters and its dependencies come from DI."
-      },
-      "code": "builder.Services.AddControllers(options =>\n{\n    // Global: applies to every action\n    options.Filters.Add<TimingFilter>();\n});\n\n// Needed when a filter is applied with ServiceFilter\nbuilder.Services.AddScoped<FeatureFlagFilter>();"
+      "code": "builder.Services.AddControllers(options =>\n{\n    // Global: works for every action\n    options.Filters.Add<TimingFilter>();\n});\n\n// ServiceFilter needs the filter registered in DI\nbuilder.Services.AddScoped<FeatureFlagFilter>();",
+      "note": {
+        "ka": "გლობალური ფილტრი ყველა action-ზე მუშაობს. მისი სერვისები (logger) DI-დან მოდის.",
+        "en": "A global filter works on every action. Its services (logger) come from DI."
+      }
     },
     {
       "title": {
-        "ka": "კონტროლერზე გამოყენება",
-        "en": "Applying to a controller"
+        "ka": "კონტროლერზე ჩართვა",
+        "en": "Switching it on for a controller"
       },
-      "text": {
-        "ka": "ატრიბუტში სერვისებს ვერ გადავცემთ, ამიტომ DI-ზე დამოკიდებული ფილტრისთვის ServiceFilter ან TypeFilter გვჭირდება.",
-        "en": "An attribute cannot receive services, so a filter that depends on DI needs ServiceFilter or TypeFilter."
-      },
-      "code": "[ApiController]\n[Route(\"api/export\")]\n[ServiceFilter<FeatureFlagFilter>]     // resolved from DI\n[TypeFilter<VersionHeaderFilter>]      // created by the framework\npublic class ExportController : ControllerBase\n{\n    [HttpGet]\n    [RequireClientHeader]              // attribute filter\n    public IActionResult Get() => Ok();\n}"
+      "code": "[ApiController]\n[Route(\"api/export\")]\n[ServiceFilter<FeatureFlagFilter>]     // taken from DI\n[TypeFilter<VersionHeaderFilter>]      // built by the framework\npublic class ExportController : ControllerBase\n{\n    [HttpGet]\n    [RequireClientHeader]              // simple attribute filter\n    public IActionResult Get() => Ok();\n}",
+      "note": {
+        "ka": "ატრიბუტს სერვისს ხელით ვერ გადავცემთ, ამიტომ DI-ზე დამოკიდებულ ფილტრს ServiceFilter ან TypeFilter სჭირდება.",
+        "en": "We cannot hand services to an attribute, so a filter that needs DI uses ServiceFilter or TypeFilter."
+      }
     },
     {
       "title": {
-        "ka": "Resource ფილტრი",
-        "en": "A resource filter"
+        "ka": "Resource ფილტრი: კარი დაკეტილია",
+        "en": "Resource filter: the door is shut"
       },
-      "text": {
-        "ka": "თუ next() არ გამოვიძახეთ, დანარჩენი pipeline აღარ სრულდება.",
-        "en": "If next() is not called, the rest of the pipeline is skipped."
-      },
-      "code": "public class FeatureFlagFilter(IConfiguration config)\n    : IAsyncResourceFilter\n{\n    public async Task OnResourceExecutionAsync(\n        ResourceExecutingContext context, ResourceExecutionDelegate next)\n    {\n        if (!config.GetValue<bool>(\"Features:Export\"))\n        {\n            // Runs before model binding: the body is not even read\n            context.Result = new NotFoundResult();\n            return;\n        }\n\n        await next();\n    }\n}"
+      "code": "public class FeatureFlagFilter(IConfiguration config)\n    : IAsyncResourceFilter\n{\n    public async Task OnResourceExecutionAsync(\n        ResourceExecutingContext context,\n        ResourceExecutionDelegate next)\n    {\n        if (!config.GetValue<bool>(\"Features:Export\"))\n        {\n            // Feature is off: answer 404 at the door\n            context.Result = new NotFoundResult();\n            return;\n        }\n\n        await next();\n    }\n}",
+      "note": {
+        "ka": "აქ მოთხოვნის ტანი საერთოდ არ იკითხება: კარიდანვე ვაბრუნებთ.",
+        "en": "Here the request body is not even read: we turn back at the door."
+      }
     },
     {
       "title": {
-        "ka": "Result ფილტრი",
-        "en": "A result filter"
+        "ka": "Result ფილტრი: ეტიკეტი პასუხზე",
+        "en": "Result filter: a label on the answer"
       },
-      "text": {
-        "ka": "Result ფილტრი პასუხის ჩაწერას აკრავს გარშემო.",
-        "en": "A result filter wraps the writing of the response."
-      },
-      "code": "public class VersionHeaderFilter : IAsyncResultFilter\n{\n    public async Task OnResultExecutionAsync(\n        ResultExecutingContext context, ResultExecutionDelegate next)\n    {\n        // Headers must be set before the response starts\n        context.HttpContext.Response.Headers[\"X-Api-Version\"] = \"1\";\n\n        await next(); // writes the response\n    }\n}"
+      "code": "public class VersionHeaderFilter : IAsyncResultFilter\n{\n    public async Task OnResultExecutionAsync(\n        ResultExecutingContext context, ResultExecutionDelegate next)\n    {\n        // Headers must be added BEFORE the response is sent\n        context.HttpContext.Response.Headers[\"X-Api-Version\"] = \"1\";\n\n        await next();   // send the response\n    }\n}",
+      "note": {
+        "ka": "სათაურები გაგზავნამდე უნდა დავამატოთ. გაგზავნილ წერილს ეტიკეტს ვეღარ მიაკრავთ.",
+        "en": "Headers must be added before sending. You cannot label a letter already sent."
+      }
     },
     {
       "title": {
-        "ka": "Exception ფილტრი",
-        "en": "An exception filter"
+        "ka": "Exception ფილტრი: შეცდომის დაჭერა",
+        "en": "Exception filter: catching an error"
       },
-      "text": {
-        "ka": "ის იჭერს შეცდომებს binding-იდან და action-იდან, მაგრამ არა middleware-დან ან პასუხის ჩაწერისას. მთელი აპლიკაციისთვის გლობალურ დამუშავებას მე-5 მოდულში ვისწავლით.",
-        "en": "It catches errors from binding and actions, but not from middleware or result writing. Application-wide handling comes in module 5."
-      },
-      "code": "public class ConflictException(string message) : Exception(message);\n\npublic class ConflictExceptionFilter : IExceptionFilter\n{\n    public void OnException(ExceptionContext context)\n    {\n        if (context.Exception is not ConflictException) return;\n\n        context.Result = new ConflictObjectResult(\n            new ProblemDetails { Title = \"Conflict\", Status = 409 });\n        context.ExceptionHandled = true;\n    }\n}"
+      "code": "public class ConflictException(string message) : Exception(message);\n\npublic class ConflictExceptionFilter : IExceptionFilter\n{\n    public void OnException(ExceptionContext context)\n    {\n        // Handle only our own kind of error\n        if (context.Exception is not ConflictException) return;\n\n        context.Result = new ConflictObjectResult(\n            new ProblemDetails { Title = \"Conflict\", Status = 409 });\n        context.ExceptionHandled = true;   // the error is solved\n    }\n}",
+      "note": {
+        "ka": "ის იჭერს binding-ისა და action-ის შეცდომებს. მთელი აპლიკაციის დამუშავებას მე-5 მოდულში ვისწავლით.",
+        "en": "It catches errors from binding and actions. Handling for the whole app comes in module 5."
+      }
     },
     {
       "title": {
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "next()-ის გამოძახება და Result-ის მინიჭება ერთად",
-          "[ApiController]-ის 400 სრულდება თქვენს action ფილტრზე ადრე, ამიტომ არასწორ მოდელზე ის არ გაეშვება",
-          "ფილტრში ბიზნეს ლოგიკა",
-          "ServiceFilter სერვისის რეგისტრაციის გარეშე",
-          "ლოგში სხეულის, ტოკენის ან პაროლის ჩაწერა"
-        ],
-        "en": [
-          "Calling next() and also setting Result",
-          "The [ApiController] 400 runs before your action filter, so it is not run for an invalid model",
-          "Business logic inside a filter",
-          "ServiceFilter without registering the service",
-          "Logging bodies, tokens or passwords"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "next() და Result ერთად",
+              "პასუხი ირევა",
+              "აირჩიეთ ერთ-ერთი"
+            ],
+            [
+              "ლოდინი არასწორ მოდელზე",
+              "[ApiController] 400-ს უფრო ადრე აბრუნებს",
+              "ნუ დაეყრდნობით action ფილტრს"
+            ],
+            [
+              "ServiceFilter რეგისტრაციის გარეშე",
+              "შეცდომა მოთხოვნისას",
+              "დაამატეთ AddScoped"
+            ],
+            [
+              "პაროლის ან ტოკენის ლოგირება",
+              "საიდუმლო ჟონავს",
+              "ლოგში საიდუმლო არ ჩაწეროთ"
+            ]
+          ],
+          "en": [
+            [
+              "Both next() and Result",
+              "The answer gets mixed up",
+              "Choose only one"
+            ],
+            [
+              "Expecting bad models",
+              "[ApiController] returns 400 first",
+              "Do not rely on an action filter"
+            ],
+            [
+              "ServiceFilter not registered",
+              "Error on request",
+              "Add AddScoped"
+            ],
+            [
+              "Logging passwords or tokens",
+              "Secrets leak",
+              "Never log secrets"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "გვინდა ყველა პასუხს დავამატოთ სათაური. რომელი ტიპის ფილტრი ავირჩიოთ?",
+        "en": "We want to add a header to every response. Which filter type do we choose?"
+      },
+      "answer": {
+        "ka": "Result ფილტრი, და გლობალურად დავარეგისტრიროთ.",
+        "en": "A result filter, registered globally."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "ფილტრი action-ის გარშემო საერთო კოდია",
+          "ფილტრი საერთო კოდია action-ის გარშემო",
           "რიგი: authorization, resource, action, result",
-          "თანაბარი Order-ისას „before“: გლობალური, კონტროლერი, action; „after“ უკუღმა",
-          "Result-ის მინიჭება pipeline-ს წყვეტს",
-          "DI-სთვის: ServiceFilter ან TypeFilter"
+          "Result-ის მინიჭება მოთხოვნას აჩერებს"
         ],
         "en": [
           "A filter is shared code around an action",
           "Order: authorization, resource, action, result",
-          "With equal Order, before runs global, controller, action; after runs in reverse",
-          "Assigning Result short-circuits the pipeline",
-          "For DI use ServiceFilter or TypeFilter"
+          "Setting Result stops the request"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "დაწერეთ action ფილტრი, რომელიც ხანგრძლივობას ლოგავს, დაარეგისტრირეთ გლობალურად, დაამატეთ exception ფილტრი ერთ კონტროლერზე და ლოგებით დაადასტურეთ შესრულების რიგი.",
-        "en": "Write an action filter that logs the duration, register it globally, add an exception filter to one controller and confirm the execution order from the logs."
+      "bullets": {
+        "ka": [
+          "1. დაწერეთ action ფილტრი, რომელიც ხანგრძლივობას ლოგავს",
+          "2. ჩართეთ ის გლობალურად",
+          "3. დაამატეთ exception ფილტრი ერთ კონტროლერზე",
+          "4. ლოგებით ნახეთ, რა რიგით სრულდება კოდი"
+        ],
+        "en": [
+          "1. Write an action filter that logs the duration",
+          "2. Switch it on globally",
+          "3. Add an exception filter to one controller",
+          "4. Watch in the logs in which order the code runs"
+        ]
       }
     }
   ]

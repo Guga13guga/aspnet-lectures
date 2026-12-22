@@ -8,62 +8,74 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "მოთხოვნის ხანგრძლივობა",
-          "Correlation ID",
-          "უსაფრთხოების სათაურები",
+          "რამდენ ხანს გრძელდება მოთხოვნა",
+          "მოთხოვნის საიდენტიფიკაციო ნომერი",
+          "უსაფრთხოების headers",
           "API გასაღების შემოწმება",
-          "ტექნიკური სამუშაოების რეჟიმი",
-          "რიგი და უსაფრთხო ჟურნალი"
+          "ტექნიკური სამუშაოების რეჟიმი და ჟურნალი"
         ],
         "en": [
-          "Request duration",
-          "Correlation ID",
+          "How long a request takes",
+          "An ID number for a request",
           "Security headers",
           "Checking an API key",
-          "Maintenance mode",
-          "Order and safe logging"
+          "Maintenance mode and safe logging"
         ]
       }
     },
     {
       "title": {
-        "ka": "რომელი ამოცანა სად",
-        "en": "Which task belongs where"
+        "ka": "წარმოიდგინეთ სასტუმროს მიმღები",
+        "en": "Imagine a hotel reception"
+      },
+      "text": {
+        "ka": "მიმღები ყველა სტუმარს ერთნაირად ხვდება: წერს მოსვლის დროს, აძლევს ნომრიან ბარათს, ამოწმებს საშვს.",
+        "en": "A reception treats every guest the same: notes the arrival time, gives a numbered card, checks the pass."
+      },
+      "note": {
+        "ka": "Middleware სწორედ ასეთ საერთო საქმეებს აკეთებს, ყველა მოთხოვნისთვის.",
+        "en": "Middleware does exactly these shared jobs, for every request."
+      }
+    },
+    {
+      "title": {
+        "ka": "სად რა უნდა იყოს",
+        "en": "What belongs where"
       },
       "table": {
         "headers": {
           "ka": [
-            "ამოცანა",
-            "სად",
+            "საქმე",
+            "ადგილი",
             "რატომ"
           ],
           "en": [
             "Task",
-            "Where",
+            "Place",
             "Why"
           ]
         },
         "rows": {
           "ka": [
             [
-              "ჟურნალი, სათაურები",
+              "ჟურნალი, headers",
               "Middleware",
               "ყველა მოთხოვნას ეხება"
             ],
             [
-              "action-ის არგუმენტები",
-              "ფილტრი",
-              "MVC კონტექსტი სჭირდება"
+              "მეთოდის პარამეტრების შემოწმება",
+              "Filter",
+              "საჭიროებს კონტროლერის ინფორმაციას"
             ],
             [
               "ბიზნეს წესი",
-              "სერვისი",
-              "HTTP-ზე დამოკიდებული არ არის"
+              "Service",
+              "HTTP-ზე არ არის დამოკიდებული"
             ]
           ],
           "en": [
@@ -73,14 +85,14 @@
               "Applies to every request"
             ],
             [
-              "Action arguments",
+              "Checking method arguments",
               "Filter",
-              "Needs the MVC context"
+              "Needs controller information"
             ],
             [
               "Business rule",
               "Service",
-              "Independent of HTTP"
+              "Does not depend on HTTP"
             ]
           ]
         }
@@ -88,73 +100,99 @@
     },
     {
       "title": {
-        "ka": "მოთხოვნის ხანგრძლივობა",
-        "en": "Request timing"
+        "ka": "ნაბიჯი 1: წამზომი",
+        "en": "Step 1: a stopwatch"
       },
-      "text": {
-        "ka": "finally ბლოკი ჩაწერას გამონაკლისის დროსაც უზრუნველყოფს.",
-        "en": "The finally block logs even when an exception is thrown."
-      },
-      "code": "public class TimingMiddleware(\n    RequestDelegate next, ILogger<TimingMiddleware> logger)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var start = Stopwatch.GetTimestamp();\n        try\n        {\n            await next(context);\n        }\n        finally\n        {\n            var ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;\n            logger.LogInformation(\"{Method} {Path} took {Ms} ms\",\n                context.Request.Method, context.Request.Path, ms);\n        }\n    }\n}"
-    },
-    {
-      "title": {
-        "ka": "Correlation ID",
-        "en": "Correlation ID"
-      },
-      "text": {
-        "ka": "ერთი იდენტიფიკატორი აკავშირებს ერთი მოთხოვნის ყველა ჩანაწერს.",
-        "en": "One identifier links all log entries of one request."
-      },
-      "code": "public class CorrelationMiddleware(\n    RequestDelegate next, ILogger<CorrelationMiddleware> logger)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var id = context.TraceIdentifier;\n        context.Response.Headers[\"X-Correlation-ID\"] = id;\n\n        using (logger.BeginScope(\"CorrelationId: {CorrelationId}\", id))\n        {\n            await next(context);\n        }\n    }\n}"
-    },
-    {
-      "title": {
-        "ka": "უსაფრთხოების სათაურები",
-        "en": "Security headers"
-      },
-      "text": {
-        "ka": "ეს სათაურები ყველა პასუხს ემატება.",
-        "en": "These headers are added to every response."
-      },
-      "code": "app.Use(async (context, next) =>\n{\n    var headers = context.Response.Headers;\n    headers[\"X-Content-Type-Options\"] = \"nosniff\"; // no type guessing\n    headers[\"Referrer-Policy\"] = \"no-referrer\";\n    headers[\"X-Frame-Options\"] = \"DENY\";           // no framing\n\n    await next(context);\n});"
-    },
-    {
-      "title": {
-        "ka": "API გასაღები",
-        "en": "An API key"
-      },
-      "text": {
-        "ka": "მარტივი დაცვა სერვისებს შორის. გასაღები კონფიგურაციის საიდუმლო საცავიდან მოდის და არა კოდიდან. მომხმარებლებისთვის გამოიყენეთ ავთენტიფიკაცია.",
-        "en": "Simple protection between services. The key comes from secret configuration, never from the code. For users, use authentication."
-      },
-      "code": "public class ApiKeyMiddleware(RequestDelegate next, IConfiguration config)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var expected = config[\"ApiKey\"];\n        var actual = context.Request.Headers[\"X-Api-Key\"].ToString();\n\n        if (string.IsNullOrEmpty(expected) || !CryptographicOperations\n            .FixedTimeEquals(Encoding.UTF8.GetBytes(actual),\n                             Encoding.UTF8.GetBytes(expected)))\n        {\n            context.Response.StatusCode = 401;\n            return;\n        }\n        await next(context);\n    }\n}"
-    },
-    {
-      "title": {
-        "ka": "ტექნიკური სამუშაოები",
-        "en": "Maintenance mode"
-      },
-      "text": {
-        "ka": "კონფიგურაციის პარამეტრით API დროებით აბრუნებს 503-ს, health endpoint კი მუშაობს.",
-        "en": "A configuration setting makes the API return 503 while the health endpoint keeps working."
-      },
-      "code": "app.Use(async (context, next) =>\n{\n    if (app.Configuration.GetValue<bool>(\"Maintenance\")\n        && !context.Request.Path.StartsWithSegments(\"/health\"))\n    {\n        context.Response.StatusCode = 503;\n        context.Response.Headers.RetryAfter = \"600\"; // seconds\n        return;\n    }\n\n    await next(context);\n});"
-    },
-    {
-      "title": {
-        "ka": "გამონაკლისები: ნუ დაწერთ ხელახლა",
-        "en": "Exceptions: do not rewrite it"
-      },
-      "text": {
-        "ka": "შეცდომებისთვის საკუთარი try/catch კომპონენტის ნაცვლად გამოიყენეთ UseExceptionHandler და IExceptionHandler (ლექცია 20).",
-        "en": "For errors, use UseExceptionHandler with IExceptionHandler instead of a hand-written try/catch component (lecture 20)."
+      "code": "public class TimingMiddleware(\n    RequestDelegate next, ILogger<TimingMiddleware> logger)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var start = Stopwatch.GetTimestamp(); // 1. Start\n        try\n        {\n            await next(context);              // 2. Do the work\n        }\n        finally                               // 3. Always runs\n        {\n            var ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;\n            logger.LogInformation(\"{Method} {Path} took {Ms} ms\",\n                context.Request.Method, context.Request.Path, ms);\n        }\n    }\n}",
+      "note": {
+        "ka": "finally სრულდება მაშინაც, როცა შეცდომა მოხდა. {Ms} ჟურნალის ცარიელი ადგილია, რომელიც მნიშვნელობით ივსება.",
+        "en": "finally runs even when an error happens. {Ms} is a blank in the log message that gets filled with the value."
       }
     },
     {
       "title": {
-        "ka": "აწყობის რიგი",
-        "en": "Putting them in order"
+        "ka": "ნაბიჯი 2: მოთხოვნის ნომერი",
+        "en": "Step 2: the request number"
+      },
+      "text": {
+        "ka": "ერთი ნომერი აკავშირებს ერთი მოთხოვნის ყველა ჩანაწერს.",
+        "en": "One number connects all log lines of one request."
+      },
+      "code": "public class CorrelationMiddleware(\n    RequestDelegate next, ILogger<CorrelationMiddleware> logger)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        // 1. ASP.NET Core already gives each request an ID\n        var id = context.TraceIdentifier;\n        // 2. Tell the client\n        context.Response.Headers[\"X-Correlation-ID\"] = id;\n        // 3. Attach it to log lines inside this block\n        using (logger.BeginScope(\"CorrelationId: {CorrelationId}\", id))\n        {\n            await next(context);\n        }\n    }\n}",
+      "note": {
+        "ka": "ამანათის საკონტროლო ნომერივითაა: ამ ნომრით მთელ გზას იპოვით. (ჟურნალის პარამეტრებში scope-ების ჩვენება ჩართული უნდა იყოს.)",
+        "en": "Like a parcel tracking number: with it you find the whole journey. (Scopes must be enabled in the logging settings to see it.)"
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 3: უსაფრთხოების headers",
+        "en": "Step 3: security headers"
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    var headers = context.Response.Headers;\n\n    // The browser must not guess the file type\n    headers[\"X-Content-Type-Options\"] = \"nosniff\";\n    // Do not tell other sites where the user came from\n    headers[\"Referrer-Policy\"] = \"no-referrer\";\n    // Nobody may put our page inside a frame\n    headers[\"X-Frame-Options\"] = \"DENY\";\n\n    await next(context);\n});",
+      "note": {
+        "ka": "ეს მითითებებია ბრაუზერისთვის. ისინი დამატებითი დაცვაა და არა ერთადერთი.",
+        "en": "These are instructions for the browser. They are extra protection, not the only one."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რატომ ვწერთ ჟურნალს finally-ში და არა უბრალოდ next-ის შემდეგ?",
+        "en": "Why do we log in finally and not simply after next?"
+      },
+      "answer": {
+        "ka": "შეცდომისას next-ის შემდეგ მდგომი კოდი გამოტოვდება, finally კი ყოველთვის სრულდება.",
+        "en": "On an error the code after next is skipped, but finally always runs."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 4: API გასაღები",
+        "en": "Step 4: an API key"
+      },
+      "text": {
+        "ka": "მარტივი დაცვა ორ სერვისს შორის. მომხმარებლებისთვის ავთენტიფიკაცია გამოიყენეთ (შემდეგი მოდული).",
+        "en": "A simple protection between two services. For people, use authentication (the next module)."
+      },
+      "code": "public class ApiKeyMiddleware(RequestDelegate next, IConfiguration config)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var expected = config[\"ApiKey\"];   // from secret configuration\n        var actual = context.Request.Headers[\"X-Api-Key\"].ToString();\n        // No key configured means: nobody gets in\n        if (string.IsNullOrEmpty(expected) || !CryptographicOperations\n            .FixedTimeEquals(Encoding.UTF8.GetBytes(actual),\n                             Encoding.UTF8.GetBytes(expected)))\n        {\n            context.Response.StatusCode = 401;\n            return;\n        }\n        await next(context);\n    }\n}",
+      "note": {
+        "ka": "გასაღები კოდში არასდროს იწერება. FixedTimeEquals ისე ადარებს, რომ დროის მიხედვით გასაღების გამოცნობა ძნელი იყოს.",
+        "en": "Never write the key in code. FixedTimeEquals compares so that timing does not help guess the key."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 5: სამუშაოების რეჟიმი",
+        "en": "Step 5: maintenance mode"
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    var closed = app.Configuration.GetValue<bool>(\"Maintenance\");\n\n    // The health address must keep working\n    if (closed && !context.Request.Path.StartsWithSegments(\"/health\"))\n    {\n        context.Response.StatusCode = 503;\n        context.Response.Headers.RetryAfter = \"600\"; // seconds\n        return;\n    }\n\n    await next(context);\n});",
+      "note": {
+        "ka": "503 ნიშნავს: „დროებით დაკეტილია“. /health მისამართით მონიტორინგი ამოწმებს, ცოცხალია თუ არა აპლიკაცია.",
+        "en": "503 means: “temporarily closed”. Monitoring uses /health to check the application is alive."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეცდომები: არ გადავწეროთ",
+        "en": "Errors: do not rewrite it"
+      },
+      "text": {
+        "ka": "შეცდომებისთვის საკუთარი try/catch middleware არ გჭირდებათ. გამოიყენეთ UseExceptionHandler და IExceptionHandler (ლექცია 20).",
+        "en": "You do not need your own try/catch middleware for errors. Use UseExceptionHandler and IExceptionHandler (lecture 20)."
+      },
+      "note": {
+        "ka": "მზა და გამოცდილი ხელსაწყო საკუთარზე ხშირად სჯობს.",
+        "en": "A ready, tested tool is often better than your own."
+      }
+    },
+    {
+      "title": {
+        "ka": "რიგი",
+        "en": "The order"
       },
       "diagram": {
         "ka": [
@@ -171,6 +209,10 @@
           "API key",
           "Endpoint"
         ]
+      },
+      "note": {
+        "ka": "ნომერი ადრე, რომ ყველა ჩანაწერს ჰქონდეს. გასაღები endpoint-ის წინ.",
+        "en": "The ID comes early so every log line has it. The key check comes before the endpoint."
       }
     },
     {
@@ -178,26 +220,72 @@
         "ka": "Program.cs",
         "en": "Program.cs"
       },
-      "code": "app.UseExceptionHandler();\napp.UseMiddleware<CorrelationMiddleware>();\napp.UseMiddleware<TimingMiddleware>();\napp.UseMiddleware<ApiKeyMiddleware>();\napp.MapControllers();"
+      "code": "app.UseExceptionHandler();                  // 1. catch errors\napp.UseMiddleware<CorrelationMiddleware>(); // 2. number\napp.UseMiddleware<TimingMiddleware>();      // 3. stopwatch\napp.UseMiddleware<ApiKeyMiddleware>();      // 4. guard\napp.MapControllers();"
     },
     {
       "title": {
-        "ka": "უსაფრთხო ჟურნალირება",
+        "ka": "უსაფრთხო ჟურნალი",
         "en": "Safe logging"
       },
-      "bullets": {
-        "ka": [
-          "არ ჩაწეროთ პაროლები, ტოკენები, პირადი ნომრები, ბარათის მონაცემები",
-          "ფრთხილად: Authorization და Cookie სათაურები, query string, სხეული",
-          "გამოიყენეთ შაბლონი სახელიანი ადგილებით და არა სტრიქონების შეერთება",
-          "კლიენტს არ დაუბრუნოთ შიდა დეტალები"
-        ],
-        "en": [
-          "Never log passwords, tokens, personal IDs or card data",
-          "Be careful with Authorization and Cookie headers, query strings, bodies",
-          "Use message templates with named placeholders, not concatenation",
-          "Never return internal details to the client"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "ჟურნალში არასდროს",
+            "რის ჩაწერა შეიძლება"
+          ],
+          "en": [
+            "Never log",
+            "Safe to log"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "პაროლი",
+              "მოთხოვნის ნომერი"
+            ],
+            [
+              "ტოკენი, Authorization და Cookie headers",
+              "მეთოდი და მისამართის გზა"
+            ],
+            [
+              "პირადი ნომერი, ბარათის მონაცემი",
+              "სტატუს კოდი და დრო"
+            ]
+          ],
+          "en": [
+            [
+              "Password",
+              "Request ID"
+            ],
+            [
+              "Token, Authorization and Cookie headers",
+              "Method and path"
+            ],
+            [
+              "Personal ID, card data",
+              "Status code and duration"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "ჟურნალს ბევრი ადამიანი კითხულობს. ფრთხილად იყავით query string-თან და სხეულთანაც.",
+        "en": "Many people read logs. Be careful with query strings and bodies too."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "ვინმემ გასაღები პირდაპირ კოდში ჩაწერა და Git-ში ატვირთა. რა უნდა ქნას?",
+        "en": "Someone wrote the key into the code and pushed it to Git. What should they do?"
+      },
+      "answer": {
+        "ka": "გასაღები შეცვალოს (ძველი უკვე გამჟღავნებულია) და ახალი საიდუმლო კონფიგურაციიდან წაიკითხოს. ხაზის წაშლა საკმარისი არ არის.",
+        "en": "Change the key (the old one is exposed) and read the new one from secret configuration. Deleting the line is not enough."
       }
     },
     {
@@ -205,29 +293,105 @@
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "გასაღები კოდში",
+              "ყველა, ვისაც კოდი აქვს, ნახავს",
+              "საიდუმლო კონფიგურაცია"
+            ],
+            [
+              "სხეულის წაკითხვა და არდაბრუნება",
+              "endpoint ცარიელს მიიღებს",
+              "EnableBuffering, Position = 0"
+            ],
+            [
+              "მძიმე საქმე ყოველ მოთხოვნაზე",
+              "API ნელდება",
+              "შევამსუბუქოთ ან ქეში"
+            ],
+            [
+              "health-ის დაბლოკვა",
+              "სისტემა „მკვდრად“ ჩათვლის",
+              "გამოვრიცხოთ"
+            ]
+          ],
+          "en": [
+            [
+              "A key in the code",
+              "Anyone with the code sees it",
+              "Secret configuration"
+            ],
+            [
+              "Reading the body and not rewinding",
+              "The endpoint gets nothing",
+              "EnableBuffering, Position = 0"
+            ],
+            [
+              "Heavy work on every request",
+              "The API gets slow",
+              "Make it light or cache"
+            ],
+            [
+              "Blocking health",
+              "The system thinks it is dead",
+              "Exclude it"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
+      },
       "bullets": {
         "ka": [
-          "მოთხოვნის სხეულის წაკითხვა და უკან არდაბრუნება (EnableBuffering)",
-          "საიდუმლო გასაღები კოდში ან Git-ში",
-          "მძიმე სამუშაო ყველა მოთხოვნაზე",
-          "health endpoint-ის დაბლოკვა"
+          "საერთო საქმე ყველა მოთხოვნისთვის: middleware",
+          "საიდუმლო მხოლოდ საიდუმლო კონფიგურაციაში",
+          "ჟურნალში პაროლი და ტოკენი არ იწერება"
         ],
         "en": [
-          "Reading the request body without rewinding it (EnableBuffering)",
-          "A secret key in the code or in Git",
-          "Heavy work on every request",
-          "Blocking the health endpoint"
+          "Shared jobs for every request: middleware",
+          "Secrets live only in secret configuration",
+          "No passwords or tokens in logs"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "დაამატეთ TimingMiddleware-ში გაფრთხილება (LogWarning), თუ მოთხოვნა 500 მილიწამზე მეტხანს გრძელდება. დაწერეთ გაფართოების მეთოდები და აახსენით არჩეული რიგი.",
-        "en": "Make TimingMiddleware log a warning (LogWarning) when a request takes longer than 500 ms. Write extension methods and justify the order you chose."
+      "bullets": {
+        "ka": [
+          "1. დაამატეთ TimingMiddleware თქვენს API-ს",
+          "2. თუ მოთხოვნა 500 მილიწამზე მეტია, გამოიყენეთ LogWarning",
+          "3. შექმენით UseTiming გაფართოების მეთოდი",
+          "4. ხელოვნურად შეანელეთ endpoint Task.Delay-ით",
+          "5. შეამოწმეთ, რომ გაფრთხილება ჩანს"
+        ],
+        "en": [
+          "1. Add TimingMiddleware to your API",
+          "2. Use LogWarning when a request takes over 500 ms",
+          "3. Create a UseTiming extension method",
+          "4. Slow an endpoint on purpose with Task.Delay",
+          "5. Check that the warning appears"
+        ]
       }
     }
   ]

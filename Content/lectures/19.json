@@ -8,133 +8,102 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "რატომ ვამოწმებთ შემომავალ მონაცემებს",
-          "მონაცემთა ანოტაციები",
-          "[ApiController] და ავტომატური 400",
+          "რატომ ვამოწმებთ შემოსულ მონაცემებს",
+          "წესების დაწერა ატრიბუტებით",
+          "ავტომატური პასუხი 400",
           "საკუთარი წესები",
-          "სერვისზე დამოკიდებული შემოწმება",
-          "ვალიდაცია Minimal API-ში"
+          "რა უნდა შემოწმდეს სერვისში"
         ],
         "en": [
           "Why we check incoming data",
-          "Data annotations",
-          "[ApiController] and the automatic 400",
-          "Custom rules",
-          "Checks that need a service",
-          "Validation in Minimal APIs"
+          "Writing rules with attributes",
+          "The automatic 400 answer",
+          "Your own rules",
+          "What to check in a service"
         ]
       }
     },
     {
       "title": {
-        "ka": "რატომ გვჭირდება ვალიდაცია",
-        "en": "Why validation matters"
+        "ka": "წარმოიდგინეთ კარის მცველი",
+        "en": "Imagine a doorman"
       },
       "text": {
-        "ka": "API-ს ნებისმიერი პროგრამა შეიძლება გამოიძახოს, ამიტომ კლიენტის მხარის შემოწმებას ვერ ვენდობით. სერვერმა ყველა შემომავალი მნიშვნელობა თავად უნდა შეამოწმოს.",
-        "en": "Any program can call an API, so checks made by the client cannot be trusted. The server must check every incoming value itself."
+        "ka": "კლუბის კარზე მცველი დგას. ის ბილეთს ამოწმებს. უბილეთო შიგნით ვერ შედის.",
+        "en": "A doorman stands at the club door. He checks tickets. No ticket, no entry."
+      },
+      "note": {
+        "ka": "ვალიდაცია ჩვენი აპლიკაციის კარის მცველია: ცუდი მონაცემები შიგნით არ შემოდის.",
+        "en": "Validation is the doorman of our application: bad data does not get in."
+      }
+    },
+    {
+      "title": {
+        "ka": "რატომ არ ვენდობით კლიენტს",
+        "en": "Why we do not trust the client"
+      },
+      "text": {
+        "ka": "API-ს ნებისმიერი პროგრამა გამოიძახებს. ვიღაცამ შეიძლება ფორმა საერთოდ გვერდი აუაროს. ამიტომ სერვერი ყველაფერს თავად ამოწმებს.",
+        "en": "Any program can call an API. Someone can skip your web form completely. So the server checks everything itself."
       },
       "diagram": {
         "ka": [
           "მოთხოვნა",
-          "Model binding",
+          "JSON ხდება ობიექტი",
           "ვალიდაცია",
-          "Action",
-          "პასუხი"
+          "თქვენი კოდი"
         ],
         "en": [
           "Request",
-          "Model binding",
+          "JSON becomes an object",
           "Validation",
-          "Action",
-          "Response"
+          "Your code"
         ]
-      }
-    },
-    {
-      "title": {
-        "ka": "ვალიდაციის ორი დონე",
-        "en": "Two levels of validation"
       },
-      "table": {
-        "headers": {
-          "ka": [
-            "დონე",
-            "მაგალითი",
-            "სად",
-            "სტატუსი"
-          ],
-          "en": [
-            "Level",
-            "Example",
-            "Where",
-            "Status"
-          ]
-        },
-        "rows": {
-          "ka": [
-            [
-              "ფორმატი",
-              "სათაური ცარიელია",
-              "DTO ანოტაციები",
-              "400"
-            ],
-            [
-              "ბიზნეს წესი",
-              "სათაური უკვე არსებობს",
-              "სერვისი",
-              "409"
-            ],
-            [
-              "არსებობა",
-              "ავტორი ვერ მოიძებნა",
-              "სერვისი",
-              "404 ან 400"
-            ]
-          ],
-          "en": [
-            [
-              "Format",
-              "Title is empty",
-              "DTO annotations",
-              "400"
-            ],
-            [
-              "Business rule",
-              "Title already exists",
-              "Service",
-              "409"
-            ],
-            [
-              "Existence",
-              "Author not found",
-              "Service",
-              "404 or 400"
-            ]
-          ]
-        }
+      "note": {
+        "ka": "ვალიდაცია ნიშნავს: შემოწმება, სწორია თუ არა მონაცემი.",
+        "en": "Validation means: checking whether the data is correct."
       }
     },
     {
       "title": {
-        "ka": "მონაცემთა ანოტაციები",
-        "en": "Data annotations"
+        "ka": "ცუდი მოთხოვნა",
+        "en": "A bad request"
       },
       "text": {
-        "ka": "წესები მოთხოვნის DTO-ზე ატრიბუტებით იწერება.",
-        "en": "Rules are written as attributes on the request DTO."
+        "ka": "წარმოიდგინეთ, რომ ასეთი რამ მოვიდა. შემოწმების გარეშე ის ჩაიწერება.",
+        "en": "Imagine this arrives. Without a check, it would be saved."
       },
-      "code": "public class CreateBookRequest\n{\n    [Required, StringLength(200, MinimumLength = 2)]\n    public required string Title { get; init; }\n\n    [Required]\n    public required string Author { get; init; }\n\n    [Range(1450, 2100)]\n    public int Year { get; init; }\n\n    [EmailAddress]\n    public string? ContactEmail { get; init; }\n}"
+      "code": "{\n  \"title\": \"\",\n  \"author\": \"\",\n  \"year\": -50\n}",
+      "note": {
+        "ka": "ცარიელი სათაური და უარყოფითი წელი: კომპიუტერისთვის ეს ჩვეულებრივი მნიშვნელობებია.",
+        "en": "An empty title and a negative year: to a computer these are ordinary values."
+      }
     },
     {
       "title": {
-        "ka": "ხშირად გამოყენებული ატრიბუტები",
-        "en": "Frequently used attributes"
+        "ka": "ნაბიჯი 1: DTO და პირველი წესები",
+        "en": "Step 1: a DTO and the first rules"
+      },
+      "text": {
+        "ka": "წესებს პირდაპირ თვისებების თავზე ვწერთ.",
+        "en": "We write the rules right above the properties."
+      },
+      "code": "public class CreateBookRequest\n{\n    // 1. Must be filled, 2 to 200 characters\n    [Required]\n    [StringLength(200, MinimumLength = 2)]\n    public string Title { get; init; } = \"\";\n\n    // 2. Must be filled\n    [Required]\n    public string Author { get; init; } = \"\";\n\n    // 3. int? lets us notice a missing value\n    [Required]\n    [Range(1450, 2100)]\n    public int? Year { get; init; }\n}",
+      "note": {
+        "ka": "DTO არის კლასი, რომელიც აღწერს, რას გვიგზავნის კლიენტი. ატრიბუტი კვადრატულ ფრჩხილებში ჩაწერილი ეტიკეტია.",
+        "en": "A DTO is a class that describes what the client sends. An attribute is a label written in square brackets."
+      }
+    },
+    {
+      "title": {
+        "ka": "სასარგებლო ატრიბუტები",
+        "en": "Useful attributes"
       },
       "table": {
         "headers": {
@@ -159,15 +128,15 @@
             ],
             [
               "[Range]",
-              "რიცხვის დიაპაზონი"
-            ],
-            [
-              "[RegularExpression]",
-              "ტექსტის შაბლონი"
+              "რიცხვი საზღვრებში"
             ],
             [
               "[EmailAddress]",
-              "ელფოსტის ფორმატი"
+              "ელფოსტის ფორმა"
+            ],
+            [
+              "[RegularExpression]",
+              "ტექსტის ნიმუში"
             ]
           ],
           "en": [
@@ -181,74 +150,127 @@
             ],
             [
               "[Range]",
-              "Range of a number"
-            ],
-            [
-              "[RegularExpression]",
-              "Pattern of a text"
+              "A number within limits"
             ],
             [
               "[EmailAddress]",
-              "Format of an e-mail address"
+              "Looks like an e-mail"
+            ],
+            [
+              "[RegularExpression]",
+              "A text pattern"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "ეს მზა წესებია. ხშირად საკუთარი კოდის წერა არც გჭირდებათ.",
+        "en": "These rules are ready made. Often you need no code of your own."
       }
     },
     {
       "title": {
-        "ka": "[ApiController] და ავტომატური 400",
-        "en": "[ApiController] and the automatic 400"
+        "ka": "ნაბიჯი 2: [ApiController]",
+        "en": "Step 2: [ApiController]"
       },
       "text": {
-        "ka": "[ApiController] ატრიბუტით არასწორ მოდელზე action საერთოდ არ სრულდება: კლიენტი იღებს 400 პასუხს.",
-        "en": "With [ApiController], an invalid model never reaches the action: the client receives a 400 response."
+        "ka": "ეს ატრიბუტი წესებს თავად ამოწმებს. თუ რამე არასწორია, თქვენი მეთოდი საერთოდ არ გაეშვება.",
+        "en": "This attribute checks the rules for you. If something is wrong, your method does not run at all."
       },
-      "code": "[ApiController]\n[Route(\"api/books\")]\npublic class BooksController : ControllerBase\n{\n    [HttpPost]\n    public IActionResult Create(CreateBookRequest request)\n    {\n        // No ModelState.IsValid check is needed here\n        return Created($\"/api/books/1\", request);\n    }\n}"
+      "code": "[ApiController]                 // 1. Turns the checks on\n[Route(\"api/books\")]\npublic class BooksController : ControllerBase\n{\n    [HttpPost]\n    public IActionResult Create(CreateBookRequest request)\n    {\n        // 2. Here the data is already valid\n        return Created(\"/api/books/1\", request);\n    }\n}",
+      "note": {
+        "ka": "400 Bad Request ნიშნავს: „შენი მოთხოვნა არასწორია, გაასწორე და ისევ გამომიგზავნე“.",
+        "en": "400 Bad Request means: “your request is wrong, fix it and send it again”."
+      }
     },
     {
       "title": {
-        "ka": "შეცდომის პასუხი",
-        "en": "The error response"
+        "ka": "რას ხედავს კლიენტი",
+        "en": "What the client sees"
       },
       "text": {
-        "ka": "ნაგულისხმევი პასუხი ValidationProblemDetails ფორმატისაა: errors ობიექტში თითოეული ველი და მისი შეცდომებია.",
-        "en": "The default response is a ValidationProblemDetails: the errors object lists each field and its messages."
+        "ka": "პასუხი ყოველ არასწორ ველს ჩამოთვლის. ასე კლიენტმა იცის, რა გაასწოროს.",
+        "en": "The answer lists every wrong field, so the client knows what to fix."
       },
-      "code": "{\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Title\": [ \"The Title field is required.\" ],\n    \"Year\": [ \"The field Year must be between 1450 and 2100.\" ]\n  }\n}"
+      "code": "{\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Title\": [ \"The Title field is required.\" ],\n    \"Year\": [ \"The field Year must be between 1450 and 2100.\" ]\n  }\n}",
+      "note": {
+        "ka": "ამ ფორმას ValidationProblemDetails ჰქვია. მისი აწყობა ხელით არ გჭირდებათ.",
+        "en": "This shape is called ValidationProblemDetails. You do not build it by hand."
+      }
     },
     {
       "title": {
-        "ka": "საკუთარი ატრიბუტი",
-        "en": "A custom attribute"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "თუ მზა ატრიბუტი არ არის საკმარისი, ვწერთ საკუთარს. ცარიელი მნიშვნელობის შემოწმება [Required]-ის საქმეა.",
-        "en": "When no built-in attribute fits, write your own. Checking for a missing value is the job of [Required]."
+        "ka": "კლიენტმა year საერთოდ არ გამოგზავნა. თვისება რომ int იყოს (და არა int?), რა მოხდებოდა [Required]-ით?",
+        "en": "The client did not send year at all. If the property were int (not int?), what would [Required] do?"
       },
-      "code": "public class NotInFutureAttribute : ValidationAttribute\n{\n    protected override ValidationResult? IsValid(\n        object? value, ValidationContext context)\n    {\n        if (value is DateOnly date\n            && date > DateOnly.FromDateTime(DateTime.UtcNow))\n        {\n            return new ValidationResult(\n                \"The date cannot be in the future.\",\n                [context.MemberName!]);\n        }\n\n        return ValidationResult.Success;\n    }\n}"
+      "answer": {
+        "ka": "ვერაფერს შეამჩნევდა: int თავისით 0 ხდება, ანუ მნიშვნელობა „არსებობს“. int? კი რჩება null და [Required] მას იჭერს.",
+        "en": "It would not notice: an int becomes 0 by itself, so a value “exists”. An int? stays null and [Required] catches it."
+      }
     },
     {
       "title": {
-        "ka": "რამდენიმე ველის შემოწმება",
-        "en": "Rules across several fields"
+        "ka": "საკუთარი წესი",
+        "en": "Your own rule"
       },
       "text": {
-        "ka": "IValidatableObject გამოიყენება, როცა წესი რამდენიმე თვისებას ადარებს. ის სრულდება მაშინ, როცა ატრიბუტების შემოწმება წარმატებულია.",
-        "en": "IValidatableObject is used when a rule compares several properties. It runs after the attribute checks succeed."
+        "ka": "როცა მზა ატრიბუტი არ გვყოფნის, ვწერთ საკუთარს. აქ: თარიღი მომავალში არ უნდა იყოს.",
+        "en": "When no ready attribute fits, we write our own. Here: a date must not be in the future."
       },
-      "code": "public class LoanRequest : IValidatableObject\n{\n    public DateOnly From { get; init; }\n    public DateOnly To { get; init; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext ctx)\n    {\n        if (To < From)\n        {\n            yield return new ValidationResult(\n                \"To must not be earlier than From.\", [nameof(To)]);\n        }\n    }\n}"
+      "code": "public class NotInFutureAttribute : ValidationAttribute\n{\n    public override bool IsValid(object? value)\n    {\n        // 1. A missing value is the job of [Required]\n        if (value is not DateOnly date) return true;\n\n        // 2. Today or earlier is fine\n        return date <= DateOnly.FromDateTime(DateTime.UtcNow);\n    }\n}\n\npublic class AuthorRequest\n{\n    [NotInFuture(ErrorMessage = \"Birth date is in the future.\")]\n    public DateOnly? BirthDate { get; init; }\n}",
+      "note": {
+        "ka": "IsValid აბრუნებს true-ს, თუ ყველაფერი რიგზეა, და false-ს, თუ არა.",
+        "en": "IsValid returns true when all is well and false when it is not."
+      }
     },
     {
       "title": {
-        "ka": "სერვისზე დამოკიდებული წესი",
-        "en": "A rule that needs a service"
+        "ka": "ორი ველი ერთად",
+        "en": "Two fields together"
       },
       "text": {
-        "ka": "უნიკალურობის შემოწმებას მონაცემები სჭირდება, ამიტომ ის სერვისში ხდება და არა ატრიბუტში.",
-        "en": "A uniqueness check needs data, so it belongs in a service, not in an attribute."
+        "ka": "ზოგი წესი ორ მნიშვნელობას ადარებს. ამისთვის არის IValidatableObject.",
+        "en": "Some rules compare two values. IValidatableObject is made for that."
       },
-      "code": "[HttpPost]\npublic async Task<IActionResult> Create(\n    CreateBookRequest request, CancellationToken ct)\n{\n    if (await books.TitleExistsAsync(request.Title, ct))\n    {\n        return Problem(\n            title: \"A book with this title already exists.\",\n            statusCode: StatusCodes.Status409Conflict);\n    }\n\n    var book = await books.AddAsync(request, ct);\n    return Created($\"/api/books/{book.Id}\", book);\n}"
+      "code": "public class LoanRequest : IValidatableObject\n{\n    public DateOnly From { get; init; }\n    public DateOnly To { get; init; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext ctx)\n    {\n        if (To < From)\n        {\n            yield return new ValidationResult(\n                \"To must not be earlier than From.\", [nameof(To)]);\n        }\n    }\n}",
+      "note": {
+        "ka": "yield return ნიშნავს: „დაამატე ეს შეცდომა სიაში“. ეს წესი მაშინ მოწმდება, როცა ატრიბუტები უკვე გავლილია.",
+        "en": "yield return means: “add this error to the list”. This rule runs after the attribute checks pass."
+      }
+    },
+    {
+      "title": {
+        "ka": "წესი, რომელსაც მონაცემები სჭირდება",
+        "en": "A rule that needs data"
+      },
+      "text": {
+        "ka": "„ასეთი სათაური უკვე არსებობს?“ ამის გასაგებად შენახულ წიგნებს უნდა ჩავხედოთ. ამას სერვისი აკეთებს.",
+        "en": "“Does this title already exist?” We must look at the saved books. A service does that."
+      },
+      "code": "public class BookService\n{\n    // A simple in-memory list of titles\n    private readonly HashSet<string> _titles =\n        new(StringComparer.OrdinalIgnoreCase);\n\n    private readonly Lock _lock = new();\n\n    // false means: this title is already taken\n    public bool TryAdd(string title)\n    {\n        lock (_lock)\n        {\n            return _titles.Add(title);\n        }\n    }\n}",
+      "note": {
+        "ka": "lock არ აძლევს ორ მოთხოვნას ერთდროულად შეცვალოს სია. სერვისი Singleton-ად ვარეგისტრიროთ.",
+        "en": "lock stops two requests changing the list at once. Register this service as a Singleton."
+      }
+    },
+    {
+      "title": {
+        "ka": "დავაბრუნოთ 409",
+        "en": "Return 409"
+      },
+      "text": {
+        "ka": "კონტროლერი სერვისს ეკითხება და შესაბამის პასუხს ირჩევს.",
+        "en": "The controller asks the service and chooses the right answer."
+      },
+      "code": "[HttpPost]\npublic IActionResult Create(CreateBookRequest request)\n{\n    // 1. Format rules were already checked\n    if (!books.TryAdd(request.Title))\n    {\n        // 2. Business rule: the title is taken\n        return Problem(\n            title: \"A book with this title already exists.\",\n            statusCode: StatusCodes.Status409Conflict);\n    }\n\n    // 3. All good\n    return Created(\"/api/books/1\", request);\n}",
+      "note": {
+        "ka": "409 Conflict ნიშნავს: მოთხოვნა სწორადაა დაწერილი, მაგრამ არსებულ მონაცემებს ეჯახება.",
+        "en": "409 Conflict means: the request is well written but clashes with existing data."
+      }
     },
     {
       "title": {
@@ -256,61 +278,129 @@
         "en": "Validation in Minimal APIs"
       },
       "text": {
-        "ka": ".NET 10-იდან Minimal API-ს ჩაშენებული ვალიდაცია აქვს: AddValidation-ის შემდეგ ანოტაციები ავტომატურად მოწმდება და შეცდომისას ბრუნდება 400.",
-        "en": "Since .NET 10 Minimal APIs have built-in validation: after AddValidation the annotations are checked automatically and an error produces a 400."
+        "ka": ".NET 10-იდან ერთი ხაზია საჭირო.",
+        "en": "Since .NET 10 you need just one line."
       },
-      "code": "builder.Services.AddValidation();\n\nvar app = builder.Build();\n\napp.MapPost(\"/api/books\", (CreateBookRequest request) =>\n    TypedResults.Created(\"/api/books/1\", request));\n\napp.Run();"
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\n// 1. Turn the checks on\nbuilder.Services.AddValidation();\n\nvar app = builder.Build();\n\n// 2. A bad request gets 400 before your code runs\napp.MapPost(\"/api/books\", (CreateBookRequest request) =>\n    TypedResults.Created(\"/api/books/1\", request));\n\napp.Run();"
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "„სათაური ცარიელია“ და „ასეთი სათაური უკვე არსებობს“. სად ვამოწმებთ თითოეულს და რა კოდს ვაბრუნებთ?",
+        "en": "“The title is empty” and “this title already exists”. Where do we check each, and which code do we return?"
+      },
+      "answer": {
+        "ka": "ცარიელი სათაური: DTO-ს ატრიბუტი, 400. არსებული სათაური: სერვისი, 409.",
+        "en": "Empty title: an attribute on the DTO, 400. Existing title: a service, 409."
+      }
     },
     {
       "title": {
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "მხოლოდ კლიენტის მხარის შემოწმებაზე დაყრდნობა",
-          "Entity-ს ან შიდა მოდელის მიღება DTO-ს ნაცვლად (overposting)",
-          "სავალდებულო int ველი: გამოტოვებისას ხდება 0, ამიტომ გამოიყენეთ int? და [Required]",
-          "ბიზნეს წესის ჩაწერა ატრიბუტში",
-          "შეცდომის ტექსტში შიდა დეტალების გამოტანა"
-        ],
-        "en": [
-          "Relying only on client-side checks",
-          "Accepting an internal model instead of a DTO (overposting)",
-          "A required int: a missing value becomes 0, so use int? with [Required]",
-          "Putting business rules into attributes",
-          "Leaking internal details in error messages"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "მხოლოდ ბრაუზერში შემოწმება",
+              "ცუდი მონაცემი სერვერამდე აღწევს",
+              "სერვერზეც შევამოწმოთ"
+            ],
+            [
+              "შიდა კლასის პირდაპირ მიღება",
+              "კლიენტი ზედმეტ ველებს შეცვლის",
+              "მივიღოთ DTO"
+            ],
+            [
+              "სავალდებულო int",
+              "გამოტოვებული ხდება 0",
+              "int? და [Required]"
+            ],
+            [
+              "შიდა დეტალები შეცდომის ტექსტში",
+              "თავდამსხმელი ბევრს იგებს",
+              "მოკლე, ზოგადი ტექსტი"
+            ]
+          ],
+          "en": [
+            [
+              "Checking only in the browser",
+              "Bad data reaches the server",
+              "Check on the server too"
+            ],
+            [
+              "Accepting your internal class",
+              "The client can set extra fields",
+              "Accept a DTO"
+            ],
+            [
+              "A required int",
+              "Missing becomes 0",
+              "int? with [Required]"
+            ],
+            [
+              "Internal details in messages",
+              "An attacker learns a lot",
+              "Short, general text"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
           "სერვერი ყოველთვის ამოწმებს მონაცემებს",
-          "ფორმატის წესები: ანოტაციები და IValidatableObject",
-          "[ApiController] და AddValidation ავტომატურად აბრუნებს 400-ს",
-          "ბიზნეს წესები: სერვისში, შესაბამისი სტატუს კოდით"
+          "ფორმის წესები DTO-ზე იწერება და არასწორზე ბრუნდება 400",
+          "რასაც მონაცემები სჭირდება, სერვისში მოწმდება"
         ],
         "en": [
           "The server always checks the data",
-          "Format rules: annotations and IValidatableObject",
-          "[ApiController] and AddValidation return 400 automatically",
-          "Business rules: in a service, with a fitting status code"
+          "Format rules live on the DTO and a bad value gets 400",
+          "Rules that need data are checked in a service"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "შექმენით CreateStudentRequest: სახელი (2-50 სიმბოლო), ელფოსტა, დაბადების თარიღი, რომელიც მომავალში არ არის. დაამატეთ სერვისი, რომელიც გამეორებულ ელფოსტაზე 409-ს აბრუნებს.",
-        "en": "Create a CreateStudentRequest: name (2-50 characters), e-mail and a birth date that is not in the future. Add a service so that a duplicate e-mail returns 409."
+      "bullets": {
+        "ka": [
+          "1. შექმენით CreateStudentRequest: Name და Email",
+          "2. დაამატეთ [Required], [StringLength(50, MinimumLength = 2)] და [EmailAddress]",
+          "3. გააგზავნეთ ცარიელი სახელი და წაიკითხეთ 400 პასუხი",
+          "4. დაამატეთ BirthDate და [NotInFuture]",
+          "5. სერვისით დააბრუნეთ 409 გამეორებულ ელფოსტაზე"
+        ],
+        "en": [
+          "1. Create CreateStudentRequest with Name and Email",
+          "2. Add [Required], [StringLength(50, MinimumLength = 2)] and [EmailAddress]",
+          "3. Send an empty name and read the 400 answer",
+          "4. Add BirthDate and [NotInFuture]",
+          "5. Use a service to return 409 for a repeated e-mail"
+        ]
       }
     }
   ]

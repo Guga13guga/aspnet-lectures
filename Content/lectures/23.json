@@ -8,31 +8,43 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "ინლაინ: Use, Run, Map",
-          "UseWhen: განშტოება პირობით",
-          "კლასი და გაფართოების მეთოდი",
-          "DI და სიცოცხლის ხანგრძლივობა",
-          "IMiddleware",
-          "ნაკადების უსაფრთხოება"
+          "Use, Run, Map და UseWhen",
+          "middleware როგორც ცალკე კლასი",
+          "გაფართოების მეთოდი",
+          "სერვისები და მათი სიცოცხლე",
+          "საერთო მონაცემების საფრთხე"
         ],
         "en": [
-          "Inline: Use, Run, Map",
-          "UseWhen: conditional branches",
-          "A class and an extension method",
-          "DI and lifetimes",
-          "IMiddleware",
-          "Thread safety"
+          "Use, Run, Map and UseWhen",
+          "Middleware as its own class",
+          "An extension method",
+          "Services and their lifetimes",
+          "The danger of shared data"
         ]
       }
     },
     {
       "title": {
-        "ka": "ოთხი ინსტრუმენტი",
+        "ka": "წარმოიდგინეთ საკუთარი ხელსაწყო",
+        "en": "Imagine your own tool"
+      },
+      "text": {
+        "ka": "მაღაზიაში მზა ხელსაწყოებია. ზოგჯერ კი სწორედ თქვენი საქმისთვის საკუთარი გჭირდებათ. ყუთში ჩადებთ, სახელს დააწერთ და ბევრჯერ გამოიყენებთ.",
+        "en": "A shop sells ready tools. Sometimes you need your own for your job. You put it in a box, give it a name and use it many times."
+      },
+      "note": {
+        "ka": "საკუთარი middleware ასეთი ხელსაწყოა: ერთხელ წერთ, სადაც გინდათ, იქ რთავთ.",
+        "en": "Your own middleware is such a tool: write it once, switch it on where you want."
+      }
+    },
+    {
+      "title": {
+        "ka": "ოთხი ხელსაწყო",
         "en": "Four tools"
       },
       "table": {
@@ -40,60 +52,64 @@
           "ka": [
             "მეთოდი",
             "რას აკეთებს",
-            "ბრუნდება?"
+            "ბრუნდება მთავარ გზაზე?"
           ],
           "en": [
             "Method",
             "What it does",
-            "Rejoins?"
+            "Back to the main path?"
           ]
         },
         "rows": {
           "ka": [
             [
               "Use",
-              "კომპონენტი, რომელიც იძახებს შემდეგს",
-              "დიახ"
+              "აკეთებს საქმეს და გადასცემს",
+              "კი"
             ],
             [
               "Run",
-              "ბოლო (ტერმინალური) კომპონენტი",
+              "ბოლო პუნქტი",
               "არა"
             ],
             [
               "Map",
-              "განშტოება მისამართის მიხედვით",
+              "განშტოება მისამართით",
               "არა"
             ],
             [
               "UseWhen",
-              "განშტოება პირობის მიხედვით",
-              "დიახ"
+              "განშტოება პირობით",
+              "კი"
             ]
           ],
           "en": [
             [
               "Use",
-              "A component that calls the next one",
+              "Works and passes on",
               "Yes"
             ],
             [
               "Run",
-              "The last (terminal) component",
+              "The last stop",
               "No"
             ],
             [
               "Map",
-              "A branch chosen by path",
+              "A side road by address",
               "No"
             ],
             [
               "UseWhen",
-              "A branch chosen by a condition",
+              "A side road by condition",
               "Yes"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "განშტოება ნიშნავს გვერდით გზას, მხოლოდ ზოგი მოთხოვნისთვის.",
+        "en": "A branch means a side road, used only by some requests."
       }
     },
     {
@@ -101,148 +117,223 @@
         "ka": "Use და Run",
         "en": "Use and Run"
       },
-      "text": {
-        "ka": "Run-ს next არ აქვს. არ აგერიოთ app.Run()-ში, რომელიც აპლიკაციას უშვებს.",
-        "en": "Run has no next. Do not confuse it with app.Run(), which starts the application."
-      },
-      "code": "app.Use(async (context, next) =>\n{\n    await next(context);\n    Console.WriteLine($\"{context.Request.Path} -> \"\n        + context.Response.StatusCode);\n});\n\napp.Run(async context =>   // terminal middleware\n{\n    await context.Response.WriteAsync(\"End of the pipeline\");\n});\n\napp.Run();                 // starts the web server"
+      "code": "app.Use(async (context, next) =>\n{\n    await next(context); // pass it on first\n    Console.WriteLine(context.Response.StatusCode);\n});\n\napp.Run(async context =>   // no next: the last stop\n{\n    await context.Response.WriteAsync(\"End of the pipeline\");\n});\n\napp.Run();                 // starts the web server",
+      "note": {
+        "ka": "ორი სხვადასხვა Run: app.Run(...) ფუნქციით არის ბოლო middleware, app.Run() ფრჩხილებში ცარიელი კი სერვერს უშვებს.",
+        "en": "Two different Run calls: app.Run(...) with a function is the last middleware, while empty app.Run() starts the server."
+      }
     },
     {
       "title": {
         "ka": "Map და UseWhen",
         "en": "Map and UseWhen"
       },
-      "text": {
-        "ka": "Map ცალკე განშტოებას ქმნის. UseWhen-ის განშტოება ძირითად კონვეიერს უბრუნდება.",
-        "en": "Map creates a separate branch. A UseWhen branch rejoins the main pipeline."
-      },
-      "code": "app.Map(\"/status\", branch => branch.Run(async context =>\n    await context.Response.WriteAsync(\"OK\")));\n\napp.UseWhen(\n    context => context.Request.Path.StartsWithSegments(\"/api\"),\n    branch => branch.Use(async (context, next) =>\n    {\n        context.Response.Headers[\"X-Api\"] = \"true\";\n        await next(context);\n    }));"
+      "code": "// Only /status goes here, and ends here\napp.Map(\"/status\", branch => branch.Run(async context =>\n    await context.Response.WriteAsync(\"OK\")));\n\n// Only /api/... gets the header, then continues\napp.UseWhen(\n    context => context.Request.Path.StartsWithSegments(\"/api\"),\n    branch => branch.Use(async (context, next) =>\n    {\n        context.Response.Headers[\"X-Api\"] = \"true\";\n        await next(context);\n    }));"
     },
     {
       "title": {
-        "ka": "რატომ კლასი",
-        "en": "Why a class"
+        "ka": "გზა სურათზე",
+        "en": "The roads as a picture"
       },
-      "bullets": {
+      "diagram": {
         "ka": [
-          "Program.cs რჩება მოკლე და წაკითხვადი",
-          "ლოგიკა ხელახლა გამოიყენება",
-          "ტესტირება უფრო მარტივია",
-          "დამოკიდებულებები DI-დან მოდის"
+          "მოთხოვნა",
+          "პირობა სრულდება?",
+          "გვერდითი ნაბიჯი",
+          "ისევ მთავარი გზა"
         ],
         "en": [
-          "Program.cs stays short and readable",
-          "The logic can be reused",
-          "Testing is easier",
-          "Dependencies come from DI"
+          "Request",
+          "Condition true?",
+          "Side step",
+          "Back on the main road"
         ]
+      },
+      "note": {
+        "ka": "ეს UseWhen-ის გზაა. Map-ისას ბოლო ნაბიჯი არ არის: უკან არ ბრუნდება.",
+        "en": "This is the road of UseWhen. With Map there is no last step: it does not come back."
       }
     },
     {
       "title": {
-        "ka": "შეთანხმებაზე დაფუძნებული კლასი",
-        "en": "A convention-based class"
+        "ka": "რატომ ცალკე კლასი",
+        "en": "Why a separate class"
       },
-      "text": {
-        "ka": "საჭიროა კონსტრუქტორი RequestDelegate პარამეტრით და მეთოდი InvokeAsync, რომლის პირველი პარამეტრია HttpContext.",
-        "en": "It needs a constructor taking a RequestDelegate and an InvokeAsync method whose first parameter is HttpContext."
+      "bullets": {
+        "ka": [
+          "Program.cs რჩება მოკლე და იკითხება",
+          "კოდს სხვა პროექტშიც გამოიყენებთ",
+          "ტესტირება ადვილია",
+          "სერვისები DI-დან მოდის"
+        ],
+        "en": [
+          "Program.cs stays short and readable",
+          "You can reuse the code",
+          "Testing is easier",
+          "Services come from DI"
+        ]
       },
-      "code": "public class LanguageMiddleware(RequestDelegate next)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var lang = context.Request.Query[\"lang\"].ToString();\n\n        // Allow known values only\n        context.Items[\"Lang\"] = lang == \"en\" ? \"en\" : \"ka\";\n\n        await next(context);\n    }\n}"
+      "note": {
+        "ka": "DI (Dependency Injection): ის, რაც კლასს სჭირდება, გარედან ეწოდება.",
+        "en": "DI (Dependency Injection): what a class needs is given to it from outside."
+      }
     },
     {
       "title": {
-        "ka": "გაფართოების მეთოდი",
-        "en": "The extension method"
+        "ka": "ნაბიჯი 1: კლასი",
+        "en": "Step 1: the class"
       },
-      "text": {
-        "ka": "მიღებულია Use პრეფიქსის მქონე გაფართოების მეთოდის შექმნა.",
-        "en": "By convention you expose the class through an extension method with the Use prefix."
-      },
-      "code": "public static class LanguageMiddlewareExtensions\n{\n    public static IApplicationBuilder UseLanguage(\n        this IApplicationBuilder app) =>\n        app.UseMiddleware<LanguageMiddleware>();\n}\n\n// Program.cs\napp.UseLanguage();"
+      "code": "public class LanguageMiddleware(RequestDelegate next)\n{\n    // The method must be called InvokeAsync\n    public async Task InvokeAsync(HttpContext context)\n    {\n        // 1. Read ?lang= from the address\n        var lang = context.Request.Query[\"lang\"].ToString();\n\n        // 2. Allow known values only\n        context.Items[\"Lang\"] = lang == \"en\" ? \"en\" : \"ka\";\n\n        // 3. Pass it on\n        await next(context);\n    }\n}",
+      "note": {
+        "ka": "RequestDelegate არის „შემდეგი middleware“. Items ამ მოთხოვნის ჩანაწერების რვეულია.",
+        "en": "RequestDelegate is “the next middleware”. Items is a notebook for this request."
+      }
     },
     {
       "title": {
-        "ka": "DI და სიცოცხლის ხანგრძლივობა",
-        "en": "DI and lifetimes"
+        "ka": "ნაბიჯი 2: ლამაზი სახელი",
+        "en": "Step 2: a friendly name"
       },
       "text": {
-        "ka": "კლასი ერთხელ იქმნება, ამიტომ კონსტრუქტორში მხოლოდ singleton სერვისები მიიღეთ. scoped სერვისი InvokeAsync-ის პარამეტრია.",
-        "en": "The class is created once, so its constructor takes singletons only. A scoped service is an InvokeAsync parameter."
+        "ka": "გაფართოების მეთოდი საშუალებას გვაძლევს დავწეროთ app.UseLanguage().",
+        "en": "An extension method lets us write app.UseLanguage()."
       },
-      "code": "public class AuditMiddleware(\n    RequestDelegate next, ILogger<AuditMiddleware> logger)\n{\n    // IAuditService is scoped: inject it here\n    public async Task InvokeAsync(HttpContext context, IAuditService audit)\n    {\n        await next(context);\n\n        await audit.SaveAsync(\n            context.Request.Path, context.RequestAborted);\n        logger.LogInformation(\"Audited {Path}\", context.Request.Path);\n    }\n}"
+      "code": "public static class LanguageMiddlewareExtensions\n{\n    // \"this\" adds the method to IApplicationBuilder\n    public static IApplicationBuilder UseLanguage(\n        this IApplicationBuilder app) =>\n        app.UseMiddleware<LanguageMiddleware>();\n}",
+      "note": {
+        "ka": "გაფართოების მეთოდი არსებულ ტიპს ახალ მეთოდს „ამატებს“. სახელი ჩვეულებრივ Use-ით იწყება.",
+        "en": "An extension method “adds” a new method to an existing type. Its name usually starts with Use."
+      }
     },
     {
       "title": {
-        "ka": "IMiddleware",
-        "en": "IMiddleware"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "IMiddleware-ის კლასი DI-ში რეგისტრირდება და თითოეული მოთხოვნისას კონტეინერიდან მიიღება, ამიტომ scoped სერვისი კონსტრუქტორშივე შეიძლება.",
-        "en": "An IMiddleware class is registered in DI and resolved for each request, so it can take scoped services in its constructor."
+        "ka": "რა მოხდება, თუ InvokeAsync-ში await next(context) არ დავწერეთ?",
+        "en": "What happens if InvokeAsync does not contain await next(context)?"
       },
-      "code": "public class AuditByFactory(IAuditService audit) : IMiddleware\n{\n    public async Task InvokeAsync(\n        HttpContext context, RequestDelegate next)\n    {\n        await next(context);\n        await audit.SaveAsync(\n            context.Request.Path, context.RequestAborted);\n    }\n}\n\n// Program.cs\nbuilder.Services.AddScoped<IAuditService, AuditService>();\nbuilder.Services.AddScoped<AuditByFactory>();\nvar app = builder.Build();\napp.UseMiddleware<AuditByFactory>();"
+      "answer": {
+        "ka": "მოთხოვნა ამ კლასზე გაჩერდება და endpoint-ამდე ვერ მივა.",
+        "en": "The request stops at this class and never reaches the endpoint."
+      }
     },
     {
       "title": {
-        "ka": "რომელი ავირჩიოთ",
-        "en": "Which one to choose"
+        "ka": "სერვისები: სად ვითხოვოთ",
+        "en": "Services: where to ask"
+      },
+      "text": {
+        "ka": "კლასი მხოლოდ ერთხელ იქმნება. ამიტომ Scoped სერვისს InvokeAsync-ის პარამეტრად ვითხოვთ.",
+        "en": "The class is created only once. So we ask for a scoped service as a parameter of InvokeAsync."
+      },
+      "code": "public class AuditMiddleware(\n    RequestDelegate next,                 // once\n    ILogger<AuditMiddleware> logger)      // singleton: fine\n{\n    // Scoped service: asked here, on every request\n    public async Task InvokeAsync(\n        HttpContext context, IAuditService audit)\n    {\n        await next(context);\n\n        await audit.SaveAsync(\n            context.Request.Path, context.RequestAborted);\n        logger.LogInformation(\"Saved {Path}\", context.Request.Path);\n    }\n}",
+      "note": {
+        "ka": "Singleton: ერთი ობიექტი მთელი აპლიკაციისთვის. Scoped: ახალი ყოველ მოთხოვნაზე.",
+        "en": "Singleton: one object for the whole application. Scoped: a new one for each request."
+      }
+    },
+    {
+      "title": {
+        "ka": "სხვა გზა: IMiddleware",
+        "en": "Another way: IMiddleware"
+      },
+      "text": {
+        "ka": "ასეთი კლასი ყოველ მოთხოვნაზე DI-დან მოდის, ამიტომ Scoped სერვისი კონსტრუქტორშიც შეიძლება. DI-ში რეგისტრაცია აუცილებელია.",
+        "en": "Such a class comes from DI on each request, so a scoped service may go into the constructor. You must register it in DI."
+      },
+      "code": "public class AuditByFactory(IAuditService audit) : IMiddleware\n{\n    public async Task InvokeAsync(\n        HttpContext context, RequestDelegate next)\n    {\n        await next(context);\n        await audit.SaveAsync(\n            context.Request.Path, context.RequestAborted);\n    }\n}\n\n// Program.cs:\n// builder.Services.AddScoped<AuditByFactory>();\n// app.UseMiddleware<AuditByFactory>();"
+    },
+    {
+      "title": {
+        "ka": "საერთო მონაცემები",
+        "en": "Shared data"
+      },
+      "text": {
+        "ka": "ერთი ობიექტი ბევრ მოთხოვნას ერთდროულად ემსახურება. მომხმარებლის მონაცემი ველში არ შეინახოთ.",
+        "en": "One object serves many requests at once. Never keep user data in a field."
+      },
+      "code": "public class CounterMiddleware(RequestDelegate next)\n{\n    private long _count; // shared by all requests\n\n    public async Task InvokeAsync(HttpContext context)\n    {\n        // Safe: adds 1 as a single step\n        var number = Interlocked.Increment(ref _count);\n        context.Response.Headers[\"X-Number\"] = number.ToString();\n\n        await next(context);\n    }\n}",
+      "note": {
+        "ka": "საერთო დაფას ჰგავს: ორი ადამიანი ერთდროულად რომ წერდეს, აირევა. Interlocked რიგს იცავს.",
+        "en": "Like a shared board: two people writing at once make a mess. Interlocked keeps them in turn."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "შეიძლება თუ არა Scoped სერვისი ჩვეულებრივი middleware-ის კონსტრუქტორში?",
+        "en": "May a scoped service go into the constructor of an ordinary middleware?"
+      },
+      "answer": {
+        "ka": "არა. middleware ერთხელ იქმნება და სერვისი სამუდამოდ დარჩებოდა. მოითხოვეთ InvokeAsync-ში.",
+        "en": "No. The middleware is created once and would keep the service forever. Ask in InvokeAsync."
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
       },
       "table": {
         "headers": {
           "ka": [
-            "თვისება",
-            "შეთანხმებით",
-            "IMiddleware"
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
           ],
           "en": [
-            "Aspect",
-            "By convention",
-            "IMiddleware"
+            "Mistake",
+            "What happens",
+            "How to fix"
           ]
         },
         "rows": {
           "ka": [
             [
-              "ეგზემპლარი",
-              "ერთი",
-              "DI რეგისტრაციის მიხედვით"
+              "Scoped სერვისი კონსტრუქტორში",
+              "შეცდომა ან ძველი მონაცემი",
+              "InvokeAsync-ის პარამეტრი"
             ],
             [
-              "Scoped სერვისი",
-              "InvokeAsync-ში",
-              "კონსტრუქტორში"
+              "მომხმარებლის მონაცემი ველში",
+              "სხვა მომხმარებელი დაინახავს",
+              "context.Items"
             ],
             [
-              "DI-ში რეგისტრაცია",
-              "არ სჭირდება",
-              "აუცილებელია"
+              "IMiddleware DI-ს გარეშე",
+              "შეცდომა მოთხოვნისას",
+              "დავარეგისტრიროთ"
             ],
             [
-              "არგუმენტები UseMiddleware-დან",
-              "დიახ",
-              "არა"
+              "ბიზნეს ლოგიკა middleware-ში",
+              "ძნელი გასაგები და სატესტო",
+              "გადავიტანოთ სერვისში"
             ]
           ],
           "en": [
             [
-              "Instance",
-              "One",
-              "Follows the DI lifetime"
+              "Scoped service in the constructor",
+              "An error or stale data",
+              "An InvokeAsync parameter"
             ],
             [
-              "Scoped service",
-              "In InvokeAsync",
-              "In the constructor"
+              "User data in a field",
+              "Another user may see it",
+              "context.Items"
             ],
             [
-              "Registration in DI",
-              "Not needed",
-              "Required"
+              "IMiddleware not in DI",
+              "Error on the request",
+              "Register it"
             ],
             [
-              "Arguments from UseMiddleware",
-              "Yes",
-              "No"
+              "Business logic in middleware",
+              "Hard to follow and test",
+              "Move it to a service"
             ]
           ]
         }
@@ -250,43 +341,42 @@
     },
     {
       "title": {
-        "ka": "ნაკადების უსაფრთხოება",
-        "en": "Thread safety"
-      },
-      "text": {
-        "ka": "ერთი ეგზემპლარი ბევრ მოთხოვნას ერთდროულად ემსახურება: მოთხოვნის მონაცემები ველებში არ შეინახოთ.",
-        "en": "One instance serves many requests at once: never keep request data in fields."
-      },
-      "code": "public class RequestCounterMiddleware(RequestDelegate next)\n{\n    private long _count;\n\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var number = Interlocked.Increment(ref _count);\n        context.Response.Headers[\"X-Request-Number\"] = number.ToString();\n\n        await next(context);\n    }\n}"
-    },
-    {
-      "title": {
-        "ka": "ხშირი შეცდომები",
-        "en": "Common mistakes"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "scoped სერვისის მიღება კონსტრუქტორში",
-          "მომხმარებლის მონაცემების შენახვა კლასის ველში",
-          "IMiddleware-ის DI-ში რეგისტრაციის დავიწყება",
-          "ბიზნეს ლოგიკის ჩაწერა middleware-ში"
+          "მოკლე კოდი: app.Use. ხშირად საჭირო: ცალკე კლასი",
+          "კლასი ერთხელ იქმნება, Scoped სერვისი InvokeAsync-ში",
+          "ველებში მოთხოვნის მონაცემს არ ვინახავთ"
         ],
         "en": [
-          "Taking a scoped service in the constructor",
-          "Keeping user data in a field of the class",
-          "Forgetting to register an IMiddleware in DI",
-          "Putting business logic into middleware"
+          "Short code: app.Use. Reused code: its own class",
+          "The class is created once; scoped services go to InvokeAsync",
+          "Never keep request data in fields"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "დაწერეთ HeaderMiddleware, რომელიც სათაურის სახელსა და მნიშვნელობას UseMiddleware-დან იღებს, და გაფართოების მეთოდი UseHeader. ახსენით, რატომ არ შეიძლება scoped სერვისის კონსტრუქტორში მიღება.",
-        "en": "Write a HeaderMiddleware that receives a header name and value from UseMiddleware, plus a UseHeader extension method. Explain why a scoped service must not go into its constructor."
+      "bullets": {
+        "ka": [
+          "1. შექმენით კლასი HeaderMiddleware",
+          "2. კონსტრუქტორში მიიღეთ სახელი და მნიშვნელობა",
+          "3. დაამატეთ header პასუხს და გამოიძახეთ next",
+          "4. დაწერეთ UseHeader გაფართოება (UseMiddleware-ს გადაეცით არგუმენტები)",
+          "5. შეამოწმეთ header ბრაუზერის Network ჩანართში"
+        ],
+        "en": [
+          "1. Create a HeaderMiddleware class",
+          "2. Take a name and a value in the constructor",
+          "3. Add the header to the answer and call next",
+          "4. Write a UseHeader extension (pass arguments to UseMiddleware)",
+          "5. Check the header in the browser Network tab"
+        ]
       }
     }
   ]

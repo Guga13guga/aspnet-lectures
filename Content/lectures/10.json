@@ -8,197 +8,234 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "კონტროლერი და action",
-          "პროექტის გამართვა",
-          "ControllerBase და [ApiController]",
-          "სერვისის ფენა",
-          "GET, POST, PUT, DELETE",
-          "დაბრუნების ტიპები და async"
+          "რა არის კონტროლერი და action",
+          "როგორ დავწეროთ პირველი კონტროლერი",
+          "რატომ გვჭირდება სერვისი",
+          "GET, POST, PUT და DELETE",
+          "რა არის async და CancellationToken"
         ],
         "en": [
-          "Controllers and actions",
-          "Project setup",
-          "ControllerBase and [ApiController]",
-          "The service layer",
-          "GET, POST, PUT, DELETE",
-          "Return types and async"
+          "What a controller and an action are",
+          "How to write your first controller",
+          "Why we need a service",
+          "GET, POST, PUT and DELETE",
+          "What async and CancellationToken are"
         ]
       }
     },
     {
       "title": {
-        "ka": "რას აკეთებს კონტროლერი",
-        "en": "What a controller does"
+        "ka": "წარმოიდგინეთ რესტორანი",
+        "en": "Imagine a restaurant"
       },
       "text": {
-        "ka": "კონტროლერი არის კლასი, რომლის საჯარო მეთოდები (action) HTTP მოთხოვნებს პასუხობს. ის HTTP-ს თარგმნის სერვისის გამოძახებად და შედეგს პასუხად აქცევს.",
-        "en": "A controller is a class whose public methods (actions) answer HTTP requests. It translates HTTP into a service call and turns the result into a response."
+        "ka": "სტუმარი სამზარეულოში არ შედის. ის მიმტანს ეუბნება, რა უნდა. მიმტანი შეკვეთას მზარეულს გადასცემს და კერძი მოაქვს.",
+        "en": "A guest does not walk into the kitchen. They tell the waiter what they want. The waiter passes the order to the cook and brings the dish back."
+      },
+      "note": {
+        "ka": "API-ში კონტროლერი მიმტანია, სერვისი კი მზარეული.",
+        "en": "In an API the controller is the waiter and the service is the cook."
+      }
+    },
+    {
+      "title": {
+        "ka": "რა არის კონტროლერი",
+        "en": "What a controller is"
+      },
+      "text": {
+        "ka": "კონტროლერი კლასია, რომელიც მოთხოვნებს იღებს და პასუხს აბრუნებს. მის საჯარო მეთოდს action ჰქვია.",
+        "en": "A controller is a class that receives requests and sends back answers. Each public method in it is called an action."
       },
       "diagram": {
         "ka": [
           "მოთხოვნა",
-          "მარშრუტიზაცია",
-          "Action",
+          "კონტროლერის action",
           "სერვისი",
           "პასუხი"
         ],
         "en": [
           "Request",
-          "Routing",
-          "Action",
+          "Controller action",
           "Service",
           "Response"
         ]
+      },
+      "note": {
+        "ka": "მოთხოვნა (request) არის შეტყობინება, რომელსაც აპლიკაცია API-ს უგზავნის.",
+        "en": "A request is a message that an app sends to the API."
       }
     },
     {
       "title": {
-        "ka": "პროექტის გამართვა",
-        "en": "Project setup"
+        "ka": "პირველი კონტროლერი",
+        "en": "Your first controller"
       },
       "text": {
-        "ka": "ბრძანება dotnet new webapi --use-controllers ქმნის კონტროლერებიან Web API პროექტს. AddControllers არეგისტრირებს სერვისებს, MapControllers კი მარშრუტებს.",
-        "en": "The command dotnet new webapi --use-controllers creates a controller-based Web API. AddControllers registers the services and MapControllers maps the routes."
+        "ka": "სამი რამ: მისამართი, HTTP მეთოდი და პასუხი.",
+        "en": "Three things: an address, an HTTP method and an answer."
       },
-      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddControllers();\n// Singleton: the in-memory data must live as long as the app\nbuilder.Services.AddSingleton<ICourseService, CourseService>();\n\nvar app = builder.Build();\n\napp.UseHttpsRedirection();\napp.MapControllers();\napp.Run();"
+      "code": "[ApiController]\n[Route(\"api/hello\")]                 // 1. The address\npublic class HelloController : ControllerBase\n{\n    [HttpGet]                        // 2. Which HTTP method\n    public string Get() => \"Hello\";  // 3. What we send back\n}",
+      "note": {
+        "ka": "კვადრატულ ფრჩხილებში ჩაწერილს ატრიბუტი ჰქვია. ის კოდს დამატებით ინფორმაციას აწებებს.",
+        "en": "The words in square brackets are attributes. An attribute sticks extra information onto code."
+      }
     },
     {
       "title": {
-        "ka": "ControllerBase და [ApiController]",
-        "en": "ControllerBase and [ApiController]"
+        "ka": "აპლიკაციის ჩართვა",
+        "en": "Switching the app on"
+      },
+      "text": {
+        "ka": "კონტროლერი თავისით არ იმუშავებს. Program.cs-ში უნდა ჩავრთოთ.",
+        "en": "A controller does not work by itself. We must switch it on in Program.cs."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\n// 1. Turn controllers on\nbuilder.Services.AddControllers();\n// 2. One service for the whole app, so data is not lost\nbuilder.Services.AddSingleton<ICourseService, CourseService>();\n\nvar app = builder.Build();\n\n// 3. Connect addresses to controllers\napp.MapControllers();\napp.Run();",
+      "note": {
+        "ka": "Singleton ნიშნავს: ერთი ობიექტი მთელ აპლიკაციაზე. პროექტს ქმნის ბრძანება dotnet new webapi --use-controllers.",
+        "en": "Singleton means one object for the whole app. The command dotnet new webapi --use-controllers creates the project."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 1: რა უნდა შეეძლოს სერვისს",
+        "en": "Step 1: what the service can do"
+      },
+      "text": {
+        "ka": "ინტერფეისი არის სამუშაოების სია. კონტროლერმა იცის მხოლოდ ეს სია.",
+        "en": "An interface is a list of jobs. The controller only knows this list."
+      },
+      "code": "public interface ICourseService\n{\n    Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct);\n    Task<Course?> FindAsync(int id, CancellationToken ct);\n    Task<Course> AddAsync(string title, CancellationToken ct);\n    Task<bool> UpdateAsync(int id, string title, CancellationToken ct);\n    Task<bool> DeleteAsync(int id, CancellationToken ct);\n}",
+      "note": {
+        "ka": "Task<Course> ნიშნავს: Course მოვა, ოღონდ ცოტა მოგვიანებით.",
+        "en": "Task<Course> means: a Course will arrive, just a bit later."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 2: სერვისი ინახავს მონაცემს",
+        "en": "Step 2: the service keeps the data"
+      },
+      "text": {
+        "ka": "მონაცემებს ბაზის ნაცვლად მეხსიერებაში ვინახავთ. აპლიკაციის გათიშვისას ისინი იკარგება.",
+        "en": "We keep the data in memory, not in a database. When the app stops, the data is gone."
+      },
+      "code": "public class CourseService : ICourseService\n{\n    // Safe when many requests use it at the same time\n    private readonly ConcurrentDictionary<int, Course> _items = new();\n    private int _lastId;\n\n    public Task<Course> AddAsync(string title, CancellationToken ct)\n    {\n        var id = Interlocked.Increment(ref _lastId); // next number\n        var course = new Course { Id = id, Title = title };\n        _items[id] = course;                         // save it\n        return Task.FromResult(course);\n    }\n    // ...\n}",
+      "note": {
+        "ka": "ConcurrentDictionary უსაფრთხო სიაა: ბევრ მოთხოვნას ერთდროულად შეუძლია მისი გამოყენება. კოდში ნაჩვენებია მხოლოდ დამატება.",
+        "en": "ConcurrentDictionary is a safe collection: many requests can use it at once. Only the add method is shown."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 3: კონტროლერი ითხოვს სერვისს",
+        "en": "Step 3: the controller asks for the service"
       },
       "bullets": {
         "ka": [
-          "ControllerBase: HTTP-ის დამხმარე მეთოდები, მაგალითად Ok და NotFound",
-          "[ApiController]: არასწორ მოდელზე ავტომატური 400",
-          "პარამეტრების წყაროს ავტომატური განსაზღვრა",
-          "ატრიბუტებით მარშრუტიზაცია სავალდებულოა",
-          "სერვისი კონსტრუქტორით შემოდის (primary constructor)"
+          "ControllerBase გვაძლევს მზა პასუხებს: Ok, NotFound",
+          "[ApiController] არასწორ მონაცემზე თვითონ აბრუნებს 400-ს",
+          "[controller] ნიშნავს კლასის სახელს Controller-ის გარეშე"
         ],
         "en": [
-          "ControllerBase: HTTP helpers such as Ok and NotFound",
-          "[ApiController]: automatic 400 for an invalid model",
-          "Parameter sources are inferred",
-          "Attribute routing is required",
-          "The service arrives through a primary constructor"
+          "ControllerBase gives ready answers: Ok, NotFound",
+          "[ApiController] returns 400 for bad data by itself",
+          "[controller] means the class name without Controller"
         ]
       },
-      "code": "[ApiController]\n[Route(\"api/[controller]\")] // api/courses\npublic class CoursesController(ICourseService service) : ControllerBase\n{"
+      "code": "// 1. Say that this is an API controller\n[ApiController]\n[Route(\"api/[controller]\")]   // 2. address: api/courses\npublic class CoursesController(ICourseService service) // 3. ask\n    : ControllerBase\n{\n    // ...\n}",
+      "note": {
+        "ka": "ფრჩხილებში ჩაწერილ სერვისს primary constructor ჰქვია. DI კონტეინერი მას თვითონ მოგვაწვდის.",
+        "en": "Writing the service in brackets after the class name is a primary constructor. The DI container hands it in."
+      }
     },
     {
       "title": {
-        "ka": "სერვისის კონტრაქტი",
-        "en": "The service contract"
+        "ka": "ნაბიჯი 4: GET, მონაცემის წაკითხვა",
+        "en": "Step 4: GET, reading data"
       },
-      "text": {
-        "ka": "კონტროლერი ინტერფეისზეა დამოკიდებული და არა კონკრეტულ კლასზე. ასე ტესტირება და იმპლემენტაციის შეცვლა მარტივია.",
-        "en": "The controller depends on an interface, not on a concrete class. Testing and replacing the implementation become easy."
-      },
-      "code": "public interface ICourseService\n{\n    Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct);\n    Task<Course?> FindAsync(int id, CancellationToken ct);\n    Task<Course> AddAsync(CourseInput input, CancellationToken ct);\n    Task<bool> UpdateAsync(\n        int id, CourseInput input, CancellationToken ct);\n    Task<bool> DeleteAsync(int id, CancellationToken ct);\n}"
+      "code": "[HttpGet]                       // GET api/courses\npublic async Task<ActionResult<IReadOnlyList<Course>>> GetAll(\n    CancellationToken ct)\n{\n    var courses = await service.GetAllAsync(ct);\n    return Ok(courses);         // 200 + the list\n}\n\n[HttpGet(\"{id:int}\")]           // GET api/courses/5\npublic async Task<ActionResult<Course>> GetById(\n    int id, CancellationToken ct)\n{\n    var course = await service.FindAsync(id, ct);\n    return course is null ? NotFound() : course; // 404 or 200\n}",
+      "note": {
+        "ka": "200 ნიშნავს „ყველაფერი კარგადაა“. 404 ნიშნავს „ვერ ვიპოვე“.",
+        "en": "200 means “all good”. 404 means “I could not find it”."
+      }
     },
     {
       "title": {
-        "ka": "მეხსიერებაში მომუშავე სერვისი",
-        "en": "An in-memory service"
+        "ka": "ნაბიჯი 5: POST, ახლის შექმნა",
+        "en": "Step 5: POST, creating something new"
       },
-      "text": {
-        "ka": "Singleton სერვისს პარალელური მოთხოვნები ერთდროულად იყენებს, ამიტომ საჭიროა thread-safe კოლექცია. აპლიკაციის გადატვირთვისას მონაცემები იკარგება.",
-        "en": "Parallel requests share a singleton service, so it needs a thread-safe collection. The data is lost when the application restarts."
-      },
-      "code": "public class CourseService : ICourseService\n{\n    private readonly ConcurrentDictionary<int, Course> _items = new();\n    private int _lastId;\n\n    public Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct) =>\n        Task.FromResult<IReadOnlyList<Course>>(\n            _items.Values.OrderBy(c => c.Id).ToList());\n\n    public Task<Course> AddAsync(CourseInput input, CancellationToken ct)\n    {\n        var id = Interlocked.Increment(ref _lastId); // thread-safe counter\n        var course = new Course\n            { Id = id, Title = input.Title, Credits = input.Credits };\n        _items[id] = course;\n        return Task.FromResult(course);\n    }\n    // FindAsync, UpdateAsync and DeleteAsync follow the same idea"
+      "code": "[HttpPost]                      // POST api/courses\npublic async Task<ActionResult<Course>> Create(\n    [FromBody] string title, CancellationToken ct)\n{\n    // 1. Ask the service to save\n    var course = await service.AddAsync(title, ct);\n\n    // 2. Answer 201 and say where the new course lives\n    return CreatedAtAction(\n        nameof(GetById), new { id = course.Id }, course);\n}",
+      "note": {
+        "ka": "201 ნიშნავს „შეიქმნა“. მეთოდის სახელს ბოლოში Async არ მიაწეროთ: ბმული ვეღარ აიგება.",
+        "en": "201 means “created”. Do not end the action name with Async: building the link would fail."
+      }
     },
     {
       "title": {
-        "ka": "GET action-ები",
-        "en": "GET actions"
+        "ka": "ნაბიჯი 6: PUT და DELETE",
+        "en": "Step 6: PUT and DELETE"
       },
-      "text": {
-        "ka": "თუ ობიექტი ვერ მოიძებნა, ვაბრუნებთ 404-ს. წარმატებისას ობიექტი JSON-ად და 200 კოდით ბრუნდება.",
-        "en": "When the object is not found we return 404. On success the object is returned as JSON with code 200."
-      },
-      "code": "[HttpGet]\npublic async Task<ActionResult<IReadOnlyList<Course>>> GetAll(\n    CancellationToken ct)\n{\n    return Ok(await service.GetAllAsync(ct));\n}\n\n[HttpGet(\"{id:int}\")]\npublic async Task<ActionResult<Course>> GetById(\n    int id, CancellationToken ct)\n{\n    var course = await service.FindAsync(id, ct);\n    return course is null ? NotFound() : course;\n}"
+      "code": "[HttpPut(\"{id:int}\")]           // PUT: change\npublic async Task<IActionResult> Update(\n    int id, [FromBody] string title, CancellationToken ct)\n{\n    var updated = await service.UpdateAsync(id, title, ct);\n    return updated ? NoContent() : NotFound();\n}\n\n[HttpDelete(\"{id:int}\")]        // DELETE: remove\npublic async Task<IActionResult> Delete(\n    int id, CancellationToken ct)\n{\n    var deleted = await service.DeleteAsync(id, ct);\n    return deleted ? NoContent() : NotFound();\n}",
+      "note": {
+        "ka": "204 ნიშნავს „შესრულდა, საჩვენებელი არაფერია“. ვერ მოიძებნა: 404.",
+        "en": "204 means “done, nothing to show”. Not found: 404."
+      }
     },
     {
       "title": {
-        "ka": "POST: შექმნა",
-        "en": "POST: create"
-      },
-      "text": {
-        "ka": "CreatedAtAction აბრუნებს 201-ს და Location სათაურში ახალი რესურსის მისამართს. action-ის სახელს Async სუფიქსი ნუ დაურთოთ: MVC ნაგულისხმევად მას აშორებს და ბმულის აგება ჩავარდება.",
-        "en": "CreatedAtAction returns 201 and puts the new address into the Location header. Do not add an Async suffix to action names: MVC strips it by default and link building then fails."
-      },
-      "code": "[HttpPost]\npublic async Task<ActionResult<Course>> Create(\n    CourseInput input, CancellationToken ct)\n{\n    var course = await service.AddAsync(input, ct);\n\n    // 201 + Location: /api/courses/{id}\n    return CreatedAtAction(\n        nameof(GetById), new { id = course.Id }, course);\n}"
-    },
-    {
-      "title": {
-        "ka": "PUT და DELETE",
-        "en": "PUT and DELETE"
-      },
-      "text": {
-        "ka": "წარმატებისას ტანი საჭირო არ არის, ამიტომ ვაბრუნებთ 204 No Content-ს.",
-        "en": "No body is needed on success, so we return 204 No Content."
-      },
-      "code": "[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, CourseInput input, CancellationToken ct)\n{\n    var updated = await service.UpdateAsync(id, input, ct);\n    return updated ? NoContent() : NotFound();\n}\n\n[HttpDelete(\"{id:int}\")]\npublic async Task<IActionResult> Delete(int id, CancellationToken ct)\n{\n    var deleted = await service.DeleteAsync(id, ct);\n    return deleted ? NoContent() : NotFound();\n}"
-    },
-    {
-      "title": {
-        "ka": "დაბრუნების ტიპები",
-        "en": "Return types"
+        "ka": "რას აბრუნებს action",
+        "en": "What an action returns"
       },
       "table": {
         "headers": {
           "ka": [
             "ტიპი",
-            "როდის გამოვიყენოთ",
-            "OpenAPI"
+            "როდის გამოვიყენოთ"
           ],
           "en": [
             "Type",
-            "When to use it",
-            "OpenAPI"
+            "When to use it"
           ]
         },
         "rows": {
           "ka": [
             [
-              "T",
-              "ყოველთვის ერთი წარმატებული შედეგი",
-              "ტიპი ჩანს"
+              "string, Course",
+              "ყოველთვის ერთი წარმატებული პასუხი"
             ],
             [
-              "ActionResult<T>",
-              "მონაცემი ან სტატუს კოდი",
-              "ტიპი ჩანს"
+              "ActionResult<Course>",
+              "მონაცემი ან სტატუს კოდი"
             ],
             [
               "IActionResult",
-              "სხვადასხვა შედეგი ტანის გარეშე",
-              "ატრიბუტით უნდა აღიწეროს"
+              "მხოლოდ სტატუს კოდები, მონაცემის ტიპი უცნობია"
             ]
           ],
           "en": [
             [
-              "T",
-              "Always one successful result",
-              "Type is known"
+              "string, Course",
+              "Always one successful answer"
             ],
             [
-              "ActionResult<T>",
-              "Data or a status code",
-              "Type is known"
+              "ActionResult<Course>",
+              "Data or a status code"
             ],
             [
               "IActionResult",
-              "Different results, often no body",
-              "Describe with an attribute"
+              "Mostly status codes, no fixed data type"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "სტატუს კოდი სამნიშნა რიცხვია, რომელიც ამბობს, როგორ დასრულდა მოთხოვნა.",
+        "en": "A status code is a three-digit number that says how the request ended."
       }
     },
     {
@@ -206,21 +243,37 @@
         "ka": "async და CancellationToken",
         "en": "async and CancellationToken"
       },
+      "text": {
+        "ka": "მიმტანი სამზარეულოსთან არ დგას და არ ელოდება. ამასობაში სხვა მაგიდას ემსახურება. ეს არის async.",
+        "en": "A waiter does not stand at the kitchen door waiting. Meanwhile they serve another table. That is async."
+      },
       "bullets": {
         "ka": [
-          "I/O ოპერაციებისთვის გამოიყენეთ async და await ბოლომდე",
-          "არ გამოიყენოთ .Result და .Wait()",
-          "CancellationToken პარამეტრს ASP.NET Core თავად გადასცემს",
-          "კლიენტის გათიშვისას ტოკენი უქმდება",
-          "ტოკენი გადაეცით ქვემოთ, სერვისის მეთოდებს"
+          "await: დაელოდე შედეგს, სხვებს ხელს ნუ შეუშლი",
+          "არასდროს გამოიყენოთ .Result და .Wait()",
+          "CancellationToken: ნიშანი „კლიენტი წავიდა, გაჩერდი“",
+          "ტოკენი გადაეცით სერვისს"
         ],
         "en": [
-          "Use async and await all the way for I/O work",
+          "await: wait for the result without blocking others",
           "Never use .Result or .Wait()",
-          "ASP.NET Core supplies the CancellationToken parameter",
-          "The token is cancelled when the client disconnects",
-          "Pass the token down to service methods"
+          "CancellationToken: a signal “the client left, stop”",
+          "Pass the token on to the service"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რომელ სტატუს კოდს აბრუნებს GetById, თუ კურსი id = 99 არ არსებობს?",
+        "en": "Which status code does GetById return if there is no course with id = 99?"
+      },
+      "answer": {
+        "ka": "404 Not Found. კოდში ეს არის NotFound().",
+        "en": "404 Not Found. In the code this is NotFound()."
       }
     },
     {
@@ -228,53 +281,119 @@
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "ბიზნეს ლოგიკა კონტროლერში",
-          "მონაცემები კონტროლერის ველში: ის ყოველ მოთხოვნაზე ახლად იქმნება",
-          "Scoped სერვისი in-memory მონაცემებისთვის: მონაცემები იკარგება",
-          "არარსებულ ობიექტზე 200 და null",
-          "გამოტოვებული MapControllers: ყველა მისამართი 404-ს აბრუნებს"
-        ],
-        "en": [
-          "Business logic inside the controller",
-          "Data in a controller field: a new controller is created per request",
-          "A scoped service for in-memory data: the data disappears",
-          "200 with null for a missing object",
-          "A forgotten MapControllers: every address returns 404"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ლოგიკა კონტროლერში",
+              "კოდი იზრდება და რთულად იტესტება",
+              "გადაიტანეთ სერვისში"
+            ],
+            [
+              "მონაცემი კონტროლერის ველში",
+              "ყოველ მოთხოვნაზე ქრება",
+              "შეინახეთ Singleton სერვისში"
+            ],
+            [
+              "MapControllers დაგავიწყდათ",
+              "ყველა მისამართი 404-ია",
+              "დაამატეთ Program.cs-ში"
+            ],
+            [
+              "200 და null არარსებულზე",
+              "კლიენტი იბნევა",
+              "დააბრუნეთ NotFound()"
+            ]
+          ],
+          "en": [
+            [
+              "Logic in the controller",
+              "Code grows and is hard to test",
+              "Move it into a service"
+            ],
+            [
+              "Data in a controller field",
+              "It vanishes on every request",
+              "Keep it in a singleton service"
+            ],
+            [
+              "Forgot MapControllers",
+              "Every address gives 404",
+              "Add it in Program.cs"
+            ],
+            [
+              "200 with null for a missing item",
+              "The client is confused",
+              "Return NotFound()"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
-      },
-      "bullets": {
-        "ka": [
-          "კონტროლერი თხელია, ლოგიკა სერვისშია",
-          "[ApiController] ამატებს API-სთვის საჭირო ქცევას",
-          "ActionResult<T> აბრუნებს მონაცემს ან სტატუს კოდს",
-          "POST: 201, PUT და DELETE: 204, ვერ მოიძებნა: 404",
-          "async კოდი და CancellationToken ყველა ფენაში"
-        ],
-        "en": [
-          "The controller is thin, logic lives in a service",
-          "[ApiController] adds API-specific behaviour",
-          "ActionResult<T> returns data or a status code",
-          "POST: 201, PUT and DELETE: 204, missing: 404",
-          "Async code and CancellationToken through every layer"
-        ]
-      }
-    },
-    {
-      "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "შექმენით BooksController ხუთი action-ით და IBookService ინტერფეისით. სერვისი მეხსიერებაში მომუშავე thread-safe კოლექციით დაწერეთ და ყველა სტატუს კოდი .http ფაილით შეამოწმეთ.",
-        "en": "Create a BooksController with five actions and an IBookService interface. Implement the service with a thread-safe in-memory collection and check every status code with an .http file."
+        "ka": "რატომ ვითხოვთ კონსტრუქტორში ICourseService-ს და არა CourseService-ს?",
+        "en": "Why do we ask for ICourseService in the constructor, not CourseService?"
+      },
+      "answer": {
+        "ka": "რომ სერვისის შეცვლა ან ტესტში ყალბით ჩანაცვლება კონტროლერის შეცვლის გარეშე შეგვეძლოს.",
+        "en": "So we can swap the service, or use a fake in a test, without changing the controller."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
+      },
+      "bullets": {
+        "ka": [
+          "კონტროლერი თხელია: იღებს, გადასცემს, პასუხობს",
+          "სამუშაოს სერვისი აკეთებს",
+          "200 კარგია, 201 შეიქმნა, 204 შესრულდა, 404 ვერ მოიძებნა"
+        ],
+        "en": [
+          "A controller is thin: it receives, passes on, answers",
+          "The service does the work",
+          "200 is fine, 201 created, 204 done, 404 not found"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
+      },
+      "bullets": {
+        "ka": [
+          "1. შექმენით პროექტი: dotnet new webapi --use-controllers",
+          "2. დაწერეთ IBookService და მეხსიერებაში მომუშავე BookService",
+          "3. დაწერეთ BooksController GET, POST, PUT და DELETE action-ებით",
+          "4. დაამატეთ ძებნა სათაურით query პარამეტრით",
+          "5. შეამოწმეთ სტატუს კოდები .http ფაილით"
+        ],
+        "en": [
+          "1. Create a project: dotnet new webapi --use-controllers",
+          "2. Write IBookService and an in-memory BookService",
+          "3. Write a BooksController with GET, POST and DELETE actions",
+          "4. Add a title search with a query parameter",
+          "5. Check the status codes with an .http file"
+        ]
       }
     }
   ]

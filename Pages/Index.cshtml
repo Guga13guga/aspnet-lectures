@@ -33,7 +33,7 @@
 
 @foreach (var module in Model.Catalog.Course.Modules)
 {
-    <section class="module" data-module="@module.Number">
+    <section class="module reveal" data-module="@module.Number">
         <h3><span>@Model.T("Module") @module.Number · @module.Title.Get(lang)</span> <small>@module.LectureCount @Model.T("Lectures")</small></h3>
         <ol class="lecture-list">
             @foreach (var lecture in Model.Catalog.Lectures.Where(l => l.Module == module.Number))

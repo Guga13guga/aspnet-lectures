@@ -8,36 +8,46 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "როლი და claim",
-          "როლით ავტორიზაცია",
-          "AND და OR",
-          "claim-ით ავტორიზაცია",
-          "claim-ების წაკითხვა და დამატება",
-          "ცვლილებები და უსაფრთხოება"
+          "რა არის claim და რა არის როლი",
+          "როგორ დავხუროთ endpoint როლით",
+          "რა არის უფლება და პოლიტიკა",
+          "რატომ არ ჩანს ცვლილება მაშინვე"
         ],
         "en": [
-          "Role and claim",
-          "Role-based authorization",
-          "AND and OR",
-          "Claim-based authorization",
-          "Reading and adding claims",
-          "Changes and security"
+          "What a claim is and what a role is",
+          "How to close an endpoint with a role",
+          "What a permission and a policy are",
+          "Why a change does not show at once"
         ]
       }
     },
     {
       "title": {
-        "ka": "როლი და claim",
-        "en": "Role and claim"
+        "ka": "წარმოიდგინეთ სასტუმროს თანამშრომლის ბეიჯი",
+        "en": "Imagine a staff badge in a hotel"
       },
       "text": {
-        "ka": "როლიც claim-ია, ოღონდ განსაკუთრებული დანიშნულებით: ის მომხმარებლების ჯგუფს აღნიშნავს. სხვა claim-ები ნებისმიერ ფაქტს აღწერს.",
-        "en": "A role is also a claim, with a special purpose: it names a group of users. Other claims describe any fact."
+        "ka": "ბეიჯზე წერია: სახელი, განყოფილება, თანამდებობა. კარი ბეიჯს კითხულობს და წყვეტს, გაიღოს თუ არა.",
+        "en": "The badge says: name, department, job. A door reads the badge and decides whether to open."
+      },
+      "note": {
+        "ka": "ბეიჯი ტოკენია, თითოეული ჩანაწერი claim, თანამდებობა კი როლი.",
+        "en": "The badge is the token, each line on it is a claim, and the job is the role."
+      }
+    },
+    {
+      "title": {
+        "ka": "claim და როლი",
+        "en": "Claims and roles"
+      },
+      "text": {
+        "ka": "claim არის ერთი ფაქტი: სახელი და მნიშვნელობა. როლიც claim-ია, ოღონდ ის ადამიანების ჯგუფს აღნიშნავს.",
+        "en": "A claim is one fact: a name and a value. A role is also a claim, but it names a group of people."
       },
       "table": {
         "headers": {
@@ -92,43 +102,72 @@
     },
     {
       "title": {
-        "ka": "საიდან მოდის",
-        "en": "Where they come from"
+        "ka": "საიდან მოდის claim-ები",
+        "en": "Where claims come from"
       },
       "text": {
-        "ka": "გამცემი claim-ებს ტოკენში წერს შესვლის მომენტში. API მათ ენდობა მხოლოდ ხელმოწერის შემოწმების შემდეგ.",
-        "en": "The issuer writes claims into the token at sign-in. The API trusts them only after checking the signature."
+        "ka": "სერვერი claim-ებს ტოკენში შესვლის მომენტში წერს. მერე მათ ენდობა მხოლოდ ხელმოწერის შემოწმების შემდეგ.",
+        "en": "The server writes claims into the token at sign-in. Later it trusts them only after checking the signature."
       },
       "diagram": {
         "ka": [
           "მომხმარებლის მონაცემები",
-          "ტოკენის claim-ები",
-          "ClaimsPrincipal",
+          "claim-ები ტოკენში",
+          "User ობიექტი",
           "წესის შემოწმება"
         ],
         "en": [
           "User data",
-          "Token claims",
-          "ClaimsPrincipal",
+          "Claims in the token",
+          "The User object",
           "Rule check"
         ]
       }
     },
     {
       "title": {
-        "ka": "როლით ავტორიზაცია",
-        "en": "Role-based authorization"
+        "ka": "ნაბიჯი 1: როლების სახელები ერთ ადგილას",
+        "en": "Step 1: role names in one place"
       },
       "text": {
-        "ka": "RoleClaimType უნდა ემთხვეოდეს ტოკენის claim-ის სახელს (ჩვენთან role).",
-        "en": "RoleClaimType must match the claim name in the token (role in our case)."
+        "ka": "სახელი ხელით რომ აკრიფოთ ათ ადგილას, ერთგან აუცილებლად შეცდებით.",
+        "en": "If you type a name by hand in ten places, you will get one of them wrong."
       },
-      "code": "public static class Roles\n{\n    public const string Admin = \"Admin\";\n    public const string Editor = \"Editor\";\n}\n\n[ApiController, Route(\"api/articles\")]\npublic class ArticlesController : ControllerBase\n{\n    [HttpPost]\n    [Authorize(Roles = $\"{Roles.Admin},{Roles.Editor}\")]\n    public IActionResult Create() => Ok();\n\n    [HttpDelete(\"{id:int}\")]\n    [Authorize(Roles = Roles.Admin)]\n    public IActionResult Delete(int id) => NoContent();\n}"
+      "code": "public static class Roles\n{\n    // Write each name only once\n    public const string Admin = \"Admin\";\n    public const string Editor = \"Editor\";\n}",
+      "note": {
+        "ka": "const ნიშნავს მუდმივას: მნიშვნელობა არასდროს იცვლება.",
+        "en": "const means a constant: the value never changes."
+      }
     },
     {
       "title": {
-        "ka": "AND თუ OR",
-        "en": "AND or OR"
+        "ka": "ნაბიჯი 2: დავხუროთ endpoint-ები",
+        "en": "Step 2: close the endpoints"
+      },
+      "code": "[ApiController, Route(\"api/articles\")]\npublic class ArticlesController : ControllerBase\n{\n    // 1. Admin OR Editor may create\n    [HttpPost]\n    [Authorize(Roles = $\"{Roles.Admin},{Roles.Editor}\")]\n    public IActionResult Create() => Ok();\n\n    // 2. Only Admin may delete\n    [HttpDelete(\"{id:int}\")]\n    [Authorize(Roles = Roles.Admin)]\n    public IActionResult Delete(int id) => NoContent();\n}",
+      "note": {
+        "ka": "RoleClaimType ტოკენის claim-ის სახელს უნდა ემთხვეოდეს (ჩვენთან role).",
+        "en": "RoleClaimType must match the claim name in the token (role in our case)."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რას ნიშნავს [Authorize(Roles = \"Admin,Editor\")]: ორივე როლი საჭიროა თუ ერთი საკმარისია?",
+        "en": "What does [Authorize(Roles = \"Admin,Editor\")] mean: are both roles needed, or is one enough?"
+      },
+      "answer": {
+        "ka": "ერთი საკმარისია. მძიმე ნიშნავს „ან“.",
+        "en": "One is enough. The comma means “or”."
+      }
+    },
+    {
+      "title": {
+        "ka": "„და“ თუ „ან“",
+        "en": "“And” or “or”"
       },
       "table": {
         "headers": {
@@ -137,7 +176,7 @@
             "მნიშვნელობა"
           ],
           "en": [
-            "Declaration",
+            "What you write",
             "Meaning"
           ]
         },
@@ -148,16 +187,16 @@
               "A ან B"
             ],
             [
-              "[Authorize(Roles=\"A\")] + [Authorize(Roles=\"B\")]",
-              "A და B ერთად"
+              "ორი ატრიბუტი: Roles=\"A\" და Roles=\"B\"",
+              "საჭიროა A-ც და B-ც"
             ],
             [
-              "კონტროლერზე და action-ზე",
-              "ორივე წესი უნდა შესრულდეს"
+              "წესი კონტროლერზეც და action-ზეც",
+              "ორივე უნდა შესრულდეს"
             ],
             [
               "[AllowAnonymous]",
-              "აუქმებს ყველა დანარჩენს"
+              "ყველას უშვებს და სხვა წესებს აუქმებს"
             ]
           ],
           "en": [
@@ -166,16 +205,16 @@
               "A or B"
             ],
             [
-              "[Authorize(Roles=\"A\")] + [Authorize(Roles=\"B\")]",
-              "Both A and B"
+              "Two attributes: Roles=\"A\" and Roles=\"B\"",
+              "Both A and B are needed"
             ],
             [
-              "On controller and on action",
-              "Both rules must pass"
+              "A rule on the controller and on the action",
+              "Both must pass"
             ],
             [
               "[AllowAnonymous]",
-              "Overrides all the others"
+              "Lets everyone in and cancels the other rules"
             ]
           ]
         }
@@ -183,127 +222,220 @@
     },
     {
       "title": {
-        "ka": "claim-ით პოლიტიკა",
-        "en": "A policy based on a claim"
+        "ka": "ნაბიჯი 3: უფლება და პოლიტიკა",
+        "en": "Step 3: a permission and a policy"
       },
       "text": {
-        "ka": "პოლიტიკა არის სახელდებული წესი. კოდში უფლებას ვამოწმებთ და არა თანამდებობას; როლებისა და უფლებების კავშირი ერთ ადგილას რჩება.",
-        "en": "A policy is a named rule. The code checks a permission rather than a job title, and the mapping from roles to permissions stays in one place."
+        "ka": "უკეთესია, კოდმა იკითხოს „შეუძლია წიგნის წაშლა?“ და არა „ადმინია?“. პოლიტიკა სახელდებული წესია.",
+        "en": "It is better for code to ask “may they delete a book?” than “are they an admin?”. A policy is a rule with a name."
       },
-      "code": "builder.Services.AddAuthorizationBuilder()\n    .AddPolicy(\"CanDeleteBooks\", policy =>\n        policy.RequireClaim(\"permission\", \"books.delete\"));\n\n[ApiController, Route(\"api/books\")]\npublic class BooksController : ControllerBase\n{\n    [HttpDelete(\"{id:int}\")]\n    [Authorize(Policy = \"CanDeleteBooks\")]\n    public IActionResult Delete(int id) => NoContent();\n}"
+      "code": "// One rule, one name, one place\nbuilder.Services.AddAuthorizationBuilder()\n    .AddPolicy(\"CanDeleteBooks\", policy =>\n        policy.RequireClaim(\"permission\", \"books.delete\"));",
+      "note": {
+        "ka": "თუ ხვალ წაშლის უფლება სხვა როლსაც მივეცით, კონტროლერი არ შეიცვლება.",
+        "en": "If another role gets this right tomorrow, the controller does not change."
+      }
     },
     {
       "title": {
-        "ka": "უფლებები ტოკენში",
-        "en": "Permissions in the token"
+        "ka": "ნაბიჯი 4: გამოვიყენოთ პოლიტიკა",
+        "en": "Step 4: use the policy"
       },
-      "text": {
-        "ka": "ერთი claim სახელით რამდენიმე მნიშვნელობა შეიძლება არსებობდეს. გაითვალისწინეთ, რომ ყოველი claim ტოკენს ადიდებს.",
-        "en": "One claim name may have several values. Remember that every claim makes the token bigger."
-      },
-      "code": "public static class Permissions\n{\n    public static IEnumerable<Claim> For(string role) => role switch\n    {\n        Roles.Admin =>\n        [\n            new(\"permission\", \"books.write\"),\n            new(\"permission\", \"books.delete\")\n        ],\n        Roles.Editor => [new(\"permission\", \"books.write\")],\n        _ => []\n    };\n}\n\n// In TokenService, after building the descriptor:\n// token.Subject.AddClaims(Permissions.For(user.Role));"
+      "code": "[ApiController, Route(\"api/books\")]\npublic class BooksController : ControllerBase\n{\n    // Ask by the policy name\n    [HttpDelete(\"{id:int}\")]\n    [Authorize(Policy = \"CanDeleteBooks\")]\n    public IActionResult Delete(int id) => NoContent();\n}"
     },
     {
       "title": {
-        "ka": "claim-ების წაკითხვა",
-        "en": "Reading claims"
+        "ka": "ნაბიჯი 5: უფლებები ტოკენში",
+        "en": "Step 5: permissions in the token"
       },
-      "code": "public static class UserClaims\n{\n    public static Guid? GetUserId(this ClaimsPrincipal user) =>\n        Guid.TryParse(user.FindFirstValue(\"sub\"), out var id)\n            ? id\n            : null;\n\n    public static bool HasPermission(\n        this ClaimsPrincipal user, string permission) =>\n        user.HasClaim(\"permission\", permission);\n}"
+      "text": {
+        "ka": "როლის მიხედვით ვამატებთ უფლებებს. ამას TokenService აკეთებს, ტოკენის შექმნისას.",
+        "en": "We add permissions based on the role. TokenService does this when it creates the token."
+      },
+      "code": "public static class Permissions\n{\n    public static IEnumerable<Claim> For(string role) => role switch\n    {\n        Roles.Admin =>\n        [\n            new(\"permission\", \"books.write\"),\n            new(\"permission\", \"books.delete\")\n        ],\n        Roles.Editor => [new(\"permission\", \"books.write\")],\n        _ => [] // everyone else gets nothing\n    };\n}\n// In TokenService:\n// token.Subject.AddClaims(Permissions.For(user.Role));",
+      "note": {
+        "ka": "ერთი სახელით რამდენიმე claim შეიძლება იყოს. ყოველი მათგანი ტოკენს ადიდებს.",
+        "en": "Several claims may share one name. Each one makes the token bigger."
+      }
     },
     {
       "title": {
-        "ka": "ცვლილებები არ ჩანს მაშინვე",
-        "en": "Changes are not immediate"
+        "ka": "claim-ის წაკითხვა",
+        "en": "Reading a claim"
+      },
+      "code": "public static class UserClaims\n{\n    // 1. Returns the user ID, or null if it is missing\n    public static Guid? GetUserId(this ClaimsPrincipal user) =>\n        Guid.TryParse(user.FindFirstValue(\"sub\"), out var id)\n            ? id\n            : null;\n\n    // 2. Does the user have this permission?\n    public static bool HasPermission(\n        this ClaimsPrincipal user, string permission) =>\n        user.HasClaim(\"permission\", permission);\n}",
+      "note": {
+        "ka": "ClaimsPrincipal არის ტიპი, რომელიც User-ის უკან დგას: მომხმარებელი თავისი claim-ებით.",
+        "en": "ClaimsPrincipal is the type behind User: the user together with their claims."
+      }
+    },
+    {
+      "title": {
+        "ka": "ცვლილება მაშინვე არ ჩანს",
+        "en": "A change does not show at once"
       },
       "text": {
-        "ka": "თუ მომხმარებელს როლი ჩამოართვით, უკვე გაცემულ ტოკენში ის ისევ წერია.",
-        "en": "If you take a role away from a user, an already issued token still contains it."
+        "ka": "როლი ჩამოართვით? უკვე გაცემულ ტოკენში ის ისევ წერია, ვადის ამოწურვამდე.",
+        "en": "You took a role away? The token already issued still contains it until it expires."
       },
-      "bullets": {
+      "diagram": {
         "ka": [
-          "access ტოკენის მოკლე ვადა",
-          "refresh ტოკენის გაუქმება უფლებების შეცვლისას",
-          "კრიტიკული მოქმედებისას უფლება სერვერზე თავიდან შეამოწმეთ"
+          "როლი წაშალეთ",
+          "ძველ ტოკენში ისევ წერია",
+          "ტოკენს ვადა გაუდის",
+          "ახალი ტოკენი როლის გარეშე"
         ],
         "en": [
-          "Keep access tokens short-lived",
-          "Revoke refresh tokens when permissions change",
-          "Re-check permissions on the server for critical actions"
+          "Role removed",
+          "Old token still has it",
+          "Token expires",
+          "New token without it"
         ]
+      },
+      "note": {
+        "ka": "ამიტომ access ტოკენს მოკლე ვადა აქვს, უფლებების შეცვლისას კი refresh ტოკენი უქმდება.",
+        "en": "That is why access tokens are short-lived, and refresh tokens are revoked when rights change."
       }
     },
     {
       "title": {
         "ka": "უსაფრთხოების წესები",
-        "en": "Security rules"
+        "en": "Safety rules"
       },
       "bullets": {
         "ka": [
-          "მინიმალური უფლებები: მხოლოდ საჭირო",
+          "მიეცით მხოლოდ საჭირო უფლებები",
           "რეგისტრაციის DTO-ში Role ველი არ უნდა იყოს",
-          "როლის მინიჭება მხოლოდ ადმინისტრატორის დაცულ endpoint-ზე",
-          "უარყოფითი შემთხვევებიც დატესტეთ: 401 და 403"
+          "როლს ანიჭებს მხოლოდ ადმინისტრატორი, დაცული endpoint-ით",
+          "კრიტიკული მოქმედებისას უფლება სერვერზე ხელახლა შეამოწმეთ"
         ],
         "en": [
-          "Least privilege: only what is needed",
+          "Give only the rights that are needed",
           "The registration DTO must not have a Role field",
-          "Assign roles only through a protected administrator endpoint",
-          "Test the refusals too: 401 and 403"
+          "Only an administrator assigns roles, through a protected endpoint",
+          "For critical actions, check the right again on the server"
         ]
+      },
+      "note": {
+        "ka": "რასაც კლიენტი აგზავნის, შეიძლება გამოგონილი იყოს.",
+        "en": "Anything a client sends may be made up."
       }
     },
     {
       "title": {
-        "ka": "გავრცელებული შეცდომები",
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "მომხმარებელი შესულია, მაგრამ საჭირო როლი არ აქვს. რა კოდს მიიღებს: 401 თუ 403?",
+        "en": "A user is signed in but lacks the role. Which code do they get: 401 or 403?"
+      },
+      "answer": {
+        "ka": "403. 401 ნიშნავს „ვინ ხარ?“, 403 კი „ვიცი, ვინ ხარ, მაგრამ არ შეიძლება“.",
+        "en": "403. 401 means “who are you?”, 403 means “I know you, but you may not”."
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "კლიენტის გამოგზავნილ როლს ენდობიან",
-          "როლების სახელები სტრიქონებად მთელ კოდშია გაფანტული",
-          "\"A,B\" AND-ად არის გაგებული",
-          "ათეულობით როლი იქ, სადაც პოლიტიკა სჯობს",
-          "მოსალოდნელია, რომ როლის ჩამორთმევა ტოკენს მაშინვე შეცვლის"
-        ],
-        "en": [
-          "Trusting a role sent by the client",
-          "Role names scattered as string literals",
-          "Reading \"A,B\" as AND",
-          "Dozens of roles where a policy would be better",
-          "Expecting a removed role to change the token at once"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "კლიენტის გამოგზავნილ როლს ვენდობით",
+              "ნებისმიერი ადმინი გახდება",
+              "როლი აიღეთ ტოკენიდან"
+            ],
+            [
+              "\"A,B\" გაგებულია როგორც „და“",
+              "ზედმეტი ხალხი შედის",
+              "ორი ცალკე ატრიბუტი"
+            ],
+            [
+              "სახელები ხელით აკრეფილია ყველგან",
+              "ბეჭდური შეცდომა კეტავს კარს",
+              "გამოიყენეთ მუდმივები"
+            ],
+            [
+              "ათობით როლი",
+              "წესებს ვეღარ მიჰყვებით",
+              "უფლებები და პოლიტიკები"
+            ]
+          ],
+          "en": [
+            [
+              "Trusting a role sent by the client",
+              "Anyone can become admin",
+              "Take the role from the token"
+            ],
+            [
+              "Reading \"A,B\" as “and”",
+              "Too many people get in",
+              "Use two attributes"
+            ],
+            [
+              "Names typed by hand everywhere",
+              "A typo locks people out",
+              "Use constants"
+            ],
+            [
+              "Dozens of roles",
+              "Rules become impossible to follow",
+              "Use permissions and policies"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "როლი არის claim-ის კერძო შემთხვევა",
-          "Roles სიაში მძიმე ნიშნავს OR-ს",
-          "უფლებები გამოხატეთ პოლიტიკებით",
-          "claim-ები ტოკენის ვადამდე არ იცვლება",
+          "როლი claim-ის ერთი სახეა",
+          "Roles სიაში მძიმე ნიშნავს „ან“-ს",
           "როლს მხოლოდ სერვერი ანიჭებს"
         ],
         "en": [
-          "A role is a special kind of claim",
-          "A comma in Roles means OR",
-          "Express permissions as policies",
-          "Claims do not change until the token expires",
-          "Only the server assigns roles"
+          "A role is one kind of claim",
+          "In Roles a comma means “or”",
+          "Only the server gives out roles"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "თქვენს API-ში შემოიღეთ სამი როლი და ორი უფლება. დაიცავით შესაბამისი endpoint-ები და შეადგინეთ ცხრილი: რომელი როლი რას აკეთებს. შეამოწმეთ 200, 401 და 403.",
-        "en": "Add three roles and two permissions to your API. Protect the matching endpoints and write a table of what each role can do. Verify 200, 401 and 403."
+      "bullets": {
+        "ka": [
+          "1. შემოიღეთ სამი როლი Roles კლასში",
+          "2. დაამატეთ ორი უფლება და თითოეულზე პოლიტიკა",
+          "3. დაიცავით endpoint-ები და დახატეთ ცხრილი: ვინ რას აკეთებს",
+          "4. შეამოწმეთ 200, 401 და 403"
+        ],
+        "en": [
+          "1. Define three roles in a Roles class",
+          "2. Add two permissions and a policy for each",
+          "3. Protect the endpoints and draw a table of who can do what",
+          "4. Check 200, 401 and 403"
+        ]
       }
     }
   ]

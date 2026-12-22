@@ -8,19 +8,19 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "ჩაშენებული კომპონენტები",
+          "რა middleware მოყვება ASP.NET Core-ს",
           "შეცდომები და HTTPS",
-          "მარშრუტიზაცია და სტატიკური ფაილები",
+          "Routing და სტატიკური ფაილები",
           "CORS, ავთენტიფიკაცია, ავტორიზაცია",
           "სწორი რიგი"
         ],
         "en": [
-          "Built-in components",
+          "Which middleware ASP.NET Core gives you",
           "Errors and HTTPS",
           "Routing and static files",
           "CORS, authentication, authorization",
@@ -30,121 +30,171 @@
     },
     {
       "title": {
-        "ka": "ძირითადი ჩაშენებული კომპონენტები",
-        "en": "Main built-in components"
+        "ka": "წარმოიდგინეთ ჩაცმა",
+        "en": "Imagine getting dressed"
+      },
+      "text": {
+        "ka": "ჯერ წინდა, მერე ფეხსაცმელი. თუ რიგს შეცვლით, ნაწილები იგივეა, შედეგი კი სასაცილო.",
+        "en": "First socks, then shoes. Swap the order and you have the same parts but a silly result."
+      },
+      "note": {
+        "ka": "Middleware-ებიც ასეა: რიგი ცვლის ქცევას და უსაფრთხოებას.",
+        "en": "Middleware works the same way: order changes behaviour and safety."
+      }
+    },
+    {
+      "title": {
+        "ka": "მზა middleware-ები",
+        "en": "Ready-made middleware"
       },
       "table": {
         "headers": {
           "ka": [
             "მეთოდი",
-            "დანიშნულება"
+            "რას აკეთებს"
           ],
           "en": [
             "Method",
-            "Purpose"
+            "What it does"
           ]
         },
         "rows": {
           "ka": [
             [
               "UseExceptionHandler",
-              "გამონაკლისების დამუშავება"
+              "იჭერს შეცდომებს"
             ],
             [
               "UseHttpsRedirection",
-              "გადამისამართება HTTPS-ზე"
+              "გადაჰყავს HTTPS-ზე"
+            ],
+            [
+              "UseStaticFiles",
+              "გასცემს ფაილებს"
             ],
             [
               "UseRouting",
-              "endpoint-ის შერჩევა"
+              "ირჩევს endpoint-ს"
             ],
             [
               "UseCors",
-              "სხვა origin-ის წვდომის წესები"
+              "სხვა საიტების წესები"
             ],
             [
-              "UseAuthentication / UseAuthorization",
-              "ვინ ხარ და რისი უფლება გაქვს"
+              "UseAuthentication",
+              "ვინ ხართ"
+            ],
+            [
+              "UseAuthorization",
+              "რისი უფლება გაქვთ"
             ]
           ],
           "en": [
             [
               "UseExceptionHandler",
-              "Handles exceptions"
+              "Catches errors"
             ],
             [
               "UseHttpsRedirection",
-              "Redirects to HTTPS"
+              "Sends you to HTTPS"
+            ],
+            [
+              "UseStaticFiles",
+              "Serves files"
             ],
             [
               "UseRouting",
-              "Selects the endpoint"
+              "Chooses the endpoint"
             ],
             [
               "UseCors",
-              "Rules for other origins"
+              "Rules for other sites"
             ],
             [
-              "UseAuthentication / UseAuthorization",
-              "Who you are and what you may do"
+              "UseAuthentication",
+              "Who you are"
+            ],
+            [
+              "UseAuthorization",
+              "What you may do"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "მათი დაწერა თავიდან არ გჭირდებათ, მხოლოდ ჩართვა.",
+        "en": "You do not write them yourself. You only switch them on."
       }
     },
     {
       "title": {
-        "ka": "რას აკეთებს WebApplication თავად",
-        "en": "What WebApplication adds by itself"
+        "ka": "რას ამატებს ASP.NET Core თავად",
+        "en": "What ASP.NET Core adds by itself"
       },
       "text": {
-        "ka": "ზოგი კომპონენტი ავტომატურად ემატება, მაგრამ რიგის სამართავად ისინი ცხადად ჩაწერეთ.",
-        "en": "Some components are added automatically, but write them explicitly when you need to control the order."
+        "ka": "ზოგი რამ ავტომატურად ირთვება. თუ რიგს გინდათ აკონტროლოთ, ცხადად დაწერეთ.",
+        "en": "Some things switch on automatically. Write them yourself when you want to control the order."
       },
       "bullets": {
         "ka": [
-          "Development გარემოში: დეტალური შეცდომის გვერდი",
-          "UseRouting და endpoint-ების შესრულება",
-          "UseAuthentication და UseAuthorization, თუ სერვისები რეგისტრირებულია"
+          "Development-ში: შეცდომის დეტალური გვერდი",
+          "Routing და endpoint-ის გაშვება",
+          "Authentication და Authorization, თუ სერვისები დარეგისტრირებულია"
         ],
         "en": [
-          "In Development: the developer exception page",
-          "UseRouting and endpoint execution",
-          "UseAuthentication and UseAuthorization when their services are registered"
+          "In Development: a detailed error page",
+          "Routing and running the endpoint",
+          "Authentication and Authorization, if their services are registered"
         ]
       }
     },
     {
       "title": {
-        "ka": "შეცდომები და HTTPS",
-        "en": "Errors and HTTPS"
+        "ka": "ნაბიჯი 1: შეცდომები და HTTPS",
+        "en": "Step 1: errors and HTTPS"
       },
-      "text": {
-        "ka": "შეცდომების დამმუშავებელი დასაწყისში დგას, რომ შემდგომი კომპონენტების გამონაკლისები დაიჭიროს. HSTS ბრაუზერს ეუბნება, მხოლოდ HTTPS გამოიყენოს.",
-        "en": "The exception handler comes first so that it catches exceptions from later components. HSTS tells browsers to use HTTPS only."
-      },
-      "code": "builder.Services.AddProblemDetails();\n\nvar app = builder.Build();\n\napp.UseExceptionHandler();\n\nif (!app.Environment.IsDevelopment())\n{\n    app.UseHsts(); // not on a developer machine\n}\n\napp.UseHttpsRedirection();"
-    },
-    {
-      "title": {
-        "ka": "API და HTTPS გადამისამართება",
-        "en": "APIs and HTTPS redirection"
-      },
-      "text": {
-        "ka": "API კლიენტმა შეიძლება გადამისამართებას არ მიჰყვეს, პირველი მოთხოვნის მონაცემები კი უკვე დაუშიფრავად გაიგზავნა. API-სთვის HTTP პორტი საერთოდ არ გახსნათ.",
-        "en": "An API client may not follow a redirect, and the first request has already travelled unencrypted. For an API, do not listen on HTTP at all."
+      "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddProblemDetails();\n\nvar app = builder.Build();\n\n// 1. First, so it catches errors from everything below\napp.UseExceptionHandler();\n\n// 2. Tell browsers: always HTTPS (not on your own PC)\nif (!app.Environment.IsDevelopment())\n{\n    app.UseHsts();\n}\n\n// 3. Move HTTP requests to HTTPS\napp.UseHttpsRedirection();",
+      "note": {
+        "ka": "HTTPS არის დაშიფრული კავშირი: დალუქული კონვერტი ღია ბარათის ნაცვლად.",
+        "en": "HTTPS is an encrypted connection: a sealed envelope instead of a postcard."
       }
     },
     {
       "title": {
-        "ka": "მარშრუტიზაცია",
-        "en": "Routing"
+        "ka": "გაფრთხილება API-სთვის",
+        "en": "A warning for APIs"
       },
       "text": {
-        "ka": "UseRouting ირჩევს endpoint-ს, მაგრამ არ ასრულებს. ამიტომ შემდეგ კომპონენტებს შეუძლიათ მისი ატრიბუტების წაკითხვა.",
-        "en": "UseRouting selects the endpoint but does not run it, so later components can read its metadata."
+        "ka": "გადამისამართება გვიანია: პირველი მოთხოვნა უკვე დაუშიფრავად წავიდა. ზოგი კლიენტი მას არც მიჰყვება. API-მ საერთოდ არ უნდა მოუსმინოს HTTP-ს.",
+        "en": "A redirect comes too late: the first request has already travelled unencrypted. Some clients do not follow it at all. An API should not listen on HTTP."
       },
-      "code": "app.UseRouting();\n\napp.Use(async (context, next) =>\n{\n    var endpoint = context.GetEndpoint(); // already selected\n    Console.WriteLine(endpoint?.DisplayName ?? \"no match\");\n    await next(context);\n});\n\napp.MapGet(\"/api/books\", () => Array.Empty<string>());"
+      "diagram": {
+        "ka": [
+          "კლიენტი HTTP-ით აგზავნის",
+          "მონაცემი ღიად მიდის",
+          "მხოლოდ მერე მოდის გადამისამართება"
+        ],
+        "en": [
+          "Client sends over HTTP",
+          "Data travels in the open",
+          "Only then comes the redirect"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 2: Routing",
+        "en": "Step 2: Routing"
+      },
+      "text": {
+        "ka": "Routing ირჩევს endpoint-ს, მაგრამ ჯერ არ უშვებს. შემდეგმა middleware-მა უკვე იცის, სად მიდის მოთხოვნა.",
+        "en": "Routing chooses the endpoint but does not run it yet. Later middleware already know where the request is going."
+      },
+      "code": "app.UseRouting(); // 1. Choose\n\napp.Use(async (context, next) =>\n{\n    // 2. The choice is already known here\n    var endpoint = context.GetEndpoint();\n    Console.WriteLine(endpoint?.DisplayName ?? \"no match\");\n    await next(context);\n});\n\n// 3. This runs at the end\napp.MapGet(\"/api/books\", () => Array.Empty<string>());",
+      "note": {
+        "ka": "რუკას ჰგავს: ჯერ მარშრუტს ირჩევთ, მერე მიდიხართ.",
+        "en": "Like a map: first you pick the route, then you travel."
+      }
     },
     {
       "title": {
@@ -152,99 +202,212 @@
         "en": "Static files"
       },
       "text": {
-        "ka": "API-ს ზოგჯერ ფაილების გაცემაც სჭირდება (დოკუმენტაცია, სურათები). UseStaticFiles გასცემს wwwroot საქაღალდეს; ეს ფაილები საჯაროა.",
-        "en": "An API sometimes serves files as well (documentation, images). UseStaticFiles serves the wwwroot folder, and those files are public."
+        "ka": "სურათები ან დოკუმენტაცია wwwroot საქაღალდიდან გაიცემა.",
+        "en": "Pictures or documentation are served from the wwwroot folder."
       },
-      "code": "// wwwroot/logo.png is available as /logo.png\napp.UseStaticFiles();"
+      "code": "// wwwroot/logo.png is available as /logo.png\napp.UseStaticFiles();",
+      "note": {
+        "ka": "wwwroot ვიტრინაა: რასაც შიგ ჩადებთ, ყველა დაინახავს. საიდუმლო იქ არასდროს.",
+        "en": "wwwroot is a shop window: everyone can see what you put there. Never put secrets in it."
+      }
     },
     {
       "title": {
-        "ka": "CORS, ავთენტიფიკაცია, ავტორიზაცია",
-        "en": "CORS, authentication, authorization"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "CORS ავთენტიფიკაციამდე უნდა იდგეს: ბრაუზერის წინასწარ (preflight) მოთხოვნას ტოკენი არ აქვს.",
-        "en": "CORS goes before authentication: the browser preflight request carries no token."
+        "ka": "რატომ უნდა იდგეს UseExceptionHandler პირველი?",
+        "en": "Why must UseExceptionHandler come first?"
       },
-      "code": "app.UseRouting();\napp.UseCors(\"spa\");\napp.UseAuthentication(); // who is the user\napp.UseAuthorization();  // what is allowed"
+      "answer": {
+        "ka": "ის იჭერს მხოლოდ იმ შეცდომებს, რომლებიც მის შემდეგ მდგომ ნაწილებში მოხდა.",
+        "en": "It only catches errors that happen in the parts that come after it."
+      }
     },
     {
       "title": {
-        "ka": "რეკომენდებული რიგი",
-        "en": "Recommended order"
+        "ka": "ნაბიჯი 3: CORS და უსაფრთხოება",
+        "en": "Step 3: CORS and security"
+      },
+      "code": "app.UseRouting();\n\n// 1. May a browser page from another site call us?\napp.UseCors(\"spa\");\n\n// 2. Who is the user?\napp.UseAuthentication();\n\n// 3. What is the user allowed to do?\napp.UseAuthorization();",
+      "note": {
+        "ka": "CORS ბრაუზერის წესია. ბრაუზერი ჯერ „საცდელ“ მოთხოვნას აგზავნის ტოკენის გარეშე, ამიტომ CORS ავთენტიფიკაციამდე დგას. ის ავტორიზაციას არ ცვლის.",
+        "en": "CORS is a browser rule. The browser first sends a “trial” request without a token, so CORS comes before authentication. It does not replace authorization."
+      }
+    },
+    {
+      "title": {
+        "ka": "სწორი რიგი სურათზე",
+        "en": "The correct order as a picture"
       },
       "diagram": {
         "ka": [
           "შეცდომები და HTTPS",
           "Routing",
           "CORS",
-          "Authentication და Authorization",
+          "ვინ ხარ?",
+          "შეიძლება?",
           "Endpoint"
         ],
         "en": [
           "Errors and HTTPS",
           "Routing",
           "CORS",
-          "Authentication and Authorization",
+          "Who are you?",
+          "Allowed?",
           "Endpoint"
         ]
+      },
+      "note": {
+        "ka": "ეს ხუთ-ექვს ნაბიჯიანი რეცეპტია. დაიმახსოვრეთ ზემოდან ქვემოთ.",
+        "en": "It is a short recipe. Remember it from first to last."
       }
     },
     {
       "title": {
-        "ka": "სრული Program.cs",
-        "en": "A complete Program.cs"
+        "ka": "სერვისები",
+        "en": "The services"
       },
-      "code": "builder.Services.AddControllers();\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddCors(options => options.AddPolicy(\"spa\", policy =>\n    policy.WithOrigins(\"https://app.example.com\")\n        .AllowAnyHeader().AllowAnyMethod()));\nbuilder.Services.AddAuthentication().AddJwtBearer(); // module 7\nbuilder.Services.AddAuthorization();\n\nvar app = builder.Build();\n\napp.UseExceptionHandler();\napp.UseHttpsRedirection();\napp.UseRouting();\napp.UseCors(\"spa\");\napp.UseAuthentication();\napp.UseAuthorization();\napp.MapControllers();\napp.Run();"
+      "text": {
+        "ka": "ჯერ სერვისებს ვარეგისტრირებთ.",
+        "en": "First we register the services."
+      },
+      "code": "builder.Services.AddControllers();\nbuilder.Services.AddProblemDetails();\n\n// Only this one web site may call us from a browser\nbuilder.Services.AddCors(options => options.AddPolicy(\"spa\", policy =>\n    policy.WithOrigins(\"https://app.example.com\")\n        .AllowAnyHeader()\n        .AllowAnyMethod()));\n\nbuilder.Services.AddAuthentication().AddJwtBearer(); // module 7\nbuilder.Services.AddAuthorization();",
+      "note": {
+        "ka": "ნუ დაუშვებთ ყველა საიტს: ჩამოწერეთ მხოლოდ ისინი, რომლებიც გჭირდებათ.",
+        "en": "Do not allow every site: list only the ones you need."
+      }
+    },
+    {
+      "title": {
+        "ka": "კონვეიერი",
+        "en": "The pipeline"
+      },
+      "text": {
+        "ka": "მერე კონვეიერს ვაწყობთ.",
+        "en": "Then we build the pipeline."
+      },
+      "code": "var app = builder.Build();\n\napp.UseExceptionHandler();\napp.UseHttpsRedirection();\napp.UseRouting();\napp.UseCors(\"spa\");\napp.UseAuthentication();\napp.UseAuthorization();\napp.MapControllers();\napp.Run();"
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "ვინმემ UseAuthorization დაწერა UseAuthentication-ზე ადრე. რა გაფუჭდება?",
+        "en": "Someone wrote UseAuthorization before UseAuthentication. What breaks?"
+      },
+      "answer": {
+        "ka": "უფლების შემოწმებისას ჯერ არ ვიცით, ვინ არის მომხმარებელი, ამიტომ შესულსაც კი უარი ეთქმება.",
+        "en": "When permission is checked we do not yet know the user, so even signed-in users are refused."
+      }
     },
     {
       "title": {
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "ავტორიზაცია ავთენტიფიკაციამდე: მომხმარებელი ჯერ ამოცნობილი არ არის",
-          "შეცდომების დამმუშავებელი ბოლოს: ადრინდელ გამონაკლისებს ვერ იჭერს",
-          "CORS ავტორიზაციის შემდეგ: preflight მოთხოვნა შეიძლება უარყოს",
-          "საიდუმლო ფაილი wwwroot საქაღალდეში"
-        ],
-        "en": [
-          "Authorization before authentication: the user is not identified yet",
-          "Exception handler at the end: it misses earlier exceptions",
-          "CORS after authorization: the preflight may be rejected",
-          "A secret file inside wwwroot"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Authorization Authentication-ზე ადრე",
+              "მომხმარებელი უცნობია",
+              "ჯერ Authentication"
+            ],
+            [
+              "ExceptionHandler ბოლოს",
+              "შეცდომები იპარება",
+              "პირველად დავსვათ"
+            ],
+            [
+              "CORS ავტორიზაციის შემდეგ",
+              "ბრაუზერის მოთხოვნა იბლოკება",
+              "CORS უფრო ადრე"
+            ],
+            [
+              "საიდუმლო wwwroot-ში",
+              "ყველა წაიკითხავს",
+              "წავშალოთ და შევცვალოთ საიდუმლო"
+            ]
+          ],
+          "en": [
+            [
+              "Authorization before Authentication",
+              "The user is unknown",
+              "Authentication first"
+            ],
+            [
+              "Exception handler at the end",
+              "Errors slip past",
+              "Put it first"
+            ],
+            [
+              "CORS after authorization",
+              "Browser calls are blocked",
+              "Move CORS earlier"
+            ],
+            [
+              "A secret in wwwroot",
+              "Anyone can read it",
+              "Remove it and change the secret"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "რიგი გავლენას ახდენს უსაფრთხოებასა და ქცევაზე",
-          "შეცდომების დამუშავება პირველია",
-          "Routing, CORS, Authentication, Authorization: ამ რიგით",
-          "ჩაშენებული კომპონენტი გამოიყენეთ საკუთარის წერამდე"
+          "რიგი უსაფრთხოებაზე მოქმედებს",
+          "შეცდომების დამმუშავებელი პირველია",
+          "Routing, CORS, Authentication, Authorization: ამ რიგით"
         ],
         "en": [
-          "Order affects security and behaviour",
+          "Order affects security",
           "Error handling comes first",
-          "Routing, CORS, authentication, authorization: in this order",
-          "Prefer a built-in component before writing your own"
+          "Routing, CORS, Authentication, Authorization: in this order"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "აიღეთ თქვენი API-ის Program.cs და თითოეულ middleware-ს მიუწერეთ კომენტარი. შემდეგ შეცვალეთ CORS-ისა და ავტორიზაციის რიგი და ახსენით, რა გაფუჭდება.",
-        "en": "Take the Program.cs of your API and comment each middleware. Then swap CORS and authorization and explain what breaks."
+      "bullets": {
+        "ka": [
+          "1. გახსენით თქვენი Program.cs",
+          "2. ყოველ middleware-ს მიუწერეთ კომენტარი",
+          "3. შეადარეთ სწორ რიგს",
+          "4. დროებით გაუცვალეთ ადგილი CORS-ს და Authorization-ს",
+          "5. ახსენით, რა გაფუჭდა, და დააბრუნეთ"
+        ],
+        "en": [
+          "1. Open your Program.cs",
+          "2. Write a comment next to each middleware",
+          "3. Compare with the correct order",
+          "4. Temporarily swap CORS and Authorization",
+          "5. Explain what broke and put it back"
+        ]
       }
     }
   ]

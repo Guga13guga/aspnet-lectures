@@ -8,143 +8,235 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
           "რა არის დამოკიდებულება",
-          "Dependency Injection და ინექციის სახეები",
-          "DI კონტეინერი",
-          "ტესტირება და ხშირი შეცდომები"
+          "რატომ არის new ზოგჯერ პრობლემა",
+          "როგორ გადავცეთ დამოკიდებულება გარედან",
+          "ვინ აწყობს ობიექტებს ჩვენს ნაცვლად"
         ],
         "en": [
           "What a dependency is",
-          "Dependency Injection and its kinds",
-          "The DI container",
-          "Testing and common mistakes"
+          "Why new is sometimes a problem",
+          "How to pass a dependency in from outside",
+          "Who builds the objects for us"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "წარმოიდგინეთ ყავის აპარატი",
+        "en": "Imagine a coffee machine"
+      },
+      "text": {
+        "ka": "ყავის აპარატს მარცვალი სჭირდება. ვარიანტი პირველი: მარცვალი აპარატშია ჩარჩენილი და ვერ შეცვლით. ვარიანტი მეორე: არის ჩასაყრელი, და ნებისმიერ მარცვალს ჩაყრით.",
+        "en": "A coffee machine needs beans. Option one: the beans are sealed inside and you cannot change them. Option two: there is a slot, and you pour in any beans you like."
+      },
+      "note": {
+        "ka": "Dependency Injection მეორე ვარიანტია: კლასს რაც სჭირდება, გარედან ვაწვდით.",
+        "en": "Dependency Injection is option two: we hand a class what it needs from outside."
       }
     },
     {
       "title": {
         "ka": "რა არის დამოკიდებულება",
-        "en": "What a dependency is"
+        "en": "What is a dependency"
       },
       "text": {
-        "ka": "თუ A კლასს საქმის შესასრულებლად B სჭირდება, B არის A-ს დამოკიდებულება. აქ პრობლემაა new: სერვისი ამ კონკრეტულ საცავზეა მიბმული.",
-        "en": "If class A needs class B to do its job, B is a dependency of A. The problem here is new: the service is tied to this particular repository."
-      },
-      "code": "public class ProductRepository\n{\n    public int Count() => 42; // imagine an expensive lookup\n}\n\npublic class ProductService\n{\n    // ProductRepository is a dependency of ProductService\n    private readonly ProductRepository _repository = new();\n\n    public int Count() => _repository.Count();\n}"
-    },
-    {
-      "title": {
-        "ka": "Dependency Injection",
-        "en": "Dependency Injection"
-      },
-      "text": {
-        "ka": "DI არის IoC-ის განხორციელების გზა: კლასი დამოკიდებულებას თვითონ არ ქმნის, გარედან იღებს. ობიექტები ერთ ადგილას, აპლიკაციის დასაწყისში იკვრება (composition root).",
-        "en": "DI is a way to implement IoC: a class does not create its dependency but receives it from outside. Objects are wired in one place at application startup (the composition root)."
+        "ka": "თუ ერთ კლასს საქმის გასაკეთებლად მეორე კლასი სჭირდება, მეორე კლასი მისი დამოკიდებულებაა.",
+        "en": "If one class needs another class to do its job, the second class is its dependency."
       },
       "diagram": {
         "ka": [
-          "Composition root",
-          "ქმნის საცავს",
-          "გადასცემს სერვისს",
-          "სერვისი იყენებს"
+          "შეკვეთის სერვისი",
+          "სჭირდება",
+          "შეტყობინების გამგზავნი"
         ],
         "en": [
-          "Composition root",
-          "Creates repository",
-          "Passes to service",
-          "Service uses it"
+          "OrderService",
+          "needs",
+          "EmailSender"
         ]
+      },
+      "note": {
+        "ka": "სიტყვა „დამოკიდებულება“ ნიშნავს უბრალოდ: „ამის გარეშე ვერ ვიმუშავებ“.",
+        "en": "“Dependency” simply means: “I cannot work without this”."
       }
     },
     {
       "title": {
-        "ka": "კონსტრუქტორით ინექცია",
-        "en": "Constructor injection"
+        "ka": "პრობლემა: new კლასის შიგნით",
+        "en": "The problem: new inside the class"
       },
       "text": {
-        "ka": "რეკომენდებული გზა: ობიექტი სავალდებულო დამოკიდებულების გარეშე ვერ შეიქმნება, readonly ველი კი ვეღარ შეიცვლება.",
-        "en": "The recommended way: the object cannot be created without its required dependency, and a readonly field cannot be replaced later."
+        "ka": "აქ სერვისი თვითონ ქმნის გამგზავნს. ის სამუდამოდ ელფოსტაზეა მიბმული.",
+        "en": "Here the service creates the sender itself. It is tied to email forever."
       },
-      "code": "public interface IProductRepository\n{\n    IReadOnlyList<string> GetNames();\n}\n\npublic class ProductService\n{\n    private readonly IProductRepository _repository;\n\n    public ProductService(IProductRepository repository)\n    {\n        _repository = repository;\n    }\n\n    public int Count() => _repository.GetNames().Count;\n}"
+      "code": "public class EmailSender\n{\n    public void Send(string text) => Console.WriteLine($\"Email: {text}\");\n}\n\npublic class OrderService\n{\n    // The service creates the sender itself\n    private readonly EmailSender _sender = new();\n\n    public void PlaceOrder() => _sender.Send(\"Order placed\");\n}",
+      "note": {
+        "ka": "SMS რომ დაგვჭირდეს, OrderService-ის კოდი უნდა გადავაკეთოთ.",
+        "en": "If we need SMS tomorrow, we must rewrite OrderService."
+      }
     },
     {
       "title": {
-        "ka": "თვისებით ინექცია",
-        "en": "Property injection"
+        "ka": "ნაბიჯი 1: შევთანხმდეთ, რა გვჭირდება",
+        "en": "Step 1: agree on what we need"
       },
       "text": {
-        "ka": "გამოდგება არასავალდებულო დამოკიდებულებისთვის. ნაგულისხმევი მნიშვნელობა გვიცავს null-ისგან.",
-        "en": "Suits an optional dependency. A default value protects us from null."
+        "ka": "ინტერფეისი არის შეთანხმება. ის ამბობს რა უნდა შეეძლოს კლასს, მაგრამ არა როგორ.",
+        "en": "An interface is an agreement. It says what a class must be able to do, not how."
       },
-      "code": "public interface ILog\n{\n    void Write(string text);\n}\n\npublic class NullLog : ILog\n{\n    public void Write(string text) { } // does nothing on purpose\n}\n\npublic class ImportService\n{\n    // Optional: callers may replace the default\n    public ILog Log { get; set; } = new NullLog();\n\n    public void Import() => Log.Write(\"Import finished\");\n}"
+      "code": "public interface IMessageSender\n{\n    void Send(string text);\n}\n\npublic class EmailSender : IMessageSender\n{\n    public void Send(string text) => Console.WriteLine($\"Email: {text}\");\n}\n\npublic class SmsSender : IMessageSender\n{\n    public void Send(string text) => Console.WriteLine($\"SMS: {text}\");\n}",
+      "note": {
+        "ka": "როზეტივით: ნებისმიერი მოწყობილობა, რომელსაც სწორი შტეფსელი აქვს, იმუშავებს.",
+        "en": "Like a power socket: any device with the right plug will work."
+      }
     },
     {
       "title": {
-        "ka": "მეთოდით ინექცია",
-        "en": "Method injection"
+        "ka": "ნაბიჯი 2: მივიღოთ კონსტრუქტორით",
+        "en": "Step 2: receive it in the constructor"
       },
-      "text": {
-        "ka": "გამოდგება, როცა დამოკიდებულება მხოლოდ ერთ ოპერაციას სჭირდება ან ყოველ გამოძახებაზე განსხვავებულია.",
-        "en": "Suits a dependency that only one operation needs, or that differs from call to call."
-      },
-      "code": "public class ExportService\n{\n    // The writer is chosen separately for every call\n    public async Task ExportAsync(TextWriter writer)\n    {\n        await writer.WriteLineAsync(\"Id;Name\");\n        await writer.WriteLineAsync(\"1;Laptop\");\n    }\n}"
+      "code": "public class OrderService\n{\n    private readonly IMessageSender _sender;\n\n    // 1. Ask for what you need\n    public OrderService(IMessageSender sender)\n    {\n        // 2. Keep it for later\n        _sender = sender;\n    }\n\n    // 3. Use it, without knowing which sender it is\n    public void PlaceOrder() => _sender.Send(\"Order placed\");\n}",
+      "note": {
+        "ka": "OrderService-მა აღარ იცის, ელფოსტაა თუ SMS. და არც სჭირდება.",
+        "en": "OrderService no longer knows if it is email or SMS. It does not need to."
+      }
     },
     {
       "title": {
-        "ka": "რომელი ინექცია ავირჩიოთ",
-        "en": "Which injection to choose"
+        "ka": "გამოვცადოთ ხელით",
+        "en": "Try it by hand"
+      },
+      "text": {
+        "ka": "გამგზავნს ჩვენ ვირჩევთ, კლასის გარეთ. OrderService-ში ერთი ხაზიც არ იცვლება.",
+        "en": "We choose the sender outside the class. Not one line of OrderService changes."
+      },
+      "code": "var byEmail = new OrderService(new EmailSender());\nbyEmail.PlaceOrder(); // Email: Order placed\n\nvar bySms = new OrderService(new SmsSender());\nbySms.PlaceOrder(); // SMS: Order placed",
+      "note": {
+        "ka": "ეს უკვე Dependency Injection-ია. ბიბლიოთეკა არ დაგვჭირვებია.",
+        "en": "This is already Dependency Injection. No library was needed."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რომელ ხაზში უნდა შევიტანოთ ცვლილება, რომ ელფოსტის ნაცვლად SMS გაიგზავნოს: OrderService-ში თუ იქ, სადაც ობიექტს ვქმნით?",
+        "en": "Which line changes to send SMS instead of email: one inside OrderService, or the line where we create the object?"
+      },
+      "answer": {
+        "ka": "იქ, სადაც ობიექტს ვქმნით. სწორედ ეს არის DI-ის მთავარი სარგებელი.",
+        "en": "The line where we create the object. That is the main benefit of DI."
+      }
+    },
+    {
+      "title": {
+        "ka": "ვინ ქმნის ობიექტებს: DI კონტეინერი",
+        "en": "Who creates objects: the DI container"
+      },
+      "text": {
+        "ka": "დიდ აპლიკაციაში ასობით კლასია. ხელით აწყობა დამღლელია, ამიტომ ამ საქმეს კონტეინერი აკეთებს.",
+        "en": "A large application has hundreds of classes. Wiring them by hand is tiring, so a container does it."
+      },
+      "diagram": {
+        "ka": [
+          "ვეუბნებით წესს",
+          "ვთხოვთ სერვისს",
+          "კონტეინერი აწყობს",
+          "ვიყენებთ"
+        ],
+        "en": [
+          "Give it the rule",
+          "Ask for a service",
+          "Container builds it",
+          "We use it"
+        ]
+      },
+      "note": {
+        "ka": "კონტეინერი მიმტანია: შეკვეთას აძლევთ, სამზარეულოში თვითონ არ შედიხართ.",
+        "en": "The container is like a waiter: you order, you do not go into the kitchen."
+      }
+    },
+    {
+      "title": {
+        "ka": "კონტეინერი ASP.NET Core-ში",
+        "en": "The container in ASP.NET Core"
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\n// The rule: when someone needs IMessageSender, give EmailSender\nbuilder.Services.AddScoped<IMessageSender, EmailSender>();\nbuilder.Services.AddScoped<OrderService>();\n\nvar app = builder.Build();\n\n// ASP.NET Core creates OrderService for this request\napp.MapPost(\"/orders\", (OrderService orders) =>\n{\n    orders.PlaceOrder();\n    return Results.Ok();\n});\n\napp.Run();",
+      "note": {
+        "ka": "AddScoped ნიშნავს: ერთი ობიექტი ერთ მოთხოვნაზე. სხვა ვარიანტებს შემდეგ ლექციაზე ვნახავთ.",
+        "en": "AddScoped means: one object per request. The other choices come in the next lecture."
+      }
+    },
+    {
+      "title": {
+        "ka": "რატომ გვიხარია ეს ტესტირებისას",
+        "en": "Why testing loves this"
+      },
+      "text": {
+        "ka": "ტესტში ნამდვილი წერილის გაგზავნა არ გვინდა. ვაწვდით ყალბ გამგზავნს, რომელიც მხოლოდ იმახსოვრებს.",
+        "en": "A test should not send a real email. We pass a fake sender that only remembers."
+      },
+      "code": "public class FakeSender : IMessageSender\n{\n    public List<string> Sent { get; } = [];\n\n    public void Send(string text) => Sent.Add(text);\n}\n\nvar fake = new FakeSender();\nnew OrderService(fake).PlaceOrder();\n\nConsole.WriteLine(fake.Sent.Count); // 1"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
       },
       "table": {
         "headers": {
           "ka": [
-            "სახე",
-            "როდის",
-            "რისკი"
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
           ],
           "en": [
-            "Kind",
-            "When",
-            "Risk"
+            "Mistake",
+            "What happens",
+            "How to fix"
           ]
         },
         "rows": {
           "ka": [
             [
-              "კონსტრუქტორით",
-              "სავალდებულო დამოკიდებულება",
-              "გრძელი პარამეტრების სია"
+              "სერვისის რეგისტრაცია დაგვავიწყდა",
+              "შეცდომა გაშვებისას",
+              "დავამატოთ builder.Services-ში"
             ],
             [
-              "თვისებით",
-              "არასავალდებულო დამოკიდებულება",
-              "შეიძლება დაგვავიწყდეს მიცემა"
+              "new კლასის შიგნით",
+              "ვერ ვცვლით და ვერ ვტესტავთ",
+              "მივიღოთ კონსტრუქტორით"
             ],
             [
-              "მეთოდით",
-              "ერთი ოპერაცია",
-              "გამომძახებელს ევალება მიწოდება"
+              "ძალიან ბევრი პარამეტრი",
+              "კლასი ბევრ საქმეს აკეთებს",
+              "დავყოთ პატარა კლასებად"
             ]
           ],
           "en": [
             [
-              "Constructor",
-              "Required dependency",
-              "A long parameter list"
+              "Forgot to register a service",
+              "Error when the app runs",
+              "Add it to builder.Services"
             ],
             [
-              "Property",
-              "Optional dependency",
-              "Easy to forget to set it"
+              "new inside the class",
+              "Cannot swap or test it",
+              "Take it in the constructor"
             ],
             [
-              "Method",
-              "A single operation",
-              "Every caller must supply it"
+              "Too many parameters",
+              "The class does too much",
+              "Split it into smaller classes"
             ]
           ]
         }
@@ -152,98 +244,54 @@
     },
     {
       "title": {
-        "ka": "DI კონტეინერი",
-        "en": "The DI container"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "კონტეინერს ვეუბნებით, რომელ ინტერფეისს რომელი კლასი შეესაბამება, ობიექტებს კი ის აწყობს. ASP.NET Core-ში ის უკვე ჩაშენებულია, კონსოლში პაკეტს ვამატებთ.",
-        "en": "We tell the container which class implements which interface, and it builds the objects. ASP.NET Core has it built in; a console app needs the package."
+        "ka": "რას ნიშნავს ეს ხაზი: AddScoped<IMessageSender, SmsSender>() ?",
+        "en": "What does this line mean: AddScoped<IMessageSender, SmsSender>() ?"
       },
-      "code": "// Package: Microsoft.Extensions.DependencyInjection\nusing Microsoft.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection();\nservices.AddSingleton<IProductRepository, InMemoryProductRepository>();\nservices.AddTransient<ProductService>();\n\nusing var provider = services.BuildServiceProvider();\nvar productService = provider.GetRequiredService<ProductService>();\nConsole.WriteLine(productService.Count()); // 2\n\npublic class InMemoryProductRepository : IProductRepository\n{\n    public IReadOnlyList<string> GetNames() => [\"Laptop\", \"Phone\"];\n}"
-    },
-    {
-      "title": {
-        "ka": "როგორ აწყობს კონტეინერი ობიექტს",
-        "en": "How the container builds an object"
-      },
-      "text": {
-        "ka": "კონტეინერი კითხულობს კონსტრუქტორის პარამეტრებს და ჯერ მათ ქმნის. თუ რომელიმე რეგისტრირებული არ არის, გამონაკლისს აგდებს.",
-        "en": "The container reads the constructor parameters and creates those first. If one of them is not registered, it throws an exception."
-      },
-      "diagram": {
-        "ka": [
-          "სერვისის მოთხოვნა",
-          "კონსტრუქტორის წაკითხვა",
-          "საცავის შექმნა",
-          "სერვისის შექმნა"
-        ],
-        "en": [
-          "Ask for service",
-          "Read constructor",
-          "Create repository",
-          "Create service"
-        ]
+      "answer": {
+        "ka": "როცა რომელიმე კლასი IMessageSender-ს მოითხოვს, კონტეინერი მას SmsSender-ს მისცემს.",
+        "en": "When a class asks for IMessageSender, the container gives it SmsSender."
       }
     },
     {
       "title": {
-        "ka": "DI და ტესტირება",
-        "en": "DI and testing"
-      },
-      "text": {
-        "ka": "ტესტში ნამდვილი საცავის ნაცვლად ყალბს გადავცემთ: გარე რესურსი არ გვჭირდება, შედეგი კი ყოველთვის ერთნაირია.",
-        "en": "In a test we pass a fake instead of the real repository: no external resource is needed and the result is always the same."
-      },
-      "code": "// Test code: no container needed\nvar service = new ProductService(new FakeProductRepository());\n\nConsole.WriteLine(service.Count() == 3); // True\n\npublic class FakeProductRepository : IProductRepository\n{\n    public IReadOnlyList<string> GetNames() => [\"A\", \"B\", \"C\"];\n}"
-    },
-    {
-      "title": {
-        "ka": "ხშირი შეცდომები",
-        "en": "Common mistakes"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "კონტეინერის კლასში გადაცემა და მისგან ობიექტების ამოღება (Service Locator)",
-          "ძალიან ბევრი პარამეტრი კონსტრუქტორში: კლასი ზედმეტ საქმეს აკეთებს",
-          "კონკრეტული კლასის მიღება ინტერფეისის ნაცვლად იქ, სადაც ჩანაცვლება გვჭირდება",
-          "რეგისტრაციის დავიწყება: შეცდომა მხოლოდ გაშვებისას გამოჩნდება"
+          "დამოკიდებულება არის ის, რის გარეშეც კლასი ვერ მუშაობს",
+          "ნუ შექმნით მას შიგნით, მოითხოვეთ კონსტრუქტორით",
+          "კონტეინერი ობიექტებს თქვენს ნაცვლად აწყობს"
         ],
         "en": [
-          "Passing the container into a class and pulling objects from it (Service Locator)",
-          "Too many constructor parameters: the class is doing too much",
-          "Asking for a concrete class where we need to replace it",
-          "Forgetting a registration: the error appears only at run time"
+          "A dependency is what a class cannot work without",
+          "Do not create it inside, ask for it in the constructor",
+          "The container builds the objects for you"
         ]
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
       "bullets": {
         "ka": [
-          "დამოკიდებულება არის ის, რაც კლასს საქმისთვის სჭირდება",
-          "ნაგულისხმევად კონსტრუქტორით ინექცია ავირჩიოთ",
-          "კონტეინერი ობიექტების ჯაჭვს თვითონ აწყობს",
-          "DI ტესტში ჩანაცვლებას ამარტივებს"
+          "1. შექმენით ინტერფეისი IGreeter მეთოდით Greet",
+          "2. დაწერეთ ორი კლასი: ქართული და ინგლისური მისალმება",
+          "3. დაწერეთ კლასი, რომელიც IGreeter-ს კონსტრუქტორით იღებს",
+          "4. დაარეგისტრირეთ კონტეინერში და შეცვალეთ ენა ერთი ხაზით"
         ],
         "en": [
-          "A dependency is what a class needs to do its job",
-          "Prefer constructor injection by default",
-          "The container builds the chain of objects itself",
-          "DI makes replacement in tests easy"
+          "1. Create an IGreeter interface with a Greet method",
+          "2. Write two classes: Georgian and English greeting",
+          "3. Write a class that takes IGreeter in its constructor",
+          "4. Register it in the container and switch language with one line"
         ]
-      }
-    },
-    {
-      "title": {
-        "ka": "საბოლოო დავალება",
-        "en": "Final exercise"
-      },
-      "text": {
-        "ka": "კონსოლის აპლიკაციაში შექმენით ინტერფეისი IClock, კლასები SystemClock და FixedClock და GreetingService, რომელიც დროის მიხედვით ესალმება. დააკავშირეთ ისინი ServiceCollection-ით და FixedClock-ით შეამოწმეთ დილის, შუადღისა და საღამოს მისალმება.",
-        "en": "In a console application create an IClock interface, SystemClock and FixedClock classes, and a GreetingService that greets by the time of day. Wire them with ServiceCollection and use FixedClock to check the morning, afternoon and evening greetings."
       }
     }
   ]

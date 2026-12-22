@@ -8,166 +8,183 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "დომენის მოდელი და API",
-          "ველების გაჟონვა",
-          "Over-posting",
-          "კონტრაქტის სტაბილურობა",
-          "Request და response DTO",
-          "დიზაინის წესები"
+          "რა არის მოდელი და რა არის DTO",
+          "როგორ ჟონავს საიდუმლო ველები",
+          "რა არის over-posting",
+          "Request და response DTO"
         ],
         "en": [
-          "Domain model and the API",
-          "Leaking fields",
-          "Over-posting",
-          "Contract stability",
-          "Request and response DTOs",
-          "Design rules"
+          "What a model is and what a DTO is",
+          "How secret fields leak",
+          "What over-posting is",
+          "Request and response DTOs"
         ]
       }
     },
     {
       "title": {
-        "ka": "დომენის მოდელი",
-        "en": "The domain model"
+        "ka": "წარმოიდგინეთ რესტორნის მენიუ",
+        "en": "Imagine a restaurant menu"
       },
       "text": {
-        "ka": "ეს კლასი აპლიკაციის შიდა მოდელია. მასში არის ველები, რომლებიც კლიენტმა არც უნდა ნახოს და არც უნდა შეცვალოს.",
-        "en": "This class is the application's internal model. It holds fields that a client must neither see nor change."
+        "ka": "სამზარეულოს წიგნში რეცეპტები, ფასები და შენიშვნებია. სტუმარს წიგნს არ აძლევენ, აძლევენ მენიუს.",
+        "en": "The kitchen book holds recipes, costs and private notes. A guest is not given that book, only the menu."
       },
-      "code": "public class User\n{\n    public int Id { get; set; }\n    public required string Email { get; set; }\n    public required string DisplayName { get; set; }\n    public required string PasswordHash { get; set; }\n    public bool IsAdmin { get; set; }\n    public string? InternalNote { get; set; }\n    public DateTimeOffset CreatedAt { get; set; }\n}"
+      "note": {
+        "ka": "მოდელი სამზარეულოს წიგნია, DTO კი მენიუ: მხოლოდ ის, რაც გარეთ უნდა გავიდეს.",
+        "en": "The model is the kitchen book; the DTO is the menu: only what may go outside."
+      }
     },
     {
       "title": {
-        "ka": "ველების გაჟონვა",
-        "en": "Leaking fields"
+        "ka": "ჩვენი შიდა მოდელი",
+        "en": "Our internal model"
       },
       "text": {
-        "ka": "თუ action პირდაპირ User-ს აბრუნებს, JSON-ში ყველა საჯარო თვისება მოხვდება.",
-        "en": "If an action returns User directly, every public property ends up in the JSON."
+        "ka": "ეს კლასი აპლიკაციის შიგნით გვჭირდება.",
+        "en": "We need this class inside the application."
       },
-      "code": "GET /api/bad-users/5\n\n{\n  \"id\": 5,\n  \"email\": \"student@example.test\",\n  \"displayName\": \"Nino\",\n  \"passwordHash\": \"<hash leaked>\",\n  \"isAdmin\": false,\n  \"internalNote\": \"<private note leaked>\",\n  \"createdAt\": \"2026-09-01T10:00:00+00:00\"\n}"
+      "code": "public class User\n{\n    public int Id { get; set; }\n    public required string Email { get; set; }\n    public required string DisplayName { get; set; }\n\n    // Secret or private: the client must not see or change these\n    public required string PasswordHash { get; set; }\n    public bool IsAdmin { get; set; }\n    public string? InternalNote { get; set; }\n}",
+      "note": {
+        "ka": "მოდელი (domain model) არის ჩვენი შიდა მონაცემი. hash კი პაროლის გადაქცეული, დაუკითხავი ფორმაა.",
+        "en": "A domain model is our internal data. A hash is a scrambled form of a password."
+      }
     },
     {
       "title": {
-        "ka": "Over-posting: სახიფათო კოდი",
-        "en": "Over-posting: dangerous code"
+        "ka": "რა ხდება, თუ მოდელს დავაბრუნებთ",
+        "en": "What if we return the model"
       },
       "text": {
-        "ka": "action იღებს მთელ მოდელს, ამიტომ კლიენტს ნებისმიერი თვისების შევსება შეუძლია.",
-        "en": "The action accepts the whole model, so the client can fill any property."
+        "ka": "JSON-ში ყველა საჯარო თვისება მოხვდება.",
+        "en": "Every public property ends up in the JSON."
       },
-      "code": "// BAD: the client decides the value of every property\n[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, User user, CancellationToken ct)\n{\n    user.Id = id;\n    await users.SaveAsync(user, ct);\n    return NoContent();\n}"
+      "code": "GET /api/bad-users/5\n\n{\n  \"id\": 5,\n  \"email\": \"student@example.test\",\n  \"displayName\": \"Nino\",\n  \"passwordHash\": \"<hash leaked>\",\n  \"isAdmin\": false,\n  \"internalNote\": \"<private note leaked>\"\n}",
+      "note": {
+        "ka": "ამას ჰქვია მონაცემის გაჟონვა: გარეთ გავიდა ის, რაც არ უნდა გასულიყო.",
+        "en": "This is a data leak: something went out that should not have."
+      }
     },
     {
       "title": {
-        "ka": "Over-posting: შეტევა",
-        "en": "Over-posting: the attack"
+        "ka": "საშიში კოდი",
+        "en": "Dangerous code"
       },
       "text": {
-        "ka": "ფორმაში მხოლოდ სახელია, მაგრამ მოთხოვნას ხელით ვინმე ზედმეტ ველს დაამატებს (mass assignment).",
-        "en": "The form shows only a name, but anyone can add an extra field to the request by hand (mass assignment)."
+        "ka": "action მთელ მოდელს იღებს.",
+        "en": "The action accepts the whole model."
       },
-      "code": "PUT /api/bad-users/5\nContent-Type: application/json\n\n{\n  \"email\": \"student@example.test\",\n  \"displayName\": \"Nino\",\n  \"passwordHash\": \"<any value>\",\n  \"isAdmin\": true\n}",
+      "code": "// BAD: the client can set every property\n[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, User user, CancellationToken ct)\n{\n    user.Id = id;\n    await users.SaveAsync(user, ct);   // saves IsAdmin too!\n    return NoContent();\n}",
+      "note": {
+        "ka": "კლიენტს ნებისმიერი თვისების შევსება შეუძლია, IsAdmin-ისაც.",
+        "en": "The client can fill any property, including IsAdmin."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეტევა: over-posting",
+        "en": "The attack: over-posting"
+      },
+      "text": {
+        "ka": "ფორმაში მხოლოდ სახელია, მაგრამ მოთხოვნას ხელითაც შეადგენენ.",
+        "en": "The form shows only a name, but anyone can write a request by hand."
+      },
       "diagram": {
         "ka": [
-          "ზედმეტი ველი body-ში",
-          "Binding ავსებს მოდელს",
+          "ზედმეტი ველი isAdmin",
+          "binding ავსებს მოდელს",
           "სერვისი ინახავს",
           "მომხმარებელი ადმინია"
         ],
         "en": [
-          "Extra field in the body",
+          "Extra field isAdmin",
           "Binding fills the model",
-          "Service saves it",
-          "User is now admin"
+          "The service saves it",
+          "The user is now admin"
         ]
+      },
+      "note": {
+        "ka": "over-posting (mass assignment) ნიშნავს: იმაზე მეტის გამოგზავნა, ვიდრე ველოდით.",
+        "en": "Over-posting (mass assignment) means sending more than we expected."
       }
     },
     {
       "title": {
-        "ka": "კონტრაქტის სტაბილურობა",
-        "en": "Contract stability"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "მოდელის დაბრუნებისას შიდა რეფაქტორინგი საჯარო API-ს ცვლის.",
-        "en": "When the model is returned, internal refactoring changes the public API."
+        "ka": "რატომ არ გვიშველის, რომ ფორმაში isAdmin ველი არ ჩანს?",
+        "en": "Why does it not help that the form has no isAdmin field?"
+      },
+      "answer": {
+        "ka": "მოთხოვნის გაგზავნა ფორმის გარეშეც შეიძლება. დაცვა სერვერზე უნდა იყოს.",
+        "en": "A request can be sent without the form. The protection must be on the server."
+      }
+    },
+    {
+      "title": {
+        "ka": "კიდევ ერთი მიზეზი: კონტრაქტი",
+        "en": "One more reason: the contract"
       },
       "table": {
         "headers": {
           "ka": [
             "შიდა ცვლილება",
-            "მოდელის დაბრუნებისას",
-            "DTO-ს გამოყენებისას"
+            "მოდელს ვაბრუნებთ",
+            "DTO-ს ვაბრუნებთ"
           ],
           "en": [
             "Internal change",
-            "Returning the model",
-            "Using a DTO"
+            "We return the model",
+            "We return a DTO"
           ]
         },
         "rows": {
           "ka": [
             [
-              "თვისების გადარქმევა",
+              "თვისებას სახელი შეეცვალა",
               "კლიენტები ტყდება",
-              "იცვლება მხოლოდ მაპინგი"
+              "იცვლება მხოლოდ კოპირება"
             ],
             [
-              "ახალი შიდა ველი",
-              "ავტომატურად ქვეყნდება",
+              "დაემატა შიდა ველი",
+              "თავისით ქვეყნდება",
               "არ ჩანს"
             ],
             [
-              "ტიპის შეცვლა",
+              "ტიპი შეიცვალა",
               "JSON იცვლება",
-              "DTO უცვლელი რჩება"
+              "DTO უცვლელია"
             ]
           ],
           "en": [
             [
-              "Rename a property",
+              "A property is renamed",
               "Clients break",
-              "Only mapping changes"
+              "Only the copying changes"
             ],
             [
-              "Add an internal field",
-              "Published automatically",
+              "An internal field is added",
+              "Published by itself",
               "Stays hidden"
             ],
             [
-              "Change a type",
+              "A type changes",
               "The JSON changes",
-              "The DTO stays the same"
+              "The DTO stays"
             ]
           ]
         }
-      }
-    },
-    {
-      "title": {
-        "ka": "სხვა პრობლემები",
-        "en": "Other problems"
       },
-      "bullets": {
-        "ka": [
-          "ობიექტების ურთიერთმითითება სერიალიზაციისას ციკლს ქმნის",
-          "პასუხში ხვდება ზედმეტად დიდი გრაფი",
-          "ერთი კლასის ვალიდაცია შექმნასა და განახლებას ვერ მოერგება",
-          "OpenAPI აჩვენებს ველებს, რომლებსაც API არ ელოდება",
-          "[JsonIgnore] სუსტი დაცვაა: ახალი ველი ნაგულისხმევად ღიაა"
-        ],
-        "en": [
-          "Objects that reference each other create a cycle when serialized",
-          "Far too large a graph ends up in the response",
-          "Validation on one class cannot fit both create and update",
-          "OpenAPI shows fields the API does not expect",
-          "[JsonIgnore] is weak protection: a new field is exposed by default"
-        ]
+      "note": {
+        "ka": "კონტრაქტი არის დაპირება კლიენტისთვის: რა ველები მოვა და რა სახელით.",
+        "en": "A contract is a promise to the client: which fields come, under which names."
       }
     },
     {
@@ -176,71 +193,63 @@
         "en": "What a DTO is"
       },
       "text": {
-        "ka": "Data Transfer Object არის კლასი, რომელიც აღწერს ზუსტად იმას, რაც API-ს საზღვარს კვეთს. მასში ბიზნეს ლოგიკა არ არის.",
-        "en": "A Data Transfer Object describes exactly what crosses the API boundary. It contains no business logic."
+        "ka": "Data Transfer Object: კლასი, რომელიც მხოლოდ მონაცემს გადაიტანს. ლოგიკა მასში არ არის.",
+        "en": "Data Transfer Object: a class that only carries data. It has no logic."
       },
-      "diagram": {
-        "ka": [
-          "Request DTO",
-          "დომენის მოდელი",
-          "Response DTO"
-        ],
-        "en": [
-          "Request DTO",
-          "Domain model",
-          "Response DTO"
-        ]
+      "note": {
+        "ka": "request არის რაც შემოდის, response რაც გადის.",
+        "en": "A request is what comes in; a response is what goes out."
       }
     },
     {
       "title": {
-        "ka": "Request DTO-ები",
-        "en": "Request DTOs"
+        "ka": "ნაბიჯი 1: რას ვიღებთ",
+        "en": "Step 1: what we accept"
       },
-      "text": {
-        "ka": "თითო ოპერაციას თავისი კლასი აქვს. აქ არ არის Id, IsAdmin და PasswordHash.",
-        "en": "Each operation has its own class. There is no Id, IsAdmin or PasswordHash here."
-      },
-      "code": "public class RegisterUserRequest\n{\n    [Required, EmailAddress]\n    public required string Email { get; set; }\n\n    [Required, StringLength(50)]\n    public required string DisplayName { get; set; }\n\n    [Required, StringLength(100, MinimumLength = 8)]\n    public required string Password { get; set; }\n}\n\npublic class UpdateProfileRequest // only what a user may change\n{\n    [Required, StringLength(50)]\n    public required string DisplayName { get; set; }\n}"
+      "code": "public class RegisterUserRequest   // what we ACCEPT\n{\n    [Required, EmailAddress]\n    public required string Email { get; set; }\n\n    [Required, StringLength(50)]\n    public required string DisplayName { get; set; }\n\n    [Required, StringLength(100, MinimumLength = 8)]\n    public required string Password { get; set; }\n}\n\npublic class UpdateProfileRequest  // only what a user may change\n{\n    [Required, StringLength(50)]\n    public required string DisplayName { get; set; }\n}",
+      "note": {
+        "ka": "აქ არ არის Id, IsAdmin და PasswordHash. რაც კლასში არ არის, კლიენტი ვერ ჩაწერს.",
+        "en": "There is no Id, IsAdmin or PasswordHash. What is not in the class cannot be set."
+      }
     },
     {
       "title": {
-        "ka": "Response DTO",
-        "en": "Response DTO"
+        "ka": "ნაბიჯი 2: რას ვაბრუნებთ",
+        "en": "Step 2: what we send"
       },
-      "text": {
-        "ka": "პასუხში მხოლოდ ის ველებია, რომლებიც შეგნებულად ჩავამატეთ.",
-        "en": "The response holds only the fields we added on purpose."
-      },
-      "code": "public class UserResponse\n{\n    public required int Id { get; init; }\n    public required string Email { get; init; }\n    public required string DisplayName { get; init; }\n}"
+      "code": "public class UserResponse          // what we SEND\n{\n    public required int Id { get; init; }\n    public required string Email { get; init; }\n    public required string DisplayName { get; init; }\n    // No password hash, no IsAdmin, no private note\n}",
+      "note": {
+        "ka": "init ნიშნავს: მნიშვნელობა მხოლოდ შექმნისას იწერება.",
+        "en": "init means the value can be set only when the object is created."
+      }
     },
     {
       "title": {
-        "ka": "DTO კონტროლერში",
-        "en": "A DTO in the controller"
+        "ka": "ნაბიჯი 3: კონტროლერი",
+        "en": "Step 3: the controller"
       },
-      "text": {
-        "ka": "კონტროლერი მოდელს DTO-ად გარდაქმნის. შემდეგ ლექციაში ამ კოდს უკეთ დავალაგებთ.",
-        "en": "The controller turns the model into a DTO. The next lecture organizes this code better."
-      },
-      "code": "[HttpGet(\"{id:int}\")]\npublic async Task<ActionResult<UserResponse>> Get(\n    int id, CancellationToken ct)\n{\n    var user = await users.FindAsync(id, ct);\n    if (user is null) return NotFound();\n\n    return new UserResponse\n    {\n        Id = user.Id,\n        Email = user.Email,\n        DisplayName = user.DisplayName\n    };\n}"
+      "code": "[HttpGet(\"{id:int}\")]\npublic async Task<ActionResult<UserResponse>> Get(\n    int id, CancellationToken ct)\n{\n    // 1. Get our internal object\n    var user = await users.FindAsync(id, ct);\n    if (user is null) return NotFound();\n\n    // 2. Copy only the safe fields into the DTO\n    return new UserResponse\n    {\n        Id = user.Id,\n        Email = user.Email,\n        DisplayName = user.DisplayName\n    };\n}",
+      "note": {
+        "ka": "მოდელიდან DTO-ში გადაწერას მაპინგი ჰქვია. მას შემდეგ ლექციაზე ვისწავლით.",
+        "en": "Copying from the model into a DTO is called mapping. That is the next lecture."
+      }
     },
     {
       "title": {
-        "ka": "დიზაინის წესები",
-        "en": "Design rules"
+        "ka": "რომელ ოპერაციას რა სჭირდება",
+        "en": "What each operation needs"
       },
       "table": {
         "headers": {
           "ka": [
             "ოპერაცია",
-            "შემომავალი",
-            "გამომავალი"
+            "შემოდის",
+            "გადის"
           ],
           "en": [
             "Operation",
-            "Input",
-            "Output"
+            "In",
+            "Out"
           ]
         },
         "rows": {
@@ -284,7 +293,7 @@
             ],
             [
               "List",
-              "query parameters",
+              "Query parameters",
               "A short list DTO"
             ]
           ]
@@ -293,34 +302,122 @@
     },
     {
       "title": {
-        "ka": "შეცდომები და შეჯამება",
-        "en": "Mistakes and recap"
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ერთი DTO ყველაფრისთვის",
+              "ზედმეტი ველები ბრუნდება",
+              "ყოველ ოპერაციას თავისი"
+            ],
+            [
+              "DTO მოდელის მემკვიდრეა",
+              "ყველა ველი მოყვება",
+              "ცალკე კლასი"
+            ],
+            [
+              "[JsonIgnore]-ზე დაყრდნობა",
+              "ახალი ველი ღიაა",
+              "გამოიყენეთ DTO"
+            ],
+            [
+              "ჰეში response-ში",
+              "საიდუმლო ჟონავს",
+              "საერთოდ ნუ დაამატებთ"
+            ]
+          ],
+          "en": [
+            [
+              "One DTO for everything",
+              "Extra fields return",
+              "One per operation"
+            ],
+            [
+              "DTO inherits the model",
+              "All fields come along",
+              "A separate class"
+            ],
+            [
+              "Relying on [JsonIgnore]",
+              "A new field is exposed",
+              "Use a DTO"
+            ],
+            [
+              "Hash in a response",
+              "A secret leaks",
+              "Never add it"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "საჭიროა თუ არა Id ველი RegisterUserRequest-ში?",
+        "en": "Does RegisterUserRequest need an Id field?"
+      },
+      "answer": {
+        "ka": "არა. Id-ს სერვერი ქმნის, კლიენტი ვერ ირჩევს.",
+        "en": "No. The server creates the Id; the client cannot choose it."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "შეცდომა: ერთი „უნივერსალური“ DTO ყველა ოპერაციისთვის",
-          "შეცდომა: DTO, რომელიც მოდელისგან მემკვიდრეობს",
-          "შეცდომა: პაროლი ან ჰეში response DTO-ში",
-          "შეჯამება: მოდელი შიდაა, DTO კი საჯარო კონტრაქტი",
-          "შეჯამება: request-ში მხოლოდ ის, რისი შეცვლაც დაშვებულია"
+          "მოდელი შიდაა, DTO საჯარო",
+          "request-ში მხოლოდ ის, რისი შეცვლაც ნებადართულია",
+          "response-ში მხოლოდ ის, რისი ნახვაც ნებადართულია"
         ],
         "en": [
-          "Mistake: one universal DTO for every operation",
-          "Mistake: a DTO that inherits from the model",
-          "Mistake: a password or hash in a response DTO",
-          "Recap: the model is internal, the DTO is the public contract",
-          "Recap: a request holds only what may be changed"
+          "The model is private, the DTO is public",
+          "A request holds only what may be changed",
+          "A response holds only what may be seen"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "აიღეთ Employee კლასი (Id, FullName, Email, Salary, IsManager, Notes). შექმენით create, update და response DTO-ები და დაასაბუთეთ, რატომ მოხვდა ან არ მოხვდა თითოეული ველი.",
-        "en": "Take an Employee class (Id, FullName, Email, Salary, IsManager, Notes). Create create, update and response DTOs and justify why each field is or is not included."
+      "bullets": {
+        "ka": [
+          "1. აიღეთ Employee კლასი: Id, FullName, Email, Salary, IsManager, Notes",
+          "2. გადაწყვიტეთ, რომელი ველია საიდუმლო",
+          "3. შექმენით create და update request DTO",
+          "4. შექმენით response DTO",
+          "5. თითო ველზე დაწერეთ, რატომ არის ან არ არის"
+        ],
+        "en": [
+          "1. Take an Employee class: Id, FullName, Email, Salary, IsManager, Notes",
+          "2. Decide which fields are secret",
+          "3. Create the create and update request DTOs",
+          "4. Create the response DTO",
+          "5. For each field, write why it is or is not there"
+        ]
       }
     }
   ]

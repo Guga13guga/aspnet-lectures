@@ -8,46 +8,74 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
           "რა არის Middleware",
-          "მოთხოვნის კონვეიერი",
-          "მოთხოვნისა და პასუხის გზა",
-          "კონვეიერის შეწყვეტა",
-          "HttpContext და RequestDelegate",
-          "პასუხის დაწყების წესი"
+          "მოთხოვნის გზა: შესვლა და უკან დაბრუნება",
+          "როგორ დავწეროთ პატარა middleware",
+          "როგორ შევაჩეროთ მოთხოვნა",
+          "რა არის HttpContext"
         ],
         "en": [
           "What middleware is",
-          "The request pipeline",
-          "The path of a request and a response",
-          "Short-circuiting",
-          "HttpContext and RequestDelegate",
-          "The rule of a started response"
+          "The path of a request: in and back out",
+          "How to write a small middleware",
+          "How to stop a request",
+          "What HttpContext is"
         ]
       }
     },
     {
       "title": {
-        "ka": "რა არის Middleware",
-        "en": "What middleware is"
+        "ka": "წარმოიდგინეთ აეროპორტი",
+        "en": "Imagine an airport"
       },
       "text": {
-        "ka": "Middleware არის კომპონენტი, რომელიც კონვეიერში დგას და HTTP მოთხოვნასა და პასუხს ამუშავებს. ის წყვეტს, გადასცეს თუ არა მოთხოვნა შემდეგს, და შეუძლია იმუშაოს შემდეგის გამოძახებამდეც და მის შემდეგაც.",
-        "en": "Middleware is a component in the pipeline that handles HTTP requests and responses. It decides whether to pass the request on, and can work both before and after calling the next one."
+        "ka": "თვითმფრინავამდე რამდენიმე პუნქტს გადიხართ: რეგისტრაცია, უსაფრთხოება, პასპორტი. თითოეული თავის საქმეს აკეთებს. ზოგს შეუძლია გაგაჩეროთ.",
+        "en": "Before the plane you pass several desks: check-in, security, passport. Each does its own job. Some can stop you."
+      },
+      "note": {
+        "ka": "Middleware ასეთი პუნქტია: ყველა მოთხოვნა მას გაივლის.",
+        "en": "A middleware is such a desk: every request passes through it."
       }
     },
     {
       "title": {
-        "ka": "მოთხოვნის კონვეიერი",
-        "en": "The request pipeline"
+        "ka": "რა არის Middleware",
+        "en": "What is middleware"
       },
       "text": {
-        "ka": "მოთხოვნა კომპონენტებს რეგისტრაციის რიგით გადის.",
-        "en": "The request passes through the components in registration order."
+        "ka": "Middleware არის კოდის პატარა ნაწილი მოთხოვნასა და თქვენს endpoint-ს შორის.",
+        "en": "Middleware is a small piece of code between the request and your endpoint."
+      },
+      "bullets": {
+        "ka": [
+          "კითხულობს მოთხოვნას",
+          "გადასცემს შემდეგს, ან აჩერებს",
+          "ცვლის ან ამატებს პასუხს"
+        ],
+        "en": [
+          "It can read the request",
+          "It passes it on, or stops it",
+          "It can change or add to the answer"
+        ]
+      },
+      "note": {
+        "ka": "Endpoint არის ადგილი, სადაც მოთხოვნა საბოლოოდ მიდის: თქვენი მეთოდი.",
+        "en": "An endpoint is where the request finally arrives: your method."
+      }
+    },
+    {
+      "title": {
+        "ka": "კონვეიერი",
+        "en": "The pipeline"
+      },
+      "text": {
+        "ka": "Middleware-ები ერთმანეთის მიყოლებით დგას. ამ ჯაჭვს კონვეიერი ჰქვია.",
+        "en": "Middleware stand one after another. This chain is called the pipeline."
       },
       "diagram": {
         "ka": [
@@ -64,23 +92,27 @@
           "Authorization",
           "Endpoint"
         ]
+      },
+      "note": {
+        "ka": "რიგი განისაზღვრება იმით, თუ რა თანმიმდევრობით დაწერეთ ისინი Program.cs-ში.",
+        "en": "The order is the order in which you write them in Program.cs."
       }
     },
     {
       "title": {
-        "ka": "პასუხი უკან ბრუნდება",
-        "en": "The response travels back"
+        "ka": "გზა უკან",
+        "en": "The way back"
       },
       "text": {
-        "ka": "პასუხი იმავე კომპონენტებს საპირისპირო რიგით გადის.",
-        "en": "The response passes the same components in reverse order."
+        "ka": "პასუხი იმავე პუნქტებს საპირისპირო რიგით გადის. როგორც სახლში: ბოლოს ჩაცმულს პირველად იხდით.",
+        "en": "The answer passes the same points in reverse. Like clothes: what you put on last comes off first."
       },
       "table": {
         "headers": {
           "ka": [
             "კომპონენტი",
-            "მოთხოვნის გზაზე",
-            "პასუხის გზაზე"
+            "შესვლისას",
+            "გამოსვლისას"
           ],
           "en": [
             "Component",
@@ -92,12 +124,12 @@
           "ka": [
             [
               "Logging",
-              "იწყებს დროის ათვლას",
-              "წერს სტატუსსა და დროს"
+              "რთავს წამზომს",
+              "წერს დროს და კოდს"
             ],
             [
               "Authentication",
-              "ადგენს, ვინ არის",
+              "ადგენს, ვინ ხართ",
               "არაფერს"
             ],
             [
@@ -110,16 +142,16 @@
             [
               "Logging",
               "Starts a timer",
-              "Logs status and duration"
+              "Writes time and code"
             ],
             [
               "Authentication",
-              "Finds out who it is",
+              "Finds out who you are",
               "Nothing"
             ],
             [
               "Authorization",
-              "Checks the permission",
+              "Checks permission",
               "Nothing"
             ]
           ]
@@ -128,78 +160,96 @@
     },
     {
       "title": {
-        "ka": "პირველი მაგალითი: რიგი",
-        "en": "First example: the order"
+        "ka": "ნაბიჯი 1: პირველი middleware",
+        "en": "Step 1: your first middleware"
       },
-      "text": {
-        "ka": "await next(context)-მდე კოდი მოთხოვნის გზაზე სრულდება, მის შემდეგ კი პასუხის გზაზე.",
-        "en": "Code before await next(context) runs on the way in, code after it on the way out."
-      },
-      "code": "app.Use(async (context, next) =>\n{\n    Console.WriteLine(\"1\"); // outer, before\n    await next(context);\n    Console.WriteLine(\"4\"); // outer, after\n});\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"2\"); // inner, before\n    await next(context);\n    Console.WriteLine(\"3\"); // inner, after\n});\n\napp.MapGet(\"/\", () => \"Hello\");"
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.Use(async (context, next) =>\n{\n    // 1. On the way in\n    Console.WriteLine(\"Before\");\n\n    // 2. Pass the request on and wait\n    await next(context);\n\n    // 3. On the way out\n    Console.WriteLine(\"After\");\n});\n\napp.MapGet(\"/\", () => \"Hello\");\napp.Run();",
+      "note": {
+        "ka": "next ნიშნავს: „შემდეგი, შენი ჯერია“. await ნიშნავს: „დაველოდები, სანამ დაასრულებ“.",
+        "en": "next means: “next one, your turn”. await means: “I wait until you finish”."
+      }
     },
     {
       "title": {
-        "ka": "რა გამოჩნდება კონსოლში",
-        "en": "What the console shows"
+        "ka": "ნაბიჯი 2: ორი middleware",
+        "en": "Step 2: two middleware"
       },
-      "text": {
-        "ka": "GET / მოთხოვნაზე რიცხვები ამ რიგით დაიბეჭდება. Endpoint სრულდება 2-სა და 3-ს შორის.",
-        "en": "For GET / the numbers are printed in this order. The endpoint runs between 2 and 3."
-      },
-      "code": "1\n2\n3\n4"
+      "code": "app.Use(async (context, next) =>\n{\n    Console.WriteLine(\"1\"); // outer, before\n    await next(context);\n    Console.WriteLine(\"4\"); // outer, after\n});\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"2\"); // inner, before\n    await next(context);\n    Console.WriteLine(\"3\"); // inner, after\n});\n\napp.MapGet(\"/\", () => \"Hello\");",
+      "note": {
+        "ka": "თოჯინა თოჯინაში: პირველი middleware გარე ფენაა, მეორე შიგნითაა.",
+        "en": "Like nesting dolls: the first middleware is the outer layer, the second sits inside."
+      }
     },
     {
       "title": {
-        "ka": "კონვეიერის შეწყვეტა",
-        "en": "Short-circuiting"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "თუ კომპონენტი next-ს არ გამოიძახებს, შემდეგი კომპონენტები აღარ სრულდება.",
-        "en": "If a component does not call next, the later components never run."
+        "ka": "წინა კოდში GET / გავაგზავნეთ. რა რიგით დაიბეჭდება რიცხვები და როდის სრულდება endpoint?",
+        "en": "We send GET / to the previous code. In which order are the numbers printed, and when does the endpoint run?"
       },
-      "code": "app.Use(async (context, next) =>\n{\n    if (!context.Request.Headers.ContainsKey(\"X-Demo-Client\"))\n    {\n        context.Response.StatusCode = StatusCodes.Status400BadRequest;\n        await context.Response.WriteAsync(\"X-Demo-Client is required\");\n        return; // short-circuit: next is not called\n    }\n\n    await next(context);\n});"
+      "answer": {
+        "ka": "1, 2, 3, 4. Endpoint სრულდება 2-სა და 3-ს შორის.",
+        "en": "1, 2, 3, 4. The endpoint runs between 2 and 3."
+      }
     },
     {
       "title": {
-        "ka": "HttpContext",
-        "en": "HttpContext"
+        "ka": "გაჩერება: next-ს არ ვიძახებთ",
+        "en": "Stopping: we do not call next"
       },
       "text": {
-        "ka": "HttpContext აღწერს ერთ მოთხოვნასა და მის პასუხს.",
-        "en": "HttpContext describes one request and its response."
+        "ka": "მცველს შეუძლია თქვას: „აქ ჩერდები“.",
+        "en": "A guard can say: “you stop here”."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    // 1. Is the header missing?\n    if (!context.Request.Headers.ContainsKey(\"X-Demo-Client\"))\n    {\n        // 2. Answer ourselves\n        context.Response.StatusCode = 400;\n        await context.Response.WriteAsync(\"X-Demo-Client required\");\n        return; // 3. Stop: next is not called\n    }\n\n    await next(context);\n});",
+      "note": {
+        "ka": "ამას ინგლისურად short-circuit ჰქვია. Header არის მოთხოვნის თან მიმაგრებული პატარა წარწერა.",
+        "en": "This is called short-circuiting. A header is a small label attached to a request."
+      }
+    },
+    {
+      "title": {
+        "ka": "HttpContext: მოთხოვნის საქაღალდე",
+        "en": "HttpContext: the folder of a request"
+      },
+      "text": {
+        "ka": "ყოველ მოთხოვნას საკუთარი საქაღალდე აქვს. მასში ყველაფერია.",
+        "en": "Every request has its own folder. Everything is inside."
       },
       "table": {
         "headers": {
           "ka": [
             "თვისება",
-            "რას შეიცავს"
+            "რა დევს შიგნით"
           ],
           "en": [
             "Property",
-            "What it holds"
+            "What is inside"
           ]
         },
         "rows": {
           "ka": [
             [
               "Request",
-              "მეთოდი, მისამართი, სათაურები, სხეული"
+              "მეთოდი, მისამართი, headers, სხეული"
             ],
             [
               "Response",
-              "სტატუსი, სათაურები, სხეული"
+              "კოდი, headers, სხეული"
             ],
             [
               "User",
-              "მიმდინარე მომხმარებელი"
+              "ვინ აგზავნის"
             ],
             [
               "Items",
-              "მონაცემები ერთი მოთხოვნის ფარგლებში"
+              "ჩანაწერები ამ მოთხოვნისთვის"
             ],
             [
               "RequestAborted",
-              "კლიენტის გათიშვის ნიშანი"
+              "კლიენტი გაითიშა?"
             ]
           ],
           "en": [
@@ -209,19 +259,19 @@
             ],
             [
               "Response",
-              "Status, headers, body"
+              "Code, headers, body"
             ],
             [
               "User",
-              "The current user"
+              "Who is sending"
             ],
             [
               "Items",
-              "Data scoped to one request"
+              "Notes for this request"
             ],
             [
               "RequestAborted",
-              "Signals that the client disconnected"
+              "Did the client leave?"
             ]
           ]
         }
@@ -229,76 +279,137 @@
     },
     {
       "title": {
-        "ka": "RequestDelegate",
-        "en": "RequestDelegate"
+        "ka": "წესი: გაგზავნილ წერილს ვერ შეცვლი",
+        "en": "Rule: a sent letter cannot be changed"
       },
       "text": {
-        "ka": "კონვეიერი RequestDelegate ფუნქციების ჯაჭვია: თითოეული იღებს HttpContext-ს და აბრუნებს Task-ს. next სწორედ ასეთი ფუნქციაა.",
-        "en": "The pipeline is a chain of RequestDelegate functions: each takes an HttpContext and returns a Task. next is exactly such a function."
+        "ka": "როცა პასუხის გაგზავნა დაიწყო, კოდს და headers-ს ვეღარ შეცვლით. header-ის დასამატებლად გამოიყენეთ OnStarting.",
+        "en": "Once the answer starts going out, you cannot change the code or headers. To add a header, use OnStarting."
       },
-      "code": "// Declared by ASP.NET Core\npublic delegate Task RequestDelegate(HttpContext context);"
+      "code": "app.Use(async (context, next) =>\n{\n    // Runs just before the answer is sent\n    context.Response.OnStarting(() =>\n    {\n        context.Response.Headers[\"X-Course\"] = \"ASP.NET\";\n        return Task.CompletedTask;\n    });\n\n    await next(context);\n});",
+      "note": {
+        "ka": "კონვერტზე წარწერა გაგზავნამდე უნდა დააწეროთ.",
+        "en": "Write on the envelope before you post it."
+      }
     },
     {
       "title": {
-        "ka": "მნიშვნელოვანი წესი: პასუხი დაიწყო",
-        "en": "Important rule: the response has started"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "როცა პასუხის გაგზავნა დაიწყო, სტატუსისა და სათაურების შეცვლა აღარ შეიძლება. სათაურის დასამატებლად გამოიყენეთ OnStarting.",
-        "en": "Once the response has started, the status and headers cannot be changed. Use OnStarting to add a header."
+        "ka": "middleware-ში await next(context) დაგვავიწყდა და არც პასუხი ჩავწერეთ. მიაღწევს თუ არა მოთხოვნა endpoint-ს?",
+        "en": "We forgot await next(context) and wrote no answer. Does the request reach the endpoint?"
       },
-      "code": "app.Use(async (context, next) =>\n{\n    context.Response.OnStarting(() =>\n    {\n        context.Response.Headers[\"X-Course\"] = \"ASP.NET\";\n        return Task.CompletedTask;\n    });\n\n    await next(context);\n});"
+      "answer": {
+        "ka": "არა. კონვეიერი ამ ადგილას ჩერდება, კლიენტი კი ცარიელ პასუხს იღებს.",
+        "en": "No. The pipeline stops there and the client gets an empty answer."
+      }
     },
     {
       "title": {
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "next await-ის გარეშე",
+              "რიგი და შეცდომები ირევა",
+              "await next(context)"
+            ],
+            [
+              "header-ის შეცვლა next-ის შემდეგ",
+              "შეცდომა: პასუხი უკვე წავიდა",
+              "OnStarting"
+            ],
+            [
+              ".Result ან .Wait()",
+              "სერვერის ნაკადი იბლოკება",
+              "async/await"
+            ],
+            [
+              "შემთხვევითი რიგი",
+              "დაცვა არ მუშაობს",
+              "რიგი გავიაზროთ"
+            ]
+          ],
+          "en": [
+            [
+              "next without await",
+              "Order and errors get mixed up",
+              "await next(context)"
+            ],
+            [
+              "Changing a header after next",
+              "Error: already sent",
+              "OnStarting"
+            ],
+            [
+              ".Result or .Wait()",
+              "A server thread is blocked",
+              "async/await"
+            ],
+            [
+              "Random order",
+              "Protection fails",
+              "Plan the order"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
+      },
       "bullets": {
         "ka": [
-          "next-ის გამოძახება await-ის გარეშე",
-          "სათაურის შეცვლა next-ის შემდეგ, როცა პასუხი უკვე გაიგზავნა",
-          "next-ის გამოძახება პასუხის ჩაწერის შემდეგ",
-          "ნაკადის დაბლოკვა .Result ან .Wait() გამოძახებით",
-          "კომპონენტების შემთხვევითი რიგი"
+          "Middleware ყველა მოთხოვნის გზაზე დგას",
+          "შესვლა ხდება რიგით, დაბრუნება უკუღმა",
+          "next-ის გარეშე მოთხოვნა ჩერდება"
         ],
         "en": [
-          "Calling next without await",
-          "Changing a header after next, when the response was already sent",
-          "Calling next after writing the response",
-          "Blocking a thread with .Result or .Wait()",
-          "Registering components in a random order"
+          "Middleware stands on the path of every request",
+          "In goes in order, out goes in reverse",
+          "Without next the request stops"
         ]
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
       "bullets": {
         "ka": [
-          "Middleware კონვეიერის ერთი რგოლია",
-          "მოთხოვნა მიდის რიგით, პასუხი ბრუნდება უკუღმა",
-          "next-ის გამოუძახებლობა წყვეტს კონვეიერს",
-          "HttpContext აღწერს მოთხოვნასა და პასუხს"
+          "1. შექმენით სამი middleware app.Use-ით",
+          "2. თითოეულში დაბეჭდეთ ტექსტი next-მდე და შემდეგ",
+          "3. ჯერ ფურცელზე დაწერეთ მოსალოდნელი რიგი",
+          "4. გაუშვით და შეადარეთ",
+          "5. მეორეში ამოიღეთ next და ახსენით შედეგი"
         ],
         "en": [
-          "Middleware is one link of the pipeline",
-          "The request goes in order, the response returns in reverse",
-          "Not calling next short-circuits the pipeline",
-          "HttpContext describes the request and the response"
+          "1. Create three middleware with app.Use",
+          "2. In each, print a text before and after next",
+          "3. First write the expected order on paper",
+          "4. Run it and compare",
+          "5. Remove next from the second one and explain"
         ]
-      }
-    },
-    {
-      "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
-      },
-      "text": {
-        "ka": "შექმენით სამი ინლაინ middleware. თითოეული წერს შეტყობინებას next-მდე და მის შემდეგ. ჯერ ივარაუდეთ რიგი, შემდეგ შეამოწმეთ. ბოლოს მეორე კომპონენტში ამოიღეთ next და ახსენით შედეგი.",
-        "en": "Create three inline middleware components that each write a message before and after next. Predict the order, then verify it. Finally remove next from the second one and explain the result."
       }
     }
   ]

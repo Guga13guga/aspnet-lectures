@@ -8,56 +8,92 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "რას ამოწმებს სერვერი",
-          "AddJwtBearer კონფიგურაცია",
-          "claim-ების სახელები",
-          "მიმდინარე მომხმარებელი",
-          "შეცდომები და დიაგნოსტიკა",
-          "შემოწმება OpenAPI-დან და .http ფაილიდან"
+          "რას ამოწმებს სერვერი ტოკენში",
+          "როგორ ვრთავთ შემოწმებას",
+          "როგორ გავიგოთ, ვინ არის მომხმარებელი",
+          "რა ვქნათ, როცა 401 ბრუნდება"
         ],
         "en": [
-          "What the server checks",
-          "Configuring AddJwtBearer",
-          "Claim names",
-          "The current user",
-          "Errors and diagnostics",
-          "Trying it with OpenAPI and an .http file"
+          "What the server checks in a token",
+          "How to switch the check on",
+          "How to find out who the user is",
+          "What to do when you get 401"
         ]
       }
     },
     {
       "title": {
-        "ka": "რას ამოწმებს სერვერი",
-        "en": "What the server checks"
+        "ka": "წარმოიდგინეთ კონცერტის კონტროლიორი",
+        "en": "Imagine a ticket checker at a concert"
+      },
+      "text": {
+        "ka": "კონტროლიორი ბილეთს რამდენიმე კითხვას უსვამს: ბეჭედი ნამდვილია? ამ კონცერტისაა? ვადა ხომ არ გაუვიდა? ერთი პასუხიც რომ იყოს „არა“, ვერ შეხვალთ.",
+        "en": "The checker asks a ticket a few questions: is the stamp real? Is it for this concert? Has it expired? If even one answer is “no”, you do not get in."
+      },
+      "note": {
+        "ka": "ჩვენი API კონტროლიორია, JWT ტოკენი კი ბილეთი.",
+        "en": "Our API is the checker, and the JWT token is the ticket."
+      }
+    },
+    {
+      "title": {
+        "ka": "რისგან შედგება JWT",
+        "en": "What a JWT is made of"
+      },
+      "text": {
+        "ka": "JWT არის გრძელი ტექსტი სამი ნაწილით. ნაწილები წერტილებით არის გაყოფილი.",
+        "en": "A JWT is a long text with three parts. The parts are separated by dots."
+      },
+      "diagram": {
+        "ka": [
+          "თავსართი: ალგორითმი",
+          "შიგთავსი: claim-ები",
+          "ხელმოწერა"
+        ],
+        "en": [
+          "Header: algorithm",
+          "Payload: claims",
+          "Signature"
+        ]
+      },
+      "note": {
+        "ka": "claim ერთი ფაქტია მომხმარებელზე. შიგთავსის წაკითხვა ყველას შეუძლია, ამიტომ საიდუმლო იქ არ იწერება.",
+        "en": "A claim is one fact about the user. Anyone can read the payload, so never put a secret there."
+      }
+    },
+    {
+      "title": {
+        "ka": "ხუთი კითხვა, რომელსაც სერვერი სვამს",
+        "en": "Five questions the server asks"
       },
       "table": {
         "headers": {
           "ka": [
-            "შემოწმება",
-            "კითხვა"
+            "რას ამოწმებს",
+            "კითხვა მარტივად"
           ],
           "en": [
-            "Check",
-            "Question"
+            "What it checks",
+            "The question in plain words"
           ]
         },
         "rows": {
           "ka": [
             [
               "ხელმოწერა",
-              "ნამდვილად სანდო გასაღებით არის შექმნილი?"
+              "სანდო გასაღებით შეიქმნა?"
             ],
             [
-              "iss",
+              "iss (issuer)",
               "ვენდობით გამცემს?"
             ],
             [
-              "aud",
+              "aud (audience)",
               "ჩვენი API-სთვისაა?"
             ],
             [
@@ -72,14 +108,14 @@
           "en": [
             [
               "Signature",
-              "Was it created with a trusted key?"
+              "Was it made with a trusted key?"
             ],
             [
-              "iss",
-              "Do we trust the issuer?"
+              "iss (issuer)",
+              "Do we trust who gave it?"
             ],
             [
-              "aud",
+              "aud (audience)",
               "Is it meant for our API?"
             ],
             [
@@ -88,7 +124,7 @@
             ],
             [
               "Algorithm",
-              "Is the algorithm allowed?"
+              "Is this algorithm allowed?"
             ]
           ]
         }
@@ -96,49 +132,73 @@
     },
     {
       "title": {
-        "ka": "შემოწმების ნაკადი",
-        "en": "Validation flow"
+        "ka": "ნაბიჯი 1: ჩავრთოთ შემოწმება",
+        "en": "Step 1: switch the check on"
       },
       "text": {
-        "ka": "JwtBearer handler კითხულობს Authorization: Bearer თავსართს. წარმატებისას claim-ები ხვდება HttpContext.User-ში.",
-        "en": "The JwtBearer handler reads the Authorization: Bearer header. On success the claims appear in HttpContext.User."
+        "ka": "საჭიროა პაკეტი Microsoft.AspNetCore.Authentication.JwtBearer. მერე აპლიკაციას ვეუბნებით, რომ ტოკენებს ელოდოს.",
+        "en": "We need the package Microsoft.AspNetCore.Authentication.JwtBearer. Then we tell the app to expect tokens."
       },
-      "diagram": {
-        "ka": [
-          "Bearer თავსართი",
-          "ხელმოწერა",
-          "iss, aud, exp",
-          "HttpContext.User"
-        ],
-        "en": [
-          "Bearer header",
-          "Signature",
-          "iss, aud, exp",
-          "HttpContext.User"
-        ]
+      "code": "// 1. \"Authentication\" means: who are you?\nbuilder.Services\n    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n    // 2. We answer it with a Bearer token\n    .AddJwtBearer();",
+      "note": {
+        "ka": "Bearer ნიშნავს „მომტანს“: ვისაც ტოკენი უჭირავს, მას ვენდობით. ამიტომ ტოკენი საგულდაგულოდ უნდა დავიცვათ.",
+        "en": "Bearer means “whoever carries it”: we trust the holder of the token. So the token must be kept safe."
       }
     },
     {
       "title": {
-        "ka": "AddJwtBearer",
-        "en": "AddJwtBearer"
+        "ka": "ნაბიჯი 2: ჩამოვწეროთ წესები",
+        "en": "Step 2: write down the rules"
       },
       "text": {
-        "ka": "პაკეტი: Microsoft.AspNetCore.Authentication.JwtBearer. პარამეტრები იმავე JwtOptions-იდან მოდის, რომელითაც ტოკენს ვქმნით.",
-        "en": "Package: Microsoft.AspNetCore.Authentication.JwtBearer. The settings come from the same JwtOptions used to create the token."
+        "ka": "JwtOptions იგივე პარამეტრებია, რომლითაც ტოკენს ვქმნით. გასაღები კოდში არ იწერება.",
+        "en": "JwtOptions holds the same settings we use to create the token. The key is never written in code."
       },
-      "code": "builder.Services\n    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n    .AddJwtBearer();\n\nbuilder.Services.AddOptions<JwtBearerOptions>(\n        JwtBearerDefaults.AuthenticationScheme)\n    .Configure<IOptions<JwtOptions>>((bearer, options) =>\n    {\n        var jwt = options.Value;\n        bearer.MapInboundClaims = false;\n        bearer.TokenValidationParameters = JwtRules.Create(jwt);\n    });"
+      "code": "public static class JwtRules\n{\n    public static TokenValidationParameters Create(JwtOptions jwt) => new()\n    {\n        ValidIssuer = jwt.Issuer,      // 1. who may give tokens\n        ValidAudience = jwt.Audience,  // 2. who they are for\n        IssuerSigningKey = new SymmetricSecurityKey(\n            Encoding.UTF8.GetBytes(jwt.Key)), // 3. checks signature\n        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],\n        ClockSkew = TimeSpan.FromSeconds(30), // 4. small time slack\n        NameClaimType = \"name\",\n        RoleClaimType = \"role\"\n    };\n}",
+      "note": {
+        "ka": "ClockSkew საათების მცირე აცდენას პატიობს. ნაგულისხმევად 5 წუთია, ჩვენ 30 წამამდე ვამცირებთ.",
+        "en": "ClockSkew forgives small clock differences. It is 5 minutes by default; we reduce it to 30 seconds."
+      }
     },
     {
       "title": {
-        "ka": "შემოწმების წესები",
-        "en": "Validation rules"
+        "ka": "ნაბიჯი 3: გადავცეთ წესები",
+        "en": "Step 3: hand over the rules"
+      },
+      "code": "builder.Services.AddOptions<JwtBearerOptions>(\n        JwtBearerDefaults.AuthenticationScheme)\n    .Configure<IOptions<JwtOptions>>((bearer, options) =>\n    {\n        // 1. Keep claim names exactly as they are in the token\n        bearer.MapInboundClaims = false;\n\n        // 2. Use the rules from the previous step\n        bearer.TokenValidationParameters =\n            JwtRules.Create(options.Value);\n    });",
+      "note": {
+        "ka": "MapInboundClaims = false-ის გარეშე ზოგ მოკლე სახელს (sub, role) .NET გრძელ სახელად გადააკეთებს.",
+        "en": "Without MapInboundClaims = false, .NET renames some short names (sub, role) to very long ones."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 4: სწორი რიგი",
+        "en": "Step 4: the right order"
       },
       "text": {
-        "ka": "ნაგულისხმევი ClockSkew 5 წუთია: ამდენ ხანს ვადაგასული ტოკენი ჯერ კიდევ მიიღება. ჩვენ 30 წამამდე ვამცირებთ.",
-        "en": "The default ClockSkew is 5 minutes, so an expired token is still accepted for that long. We reduce it to 30 seconds."
+        "ka": "ჯერ ვიგებთ, ვინ ხარ. მხოლოდ მერე ვწყვეტთ, რისი უფლება გაქვს.",
+        "en": "First we find out who you are. Only then we decide what you may do."
       },
-      "code": "public static class JwtRules\n{\n    public static TokenValidationParameters Create(JwtOptions jwt) =>\n        new()\n        {\n            ValidIssuer = jwt.Issuer,\n            ValidAudience = jwt.Audience,\n            IssuerSigningKey = new SymmetricSecurityKey(\n                Encoding.UTF8.GetBytes(jwt.Key)),\n            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],\n            ClockSkew = TimeSpan.FromSeconds(30),\n            NameClaimType = \"name\",\n            RoleClaimType = \"role\"\n        };\n}"
+      "code": "// 1. Who are you? (reads and checks the token)\napp.UseAuthentication();\n\n// 2. What may you do?\napp.UseAuthorization();\n\napp.MapControllers();",
+      "note": {
+        "ka": "წარმატებული შემოწმების შემდეგ claim-ები ხვდება HttpContext.User-ში.",
+        "en": "After a successful check the claims appear in HttpContext.User."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "ტოკენს ვადა 10 წამის წინ გაუვიდა. ClockSkew = 30 წამია. მიიღებს სერვერი?",
+        "en": "A token expired 10 seconds ago. ClockSkew is 30 seconds. Will the server accept it?"
+      },
+      "answer": {
+        "ka": "დიახ, კიდევ დაახლოებით 20 წამი. ამიტომ ClockSkew მცირე უნდა იყოს.",
+        "en": "Yes, for about 20 more seconds. That is why ClockSkew should be small."
+      }
     },
     {
       "title": {
@@ -146,61 +206,84 @@
         "en": "Claim names"
       },
       "text": {
-        "ka": "ნაგულისხმევად handler ზოგ მოკლე სახელს (sub, role) გრძელ .NET URI-ად გარდაქმნის. MapInboundClaims = false სახელებს უცვლელად ტოვებს.",
-        "en": "By default the handler renames some short claims (sub, role) to long .NET URIs. MapInboundClaims = false keeps the names unchanged."
+        "ka": "ვინც ტოკენს ქმნის და ვინც ამოწმებს, ერთსა და იმავე სახელებს უნდა იყენებდეს.",
+        "en": "Whoever creates the token and whoever checks it must use the same names."
       },
       "bullets": {
         "ka": [
-          "NameClaimType განსაზღვრავს User.Identity.Name-ს",
-          "RoleClaimType განსაზღვრავს User.IsInRole-ს",
-          "გამცემი და მიმღები ერთსა და იმავე სახელებს უნდა იყენებდეს"
+          "sub: მომხმარებლის ID",
+          "name: ეს ხდება User.Identity.Name (NameClaimType)",
+          "role: ამას ამოწმებს User.IsInRole (RoleClaimType)"
         ],
         "en": [
-          "NameClaimType decides User.Identity.Name",
-          "RoleClaimType decides User.IsInRole",
-          "Issuer and validator must use the same names"
+          "sub: the user's ID",
+          "name: becomes User.Identity.Name (NameClaimType)",
+          "role: checked by User.IsInRole (RoleClaimType)"
         ]
+      },
+      "note": {
+        "ka": "თუ ერთი წერს role-ს, მეორე კი roles-ს ეძებს, მომხმარებელს როლი „არ ექნება“.",
+        "en": "If one side writes role and the other looks for roles, the user seems to have no role."
       }
     },
     {
       "title": {
-        "ka": "ასიმეტრიული გასაღები და identity provider",
-        "en": "Asymmetric keys and an identity provider"
+        "ka": "ვინ არის მიმდინარე მომხმარებელი",
+        "en": "Who is the current user"
       },
-      "text": {
-        "ka": "გარე გამცემის შემთხვევაში API-ს საიდუმლო გასაღები არ აქვს: საჯარო გასაღებებს Authority-ის მეტამონაცემებიდან იღებს.",
-        "en": "With an external issuer the API holds no secret key: it downloads the public keys from the Authority metadata."
-      },
-      "code": "builder.Services\n    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n    .AddJwtBearer(options =>\n    {\n        // Both values come from configuration\n        options.Authority = builder.Configuration[\"Auth:Authority\"];\n        options.Audience = builder.Configuration[\"Auth:Audience\"];\n        options.MapInboundClaims = false;\n    });"
+      "code": "[ApiController, Route(\"api/me\"), Authorize] // token required\npublic class MeController : ControllerBase\n{\n    [HttpGet]\n    public IActionResult Get() => Ok(new\n    {\n        // 1. User is filled from the checked token\n        Id = User.FindFirstValue(\"sub\"),\n        Name = User.Identity?.Name,\n        // 2. A user can have several roles\n        Roles = User.FindAll(\"role\").Select(c => c.Value)\n    });\n}",
+      "note": {
+        "ka": "ID ტოკენიდან აიღეთ და არა მოთხოვნის პარამეტრიდან: პარამეტრს კლიენტი რასაც უნდა, იმას ჩაწერს.",
+        "en": "Take the ID from the token, not from a request parameter: a client can type anything into a parameter."
+      }
     },
     {
       "title": {
-        "ka": "მიმდინარე მომხმარებელი",
-        "en": "The current user"
+        "ka": "როცა ტოკენს სხვა სერვისი გასცემს",
+        "en": "When another service issues the token"
       },
       "text": {
-        "ka": "მომხმარებლის ID ტოკენიდან აიღეთ და არა მოთხოვნის პარამეტრიდან: ტოკენი ხელმოწერილია, პარამეტრს კი კლიენტი თავად წერს.",
-        "en": "Take the user ID from the token, not from a request parameter: the token is signed, while a parameter is whatever the client typed."
+        "ka": "ზოგჯერ შესვლას ცალკე სისტემა მართავს (identity provider). მაშინ API-ს საიდუმლო გასაღები არ აქვს: საჯარო გასაღებებს თვითონ ჩამოტვირთავს.",
+        "en": "Sometimes a separate system handles sign-in (an identity provider). Then the API has no secret key: it downloads the public keys itself."
       },
-      "code": "[ApiController]\n[Route(\"api/me\")]\n[Authorize]\npublic class MeController : ControllerBase\n{\n    [HttpGet]\n    public IActionResult Get() => Ok(new\n    {\n        Id = User.FindFirstValue(\"sub\"),\n        Name = User.Identity?.Name,\n        Roles = User.FindAll(\"role\").Select(c => c.Value)\n    });\n}"
+      "code": "builder.Services\n    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n    .AddJwtBearer(options =>\n    {\n        // Both values come from configuration\n        options.Authority = builder.Configuration[\"Auth:Authority\"];\n        options.Audience = builder.Configuration[\"Auth:Audience\"];\n        options.MapInboundClaims = false;\n    });",
+      "note": {
+        "ka": "Authority იმ სერვისის მისამართია, რომელსაც ვენდობით.",
+        "en": "Authority is the address of the service we trust."
+      }
     },
     {
       "title": {
-        "ka": "როცა 401 ბრუნდება",
-        "en": "When you get 401"
+        "ka": "გამოვცადოთ .http ფაილით",
+        "en": "Try it with an .http file"
       },
       "text": {
-        "ka": "მიზეზს პასუხის WWW-Authenticate თავსართში და სერვერის ლოგში ნახავთ.",
-        "en": "Look for the reason in the WWW-Authenticate response header and in the server log."
+        "ka": "Visual Studio და VS Code (REST Client) ასეთ ფაილს პირდაპირ უშვებს. endpoint-ების სია OpenAPI დოკუმენტშიც ჩანს.",
+        "en": "Visual Studio and VS Code (REST Client) can run such a file. The OpenAPI document also lists the endpoints."
+      },
+      "code": "@host = https://localhost:5001\n@token = paste-a-test-token-here\n\n### Ask who I am\nGET {{host}}/api/me\nAuthorization: Bearer {{token}}",
+      "note": {
+        "ka": "რეალური ტოკენი ფაილში არ შეინახოთ: ფაილი Git-ში მოხვდება.",
+        "en": "Do not save a real token in the file: the file ends up in Git."
+      }
+    },
+    {
+      "title": {
+        "ka": "401 მივიღეთ. რატომ?",
+        "en": "We got 401. Why?"
+      },
+      "text": {
+        "ka": "მინიშნებას WWW-Authenticate სათაურში და სერვერის ლოგში ნახავთ.",
+        "en": "Look for the hint in the WWW-Authenticate header and in the server log."
       },
       "table": {
         "headers": {
           "ka": [
-            "სიმპტომი",
+            "რას ხედავთ",
             "სავარაუდო მიზეზი"
           ],
           "en": [
-            "Symptom",
+            "What you see",
             "Likely cause"
           ]
         },
@@ -211,7 +294,7 @@
               "ვადა გაუვიდა"
             ],
             [
-              "audience / issuer შეცდომა",
+              "issuer ან audience შეცდომა",
               "გაცემისა და შემოწმების პარამეტრები განსხვავდება"
             ],
             [
@@ -219,8 +302,8 @@
               "სხვა გასაღებია"
             ],
             [
-              "დეტალების გარეშე Bearer",
-              "თავსართი არ გაიგზავნა"
+              "მხოლოდ Bearer, დეტალების გარეშე",
+              "ტოკენი არ გაიგზავნა"
             ]
           ],
           "en": [
@@ -229,16 +312,16 @@
               "The token has expired"
             ],
             [
-              "audience / issuer error",
-              "Issuing and validation settings differ"
+              "issuer or audience error",
+              "Issuing and checking settings differ"
             ],
             [
               "signature error",
               "A different key was used"
             ],
             [
-              "Bare Bearer, no details",
-              "The header was not sent"
+              "Only Bearer, no details",
+              "No token was sent"
             ]
           ]
         }
@@ -246,67 +329,120 @@
     },
     {
       "title": {
-        "ka": ".http ფაილით შემოწმება",
-        "en": "Trying it with an .http file"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "Visual Studio და VS Code (REST Client) .http ფაილებს კითხულობს. რეალური ტოკენი ფაილში არ შეინახოთ.",
-        "en": "Visual Studio and VS Code (REST Client) can run .http files. Do not save a real token in the file."
+        "ka": "ვიღაცამ ტოკენის შიგთავსში role = User შეცვალა role = Admin-ით. რა მოხდება?",
+        "en": "Someone edits the token payload and changes role = User to role = Admin. What happens?"
       },
-      "code": "@host = https://localhost:5001\n@token = paste-a-test-token-here\n\nGET {{host}}/api/me\nAuthorization: Bearer {{token}}"
-    },
-    {
-      "title": {
-        "ka": "გავრცელებული შეცდომები",
-        "en": "Common mistakes"
-      },
-      "bullets": {
-        "ka": [
-          "ValidateIssuer, ValidateAudience ან ValidateLifetime = false",
-          "ტოკენის მხოლოდ გაშიფვრა ხელმოწერის შემოწმების გარეშე",
-          "claim-ის სახელები გამცემსა და შემოწმებას შორის არ ემთხვევა",
-          "UseAuthentication არასწორ ადგილას",
-          "IncludeErrorDetails და PII ლოგირება დაუფიქრებლად ჩართული"
-        ],
-        "en": [
-          "ValidateIssuer, ValidateAudience or ValidateLifetime set to false",
-          "Only decoding the token, without checking the signature",
-          "Claim names differ between issuing and validation",
-          "UseAuthentication in the wrong place",
-          "Error details and PII logging switched on without thought"
-        ]
+      "answer": {
+        "ka": "ხელმოწერა შიგთავსს აღარ დაემთხვევა და სერვერი 401-ს დააბრუნებს.",
+        "en": "The signature no longer matches the payload, so the server returns 401."
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ValidateLifetime, ValidateIssuer ან ValidateAudience = false",
+              "სხვისი ან ძველი ტოკენი მიიღება",
+              "დატოვეთ ჩართული"
+            ],
+            [
+              "ტოკენს მხოლოდ შიფრავენ, არ ამოწმებენ",
+              "ყალბი ტოკენიც გადის",
+              "გამოიყენეთ AddJwtBearer"
+            ],
+            [
+              "UseAuthentication არასწორ ადგილას",
+              "მომხმარებელი „უცნობია“",
+              "UseAuthorization-ის წინ"
+            ],
+            [
+              "შეცდომის დეტალები და პირადი მონაცემები ლოგში",
+              "საიდუმლო ინფორმაცია ჟონავს",
+              "რეალურ სისტემაში არ ჩართოთ"
+            ]
+          ],
+          "en": [
+            [
+              "ValidateLifetime, ValidateIssuer or ValidateAudience = false",
+              "Old or foreign tokens are accepted",
+              "Leave them switched on"
+            ],
+            [
+              "Only decoding the token, not checking it",
+              "A fake token gets through",
+              "Use AddJwtBearer"
+            ],
+            [
+              "UseAuthentication in the wrong place",
+              "The user stays unknown",
+              "Put it before UseAuthorization"
+            ],
+            [
+              "Error details and personal data in logs",
+              "Private information leaks",
+              "Keep it off in real systems"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
           "მოწმდება ხელმოწერა, iss, aud და ვადა",
-          "წესები ერთი პარამეტრებიდან მოდის",
-          "MapInboundClaims = false და მკაფიო claim სახელები",
-          "მომხმარებელი იკითხება User-იდან",
-          "401-ის მიზეზი ჩანს თავსართსა და ლოგში"
+          "გამცემი და შემმოწმებელი ერთსა და იმავე წესებს იყენებს",
+          "ვინ არის მომხმარებელი, ვიგებთ User-იდან"
         ],
         "en": [
-          "Signature, iss, aud and lifetime are checked",
-          "Rules come from a single set of options",
-          "MapInboundClaims = false and explicit claim names",
-          "The user is read from User",
-          "The header and the log explain a 401"
+          "The signature, iss, aud and lifetime are checked",
+          "Issuer and checker use the same rules",
+          "We learn who the user is from User"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "დაამატეთ GET /api/me. შეამოწმეთ ოთხი შემთხვევა: ტოკენის გარეშე, სწორი ტოკენით, შეცვლილი ტოკენით და ვადაგასული ტოკენით. ჩაიწერეთ სტატუს კოდი და WWW-Authenticate.",
-        "en": "Add GET /api/me. Test four cases: no token, a valid token, a tampered token and an expired token. Note the status code and WWW-Authenticate for each."
+      "bullets": {
+        "ka": [
+          "1. დაამატეთ GET /api/me [Authorize]-ით",
+          "2. გამოიძახეთ ტოკენის გარეშე და სწორი სატესტო ტოკენით",
+          "3. შეცვალეთ ტოკენის ერთი სიმბოლო და სცადეთ ვადაგასული ტოკენიც",
+          "4. ჩაიწერეთ სტატუს კოდი და WWW-Authenticate ოთხივე შემთხვევაში"
+        ],
+        "en": [
+          "1. Add GET /api/me with [Authorize]",
+          "2. Call it with no token and with a valid test token",
+          "3. Change one character of the token, then try an expired one",
+          "4. Note the status code and WWW-Authenticate for all four cases"
+        ]
       }
     }
   ]

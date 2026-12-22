@@ -8,38 +8,67 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
           "რა არის Minimal API",
-          "პარამეტრების წყაროები",
-          "MapGroup და TypedResults",
-          "endpoint ფილტრები",
-          "OpenAPI დოკუმენტი",
-          "Minimal API თუ კონტროლერები"
+          "როგორ მიიღოს endpoint-მა მონაცემები",
+          "როგორ დავაჯგუფოთ endpoint-ები",
+          "რა არის OpenAPI დოკუმენტი"
         ],
         "en": [
           "What a Minimal API is",
-          "Where parameters come from",
-          "MapGroup and TypedResults",
-          "Endpoint filters",
-          "The OpenAPI document",
-          "Minimal APIs or controllers"
+          "How an endpoint receives data",
+          "How to group endpoints",
+          "What the OpenAPI document is"
         ]
       }
     },
     {
       "title": {
-        "ka": "რა არის Minimal API",
-        "en": "What a Minimal API is"
+        "ka": "წარმოიდგინეთ საჭმლის ჯიხური",
+        "en": "Imagine a food stall"
       },
       "text": {
-        "ka": "endpoint პირდაპირ აკავშირებს მარშრუტს ფუნქციასთან, კონტროლერის კლასის გარეშე.",
-        "en": "An endpoint maps a route directly to a function, without a controller class."
+        "ka": "დიდ რესტორანს მიმტანი, მენიუ და რამდენიმე სამზარეულო აქვს. ჯიხურში კი პირდაპირ სთხოვთ და იღებთ.",
+        "en": "A big restaurant has waiters, menus and several kitchens. At a food stall you just ask and receive."
       },
-      "code": "app.MapGet(\"/api/books/{id:int}\",\n    async (int id, IBookService books, CancellationToken ct) =>\n    {\n        var book = await books.FindAsync(id, ct);\n        return book is null ? Results.NotFound() : Results.Ok(book);\n    });"
+      "note": {
+        "ka": "Minimal API ჯიხურია: ნაკლები კოდი და პირდაპირი გზა. კონტროლერები რესტორანია.",
+        "en": "A Minimal API is the stall: less code and a direct path. Controllers are the restaurant."
+      }
+    },
+    {
+      "title": {
+        "ka": "პირველი endpoint",
+        "en": "Your first endpoint"
+      },
+      "text": {
+        "ka": "endpoint არის მისამართი, რომელსაც ფუნქცია პასუხობს. კონტროლერის კლასი საჭირო არ არის.",
+        "en": "An endpoint is an address that a function answers. No controller class is needed."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\n// When someone sends GET /ping, answer \"pong\"\napp.MapGet(\"/ping\", () => \"pong\");\n\napp.Run();",
+      "note": {
+        "ka": "() => \"pong\" არის lambda: პატარა ფუნქცია სახელის გარეშე.",
+        "en": "() => \"pong\" is a lambda: a small function without a name."
+      }
+    },
+    {
+      "title": {
+        "ka": "მონაცემი მისამართიდან",
+        "en": "Data from the address"
+      },
+      "text": {
+        "ka": "{id} მისამართის ცვლადი ნაწილია. ფრეიმვორკი მას ფუნქციას გადასცემს.",
+        "en": "{id} is the changing part of the address. The framework passes it to the function."
+      },
+      "code": "app.MapGet(\"/api/books/{id:int}\",     // 1. id must be a number\n    async (int id, IBookService books, CancellationToken ct) =>\n    {\n        var book = await books.FindAsync(id, ct); // 2. search\n\n        return book is null                       // 3. answer\n            ? Results.NotFound()\n            : Results.Ok(book);\n    });",
+      "note": {
+        "ka": "IBookService-ს კონტეინერი აწვდის. CancellationToken გვატყობინებს, რომ კლიენტმა ლოდინი შეწყვიტა.",
+        "en": "The container supplies IBookService. CancellationToken tells us the client stopped waiting."
+      }
     },
     {
       "title": {
@@ -51,28 +80,28 @@
           "ka": [
             "წყარო",
             "მაგალითი",
-            "ცხადი ატრიბუტი"
+            "ატრიბუტი"
           ],
           "en": [
             "Source",
             "Example",
-            "Explicit attribute"
+            "Attribute"
           ]
         },
         "rows": {
           "ka": [
             [
-              "მარშრუტი",
+              "მისამართი",
               "int id",
               "[FromRoute]"
             ],
             [
-              "Query string",
+              "Query string (?page=2)",
               "int page",
               "[FromQuery]"
             ],
             [
-              "სხეული",
+              "მოთხოვნის სხეული",
               "CreateBookRequest request",
               "[FromBody]"
             ],
@@ -89,12 +118,12 @@
               "[FromRoute]"
             ],
             [
-              "Query string",
+              "Query string (?page=2)",
               "int page",
               "[FromQuery]"
             ],
             [
-              "Body",
+              "Request body",
               "CreateBookRequest request",
               "[FromBody]"
             ],
@@ -105,29 +134,11 @@
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "ჩვეულებრივ ფრეიმვორკი წყაროს თვითონ ხვდება. ატრიბუტი საჭიროა, როცა ცხადად გინდათ თქმა.",
+        "en": "Usually the framework works out the source. Use the attribute when you want to say it clearly."
       }
-    },
-    {
-      "title": {
-        "ka": "მარშრუტების ჯგუფები",
-        "en": "Route groups"
-      },
-      "text": {
-        "ka": "MapGroup საერთო პრეფიქსსა და პარამეტრებს აერთიანებს. გაფართოების მეთოდი Program.cs-ს სუფთად ტოვებს.",
-        "en": "MapGroup collects a shared prefix and settings. An extension method keeps Program.cs clean."
-      },
-      "code": "public static class BookEndpoints\n{\n    public static void MapBooks(this IEndpointRouteBuilder app)\n    {\n        var group = app.MapGroup(\"/api/books\").WithTags(\"Books\");\n\n        group.MapGet(\"/\", (IBookService books, CancellationToken ct) =>\n            books.GetAllAsync(ct));\n    }\n}\n\n// Program.cs\napp.MapBooks();"
-    },
-    {
-      "title": {
-        "ka": "TypedResults",
-        "en": "TypedResults"
-      },
-      "text": {
-        "ka": "Results<...> ტიპი ყველა შესაძლო პასუხს აღწერს: კომპილატორი ამოწმებს, OpenAPI კი ავტომატურად აჩვენებს.",
-        "en": "A Results<...> return type lists every possible response: the compiler checks them and OpenAPI shows them."
-      },
-      "code": "public static class GetBook\n{\n    public static async Task<Results<Ok<BookDto>, NotFound>> HandleAsync(\n        int id, IBookService books, CancellationToken ct)\n    {\n        var book = await books.FindAsync(id, ct);\n\n        return book is null\n            ? TypedResults.NotFound()\n            : TypedResults.Ok(book);\n    }\n}"
     },
     {
       "title": {
@@ -135,37 +146,70 @@
         "en": "Creating: 201 Created"
       },
       "text": {
-        "ka": "ახალი რესურსის შექმნისას ვაბრუნებთ 201-ს და Location სათაურს.",
-        "en": "When a resource is created, return 201 with a Location header."
+        "ka": "ახალი რამის შექმნისას ვაბრუნებთ 201-ს და ვეუბნებით, სად არის ის.",
+        "en": "When we create something new, we return 201 and say where it is."
       },
-      "code": "app.MapPost(\"/api/books\", async (\n    CreateBookRequest request, IBookService books, CancellationToken ct) =>\n{\n    var book = await books.AddAsync(request, ct);\n    return TypedResults.Created($\"/api/books/{book.Id}\", book);\n});"
+      "code": "app.MapPost(\"/api/books\", async (\n    CreateBookRequest request,      // 1. comes from the body\n    IBookService books, CancellationToken ct) =>\n{\n    var book = await books.AddAsync(request, ct); // 2. save\n\n    // 3. 201 + Location header + the new book\n    return TypedResults.Created($\"/api/books/{book.Id}\", book);\n});"
     },
     {
       "title": {
-        "ka": "endpoint ფილტრი",
-        "en": "Endpoint filters"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "ფილტრი endpoint-ის გარშემო სრულდება და არგუმენტებს ხედავს.",
-        "en": "A filter runs around an endpoint and can see its arguments."
+        "ka": "GET /api/books/99 მოვითხოვეთ, ასეთი წიგნი არ არის. რა სტატუსი უნდა დაბრუნდეს?",
+        "en": "We ask GET /api/books/99 and there is no such book. Which status should come back?"
       },
-      "code": "app.MapGroup(\"/api/books\")\n    .AddEndpointFilter(async (context, next) =>\n    {\n        var name = context.HttpContext.GetEndpoint()?.DisplayName;\n        Console.WriteLine($\"Before {name}\");\n\n        var result = await next(context);\n\n        Console.WriteLine($\"After {name}\");\n        return result;\n    })\n    .MapGet(\"/count\", () => 3);"
+      "answer": {
+        "ka": "404 Not Found. ცარიელი 200 კლიენტს დააბნევდა.",
+        "en": "404 Not Found. An empty 200 would confuse the client."
+      }
     },
     {
       "title": {
-        "ka": "OpenAPI",
-        "en": "OpenAPI"
+        "ka": "ჯგუფები: MapGroup",
+        "en": "Groups: MapGroup"
       },
       "text": {
-        "ka": "OpenAPI API-ის მანქანურად წასაკითხი აღწერაა. Microsoft.AspNetCore.OpenApi პაკეტი დოკუმენტს აგენერირებს კონტროლერებისა და Minimal API-სთვის. ვიზუალური UI ცალკე ბიბლიოთეკაა.",
-        "en": "OpenAPI is a machine-readable description of an API. The Microsoft.AspNetCore.OpenApi package generates it for controllers and Minimal APIs. A visual UI is a separate library."
+        "ka": "საერთო დასაწყისს ერთხელ ვწერთ. endpoint-ები ცალკე ფაილში გადადის და Program.cs სუფთა რჩება.",
+        "en": "We write the shared beginning once. Endpoints move to their own file and Program.cs stays clean."
       },
-      "code": "builder.Services.AddOpenApi();\n\nvar app = builder.Build();\n\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi(); // /openapi/v1.json\n}"
+      "code": "public static class BookEndpoints\n{\n    public static void MapBooks(this IEndpointRouteBuilder app)\n    {\n        // 1. Shared address and label\n        var group = app.MapGroup(\"/api/books\").WithTags(\"Books\");\n\n        // 2. Full address: GET /api/books\n        group.MapGet(\"/\", (IBookService books, CancellationToken ct) =>\n            books.GetAllAsync(ct));\n    }\n}\n// In Program.cs: app.MapBooks();"
     },
     {
       "title": {
-        "ka": "დოკუმენტიდან კლიენტამდე",
-        "en": "From document to client"
+        "ka": "TypedResults: ყველა პასუხი წინასწარ ჩანს",
+        "en": "TypedResults: every answer is listed"
+      },
+      "text": {
+        "ka": "დასაბრუნებელ ტიპში ვწერთ, რა პასუხებია შესაძლებელი.",
+        "en": "The return type says which answers are possible."
+      },
+      "code": "public static class GetBook\n{\n    public static async Task<Results<Ok<BookDto>, NotFound>>\n        HandleAsync(int id, IBookService books, CancellationToken ct)\n    {\n        var book = await books.FindAsync(id, ct);\n\n        return book is null\n            ? TypedResults.NotFound()   // 404\n            : TypedResults.Ok(book);    // 200\n    }\n}",
+      "note": {
+        "ka": "სხვა პასუხის დაბრუნებას რომ ეცადოთ, კოდი არ აიწყობა. OpenAPI-ც ამ სიას კითხულობს.",
+        "en": "If you try to return something else, the code will not build. OpenAPI reads this list too."
+      }
+    },
+    {
+      "title": {
+        "ka": "ფილტრი: საერთო საქმე",
+        "en": "A filter: shared work"
+      },
+      "text": {
+        "ka": "ფილტრი endpoint-ის წინ და შემდეგ სრულდება, როგორც დაცვა შესასვლელში.",
+        "en": "A filter runs before and after an endpoint, like a guard at the door."
+      },
+      "code": "app.MapGroup(\"/api/books\")\n    .AddEndpointFilter(async (context, next) =>\n    {\n        Console.WriteLine(\"Before\");       // 1. on the way in\n\n        var result = await next(context);  // 2. run the endpoint\n\n        Console.WriteLine(\"After\");        // 3. on the way out\n        return result;\n    })\n    .MapGet(\"/count\", () => 3);"
+    },
+    {
+      "title": {
+        "ka": "რა არის OpenAPI",
+        "en": "What OpenAPI is"
+      },
+      "text": {
+        "ka": "OpenAPI არის API-ის აღწერა, რომელსაც პროგრამა კითხულობს: რა მისამართებია, რას იღებს და რას აბრუნებს.",
+        "en": "OpenAPI is a description of an API that programs can read: which addresses exist, what they take and what they return."
       },
       "diagram": {
         "ka": [
@@ -180,14 +224,33 @@
           "UI or code generator",
           "Client"
         ]
+      },
+      "note": {
+        "ka": "ეს რესტორნის მენიუსავითაა: სამზარეულოში შესვლა არ გჭირდებათ, რომ იცოდეთ, რა შეუკვეთოთ.",
+        "en": "It is like a menu: you do not enter the kitchen to know what you can order."
       }
     },
     {
       "title": {
-        "ka": "აღწერის გაუმჯობესება",
-        "en": "Improving the description"
+        "ka": "დოკუმენტის ჩართვა",
+        "en": "Switching the document on"
       },
-      "code": "app.MapGet(\"/api/ping\", () => \"pong\")\n    .WithName(\"Ping\")\n    .WithSummary(\"Checks that the API is running\")\n    .WithDescription(\"Returns the text pong.\")\n    .WithTags(\"Diagnostics\")\n    .Produces<string>(StatusCodes.Status200OK);"
+      "text": {
+        "ka": "საჭიროა პაკეტი Microsoft.AspNetCore.OpenApi. ვიზუალური UI ცალკე ბიბლიოთეკაა.",
+        "en": "We need the package Microsoft.AspNetCore.OpenApi. A visual UI is a separate library."
+      },
+      "code": "builder.Services.AddOpenApi();       // 1. prepare\n\nvar app = builder.Build();\n\nif (app.Environment.IsDevelopment()) // 2. only on your computer\n{\n    app.MapOpenApi();                // 3. /openapi/v1.json\n}"
+    },
+    {
+      "title": {
+        "ka": "აღწერის გაუმჯობესება",
+        "en": "A better description"
+      },
+      "code": "app.MapGet(\"/api/ping\", () => \"pong\")\n    .WithName(\"Ping\")                 // unique name\n    .WithSummary(\"Checks that the API is running\")\n    .WithDescription(\"Returns the text pong.\")\n    .WithTags(\"Diagnostics\")          // group in the list\n    .Produces<string>(StatusCodes.Status200OK);",
+      "note": {
+        "ka": "ეს ხაზები ქცევას არ ცვლის. ისინი მხოლოდ დოკუმენტს უკეთესს ხდის.",
+        "en": "These lines do not change behaviour. They only make the document better."
+      }
     },
     {
       "title": {
@@ -203,21 +266,21 @@
           ],
           "en": [
             "Criterion",
-            "Minimal APIs",
+            "Minimal API",
             "Controllers"
           ]
         },
         "rows": {
           "ka": [
             [
-              "კოდის მოცულობა",
+              "კოდის რაოდენობა",
               "ნაკლები",
               "მეტი"
             ],
             [
               "სტრუქტურა",
-              "თავად აწყობთ",
-              "მზა შეთანხმებები"
+              "თვითონ აწყობთ",
+              "მზა წესები"
             ],
             [
               "ფილტრები",
@@ -257,54 +320,120 @@
     },
     {
       "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "სად უნდა იყოს ბიზნეს ლოგიკა: lambda-ს შიგნით თუ სერვისში?",
+        "en": "Where should business logic live: inside the lambda or in a service?"
+      },
+      "answer": {
+        "ka": "სერვისში. endpoint მხოლოდ იღებს მოთხოვნას და აბრუნებს პასუხს.",
+        "en": "In a service. The endpoint only takes the request and returns the answer."
+      }
+    },
+    {
+      "title": {
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "ყველა endpoint-ის ჩაწერა Program.cs-ში",
-          "ბიზნეს ლოგიკა lambda-ს შიგნით",
-          "შიდა მოდელის დაბრუნება DTO-ს ნაცვლად",
-          "CancellationToken-ის იგნორირება",
-          "OpenAPI დოკუმენტის საჯაროდ გახსნა გააზრების გარეშე"
-        ],
-        "en": [
-          "Writing every endpoint in Program.cs",
-          "Business logic inside the lambda",
-          "Returning an internal model instead of a DTO",
-          "Ignoring the CancellationToken",
-          "Exposing the OpenAPI document without thinking about it"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ყველა endpoint Program.cs-შია",
+              "ფაილი უზარმაზარი ხდება",
+              "გაფართოების მეთოდები"
+            ],
+            [
+              "შიდა მოდელს ვაბრუნებთ",
+              "ჟონავს ზედმეტი ველები",
+              "დააბრუნეთ DTO"
+            ],
+            [
+              "CancellationToken დავივიწყეთ",
+              "სერვერი უქმად მუშაობს",
+              "გადაეცით ის ქვემოთ"
+            ],
+            [
+              "OpenAPI ყველასთვის ღიაა",
+              "უცხოები სწავლობენ API-ს",
+              "გააღეთ გააზრებულად"
+            ]
+          ],
+          "en": [
+            [
+              "Every endpoint in Program.cs",
+              "The file grows huge",
+              "Use extension methods"
+            ],
+            [
+              "Returning an internal model",
+              "Extra fields leak out",
+              "Return a DTO"
+            ],
+            [
+              "Forgetting the CancellationToken",
+              "The server works for nothing",
+              "Pass it down"
+            ],
+            [
+              "OpenAPI open to everyone",
+              "Strangers learn your API",
+              "Open it on purpose"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "Minimal API: მარშრუტი და ფუნქცია",
+          "Minimal API არის მისამართი და ფუნქცია",
           "MapGroup აწესრიგებს, TypedResults აღწერს პასუხებს",
-          "ფილტრები საერთო ლოგიკისთვის",
-          "OpenAPI დოკუმენტი კლიენტის კონტრაქტია"
+          "OpenAPI დოკუმენტი კლიენტისთვის შეთანხმებაა"
         ],
         "en": [
-          "A Minimal API is a route plus a function",
-          "MapGroup organizes, TypedResults describes responses",
-          "Filters hold shared logic",
-          "The OpenAPI document is the contract for clients"
+          "A Minimal API is an address and a function",
+          "MapGroup organizes, TypedResults describes answers",
+          "The OpenAPI document is the agreement with clients"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "ბიბლიოთეკის API დაწერეთ Minimal API-ით: MapGroup, TypedResults და ვალიდაცია. გახსენით OpenAPI დოკუმენტი და შეამოწმეთ, რომ ყველა სტატუს კოდი აღწერილია.",
-        "en": "Write the library API with Minimal APIs: MapGroup, TypedResults and validation. Open the OpenAPI document and check that every status code is described."
+      "bullets": {
+        "ka": [
+          "1. შექმენით GET /ping და გახსენით ბრაუზერში",
+          "2. დაამატეთ წიგნების სია და ერთი წიგნი Id-ით",
+          "3. დააჯგუფეთ MapGroup-ით და დაამატეთ TypedResults",
+          "4. გახსენით OpenAPI დოკუმენტი და შეამოწმეთ სტატუს კოდები"
+        ],
+        "en": [
+          "1. Create GET /ping and open it in a browser",
+          "2. Add a list of books and one book by Id",
+          "3. Group them with MapGroup and add TypedResults",
+          "4. Open the OpenAPI document and check the status codes"
+        ]
       }
     }
   ]

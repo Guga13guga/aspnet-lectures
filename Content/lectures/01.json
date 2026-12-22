@@ -8,22 +8,36 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
           "რას აკეთებს back-end",
-          "HTTP და ვებ აპლიკაციის არქიტექტურა",
-          "ASP-დან ASP.NET Core-მდე",
-          "ვებ აპლიკაციების ტიპები"
+          "როგორ ელაპარაკება ბრაუზერი სერვერს",
+          "როგორ განვითარდა Microsoft-ის ტექნოლოგიები",
+          "რა ტიპის ვებ აპლიკაციები არსებობს"
         ],
         "en": [
           "What the back end does",
-          "HTTP and web application architecture",
-          "From ASP to ASP.NET Core",
-          "Types of web applications"
+          "How a browser talks to a server",
+          "How Microsoft technologies grew up",
+          "What types of web applications exist"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "წარმოიდგინეთ რესტორანი",
+        "en": "Imagine a restaurant"
+      },
+      "text": {
+        "ka": "დარბაზში სტუმარი ზის და მენიუს ხედავს. სამზარეულოში კერძს ამზადებენ. მიმტანს შეკვეთა შიგნით მიაქვს და კერძი უკან მოაქვს.",
+        "en": "A guest sits in the dining room and reads the menu. The kitchen cooks the food. A waiter carries the order in and the dish back."
+      },
+      "note": {
+        "ka": "დარბაზი front-end-ია, სამზარეულო back-end, მიმტანი კი ინტერნეტით გაგზავნილი შეტყობინება.",
+        "en": "The dining room is the front end, the kitchen is the back end, the waiter is the message sent over the internet."
       }
     },
     {
@@ -32,43 +46,66 @@
         "en": "What the back end does"
       },
       "text": {
-        "ka": "Front-end არის ის, რასაც მომხმარებელი ხედავს. Back-end სერვერზე მუშაობს: იქ ინახება წესები და მონაცემები, რომლებსაც კლიენტს ვერ ვანდობთ.",
-        "en": "The front end is what the user sees. The back end runs on a server: it holds the rules and data that we cannot entrust to the client."
+        "ka": "Back-end არის პროგრამა, რომელიც სერვერზე მუშაობს. მომხმარებელი მას ვერ ხედავს.",
+        "en": "The back end is a program that runs on a server. The user does not see it."
       },
       "bullets": {
         "ka": [
-          "ამოწმებს, ვინ არის მომხმარებელი და რისი უფლება აქვს",
-          "ასრულებს ბიზნეს წესებს, მაგალითად ითვლის შეკვეთის ჯამს",
+          "ამოწმებს, ვინ ხართ და რისი უფლება გაქვთ",
+          "ასრულებს წესებს, მაგალითად ითვლის შეკვეთის ჯამს",
           "ინახავს და კითხულობს მონაცემებს",
-          "ურთიერთობს სხვა სისტემებთან"
+          "ელაპარაკება სხვა სისტემებს"
         ],
         "en": [
-          "Checks who the user is and what they may do",
-          "Applies business rules, such as calculating an order total",
-          "Stores and reads data",
+          "Checks who you are and what you may do",
+          "Applies rules, such as adding up an order total",
+          "Saves and reads data",
           "Talks to other systems"
         ]
+      },
+      "note": {
+        "ka": "სერვერი უბრალოდ კომპიუტერია, რომელიც სულ ჩართულია და მოთხოვნებს ელოდება.",
+        "en": "A server is just a computer that is always on and waits for requests."
       }
     },
     {
       "title": {
-        "ka": "HTTP: მოთხოვნა და პასუხი",
-        "en": "HTTP: request and response"
+        "ka": "HTTP: მოთხოვნა",
+        "en": "HTTP: the request"
       },
       "text": {
-        "ka": "კლიენტი თვითონ იწყებს საუბარს: აგზავნის მოთხოვნას, სერვერი კი აბრუნებს სტატუს კოდს, სათაურებს და შიგთავსს.",
-        "en": "The client starts the conversation: it sends a request, and the server returns a status code, headers and a body."
+        "ka": "საუბარს ყოველთვის კლიენტი იწყებს. ის სერვერს მოთხოვნას უგზავნის.",
+        "en": "The client always starts the talk. It sends a request to the server."
       },
-      "code": "GET /products/5 HTTP/1.1\nHost: shop.example.com\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{ \"id\": 5, \"name\": \"Laptop\", \"price\": 1200 }"
+      "code": "GET /products/5 HTTP/1.1\nHost: shop.example.com\nAccept: application/json",
+      "note": {
+        "ka": "კლიენტი არის ის, ვინც კითხულობს: ბრაუზერი ან ტელეფონის აპი. HTTP კი მათი საერთო ენაა.",
+        "en": "The client is the one who asks: a browser or a phone app. HTTP is the language they share."
+      }
     },
     {
       "title": {
-        "ka": "ვებ აპლიკაციის არქიტექტურა",
-        "en": "Web application architecture"
+        "ka": "HTTP: პასუხი",
+        "en": "HTTP: the response"
       },
       "text": {
-        "ka": "კლიენტი მონაცემთა საცავს პირდაპირ არასდროს უკავშირდება: ყველაფერი სერვერზე გადის, სადაც უფლებები და მონაცემები მოწმდება. პასუხი უკან ჩვეულებრივ JSON ან HTML ფორმატში ბრუნდება.",
-        "en": "The client never connects to the data store directly: everything goes through the server, where permissions and data are checked. The response usually comes back as JSON or HTML."
+        "ka": "სერვერი პასუხობს: ჯერ სტატუს კოდი, შემდეგ სათაურები და ბოლოს თვითონ მონაცემი.",
+        "en": "The server answers: first a status code, then headers, and last the data itself."
+      },
+      "code": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{ \"id\": 5, \"name\": \"Laptop\", \"price\": 1200 }",
+      "note": {
+        "ka": "200 ნიშნავს „ყველაფერი კარგადაა“. JSON არის მონაცემების ტექსტური ჩანაწერი: სახელი და მნიშვნელობა.",
+        "en": "200 means “all good”. JSON is data written as text: a name and a value."
+      }
+    },
+    {
+      "title": {
+        "ka": "მთელი გზა",
+        "en": "The whole journey"
+      },
+      "text": {
+        "ka": "კლიენტი მონაცემებს პირდაპირ არასდროს ეხება. ყველაფერი სერვერზე გადის.",
+        "en": "The client never touches the data directly. Everything goes through the server."
       },
       "diagram": {
         "ka": [
@@ -83,80 +120,112 @@
           "Web server",
           "Data store"
         ]
+      },
+      "note": {
+        "ka": "პასუხი იმავე გზით უკან ბრუნდება, ჩვეულებრივ JSON ან HTML სახით.",
+        "en": "The answer comes back the same way, usually as JSON or HTML."
       }
     },
     {
       "title": {
-        "ka": "Classic ASP (1996)",
-        "en": "Classic ASP (1996)"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "Active Server Pages-ში სკრიპტი პირდაპირ HTML-ში იწერებოდა და სერვერზე სრულდებოდა. დიდ პროექტში HTML და ლოგიკა ერთმანეთში იხლართებოდა.",
-        "en": "In Active Server Pages the script was written inside HTML and executed on the server. In a large project HTML and logic became tangled."
+        "ka": "რატომ არ შეიძლება ფასის შემოწმება მხოლოდ ბრაუზერში?",
+        "en": "Why is it not enough to check a price only in the browser?"
       },
-      "code": "<html>\n  <body>\n    <h1>Welcome</h1>\n    <p>Server time: <% Response.Write(Now()) %></p>\n  </body>\n</html>"
+      "answer": {
+        "ka": "მოთხოვნის გაგზავნა ჩვენი საიტის გარეშეც შეიძლება. ამიტომ სერვერმა ყველაფერი თვითონ უნდა შეამოწმოს.",
+        "en": "Anyone can send a request without our website. So the server must check everything itself."
+      }
     },
     {
       "title": {
-        "ka": "ASP.NET Web Forms (2002)",
-        "en": "ASP.NET Web Forms (2002)"
+        "ka": "დასაწყისი: Classic ASP (1996)",
+        "en": "The start: Classic ASP (1996)"
       },
       "text": {
-        "ka": "მიზანი იყო, ვებ გვერდი დესკტოპ აპლიკაციასავით დაწერილიყო: ღილაკი, მოვლენა, კოდი. ამის ფასი HTML-ზე და HTTP-ზე კონტროლის დაკარგვა იყო.",
-        "en": "The goal was to write a web page like a desktop application: a button, an event, some code. The price was losing control over HTML and HTTP."
+        "ka": "კოდი პირდაპირ HTML-ში იწერებოდა და სერვერზე სრულდებოდა.",
+        "en": "Code was written inside the HTML and ran on the server."
+      },
+      "code": "<html>\n  <body>\n    <h1>Welcome</h1>\n    <p>Server time: <% Response.Write(Now()) %></p>\n  </body>\n</html>",
+      "note": {
+        "ka": "HTML არის გვერდის აღწერის ენა. დიდ პროექტში HTML და ლოგიკა ერთმანეთში აირეოდა.",
+        "en": "HTML is the language that describes a page. In a big project HTML and logic got mixed up."
+      }
+    },
+    {
+      "title": {
+        "ka": "შემდეგ: Web Forms (2002)",
+        "en": "Next: Web Forms (2002)"
+      },
+      "text": {
+        "ka": "იდეა ასეთი იყო: ვებ გვერდი ისე დაწერილიყო, როგორც კომპიუტერის პროგრამა. ღილაკი, დაჭერა, კოდი.",
+        "en": "The idea: write a web page like a desktop program. A button, a click, some code."
       },
       "bullets": {
         "ka": [
-          "კომპილირებადი ენები: C# ან VB.NET",
-          "გვერდის ელემენტები სერვერულ კონტროლებად აღიწერება",
-          "ViewState ინახავს მდგომარეობას და ზრდის გვერდის ზომას",
-          "ავტომატური ტესტირება რთულია"
+          "კოდი იწერებოდა C#-ზე ან VB.NET-ზე",
+          "გვერდი მძიმდებოდა",
+          "ავტომატური ტესტირება რთული იყო"
         ],
         "en": [
-          "Compiled languages: C# or VB.NET",
-          "Page elements are described as server controls",
-          "ViewState keeps page state and makes the page heavier",
-          "Automated testing is hard"
+          "Code was written in C# or VB.NET",
+          "Pages became heavy",
+          "Automated testing was hard"
         ]
+      },
+      "note": {
+        "ka": "კომფორტის ფასი იყო კონტროლის დაკარგვა: რა HTML იგზავნებოდა, კარგად არ ჩანდა.",
+        "en": "The price of comfort was control: it was hard to see what HTML was really sent."
       }
     },
     {
       "title": {
-        "ka": "ASP.NET MVC და Web API",
-        "en": "ASP.NET MVC and Web API"
+        "ka": "შემდეგ: MVC და Web API",
+        "en": "Next: MVC and Web API"
       },
       "text": {
-        "ka": "Web Forms-ის პრობლემების პასუხი იყო პასუხისმგებლობის გაყოფა. პარალელურად გაჩნდა Web API: სერვერი HTML-ის ნაცვლად მონაცემებს აბრუნებს მობილური აპებისა და JavaScript კლიენტებისთვის.",
-        "en": "The answer to the problems of Web Forms was separation of concerns. Web API appeared alongside it: the server returns data instead of HTML, for mobile apps and JavaScript clients."
+        "ka": "MVC-მ საქმე ნაწილებად დაყო. Web API-მ კი გვერდის ნაცვლად მხოლოდ მონაცემების გაგზავნა დაიწყო.",
+        "en": "MVC split the work into parts. Web API started to send only data instead of a page."
       },
       "bullets": {
         "ka": [
-          "MVC: Model, View, Controller",
-          "კონტროლი HTTP-ზე და გასაგები URL-ები",
-          "კოდის ტესტირება გაცილებით მარტივია"
+          "Model: მონაცემები",
+          "View: რას ხედავს მომხმარებელი",
+          "Controller: იღებს მოთხოვნას"
         ],
         "en": [
-          "MVC: Model, View, Controller",
-          "Control over HTTP and readable URLs",
-          "Code is much easier to test"
+          "Model: the data",
+          "View: what the user sees",
+          "Controller: receives the request"
         ]
+      },
+      "note": {
+        "ka": "Web API-ს მონაცემები ერთნაირად გამოადგება საიტსაც და ტელეფონის აპსაც.",
+        "en": "The data from a Web API works for a website and for a phone app alike."
       }
     },
     {
       "title": {
-        "ka": "ASP.NET Core (2016)",
-        "en": "ASP.NET Core (2016)"
+        "ka": "დღეს: ASP.NET Core (2016)",
+        "en": "Today: ASP.NET Core (2016)"
       },
       "text": {
-        "ka": "Microsoft-მა ფრეიმვორქი თავიდან დაწერა: ღია კოდის, სწრაფი და Windows-ზე, Linux-სა და macOS-ზე მომუშავე. ქვემოთ სრული ვებ აპლიკაციაა.",
-        "en": "Microsoft rewrote the framework: open source, fast and running on Windows, Linux and macOS. Below is a complete web application."
+        "ka": "Microsoft-მა ყველაფერი თავიდან დაწერა. ეს მთელი ვებ აპლიკაციაა.",
+        "en": "Microsoft rewrote everything. This is a whole web application."
       },
-      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\n// Answers GET requests sent to the root address\napp.MapGet(\"/\", () => \"Hello from ASP.NET Core\");\n\napp.Run();"
+      "code": "// 1. Prepare the application\nvar builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\n// 2. Answer a GET request to the root address\napp.MapGet(\"/\", () => \"Hello from ASP.NET Core\");\n\n// 3. Start waiting for requests\napp.Run();",
+      "note": {
+        "ka": "ის ღია კოდისაა, სწრაფია და მუშაობს Windows-ზე, Linux-სა და macOS-ზე.",
+        "en": "It is open source, fast, and runs on Windows, Linux and macOS."
+      }
     },
     {
       "title": {
-        "ka": "თაობების შედარება",
-        "en": "Comparing the generations"
+        "ka": "ოთხი თაობა ერთად",
+        "en": "Four generations side by side"
       },
       "table": {
         "headers": {
@@ -178,25 +247,25 @@
             [
               "Classic ASP",
               "1996",
-              "სკრიპტი HTML-ში",
+              "კოდი HTML-ში",
               "Windows"
             ],
             [
               "Web Forms",
               "2002",
-              "სერვერული კონტროლები",
+              "ღილაკები და მოვლენები",
               "Windows"
             ],
             [
               "ASP.NET MVC",
               "2009",
-              "პასუხისმგებლობის გაყოფა",
+              "საქმე ნაწილებადაა",
               "Windows"
             ],
             [
               "ASP.NET Core",
               "2016",
-              "მოდულური და ღია კოდის",
+              "მოდულური და ღია",
               "Windows, Linux, macOS"
             ]
           ],
@@ -204,51 +273,33 @@
             [
               "Classic ASP",
               "1996",
-              "Script inside HTML",
+              "Code inside HTML",
               "Windows"
             ],
             [
               "Web Forms",
               "2002",
-              "Server controls",
+              "Buttons and events",
               "Windows"
             ],
             [
               "ASP.NET MVC",
               "2009",
-              "Separation of concerns",
+              "Work split into parts",
               "Windows"
             ],
             [
               "ASP.NET Core",
               "2016",
-              "Modular and open source",
+              "Modular and open",
               "Windows, Linux, macOS"
             ]
           ]
         }
-      }
-    },
-    {
-      "title": {
-        "ka": "Microsoft-ის back-end ეკოსისტემა",
-        "en": "The Microsoft back-end ecosystem"
       },
-      "bullets": {
-        "ka": [
-          "C# და .NET: ენა და გარემო კოდის გასაშვებად",
-          "ASP.NET Core: Web API და საიტები",
-          "SignalR: სერვერი თვითონ უგზავნის კლიენტს სიახლეებს",
-          "gRPC: სწრაფი კავშირი სერვისებს შორის",
-          "Worker Service: ფონური ამოცანები"
-        ],
-        "en": [
-          "C# and .NET: the language and the runtime",
-          "ASP.NET Core: Web APIs and websites",
-          "SignalR: the server pushes updates to the client",
-          "gRPC: fast communication between services",
-          "Worker Service: background jobs"
-        ]
+      "note": {
+        "ka": "ყოველი ახალი თაობა წინას პრობლემებს აგვარებდა.",
+        "en": "Each new generation fixed problems of the one before."
       }
     },
     {
@@ -256,20 +307,16 @@
         "ka": "ვებ აპლიკაციების ტიპები",
         "en": "Types of web applications"
       },
-      "text": {
-        "ka": "ტიპს კლიენტისა და ამოცანის მიხედვით ვირჩევთ. ამ კურსის მთავარი თემა Web API-ა.",
-        "en": "We choose the type by the client and by the task. The main topic of this course is Web API."
-      },
       "table": {
         "headers": {
           "ka": [
             "ტიპი",
-            "რას აბრუნებს",
+            "რას აგზავნის",
             "მაგალითი"
           ],
           "en": [
             "Type",
-            "What it returns",
+            "What it sends",
             "Example"
           ]
         },
@@ -278,7 +325,7 @@
             [
               "Web API",
               "JSON მონაცემებს",
-              "მობილური აპის სერვერი"
+              "ტელეფონის აპის სერვერი"
             ],
             [
               "სერვერზე აგებული საიტი",
@@ -292,7 +339,7 @@
             ],
             [
               "Blazor",
-              "ინტერაქტიულ კომპონენტებს",
+              "ინტერაქტიულ ნაწილებს",
               "სამართავი პანელი"
             ]
           ],
@@ -300,12 +347,12 @@
             [
               "Web API",
               "JSON data",
-              "Server for a mobile app"
+              "Server for a phone app"
             ],
             [
               "Server-rendered site",
               "Ready HTML",
-              "A content site"
+              "A news site"
             ],
             [
               "SPA + API",
@@ -314,11 +361,15 @@
             ],
             [
               "Blazor",
-              "Interactive components",
+              "Interactive parts",
               "A dashboard"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "ამ კურსის მთავარი თემა Web API-ა.",
+        "en": "The main topic of this course is Web API."
       }
     },
     {
@@ -326,49 +377,109 @@
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "მხოლოდ კლიენტის მხარეს შემოწმება: მოთხოვნის გაგზავნა ბრაუზერის გარეშეც შეიძლება, ამიტომ სერვერმა ყველაფერი თავიდან უნდა შეამოწმოს",
-          "პაროლების ან გასაღებების front-end კოდში ჩაწერა: მათ ნებისმიერი წაიკითხავს",
-          ".NET Framework-ისა და თანამედროვე .NET-ის არევა: ძველი მაგალითი შეიძლება არ იმუშაოს",
-          "ყველა პასუხზე 200 კოდის დაბრუნება, შეცდომის დროსაც კი"
-        ],
-        "en": [
-          "Validating only on the client: a request can be sent without your app, so the server must check everything again",
-          "Putting passwords or keys in front-end code: anyone can read them",
-          "Mixing up .NET Framework and modern .NET: an old sample may not work",
-          "Returning status 200 for every response, even for errors"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "მხოლოდ ბრაუზერში შემოწმება",
+              "ცუდი მონაცემი სერვერზე ხვდება",
+              "შევამოწმოთ სერვერზეც"
+            ],
+            [
+              "პაროლი front-end კოდში",
+              "ნებისმიერი წაიკითხავს",
+              "საიდუმლო დარჩეს სერვერზე"
+            ],
+            [
+              "შეცდომაზეც 200 კოდი",
+              "კლიენტი ფიქრობს, რომ გამოვიდა",
+              "დავაბრუნოთ შესაბამისი კოდი"
+            ]
+          ],
+          "en": [
+            [
+              "Checking only in the browser",
+              "Bad data reaches the server",
+              "Check on the server too"
+            ],
+            [
+              "A password in front-end code",
+              "Anyone can read it",
+              "Keep secrets on the server"
+            ],
+            [
+              "Code 200 even for errors",
+              "The client thinks it worked",
+              "Return the right code"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
-      },
-      "bullets": {
-        "ka": [
-          "Back-end იცავს წესებს და მონაცემებს",
-          "HTTP არის მოთხოვნა და პასუხი",
-          "ყოველი ახალი თაობა წინას პრობლემებს აგვარებდა",
-          "დღეს ახალ პროექტს ASP.NET Core-ით ვიწყებთ"
-        ],
-        "en": [
-          "The back end protects the rules and the data",
-          "HTTP is a request and a response",
-          "Each new generation solved problems of the previous one",
-          "Today we start new projects with ASP.NET Core"
-        ]
-      }
-    },
-    {
-      "title": {
-        "ka": "საბოლოო დავალება",
-        "en": "Final exercise"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "აირჩიეთ ერთი ვებ საიტი და გახსენით ბრაუზერის Developer Tools-ის Network ჩანართი. იპოვეთ ერთი მოთხოვნა, რომელიც JSON-ს აბრუნებს, ჩაიწერეთ მისი მეთოდი, სტატუს კოდი და Content-Type, შემდეგ კი დახაზეთ გზა კლიენტიდან მონაცემებამდე და უკან.",
-        "en": "Pick a website and open the Network tab of the browser Developer Tools. Find a request that returns JSON, write down its method, status code and Content-Type, then draw the path from the client to the data and back."
+        "ka": "რომელ აპლიკაციას აირჩევთ, თუ ერთი და იგივე მონაცემები სჭირდება საიტსაც და ტელეფონის აპსაც?",
+        "en": "Which type do you choose if a website and a phone app need the same data?"
+      },
+      "answer": {
+        "ka": "Web API-ს: ის მხოლოდ მონაცემებს აგზავნის, გარეგნობას კი თითოეული კლიენტი თვითონ აწყობს.",
+        "en": "A Web API: it sends only data, and each client builds its own look."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
+      },
+      "bullets": {
+        "ka": [
+          "Front-end ჩანს, back-end სერვერზე მუშაობს",
+          "HTTP არის მოთხოვნა და პასუხი",
+          "ახალ პროექტს ASP.NET Core-ით ვიწყებთ"
+        ],
+        "en": [
+          "The front end is visible, the back end runs on a server",
+          "HTTP is a request and a response",
+          "We start new projects with ASP.NET Core"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
+      },
+      "bullets": {
+        "ka": [
+          "1. გახსენით რომელიმე საიტი და დააჭირეთ F12-ს",
+          "2. გადადით Network ჩანართზე და განაახლეთ გვერდი",
+          "3. იპოვეთ მოთხოვნა, რომელიც JSON-ს აბრუნებს",
+          "4. ჩაიწერეთ მეთოდი, სტატუს კოდი და Content-Type",
+          "5. დახაზეთ გზა კლიენტიდან მონაცემებამდე"
+        ],
+        "en": [
+          "1. Open any website and press F12",
+          "2. Go to the Network tab and reload the page",
+          "3. Find a request that returns JSON",
+          "4. Write down the method, status code and Content-Type",
+          "5. Draw the path from the client to the data"
+        ]
       }
     }
   ]

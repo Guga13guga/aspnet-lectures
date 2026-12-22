@@ -8,43 +8,53 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "რა არის MVC და რას ნიშნავს ის Web API-ში",
-          "მარშრუტიზაცია და მოთხოვნის გზა",
-          "Model, სერვისი, Controller",
-          "პასუხი და ვალიდაცია"
+          "რა არის Model, View და Controller",
+          "როგორ პოულობს მისამართი მეთოდს",
+          "მოდელი, სერვისი, კონტროლერი",
+          "პასუხის კოდები და შემოწმება"
         ],
         "en": [
-          "What MVC is and what it means in a Web API",
-          "Routing and the path of a request",
+          "What Model, View and Controller are",
+          "How an address finds a method",
           "Model, service, controller",
-          "Responses and validation"
+          "Response codes and validation"
         ]
       }
     },
     {
       "title": {
-        "ka": "რა არის MVC",
-        "en": "What MVC is"
+        "ka": "ისევ რესტორანი",
+        "en": "The restaurant again"
       },
       "text": {
-        "ka": "MVC აპლიკაციას პასუხისმგებლობების მიხედვით ყოფს. Web API-ში View არის პასუხის ფორმა, ჩვეულებრივ JSON. HTML-ისთვის MVC Razor ფაილებს იყენებდა და იყენებს, მაგრამ ამ კურსში API-ს ვაგებთ.",
-        "en": "MVC splits an application by responsibility. In a Web API the view is the shape of the response, usually JSON. For HTML, MVC used and still uses Razor files, but in this course we build APIs."
+        "ka": "მიმტანი იღებს შეკვეთას. მზარეული ამზადებს. თეფშზე კერძი მოგაქვთ.",
+        "en": "The waiter takes the order. The cook prepares it. The dish comes to you on a plate."
+      },
+      "note": {
+        "ka": "მიმტანი Controller-ია, სამზარეულო Model, თეფში კი View.",
+        "en": "The waiter is the Controller, the kitchen is the Model, the plate is the View."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი ნაწილი",
+        "en": "Three parts"
       },
       "table": {
         "headers": {
           "ka": [
             "ნაწილი",
-            "პასუხისმგებლობა",
+            "რას აკეთებს",
             "Web API-ში"
           ],
           "en": [
             "Part",
-            "Responsibility",
+            "What it does",
             "In a Web API"
           ]
         },
@@ -52,38 +62,42 @@
           "ka": [
             [
               "Model",
-              "მონაცემები და ბიზნეს წესები",
+              "მონაცემები და წესები",
               "კლასები და სერვისები"
             ],
             [
               "View",
-              "შედეგის წარმოდგენა",
+              "შედეგს აჩვენებს",
               "JSON პასუხი"
             ],
             [
               "Controller",
-              "იღებს მოთხოვნას და აკავშირებს დანარჩენს",
+              "იღებს მოთხოვნას",
               "ControllerBase"
             ]
           ],
           "en": [
             [
               "Model",
-              "Data and business rules",
+              "Data and rules",
               "Classes and services"
             ],
             [
               "View",
-              "Presentation of the result",
+              "Shows the result",
               "The JSON response"
             ],
             [
               "Controller",
-              "Takes the request and connects the rest",
+              "Receives the request",
               "ControllerBase"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "MVC არის კოდის საქმეების მიხედვით დაყოფის წესი.",
+        "en": "MVC is a rule for splitting code by job."
       }
     },
     {
@@ -92,8 +106,8 @@
         "en": "The path of a request"
       },
       "text": {
-        "ka": "GET /products/5: მარშრუტიზაცია პოულობს კონტროლერის მეთოდს, ის სერვისს ეკითხება მონაცემს და პასუხი JSON-ად იგზავნება.",
-        "en": "GET /products/5: routing finds the controller method, it asks a service for the data and the answer is sent as JSON."
+        "ka": "მაგალითი: GET /products/5.",
+        "en": "Example: GET /products/5."
       },
       "diagram": {
         "ka": [
@@ -110,62 +124,100 @@
           "Model",
           "JSON"
         ]
+      },
+      "note": {
+        "ka": "მარშრუტიზაცია (routing) არის მისამართის მიხედვით სწორი მეთოდის პოვნა.",
+        "en": "Routing means finding the right method by the address."
       }
     },
     {
       "title": {
-        "ka": "მარშრუტიზაცია",
-        "en": "Routing"
+        "ka": "მისამართები",
+        "en": "Addresses"
       },
       "text": {
-        "ka": "Web API-ში მისამართი ატრიბუტებით აღიწერება. ფიგურულ ფრჩხილებში ცვლადი ნაწილია, :int კი მხოლოდ რიცხვს უშვებს.",
-        "en": "In a Web API the address is described by attributes. Braces mark a variable part, and :int accepts only a number."
+        "ka": "მისამართს კლასისა და მეთოდის თავზე ვწერთ.",
+        "en": "We write the address above the class and the method."
       },
-      "code": "using Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"routes\")]\npublic class RoutesController : ControllerBase\n{\n    [HttpGet]              // GET /routes\n    public string All() => \"all\";\n\n    [HttpGet(\"{id:int}\")]  // GET /routes/5\n    public string One(int id) => $\"one: {id}\";\n\n    [HttpGet(\"search\")]    // GET /routes/search?term=pen\n    public string Search(string term) => $\"search: {term}\";\n}"
+      "code": "using Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"routes\")]\npublic class RoutesController : ControllerBase\n{\n    [HttpGet]              // 1. GET /routes\n    public string All() => \"all\";\n\n    [HttpGet(\"{id:int}\")]  // 2. GET /routes/5\n    public string One(int id) => $\"one: {id}\";\n\n    [HttpGet(\"search\")]    // 3. GET /routes/search?term=pen\n    public string Search(string term) => $\"search: {term}\";\n}",
+      "note": {
+        "ka": "{id:int} ცვლადი ნაწილია და მხოლოდ რიცხვს იღებს. ? -ის შემდეგ დამატებითი პარამეტრებია.",
+        "en": "{id:int} is a changing part that accepts only a number. After ? come extra parameters."
+      }
     },
     {
       "title": {
-        "ka": "Model",
-        "en": "Model"
+        "ka": "ნაბიჯი 1: Model",
+        "en": "Step 1: the Model"
       },
       "text": {
-        "ka": "Model აღწერს მონაცემებს. ვალიდაციის წესი ერთხელ იწერება ატრიბუტით და [ApiController] მას ავტომატურად ამოწმებს.",
-        "en": "The model describes the data. A validation rule is written once as an attribute, and [ApiController] checks it automatically."
+        "ka": "მოდელი აღწერს, როგორი მონაცემი გვაქვს.",
+        "en": "The model describes what our data looks like."
       },
-      "code": "using System.ComponentModel.DataAnnotations;\n\npublic class Product\n{\n    public int Id { get; set; }\n\n    [Required, StringLength(100)]\n    public string Name { get; set; } = \"\";\n\n    [Range(0, 100000)]\n    public decimal Price { get; set; }\n}"
+      "code": "using System.ComponentModel.DataAnnotations;\n\npublic class Product\n{\n    public int Id { get; set; }\n\n    [Required, StringLength(100)]  // must be filled, max 100\n    public string Name { get; set; } = \"\";\n\n    [Range(0, 100000)]             // no negative price\n    public decimal Price { get; set; }\n}",
+      "note": {
+        "ka": "კვადრატულ ფრჩხილებში ატრიბუტია: კლასზე ან ველზე მიკრული წესი.",
+        "en": "Text in square brackets is an attribute: a rule stuck onto a class or property."
+      }
     },
     {
       "title": {
-        "ka": "სერვისი და DI",
-        "en": "A service and DI"
+        "ka": "ნაბიჯი 2: სერვისი",
+        "en": "Step 2: the service"
       },
       "text": {
-        "ka": "მონაცემებთან მუშაობა სერვისშია. მონაცემები მეხსიერებაში ინახება; lock საჭიროა, რადგან Singleton-ს ერთდროული მოთხოვნები იყენებს.",
-        "en": "Data work lives in a service. Data is kept in memory; the lock is needed because concurrent requests use the singleton."
+        "ka": "სერვისი ინახავს პროდუქტებს მეხსიერებაში.",
+        "en": "The service keeps products in memory."
       },
-      "code": "// Program.cs: AddSingleton<ProductCatalog>()\npublic class ProductCatalog\n{\n    private readonly List<Product> _items = [];\n    private readonly Lock _gate = new();\n\n    public Product? Find(int id)\n    {\n        lock (_gate) return _items.Find(p => p.Id == id);\n    }\n\n    public void Add(Product product)\n    {\n        lock (_gate)\n        {\n            product.Id = _items.Count + 1;\n            _items.Add(product);\n        }\n    }\n}"
+      "code": "// Program.cs: AddSingleton<ProductCatalog>()\npublic class ProductCatalog\n{\n    private readonly List<Product> _items = [];\n    private readonly Lock _gate = new();\n\n    public Product? Find(int id)\n    {\n        lock (_gate) return _items.Find(p => p.Id == id);\n    }\n\n    public void Add(Product product)\n    {\n        lock (_gate)\n        {\n            product.Id = _items.Count + 1;\n            _items.Add(product);\n        }\n    }\n}",
+      "note": {
+        "ka": "lock საკეტივითაა: ერთ დროს მხოლოდ ერთი მოთხოვნა შედის. აპლიკაციის გათიშვისას მონაცემები იკარგება.",
+        "en": "lock is like a door lock: one request at a time. The data is lost when the app stops."
+      }
     },
     {
       "title": {
-        "ka": "Controller: GET",
-        "en": "Controller: GET"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "Controller თხელი უნდა იყოს: სერვისს კონსტრუქტორით იღებს და შედეგს შესაბამის სტატუს კოდად აქცევს.",
-        "en": "A controller should stay thin: it receives a service through its constructor and turns the result into a suitable status code."
+        "ka": "რატომ სჭირდება ProductCatalog-ს lock?",
+        "en": "Why does ProductCatalog need lock?"
       },
-      "code": "using Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"products\")]\npublic class ProductsController(ProductCatalog catalog)\n    : ControllerBase\n{\n    [HttpGet(\"{id:int}\")]\n    public ActionResult<Product> Get(int id)\n    {\n        var product = catalog.Find(id);\n        return product is null ? NotFound() : product;\n    }\n}"
+      "answer": {
+        "ka": "ის Singleton-ია: ერთ სიას ერთდროულად ბევრი მოთხოვნა იყენებს.",
+        "en": "It is a singleton: many requests use the same list at once."
+      }
     },
     {
       "title": {
-        "ka": "Controller: POST",
-        "en": "Controller: POST"
+        "ka": "ნაბიჯი 3: Controller და GET",
+        "en": "Step 3: Controller and GET"
       },
       "text": {
-        "ka": "წარმატებული შექმნა აბრუნებს 201 კოდს და Location სათაურს ახალი რესურსის მისამართით. არავალიდურ მონაცემზე 400 ავტომატურად ბრუნდება. სიმარტივისთვის აქ Model-ს ვიღებთ; რეალურ API-ში DTO გამოიყენეთ.",
-        "en": "A successful creation returns status 201 and a Location header with the address of the new resource. Invalid data gets 400 automatically. For brevity we accept the model here; in a real API use a DTO."
+        "ka": "კონტროლერი სერვისს ეკითხება და პასუხს აბრუნებს.",
+        "en": "The controller asks the service and returns an answer."
       },
-      "code": "// Inside ProductsController\n[HttpPost]\npublic ActionResult<Product> Create(Product product)\n{\n    catalog.Add(product);\n\n    // 201 Created + Location: /products/{id}\n    return CreatedAtAction(\n        nameof(Get), new { id = product.Id }, product);\n}"
+      "code": "using Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"products\")]\npublic class ProductsController(ProductCatalog catalog)\n    : ControllerBase\n{\n    [HttpGet(\"{id:int}\")]\n    public ActionResult<Product> Get(int id)\n    {\n        // 1. Ask the service\n        var product = catalog.Find(id);\n        // 2. Not found gives 404, otherwise 200\n        return product is null ? NotFound() : product;\n    }\n}",
+      "note": {
+        "ka": "კარგი კონტროლერი „თხელია“: საქმეს თვითონ არ აკეთებს, სერვისს ავალებს.",
+        "en": "A good controller is “thin”: it does not do the work itself, it asks a service."
+      }
+    },
+    {
+      "title": {
+        "ka": "POST: ახალი პროდუქტი",
+        "en": "POST: a new product"
+      },
+      "text": {
+        "ka": "ეს მეთოდი ProductsController-ის შიგნით იწერება.",
+        "en": "This method goes inside ProductsController."
+      },
+      "code": "// Inside ProductsController\n[HttpPost]\npublic ActionResult<Product> Create(Product product)\n{\n    // 1. Save it\n    catalog.Add(product);\n\n    // 2. Answer 201 and say where the new item is\n    return CreatedAtAction(\n        nameof(Get), new { id = product.Id }, product);\n}",
+      "note": {
+        "ka": "201 ნიშნავს „შეიქმნა“. Location სათაური ახალი პროდუქტის მისამართია.",
+        "en": "201 means “created”. The Location header is the address of the new product."
+      }
     },
     {
       "title": {
@@ -177,12 +229,12 @@
           "ka": [
             "შედეგი",
             "კოდი",
-            "მეთოდი კონტროლერში"
+            "რას ვწერთ"
           ],
           "en": [
             "Outcome",
             "Code",
-            "Controller method"
+            "What we write"
           ]
         },
         "rows": {
@@ -200,7 +252,7 @@
             [
               "არასწორი მოთხოვნა",
               "400",
-              "BadRequest() / ValidationProblem()"
+              "BadRequest()"
             ],
             [
               "ვერ მოიძებნა",
@@ -222,7 +274,7 @@
             [
               "Bad request",
               "400",
-              "BadRequest() / ValidationProblem()"
+              "BadRequest()"
             ],
             [
               "Not found",
@@ -231,6 +283,25 @@
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "არასწორ მონაცემზე [ApiController] 400-ს თვითონ აბრუნებს.",
+        "en": "For invalid data [ApiController] returns 400 by itself."
+      }
+    },
+    {
+      "title": {
+        "ka": "რატომ DTO",
+        "en": "Why a DTO"
+      },
+      "text": {
+        "ka": "სიმარტივისთვის POST-ში Product მივიღეთ. რეალურ API-ში ცალკე კლასს, DTO-ს, იღებენ.",
+        "en": "To keep it short, POST accepted Product. A real API accepts a separate class, a DTO."
+      },
+      "code": "// Only the fields a client is allowed to send: no Id\npublic class CreateProductDto\n{\n    public string Name { get; set; } = \"\";\n    public decimal Price { get; set; }\n}",
+      "note": {
+        "ka": "DTO არის ანკეტა: კლიენტი მხოლოდ იმ გრაფებს ავსებს, რომლებსაც ვაძლევთ.",
+        "en": "A DTO is a form: the client fills in only the boxes we give."
       }
     },
     {
@@ -238,49 +309,119 @@
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "ბიზნეს ლოგიკისა და მონაცემებთან მუშაობის ჩაწერა კონტროლერში",
-          "შეცდომის დროს 200 კოდის დაბრუნება",
-          "შიდა მოდელის პირდაპირ მიღება: კლიენტმა შეიძლება ზედმეტი ველი გამოგზავნოს (overposting); გადაწყვეტაა DTO",
-          "საერთო List-ის გამოყენება lock-ის გარეშე"
-        ],
-        "en": [
-          "Putting business logic and data access in the controller",
-          "Returning status 200 when something failed",
-          "Accepting an internal model directly: a client can send extra fields (overposting); the fix is a DTO",
-          "Using a shared List without a lock"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ყველა ლოგიკა კონტროლერში",
+              "კოდი იზრდება და რთულად იტესტება",
+              "გადავიტანოთ სერვისში"
+            ],
+            [
+              "შეცდომაზე 200",
+              "კლიენტი ვერ ხვდება, რომ ვერ გამოვიდა",
+              "გამოვიყენოთ 400 ან 404"
+            ],
+            [
+              "შიდა მოდელის პირდაპირ მიღება",
+              "კლიენტი ზედმეტ ველს აგზავნის",
+              "მივიღოთ DTO"
+            ],
+            [
+              "საერთო List lock-ის გარეშე",
+              "მონაცემები ფუჭდება",
+              "დავამატოთ lock"
+            ]
+          ],
+          "en": [
+            [
+              "All logic in the controller",
+              "Code grows and is hard to test",
+              "Move it to a service"
+            ],
+            [
+              "Code 200 for a failure",
+              "The client cannot tell it failed",
+              "Use 400 or 404"
+            ],
+            [
+              "Accepting the internal model",
+              "The client sends extra fields",
+              "Accept a DTO"
+            ],
+            [
+              "A shared List without lock",
+              "Data gets corrupted",
+              "Add a lock"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
-      },
-      "bullets": {
-        "ka": [
-          "Model, View, Controller: სამი განსხვავებული პასუხისმგებლობა",
-          "Web API-ში View არის JSON პასუხი",
-          "კონტროლერი თხელია, ლოგიკა სერვისებშია",
-          "სტატუს კოდი კლიენტს შედეგს აუწყებს"
-        ],
-        "en": [
-          "Model, View, Controller: three separate responsibilities",
-          "In a Web API the view is the JSON response",
-          "The controller is thin, the logic is in services",
-          "The status code tells the client the outcome"
-        ]
-      }
-    },
-    {
-      "title": {
-        "ka": "საბოლოო დავალება",
-        "en": "Final exercise"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "შექმენით Web API წიგნების სიისთვის: მოდელი Book ვალიდაციის ატრიბუტებით, სერვისი IBookCatalog (მონაცემები მეხსიერებაში) და BooksController სიის, დეტალების, დამატებისა და წაშლისთვის. დააბრუნეთ სწორი სტატუს კოდები და ყველაფერი .http ფაილით შეამოწმეთ.",
-        "en": "Create a Web API for a list of books: a Book model with validation attributes, an IBookCatalog service (data in memory) and a BooksController for listing, details, adding and deleting. Return the correct status codes and test everything with an .http file."
+        "ka": "რა კოდს დააბრუნებს GET /products/999, თუ ასეთი პროდუქტი არ არსებობს?",
+        "en": "What code does GET /products/999 return if there is no such product?"
+      },
+      "answer": {
+        "ka": "404 Not Found, რადგან Find აბრუნებს null-ს.",
+        "en": "404 Not Found, because Find returns null."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
+      },
+      "bullets": {
+        "ka": [
+          "Controller იღებს, სერვისი აკეთებს, JSON ბრუნდება",
+          "მისამართი ატრიბუტებით იწერება",
+          "სტატუს კოდი კლიენტს შედეგს ეუბნება"
+        ],
+        "en": [
+          "Controller receives, service works, JSON returns",
+          "Addresses are written with attributes",
+          "The status code tells the client the result"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
+      },
+      "bullets": {
+        "ka": [
+          "1. შექმენით მოდელი Book ვალიდაციის ატრიბუტებით",
+          "2. დაწერეთ სერვისი IBookCatalog, მონაცემები მეხსიერებაში",
+          "3. დაწერეთ BooksController: სია და ერთი წიგნი",
+          "4. დაამატეთ დამატება და წაშლა",
+          "5. შეამოწმეთ სტატუს კოდები .http ფაილით"
+        ],
+        "en": [
+          "1. Create a Book model with validation attributes",
+          "2. Write an IBookCatalog service that keeps data in memory",
+          "3. Write a BooksController: the list and one book",
+          "4. Add creating and deleting",
+          "5. Check the status codes with an .http file"
+        ]
       }
     }
   ]

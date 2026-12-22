@@ -8,25 +8,61 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "რატომ გლობალური დამუშავება",
-          "ProblemDetails ფორმატი",
-          "UseExceptionHandler",
-          "საკუთარი გამონაკლისები",
-          "IExceptionHandler",
-          "ცარიელი პასუხები და ჟურნალი"
+          "რა არის გამონაკლისი",
+          "რატომ ვამუშავებთ შეცდომებს ერთ ადგილას",
+          "ProblemDetails: შეცდომის სტანდარტული პასუხი",
+          "საკუთარი გამონაკლისები და დამმუშავებელი",
+          "რას ვწერთ ჟურნალში"
         ],
         "en": [
-          "Why handle errors globally",
-          "The ProblemDetails format",
-          "UseExceptionHandler",
-          "Your own exceptions",
-          "IExceptionHandler",
-          "Empty responses and logging"
+          "What an exception is",
+          "Why we handle errors in one place",
+          "ProblemDetails: a standard error answer",
+          "Your own exceptions and a handler",
+          "What goes into the log"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "წარმოიდგინეთ რესტორანი",
+        "en": "Imagine a restaurant"
+      },
+      "text": {
+        "ka": "სამზარეულოში რაღაც გაფუჭდა. სტუმარს მზარეული არ უყვირის. მიმტანი მიდის და მშვიდად ეუბნება: „ბოდიში, ეს კერძი ახლა არ გვაქვს“.",
+        "en": "Something goes wrong in the kitchen. The cook does not shout at the guest. A waiter comes and calmly says: “Sorry, we cannot serve this dish now”."
+      },
+      "note": {
+        "ka": "ჩვენს API-საც ასეთი მიმტანი სჭირდება: ერთი ადგილი, რომელიც შეცდომას გასაგებ პასუხად აქცევს.",
+        "en": "Our API needs that waiter too: one place that turns an error into a clear answer."
+      }
+    },
+    {
+      "title": {
+        "ka": "რა არის გამონაკლისი",
+        "en": "What is an exception"
+      },
+      "text": {
+        "ka": "გამონაკლისი არის სიგნალი: „აქ ვეღარ ვაგრძელებ“. throw აგზავნის მას ზემოთ, სანამ ვინმე არ დაიჭერს.",
+        "en": "An exception is a signal: “I cannot continue here”. throw sends it upwards until someone catches it."
+      },
+      "diagram": {
+        "ka": [
+          "სერვისი აგდებს",
+          "კონტროლერი ვერ იჭერს",
+          "ცენტრალური დამმუშავებელი",
+          "გასაგები პასუხი"
+        ],
+        "en": [
+          "The service throws",
+          "The controller does not catch",
+          "The central handler",
+          "A clear answer"
         ]
       }
     },
@@ -36,49 +72,29 @@
         "en": "The problem: try/catch everywhere"
       },
       "text": {
-        "ka": "თუ თითოეული action თავად იჭერს შეცდომებს, კოდი მეორდება, პასუხები განსხვავდება, ex.Message კი კლიენტამდე აღწევს.",
-        "en": "When every action catches its own errors, code repeats, responses differ and ex.Message leaks to the client."
+        "ka": "ყოველ მეთოდში ერთი და იგივე კოდი. კიდევ უარესი: ex.Message კლიენტთან მიდის.",
+        "en": "The same code in every method. Even worse: ex.Message goes to the client."
       },
-      "code": "[HttpGet(\"{id:int}\")]\npublic async Task<IActionResult> Get(int id, CancellationToken ct)\n{\n    try\n    {\n        return Ok(await books.GetAsync(id, ct));\n    }\n    catch (Exception ex)\n    {\n        return BadRequest(ex.Message); // do not do this\n    }\n}"
-    },
-    {
-      "title": {
-        "ka": "ერთი ცენტრალური ადგილი",
-        "en": "One central place"
-      },
-      "text": {
-        "ka": "გამონაკლისი ზემოთ ადის და მას ერთი დამმუშავებელი იჭერს.",
-        "en": "The exception travels up and a single handler catches it."
-      },
-      "diagram": {
-        "ka": [
-          "სერვისი აგდებს გამონაკლისს",
-          "ExceptionHandler middleware",
-          "IExceptionHandler",
-          "ProblemDetails პასუხი"
-        ],
-        "en": [
-          "Service throws",
-          "ExceptionHandler middleware",
-          "IExceptionHandler",
-          "ProblemDetails response"
-        ]
+      "code": "[HttpGet(\"{id:int}\")]\npublic IActionResult Get(int id)\n{\n    try\n    {\n        return Ok(books.Get(id));\n    }\n    catch (Exception ex)\n    {\n        // Do not do this: it can reveal internal details\n        return BadRequest(ex.Message);\n    }\n}",
+      "note": {
+        "ka": "შიდა შეცდომის ტექსტში შეიძლება იყოს ფაილის გზა ან სერვერის სახელი. ეს თავდამსხმელს ეხმარება.",
+        "en": "An internal error text may contain a file path or a server name. That helps an attacker."
       }
     },
     {
       "title": {
-        "ka": "ProblemDetails",
-        "en": "ProblemDetails"
+        "ka": "ProblemDetails: ერთი ფორმა",
+        "en": "ProblemDetails: one shape"
       },
       "text": {
-        "ka": "RFC 9457 განსაზღვრავს შეცდომის პასუხის სტანდარტულ ფორმატს: application/problem+json.",
-        "en": "RFC 9457 defines a standard format for error responses: application/problem+json."
+        "ka": "ეს არის სტანდარტი (RFC 9457): ყველა შეცდომა ერთნაირად გამოიყურება.",
+        "en": "This is a standard (RFC 9457): every error looks the same."
       },
       "table": {
         "headers": {
           "ka": [
             "ველი",
-            "მნიშვნელობა"
+            "რას ნიშნავს"
           ],
           "en": [
             "Field",
@@ -89,88 +105,96 @@
           "ka": [
             [
               "type",
-              "შეცდომის ტიპის URI"
+              "შეცდომის ტიპის ბმული"
             ],
             [
               "title",
-              "მოკლე აღწერა"
+              "მოკლე სათაური"
             ],
             [
               "status",
-              "HTTP სტატუს კოდი"
+              "HTTP კოდი"
             ],
             [
               "detail",
-              "კონკრეტული შემთხვევის ახსნა"
+              "რა მოხდა ამჯერად"
             ],
             [
               "instance",
-              "კონკრეტული შემთხვევის URI"
+              "რომელ მისამართზე"
             ]
           ],
           "en": [
             [
               "type",
-              "URI of the problem type"
+              "Link for the error type"
             ],
             [
               "title",
-              "Short summary"
+              "Short title"
             ],
             [
               "status",
-              "HTTP status code"
+              "HTTP code"
             ],
             [
               "detail",
-              "Explanation of this occurrence"
+              "What happened this time"
             ],
             [
               "instance",
-              "URI of this occurrence"
+              "At which address"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "კლიენტის პროგრამისტი ერთხელ სწავლობს ამ ფორმას და ყველა შეცდომას კითხულობს.",
+        "en": "The client developer learns this shape once and can read every error."
       }
     },
     {
       "title": {
-        "ka": "ჩართვა",
-        "en": "Switching it on"
+        "ka": "ნაბიჯი 1: ჩართვა",
+        "en": "Step 1: switch it on"
       },
-      "text": {
-        "ka": "AddProblemDetails და UseExceptionHandler: დაუმუშავებელ გამონაკლისზე კლიენტი იღებს 500-ს ProblemDetails ფორმატში. UseStatusCodePages ავსებს ცარიელ 4xx და 5xx პასუხებს.",
-        "en": "With AddProblemDetails and UseExceptionHandler an unhandled exception becomes a 500 ProblemDetails. UseStatusCodePages fills in empty 4xx and 5xx responses."
-      },
-      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddControllers();\nbuilder.Services.AddProblemDetails();\n\nvar app = builder.Build();\n\napp.UseExceptionHandler(); // first in the pipeline\napp.UseStatusCodePages();  // body for an empty 404, 405, ...\n\napp.MapControllers();\napp.Run();"
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddControllers();\n// 1. Errors are written as ProblemDetails\nbuilder.Services.AddProblemDetails();\n\nvar app = builder.Build();\n\n// 2. Catches exceptions: put it first\napp.UseExceptionHandler();\n// 3. Adds a body to an empty 404, 405 and so on\napp.UseStatusCodePages();\n\napp.MapControllers();\napp.Run();",
+      "note": {
+        "ka": "ახლა მოულოდნელი შეცდომა იქცევა 500 პასუხად, შიდა დეტალების გარეშე.",
+        "en": "Now an unexpected error becomes a 500 answer without internal details."
+      }
     },
     {
       "title": {
-        "ka": "საკუთარი გამონაკლისები",
-        "en": "Your own exceptions"
+        "ka": "ნაბიჯი 2: საკუთარი გამონაკლისები",
+        "en": "Step 2: your own exceptions"
       },
       "text": {
-        "ka": "სერვისმა HTTP-ის შესახებ არაფერი უნდა იცოდეს: ის აგდებს აზრობრივ გამონაკლისს.",
-        "en": "A service should know nothing about HTTP: it throws a meaningful exception."
+        "ka": "სახელი თვითონ ამბობს, რა მოხდა.",
+        "en": "The name itself says what happened."
       },
-      "code": "public class NotFoundException(string message) : Exception(message);\n\npublic class ConflictException(string message) : Exception(message);\n\npublic class BookService(IBookStore store)\n{\n    public async Task<Book> GetAsync(int id, CancellationToken ct)\n    {\n        var book = await store.FindAsync(id, ct);\n\n        return book\n            ?? throw new NotFoundException($\"Book {id} was not found.\");\n    }\n}"
+      "code": "// Something was not found\npublic class NotFoundException(string message) : Exception(message);\n\n// The data clashes with existing data\npublic class ConflictException(string message) : Exception(message);\n\npublic class BookService\n{\n    private readonly Dictionary<int, string> _books =\n        new() { [1] = \"Clean Code\" };\n\n    public string Get(int id) =>\n        _books.TryGetValue(id, out var title)\n            ? title\n            : throw new NotFoundException($\"Book {id} was not found.\");\n}",
+      "note": {
+        "ka": "სერვისმა არაფერი იცის 404-ზე. ის მხოლოდ ამბობს: „ვერ ვიპოვე“.",
+        "en": "The service knows nothing about 404. It only says: “I did not find it”."
+      }
     },
     {
       "title": {
-        "ka": "გამონაკლისი და სტატუს კოდი",
-        "en": "Exception to status code"
+        "ka": "რომელი გამონაკლისი რომელ კოდს იღებს",
+        "en": "Which exception gets which code"
       },
       "table": {
         "headers": {
           "ka": [
             "გამონაკლისი",
-            "სტატუსი",
-            "კლიენტი ხედავს"
+            "კოდი",
+            "რას ხედავს კლიენტი"
           ],
           "en": [
             "Exception",
-            "Status",
-            "The client sees"
+            "Code",
+            "What the client sees"
           ]
         },
         "rows": {
@@ -178,15 +202,15 @@
             [
               "NotFoundException",
               "404",
-              "შეტყობინებას"
+              "ჩვენს შეტყობინებას"
             ],
             [
               "ConflictException",
               "409",
-              "შეტყობინებას"
+              "ჩვენს შეტყობინებას"
             ],
             [
-              "სხვა ყველაფერი",
+              "ყველა დანარჩენი",
               "500",
               "მხოლოდ ზოგად ტექსტს"
             ]
@@ -195,17 +219,167 @@
             [
               "NotFoundException",
               "404",
-              "The message"
+              "Our message"
             ],
             [
               "ConflictException",
               "409",
-              "The message"
+              "Our message"
             ],
             [
               "Everything else",
               "500",
-              "A general text only"
+              "Only a general text"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "წესი: კლიენტს ვაჩვენებთ მხოლოდ იმ ტექსტს, რომელიც მისთვის თავად დავწერეთ.",
+        "en": "Rule: we show the client only text that we wrote for them."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "სერვისმა ჩააგდო NullReferenceException. რა კოდს მიიღებს კლიენტი და რა ტექსტს?",
+        "en": "A service throws NullReferenceException. Which code and which text does the client get?"
+      },
+      "answer": {
+        "ka": "500 და მხოლოდ ზოგად ტექსტს. ეს ჩვენი შეცდომაა, დეტალები ჟურნალში რჩება.",
+        "en": "500 and only a general text. It is our bug; the details stay in the log."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 3: დამმუშავებელი",
+        "en": "Step 3: the handler"
+      },
+      "text": {
+        "ka": "IExceptionHandler არის ჩვენი „მიმტანი“.",
+        "en": "IExceptionHandler is our “waiter”."
+      },
+      "code": "public class DomainExceptionHandler(IProblemDetailsService problems)\n    : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(\n        HttpContext http, Exception ex, CancellationToken ct)\n    {\n        // 1. Choose the status code\n        int status;\n        if (ex is NotFoundException) status = 404;\n        else if (ex is ConflictException) status = 409;\n        else return false; // 2. Not mine\n        // 3. Write the answer\n        http.Response.StatusCode = status;\n        return await problems.TryWriteAsync(new ProblemDetailsContext\n        {\n            HttpContext = http,\n            ProblemDetails = { Status = status, Detail = ex.Message }\n        });\n    }\n}",
+      "note": {
+        "ka": "true ნიშნავს: „მე მოვაგვარე“. false ნიშნავს: „სხვამ სცადოს“.",
+        "en": "true means: “I dealt with it”. false means: “let someone else try”."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 4: ყველა დანარჩენი და ჟურნალი",
+        "en": "Step 4: everything else, and the log"
+      },
+      "code": "public class FallbackExceptionHandler(\n    ILogger<FallbackExceptionHandler> logger,\n    IProblemDetailsService problems) : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(\n        HttpContext http, Exception ex, CancellationToken ct)\n    {\n        // 1. Full details go to the log only\n        logger.LogError(ex, \"Unhandled error on {Path}\",\n            http.Request.Path);\n        // 2. The client gets a general answer\n        http.Response.StatusCode = 500;\n        return await problems.TryWriteAsync(new ProblemDetailsContext\n        {\n            HttpContext = http,\n            ProblemDetails = { Status = 500, Title = \"Server error\" }\n        });\n    }\n}",
+      "note": {
+        "ka": "ჟურნალი (log) აპლიკაციის დღიურია. .NET 10-იდან დამმუშავებლის მიერ მოგვარებული შეცდომა ავტომატურად აღარ იწერება, ამიტომ თავად ვწერთ.",
+        "en": "A log is the diary of the application. Since .NET 10 an error solved by a handler is not logged automatically, so we log it ourselves."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 5: რეგისტრაცია, რიგი მნიშვნელოვანია",
+        "en": "Step 5: register, the order matters"
+      },
+      "code": "builder.Services.AddProblemDetails();\n\n// Asked first: handles the errors we know\nbuilder.Services.AddExceptionHandler<DomainExceptionHandler>();\n\n// Asked last: catches everything else\nbuilder.Services.AddExceptionHandler<FallbackExceptionHandler>();",
+      "note": {
+        "ka": "ზოგადი დამმუშავებელი რომ პირველი იყოს, 404 აღარასდროს დაბრუნდება.",
+        "en": "If the general handler came first, you would never get a 404."
+      }
+    },
+    {
+      "title": {
+        "ka": "traceId: შეცდომის ნომერი",
+        "en": "traceId: the number of an error"
+      },
+      "text": {
+        "ka": "ნაგულისხმევ პასუხს traceId აქვს. კლიენტი გვეუბნება ამ ნომერს და ჩვენ ჟურნალში ვპოულობთ ზუსტად იმ შემთხვევას.",
+        "en": "The default answer has a traceId. The client tells us this number and we find that exact case in the log."
+      },
+      "code": "builder.Services.AddProblemDetails(options =>\n{\n    // Runs for every ProblemDetails answer\n    options.CustomizeProblemDetails = context =>\n    {\n        context.ProblemDetails.Instance =\n            context.HttpContext.Request.Path;\n    };\n});",
+      "note": {
+        "ka": "traceId ქვითრის ნომერივითაა: მცირეა, მაგრამ ყველაფერს აპოვნინებს.",
+        "en": "A traceId is like a receipt number: small, yet it finds everything."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რატომ არის DomainExceptionHandler რეგისტრირებული Fallback-ზე ადრე?",
+        "en": "Why is DomainExceptionHandler registered before the fallback one?"
+      },
+      "answer": {
+        "ka": "დამმუშავებლები რიგით იკითხება. Fallback ყველაფერს იღებს, ამიტომ ბოლოს უნდა იდგეს.",
+        "en": "Handlers are asked in order. The fallback takes everything, so it must be last."
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ex.Message 500 პასუხში",
+              "შიდა დეტალები გაჟონავს",
+              "ზოგადი ტექსტი, დეტალები ჟურნალში"
+            ],
+            [
+              "შეცდომაზე 200 კოდი",
+              "კლიენტს ჰგონია, რომ გამოვიდა",
+              "სწორი 4xx ან 5xx"
+            ],
+            [
+              "ცარიელი catch ბლოკი",
+              "შეცდომა ჩუმად იკარგება",
+              "დავწეროთ ჟურნალში ან არ დავიჭიროთ"
+            ],
+            [
+              "UseExceptionHandler ბოლოს",
+              "ადრინდელ შეცდომებს ვერ იჭერს",
+              "დავსვათ პირველად"
+            ]
+          ],
+          "en": [
+            [
+              "ex.Message in a 500",
+              "Internal details leak",
+              "General text, details in the log"
+            ],
+            [
+              "Code 200 for an error",
+              "The client thinks it worked",
+              "A proper 4xx or 5xx"
+            ],
+            [
+              "An empty catch block",
+              "The error silently disappears",
+              "Log it or do not catch it"
+            ],
+            [
+              "UseExceptionHandler at the end",
+              "It misses earlier errors",
+              "Put it first"
             ]
           ]
         }
@@ -213,98 +387,42 @@
     },
     {
       "title": {
-        "ka": "IExceptionHandler",
-        "en": "IExceptionHandler"
-      },
-      "text": {
-        "ka": "TryHandleAsync აბრუნებს true-ს, თუ გამონაკლისი დაამუშავა; false შემთხვევაში რიგი შემდეგ დამმუშავებელზე გადადის.",
-        "en": "TryHandleAsync returns true when it handled the exception; false passes it on to the next handler."
-      },
-      "code": "public class DomainExceptionHandler(IProblemDetailsService problems)\n    : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(\n        HttpContext http, Exception ex, CancellationToken ct)\n    {\n        int status;\n        if (ex is NotFoundException) status = 404;\n        else if (ex is ConflictException) status = 409;\n        else return false;\n\n        http.Response.StatusCode = status;\n        return await problems.TryWriteAsync(new ProblemDetailsContext\n        {\n            HttpContext = http,\n            ProblemDetails = { Status = status, Detail = ex.Message }\n        });\n    }\n}"
-    },
-    {
-      "title": {
-        "ka": "რეგისტრაცია და რიგი",
-        "en": "Registration and order"
-      },
-      "text": {
-        "ka": "დამმუშავებლები რეგისტრაციის რიგით მოწმდება, ამიტომ ზოგადი დამმუშავებელი ბოლოს უნდა იყოს. ისინი singleton-ებია.",
-        "en": "Handlers are tried in registration order, so the catch-all goes last. They are singletons."
-      },
-      "code": "builder.Services.AddProblemDetails();\n\n// Tried first\nbuilder.Services.AddExceptionHandler<DomainExceptionHandler>();\n\n// Catch-all, tried last\nbuilder.Services.AddExceptionHandler<FallbackExceptionHandler>();"
-    },
-    {
-      "title": {
-        "ka": "ზოგადი დამმუშავებელი და ჟურნალი",
-        "en": "The catch-all and logging"
-      },
-      "text": {
-        "ka": ".NET 10-იდან UseExceptionHandler დამუშავებულ გამონაკლისს ნაგულისხმევად აღარ წერს ჟურნალში, ამიტომ ეს თავად გააკეთეთ.",
-        "en": "Since .NET 10, UseExceptionHandler no longer logs a handled exception by default, so log it yourself."
-      },
-      "code": "public class FallbackExceptionHandler(\n    ILogger<FallbackExceptionHandler> logger,\n    IProblemDetailsService problems) : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(\n        HttpContext http, Exception ex, CancellationToken ct)\n    {\n        logger.LogError(ex, \"Unhandled exception on {Path}\",\n            http.Request.Path);\n\n        http.Response.StatusCode = 500;\n        return await problems.TryWriteAsync(new ProblemDetailsContext\n        {\n            HttpContext = http,\n            ProblemDetails = { Status = 500, Title = \"Server error\" }\n        });\n    }\n}"
-    },
-    {
-      "title": {
-        "ka": "დამატებითი ველები",
-        "en": "Extra fields"
-      },
-      "text": {
-        "ka": "ნაგულისხმევ პასუხს traceId უკვე აქვს: მისით შეცდომას ჟურნალში ვპოულობთ. CustomizeProblemDetails ყველა ProblemDetails პასუხს ცვლის.",
-        "en": "The default response already has a traceId that links it to the log. CustomizeProblemDetails changes every ProblemDetails response."
-      },
-      "code": "builder.Services.AddProblemDetails(options =>\n{\n    options.CustomizeProblemDetails = context =>\n    {\n        context.ProblemDetails.Instance =\n            context.HttpContext.Request.Path;\n        context.ProblemDetails.Extensions[\"service\"] = \"books-api\";\n    };\n});"
-    },
-    {
-      "title": {
-        "ka": "ხშირი შეცდომები",
-        "en": "Common mistakes"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "stack trace-ის ან ex.Message-ის გაგზავნა 500 პასუხში",
-          "ყველა შეცდომაზე 200 სტატუსი",
-          "catch ბლოკი, რომელიც გამონაკლისს ჩუმად ყლაპავს",
-          "გამონაკლისები ჩვეულებრივი ნაკადის სამართავად",
-          "UseExceptionHandler კონვეიერის ბოლოს"
+          "შეცდომებს ერთ ადგილას ვამუშავებთ",
+          "პასუხის ფორმაა ProblemDetails",
+          "დეტალები ჟურნალისთვისაა და არა კლიენტისთვის"
         ],
         "en": [
-          "Sending a stack trace or ex.Message in a 500",
-          "Status 200 for every error",
-          "A catch block that silently swallows the exception",
-          "Using exceptions for normal control flow",
-          "UseExceptionHandler at the end of the pipeline"
+          "Handle errors in one place",
+          "Answer with ProblemDetails",
+          "Details are for the log, not for the client"
         ]
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
       "bullets": {
         "ka": [
-          "შეცდომები ერთ ადგილას მუშავდება",
-          "პასუხის ფორმატია ProblemDetails",
-          "სერვისი აგდებს გამონაკლისს, დამმუშავებელი ირჩევს სტატუსს",
-          "დეტალები ჟურნალში რჩება, კლიენტი იღებს traceId-ს"
+          "1. ჩართეთ AddProblemDetails და UseExceptionHandler",
+          "2. შექმენით ForbiddenException",
+          "3. დამმუშავებელში დაუკავშირეთ ის კოდს 403",
+          "4. შექმენით endpoint, რომელიც მოულოდნელ გამონაკლისს აგდებს",
+          "5. შეამოწმეთ: პასუხში დეტალები არ ჩანს, ჟურნალში ჩანს"
         ],
         "en": [
-          "Errors are handled in one place",
-          "The response format is ProblemDetails",
-          "The service throws, the handler chooses the status",
-          "Details stay in the log, the client gets a traceId"
+          "1. Turn on AddProblemDetails and UseExceptionHandler",
+          "2. Create a ForbiddenException",
+          "3. Map it to code 403 in your handler",
+          "4. Make an endpoint that throws an unexpected exception",
+          "5. Check: no details in the answer, details in the log"
         ]
-      }
-    },
-    {
-      "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
-      },
-      "text": {
-        "ka": "დაამატეთ ForbiddenOperationException, რომელიც 403-ს აბრუნებს. შექმენით endpoint, რომელიც მოულოდნელ გამონაკლისს აგდებს, და შეამოწმეთ, რომ პასუხში შიდა დეტალები არ ჩანს, ჟურნალში კი ჩანს.",
-        "en": "Add a ForbiddenOperationException that returns 403. Create an endpoint that throws an unexpected exception and check that the response shows no internal details while the log does."
       }
     }
   ]

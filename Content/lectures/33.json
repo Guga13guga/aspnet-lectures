@@ -8,91 +8,105 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "Rate limiting: ალგორითმები",
-          "ლიმიტი კლიენტის მიხედვით",
-          "Output caching და ქეშის გასუფთავება",
-          "ILogger და დონეები",
-          "სტრუქტურირებული ჟურნალი"
+          "როგორ შევზღუდოთ ზედმეტი მოთხოვნები",
+          "როგორ შევინახოთ მზა პასუხი",
+          "როგორ ჩავწეროთ, რა მოხდა"
         ],
         "en": [
-          "Rate limiting algorithms",
-          "A limit per client",
-          "Output caching and eviction",
-          "ILogger and log levels",
-          "Structured logging"
+          "How to limit too many requests",
+          "How to keep a ready answer",
+          "How to record what happened"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "წარმოიდგინეთ საცხობი",
+        "en": "Imagine a bakery"
+      },
+      "text": {
+        "ka": "საცხობში რიგია: ერთ ადამიანს ასი პურს ერთად არ მისცემენ. პოპულარულ პურს წინასწარ აცხობენ. დღის ბოლოს კი რვეულში წერენ, რა გაიყიდა.",
+        "en": "A bakery has a queue: one person cannot take a hundred loaves at once. Popular bread is baked ahead. At the end of the day they write down what was sold."
+      },
+      "note": {
+        "ka": "რიგი rate limiting-ია, წინასწარ გამომცხვარი პური cache, რვეული კი logging.",
+        "en": "The queue is rate limiting, the pre-baked bread is the cache, and the notebook is logging."
       }
     },
     {
       "title": {
         "ka": "რატომ ვზღუდავთ",
-        "en": "Why limit requests"
+        "en": "Why we limit"
       },
       "text": {
-        "ka": "ერთმა კლიენტმა არ უნდა დაიკავოს მთელი სერვერი. Rate limiter იცავს რესურსებს და ამცირებს პაროლის გამოცნობის მცდელობებს.",
-        "en": "One client must not take over the server. A rate limiter protects resources and slows down password guessing."
+        "ka": "ერთმა კლიენტმა მთელი სერვერი არ უნდა დაიკავოს. ლიმიტი პაროლის გამოცნობასაც ანელებს.",
+        "en": "One client must not take over the server. A limit also slows down password guessing."
       },
       "diagram": {
         "ka": [
           "მოთხოვნა",
-          "ლიმიტის შემოწმება",
-          "Endpoint ან 429"
+          "ლიმიტი ამოიწურა?",
+          "endpoint ან 429"
         ],
         "en": [
           "Request",
-          "Limit check",
+          "Over the limit?",
           "Endpoint or 429"
         ]
+      },
+      "note": {
+        "ka": "429 ნიშნავს: „ძალიან ბევრი მოთხოვნაა, ცოტა მოიცადეთ“.",
+        "en": "429 means: “too many requests, wait a little”."
       }
     },
     {
       "title": {
-        "ka": "ალგორითმები",
-        "en": "Algorithms"
+        "ka": "თვლის ოთხი გზა",
+        "en": "Four ways to count"
       },
       "table": {
         "headers": {
           "ka": [
             "ალგორითმი",
-            "როგორ მუშაობს"
+            "მარტივად"
           ],
           "en": [
             "Algorithm",
-            "How it works"
+            "In plain words"
           ]
         },
         "rows": {
           "ka": [
             [
               "Fixed window",
-              "N მოთხოვნა ფიქსირებულ ინტერვალში"
+              "N მოთხოვნა ყოველ 10 წამში"
             ],
             [
               "Sliding window",
-              "ინტერვალი სეგმენტებად იწევს"
+              "იგივე, ოღონდ ფანჯარა ნელა მიცურავს"
             ],
             [
               "Token bucket",
-              "ჟეტონები თანდათან ივსება"
+              "ჟეტონები დროთა განმავლობაში ივსება"
             ],
             [
               "Concurrency",
-              "ერთდროული მოთხოვნების ზღვარი"
+              "ერთდროულად მხოლოდ N"
             ]
           ],
           "en": [
             [
               "Fixed window",
-              "N requests per fixed interval"
+              "N requests in each 10 seconds"
             ],
             [
               "Sliding window",
-              "The window moves in segments"
+              "The same, but the window slides"
             ],
             [
               "Token bucket",
@@ -100,7 +114,7 @@
             ],
             [
               "Concurrency",
-              "Caps requests running at once"
+              "Only N at the same time"
             ]
           ]
         }
@@ -108,52 +122,90 @@
     },
     {
       "title": {
-        "ka": "ლიმიტი კლიენტის მიხედვით",
-        "en": "A limit per client"
+        "ka": "ნაბიჯი 1: ლიმიტი თითო კლიენტზე",
+        "en": "Step 1: a limit for each client"
       },
-      "text": {
-        "ka": "ნაგულისხმევი სტატუსია 503, ამიტომ მივუთითოთ 429. proxy-ს უკან კლიენტის IP-სთვის ForwardedHeaders უნდა იყოს გამართული.",
-        "en": "The default rejection status is 503, so set 429. Behind a proxy, configure ForwardedHeaders to see the client IP."
-      },
-      "code": "builder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;\n    options.AddPolicy(\"per-ip\", context =>\n        RateLimitPartition.GetFixedWindowLimiter(\n            context.Connection.RemoteIpAddress?.ToString() ?? \"unknown\",\n            _ => new FixedWindowRateLimiterOptions\n            {\n                PermitLimit = 10,\n                Window = TimeSpan.FromSeconds(10)\n            }));\n});"
+      "code": "builder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = 429; // the default is 503\n    options.AddPolicy(\"per-ip\", context =>\n        RateLimitPartition.GetFixedWindowLimiter(\n            // 1. a separate counter for every IP address\n            context.Connection.RemoteIpAddress?.ToString() ?? \"unknown\",\n            _ => new FixedWindowRateLimiterOptions\n            {\n                PermitLimit = 10,                 // 2. ten requests\n                Window = TimeSpan.FromSeconds(10) // 3. per 10 sec\n            }));\n});",
+      "note": {
+        "ka": "თუ სერვერის წინ proxy დგას, კლიენტის IP-სთვის ForwardedHeaders უნდა გამართოთ.",
+        "en": "If a proxy stands in front of the server, configure ForwardedHeaders to see the client IP."
+      }
     },
     {
       "title": {
-        "ka": "ლიმიტის გამოყენება",
-        "en": "Applying the limit"
+        "ka": "ნაბიჯი 2: გამოვიყენოთ",
+        "en": "Step 2: apply it"
       },
-      "text": {
-        "ka": "კონტროლერზე იგივე კეთდება [EnableRateLimiting(\"per-ip\")] ატრიბუტით.",
-        "en": "On a controller use the [EnableRateLimiting(\"per-ip\")] attribute."
-      },
-      "code": "app.UseRouting();\napp.UseRateLimiter(); // after routing\n\napp.MapGet(\"/api/books\", () => new[] { \"C#\" })\n    .RequireRateLimiting(\"per-ip\");"
+      "code": "app.UseRouting();\napp.UseRateLimiter(); // after routing\n\napp.MapGet(\"/api/books\", () => new[] { \"C#\" })\n    .RequireRateLimiting(\"per-ip\"); // the policy name",
+      "note": {
+        "ka": "კონტროლერზე იგივეს [EnableRateLimiting(\"per-ip\")] აკეთებს.",
+        "en": "On a controller, [EnableRateLimiting(\"per-ip\")] does the same."
+      }
     },
     {
       "title": {
-        "ka": "Output caching",
-        "en": "Output caching"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "სერვერი ინახავს მზა პასუხს და განმეორებით მოთხოვნაზე endpoint-ს აღარ ასრულებს.",
-        "en": "The server stores the finished response and does not run the endpoint again for a repeated request."
+        "ka": "ლიმიტი 10 მოთხოვნაა 10 წამში. რას მიიღებს ერთი კლიენტის მე-11 მოთხოვნა?",
+        "en": "The limit is 10 requests per 10 seconds. What does the 11th request of one client get?"
       },
-      "code": "builder.Services.AddOutputCache();\n\nvar app = builder.Build();\n\napp.UseOutputCache(); // after UseCors\n\napp.MapGet(\"/api/time\", () => DateTime.UtcNow)\n    .CacheOutput(policy => policy.Expire(TimeSpan.FromSeconds(30)));"
+      "answer": {
+        "ka": "429 Too Many Requests. ახალ 10-წამიან ფანჯარაში ისევ შეძლებს.",
+        "en": "429 Too Many Requests. It can try again in the next 10-second window."
+      }
     },
     {
       "title": {
-        "ka": "ქეშის გასუფთავება",
-        "en": "Evicting the cache"
+        "ka": "Output caching: მზა პასუხი",
+        "en": "Output caching: a ready answer"
       },
       "text": {
-        "ka": "tag-ით დაჯგუფებული ჩანაწერები მონაცემების შეცვლისას იშლება. ნაგულისხმევად ქეშირდება მხოლოდ GET და HEAD, სტატუსი 200, ავთენტიფიკაციის გარეშე.",
-        "en": "Entries grouped by a tag are removed when data changes. By default only unauthenticated GET and HEAD responses with status 200 are cached."
+        "ka": "პირველ ჯერზე სერვერი პასუხს ამზადებს და ინახავს. შემდეგ ჯერზე შენახულს აბრუნებს.",
+        "en": "The first time, the server prepares the answer and keeps it. Next time it returns the saved one."
       },
-      "code": "app.MapGet(\"/api/books\", () => new[] { \"C#\" })\n    .CacheOutput(policy => policy.Tag(\"books\"));\n\napp.MapPost(\"/api/books\", async (\n    IOutputCacheStore cache, CancellationToken ct) =>\n{\n    // ... save the book here\n    await cache.EvictByTagAsync(\"books\", ct);\n    return Results.Created();\n});"
+      "diagram": {
+        "ka": [
+          "პირველი მოთხოვნა",
+          "პასუხის მომზადება",
+          "შენახვა",
+          "შემდეგი მოთხოვნა იღებს მზას"
+        ],
+        "en": [
+          "First request",
+          "Build the answer",
+          "Save it",
+          "Next request gets the saved copy"
+        ]
+      }
     },
     {
       "title": {
-        "ka": "Logging და დონეები",
-        "en": "Logging and levels"
+        "ka": "ნაბიჯი 3: ჩავრთოთ cache",
+        "en": "Step 3: switch caching on"
+      },
+      "code": "builder.Services.AddOutputCache();          // 1. register\n\nvar app = builder.Build();\n\napp.UseOutputCache();                       // 2. after UseCors\n\napp.MapGet(\"/api/time\", () => DateTime.UtcNow)\n    .CacheOutput(policy =>                  // 3. keep 30 seconds\n        policy.Expire(TimeSpan.FromSeconds(30)));",
+      "note": {
+        "ka": "ნაგულისხმევად ქეშირდება მხოლოდ GET და HEAD პასუხი სტატუსით 200, შესვლის გარეშე.",
+        "en": "By default only GET and HEAD answers with status 200, without sign-in, are cached."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 4: ძველი პასუხის წაშლა",
+        "en": "Step 4: throw away old answers"
+      },
+      "text": {
+        "ka": "წიგნი დაემატა? ძველი სია აღარ არის სწორი.",
+        "en": "A book was added? The old list is no longer right."
+      },
+      "code": "app.MapGet(\"/api/books\", () => new[] { \"C#\" })\n    .CacheOutput(policy => policy.Tag(\"books\")); // 1. label it\n\napp.MapPost(\"/api/books\", async (\n    IOutputCacheStore cache, CancellationToken ct) =>\n{\n    // ... save the book here\n    await cache.EvictByTagAsync(\"books\", ct);    // 2. remove old\n    return Results.Created();\n});"
+    },
+    {
+      "title": {
+        "ka": "Logging: აპლიკაციის დღიური",
+        "en": "Logging: the app's diary"
       },
       "table": {
         "headers": {
@@ -170,15 +222,15 @@
           "ka": [
             [
               "Debug",
-              "დეტალები დეველოპმენტისთვის"
+              "დეტალები დეველოპერისთვის"
             ],
             [
               "Information",
-              "ჩვეულებრივი მოვლენები"
+              "ჩვეულებრივი მოვლენა"
             ],
             [
               "Warning",
-              "რაღაც უჩვეულო, მაგრამ აპი მუშაობს"
+              "რაღაც უცნაურია, მაგრამ მუშაობს"
             ],
             [
               "Error",
@@ -192,15 +244,15 @@
           "en": [
             [
               "Debug",
-              "Details for development"
+              "Details for the developer"
             ],
             [
               "Information",
-              "Normal events"
+              "A normal event"
             ],
             [
               "Warning",
-              "Unusual, but the app works"
+              "Something odd, but it works"
             ],
             [
               "Error",
@@ -208,7 +260,7 @@
             ],
             [
               "Critical",
-              "The application cannot work"
+              "The app cannot work"
             ]
           ]
         }
@@ -216,76 +268,146 @@
     },
     {
       "title": {
-        "ka": "სტრუქტურირებული ჟურნალი",
-        "en": "Structured logging"
+        "ka": "ნაბიჯი 5: ჩავწეროთ სწორად",
+        "en": "Step 5: write it well"
       },
-      "text": {
-        "ka": "სახელიანი ადგილები ცალკე ველებად ინახება და მათი ძებნა შეიძლება. სტრიქონის ინტერპოლაცია ამ ველებს კარგავს.",
-        "en": "Named placeholders are stored as separate searchable fields. String interpolation loses them."
-      },
-      "code": "public class LoanService(ILogger<LoanService> logger)\n{\n    public void Lend(int bookId, int memberId)\n    {\n        logger.LogInformation(\n            \"Book {BookId} lent to member {MemberId}\", bookId, memberId);\n    }\n}"
+      "code": "public class LoanService(ILogger<LoanService> logger)\n{\n    public void Lend(int bookId, int memberId)\n    {\n        // Names in { } become searchable fields\n        logger.LogInformation(\n            \"Book {BookId} lent to member {MemberId}\",\n            bookId, memberId);\n    }\n}",
+      "note": {
+        "ka": "$\"...\" ინტერპოლაცია ამ ველებს კარგავს: დარჩება მხოლოდ ტექსტი.",
+        "en": "$\"...\" interpolation loses these fields: only plain text remains."
+      }
     },
     {
       "title": {
-        "ka": "დონეების კონფიგურაცია",
-        "en": "Configuring levels"
+        "ka": "რომელი დონე ჩაიწეროს",
+        "en": "Which level gets written"
       },
       "text": {
-        "ka": "appsettings.json განსაზღვრავს, რომელი კატეგორია რომელი დონიდან ჩაიწეროს.",
-        "en": "appsettings.json sets the minimum level for each category."
+        "ka": "ამას appsettings.json განსაზღვრავს.",
+        "en": "appsettings.json decides this."
       },
-      "code": "{\n  \"Logging\": {\n    \"LogLevel\": {\n      \"Default\": \"Information\",\n      \"Microsoft.AspNetCore\": \"Warning\"\n    }\n  }\n}"
+      "code": "{\n  \"Logging\": {\n    \"LogLevel\": {\n      \"Default\": \"Information\",\n      \"Microsoft.AspNetCore\": \"Warning\"\n    }\n  }\n}",
+      "note": {
+        "ka": "ანუ: ჩვენი მოვლენები Information-იდან, ფრეიმვორკისა კი მხოლოდ Warning-იდან.",
+        "en": "So: our events from Information up, the framework's only from Warning up."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "შეიძლება ჟურნალში მომხმარებლის პაროლი ჩავწეროთ, რომ შეცდომა ვიპოვოთ?",
+        "en": "May we write a user's password to the log to find a bug?"
+      },
+      "answer": {
+        "ka": "არა, არასდროს. არც პაროლი, არც ტოკენი, არც ბარათის ან პირადი მონაცემები.",
+        "en": "No, never. Not passwords, not tokens, not card or personal data."
+      }
     },
     {
       "title": {
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ერთი ლიმიტი ყველა კლიენტზე",
+              "ერთი აწუხებს ყველას",
+              "დაყავით კლიენტის მიხედვით"
+            ],
+            [
+              "პერსონალური პასუხის ქეშირება",
+              "სხვისი მონაცემები გამოჩნდება",
+              "ნუ დააქეშებთ"
+            ],
+            [
+              "ქეში არ სუფთავდება",
+              "ძველი მონაცემები",
+              "EvictByTagAsync"
+            ],
+            [
+              "ყველაფერი Error დონით",
+              "ნამდვილი შეცდომა იკარგება",
+              "აირჩიეთ სწორი დონე"
+            ]
+          ],
+          "en": [
+            [
+              "One limit for all clients",
+              "One client blocks everyone",
+              "Split it per client"
+            ],
+            [
+              "Caching a personal answer",
+              "Someone sees another's data",
+              "Do not cache it"
+            ],
+            [
+              "The cache is never cleared",
+              "Old data is shown",
+              "Use EvictByTagAsync"
+            ],
+            [
+              "Everything logged as Error",
+              "Real errors get lost",
+              "Pick the right level"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
+      },
       "bullets": {
         "ka": [
-          "ერთი საერთო ლიმიტი ყველა კლიენტისთვის",
-          "პერსონალური პასუხის ქეშირება",
-          "ქეშის გაუსუფთავებლობა მონაცემების შეცვლისას",
-          "პაროლის ან ტოკენის ჩაწერა ჟურნალში",
-          "ყველაფრის Error დონით ჩაწერა"
+          "ლიმიტის გადაცილებისას ბრუნდება 429",
+          "Cache ზოგავს განმეორებით სამუშაოს, მაგრამ უნდა გასუფთავდეს",
+          "ჟურნალში საიდუმლო არასდროს იწერება"
         ],
         "en": [
-          "One shared limit for all clients",
-          "Caching a personalized response",
-          "Not evicting the cache when data changes",
-          "Writing a password or token to the log",
-          "Logging everything as Error"
+          "Over the limit you get 429",
+          "A cache saves repeated work, but must be cleared",
+          "Never put secrets in logs"
         ]
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
       "bullets": {
         "ka": [
-          "Rate limiter აბრუნებს 429-ს ლიმიტის გადაცილებისას",
-          "Output caching ამცირებს განმეორებით სამუშაოს",
-          "ჟურნალი იწერება სახელიანი ადგილებით",
-          "მეხსიერების ქეში და ლიმიტი თითო სერვერზე ცალკეა"
+          "1. წიგნების API-ს დაადეთ ლიმიტი: 5 მოთხოვნა 10 წამში",
+          "2. სია დააქეშეთ tag-ით books",
+          "3. დამატებისას გაასუფთავეთ ქეში",
+          "4. ჟურნალში ჩაწერეთ დამატებული წიგნის Id"
         ],
         "en": [
-          "The rate limiter returns 429 over the limit",
-          "Output caching removes repeated work",
-          "Log with named placeholders",
-          "In-memory cache and limits are separate on each server"
+          "1. Limit the books API to 5 requests per 10 seconds",
+          "2. Cache the list with the tag books",
+          "3. Clear the cache when a book is added",
+          "4. Log the Id of the added book"
         ]
-      }
-    },
-    {
-      "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
-      },
-      "text": {
-        "ka": "წიგნების API-ს დაუმატეთ ლიმიტი 5 მოთხოვნა 10 წამში, სიის ქეშირება tag-ით და დამატებისას ქეშის გასუფთავება. ჟურნალში ჩაწერეთ დამატებული წიგნის Id.",
-        "en": "Give the books API a limit of 5 requests per 10 seconds, cache the list with a tag and evict it on add. Log the Id of the added book."
       }
     }
   ]

@@ -8,48 +8,60 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "პასუხის ნაწილები",
-          "სტატუს კოდების არჩევა",
-          "დამხმარე მეთოდები და ProblemDetails",
-          "პასუხების დოკუმენტირება",
-          "Content negotiation",
+          "რისგან შედგება პასუხი",
+          "რომელი სტატუს კოდი ავირჩიოთ",
+          "როგორ დავაბრუნოთ შეცდომა",
+          "JSON თუ XML",
           "ფაილის დაბრუნება"
         ],
         "en": [
-          "Parts of a response",
-          "Choosing status codes",
-          "Helper methods and ProblemDetails",
-          "Documenting responses",
-          "Content negotiation",
-          "Returning files"
+          "What a response is made of",
+          "Which status code to choose",
+          "How to return an error",
+          "JSON or XML",
+          "Returning a file"
         ]
       }
     },
     {
       "title": {
-        "ka": "პასუხის ნაწილები",
-        "en": "Parts of a response"
+        "ka": "წარმოიდგინეთ ამანათი",
+        "en": "Imagine a parcel"
       },
       "text": {
-        "ka": "პასუხი სამი ნაწილისგან შედგება და სამივე კონტრაქტის ნაწილია: კლიენტის კოდი მათ ეყრდნობა.",
-        "en": "A response has three parts and all of them belong to the contract: client code relies on them."
+        "ka": "ამანათს აქვს შტამპი „ჩაბარებულია“ ან „დაბრუნებულია“, ეტიკეტი და თვითონ ნივთი ყუთში.",
+        "en": "A parcel has a stamp saying “delivered” or “returned”, a label, and the item inside the box."
       },
-      "diagram": {
+      "note": {
+        "ka": "შტამპი სტატუს კოდია, ეტიკეტი სათაურები, ნივთი კი ტანი.",
+        "en": "The stamp is the status code, the label is the headers, the item is the body."
+      }
+    },
+    {
+      "title": {
+        "ka": "პასუხის სამი ნაწილი",
+        "en": "Three parts of a response"
+      },
+      "bullets": {
         "ka": [
-          "სტატუს კოდი",
-          "სათაურები",
-          "ტანი"
+          "სტატუს კოდი: როგორ დასრულდა",
+          "სათაურები (headers): დამატებითი ინფორმაცია",
+          "ტანი (body): თვითონ მონაცემი"
         ],
         "en": [
-          "Status code",
-          "Headers",
-          "Body"
+          "Status code: how it ended",
+          "Headers: extra information",
+          "Body: the data itself"
         ]
+      },
+      "note": {
+        "ka": "კლიენტის კოდი სამივეს ეყრდნობა, ამიტომ მათ უმიზეზოდ ნუ შეცვლით.",
+        "en": "The client's code relies on all three, so do not change them without a reason."
       }
     },
     {
@@ -57,18 +69,20 @@
         "ka": "წარმატების კოდები",
         "en": "Success codes"
       },
+      "text": {
+        "ka": "2-ით დაწყებული კოდი ნიშნავს: გამოვიდა.",
+        "en": "A code starting with 2 means: it worked."
+      },
       "table": {
         "headers": {
           "ka": [
             "კოდი",
-            "მნიშვნელობა",
             "მეთოდი",
             "როდის"
           ],
           "en": [
             "Code",
             "Helper",
-            "Method",
             "When"
           ]
         },
@@ -77,52 +91,44 @@
             [
               "200",
               "Ok()",
-              "GET, PUT",
-              "არის პასუხის ტანი"
+              "აბრუნებთ მონაცემს"
             ],
             [
               "201",
               "CreatedAtAction()",
-              "POST",
-              "შეიქმნა რესურსი"
+              "შეიქმნა ახალი"
             ],
             [
               "202",
               "Accepted()",
-              "POST",
-              "დამუშავება მოგვიანებით დასრულდება"
+              "მუშაობა მოგვიანებით დასრულდება"
             ],
             [
               "204",
               "NoContent()",
-              "PUT, DELETE",
-              "ტანი საჭირო არ არის"
+              "გაკეთდა, საჩვენებელი არაფერია"
             ]
           ],
           "en": [
             [
               "200",
               "Ok()",
-              "GET, PUT",
-              "There is a body"
+              "You return data"
             ],
             [
               "201",
               "CreatedAtAction()",
-              "POST",
-              "A resource was created"
+              "Something was created"
             ],
             [
               "202",
               "Accepted()",
-              "POST",
               "Work finishes later"
             ],
             [
               "204",
               "NoContent()",
-              "PUT, DELETE",
-              "No body needed"
+              "Done, nothing to show"
             ]
           ]
         }
@@ -132,6 +138,10 @@
       "title": {
         "ka": "კლიენტის შეცდომის კოდები",
         "en": "Client error codes"
+      },
+      "text": {
+        "ka": "4-ით დაწყებული კოდი ნიშნავს: მოთხოვნაშია პრობლემა.",
+        "en": "A code starting with 4 means: the request has a problem."
       },
       "table": {
         "headers": {
@@ -151,43 +161,43 @@
             [
               "400",
               "არასწორი მოთხოვნა",
-              "ვალიდაცია ჩავარდა"
+              "ველი აკლია"
             ],
             [
               "401",
-              "ვინაობა დაუდასტურებელია",
+              "ვინ ხარ, არ ვიცი",
               "ტოკენი არ არის"
             ],
             [
               "403",
-              "უფლება არ აქვს",
+              "ვიცი ვინ ხარ, მაგრამ არ შეიძლება",
               "სტუდენტი შლის კურსს"
             ],
             [
               "404",
-              "რესურსი ვერ მოიძებნა",
+              "ვერ მოიძებნა",
               "არარსებული id"
             ],
             [
               "409",
-              "მდგომარეობის კონფლიქტი",
-              "დუბლირებული სახელი"
+              "კონფლიქტი",
+              "ასეთი სახელი უკვე არის"
             ]
           ],
           "en": [
             [
               "400",
               "Bad request",
-              "Validation failed"
+              "A field is missing"
             ],
             [
               "401",
-              "Not authenticated",
+              "I do not know who you are",
               "No token"
             ],
             [
               "403",
-              "Not allowed",
+              "I know you, but no",
               "A student deletes a course"
             ],
             [
@@ -197,11 +207,26 @@
             ],
             [
               "409",
-              "State conflict",
-              "Duplicate title"
+              "Conflict",
+              "The title already exists"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "5-ით დაწყებული კოდი სერვერის შეცდომაა, ანუ ჩვენი ბრალია.",
+        "en": "A code starting with 5 is a server error: our fault."
+      }
+    },
+    {
+      "title": {
+        "ka": "200 და 404 კოდში",
+        "en": "200 and 404 in code"
+      },
+      "code": "[HttpGet(\"{id:int}\")]\npublic async Task<ActionResult<CourseResponse>> Get(\n    int id, CancellationToken ct)\n{\n    var course = await courses.FindAsync(id, ct);\n\n    if (course is null)\n    {\n        return NotFound();   // 404: there is no such course\n    }\n\n    return Ok(course);       // 200: here it is\n}",
+      "note": {
+        "ka": "ჯერ ვამოწმებთ ცუდ შემთხვევას, მერე ვაბრუნებთ კარგს.",
+        "en": "First handle the bad case, then return the good one."
       }
     },
     {
@@ -209,22 +234,40 @@
         "ka": "201 Created",
         "en": "201 Created"
       },
-      "text": {
-        "ka": "შექმნის შემდეგ კლიენტს ახალი რესურსის მისამართი (Location) და თავად რესურსი დაუბრუნეთ.",
-        "en": "After creating, give the client the address of the new resource (Location) and the resource itself."
-      },
-      "code": "[HttpPost]\npublic async Task<ActionResult<CourseResponse>> Create(\n    [FromBody] string title, CancellationToken ct)\n{\n    var created = await courses.AddAsync(title, ct);\n\n    return CreatedAtAction(\n        nameof(Get), new { id = created.Id }, created);\n}"
+      "code": "[HttpPost]\npublic async Task<ActionResult<CourseResponse>> Create(\n    [FromBody] string title, CancellationToken ct)\n{\n    // 1. Save the new course\n    var created = await courses.AddAsync(title, ct);\n\n    // 2. 201 + Location header + the course\n    return CreatedAtAction(\n        nameof(Get), new { id = created.Id }, created);\n}",
+      "note": {
+        "ka": "Location სათაური ამბობს: „ახალი ნივთი აი აქ არის“.",
+        "en": "The Location header says: “the new item is over here”."
+      }
     },
     {
       "title": {
-        "ka": "შეცდომები და ProblemDetails",
-        "en": "Errors and ProblemDetails"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "Problem() აბრუნებს სტანდარტულ ProblemDetails ობიექტს (RFC 9457). სერვისი შედეგს აღწერს, HTTP კოდს კი კონტროლერი ირჩევს.",
-        "en": "Problem() returns a standard ProblemDetails object (RFC 9457). The service describes the outcome and the controller picks the HTTP code."
+        "ka": "სტუდენტი შესულია სისტემაში და ცდილობს კურსის წაშლას, რაც ეკრძალება. რომელი კოდია სწორი: 401 თუ 403?",
+        "en": "A logged-in student tries to delete a course, which is forbidden. Which code is right: 401 or 403?"
       },
-      "code": "[HttpPut(\"{id:int}/title\")]\npublic async Task<IActionResult> Rename(\n    int id, [FromBody] string title, CancellationToken ct)\n{\n    var result = await courses.RenameAsync(id, title, ct);\n\n    return result switch\n    {\n        RenameResultEnum.Done => NoContent(),\n        RenameResultEnum.NotFound => NotFound(),\n        RenameResultEnum.Duplicate => Problem(\n            title: \"Title already exists\", statusCode: 409),\n        _ => throw new InvalidOperationException()\n    };\n}"
+      "answer": {
+        "ka": "403. ვიცით ვინ არის, მაგრამ უფლება არ აქვს.",
+        "en": "403. We know who it is, but it is not allowed."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეცდომა სტანდარტული ფორმით",
+        "en": "An error in a standard shape"
+      },
+      "text": {
+        "ka": "სერვისი ამბობს, რა მოხდა. კონტროლერი ირჩევს HTTP კოდს.",
+        "en": "The service says what happened. The controller picks the HTTP code."
+      },
+      "code": "[HttpPut(\"{id:int}/title\")]\npublic async Task<IActionResult> Rename(\n    int id, [FromBody] string title, CancellationToken ct)\n{\n    var result = await courses.RenameAsync(id, title, ct);\n\n    return result switch\n    {\n        RenameResultEnum.Done => NoContent(),        // 204\n        RenameResultEnum.NotFound => NotFound(),     // 404\n        RenameResultEnum.Duplicate => Problem(       // 409\n            title: \"Title already exists\", statusCode: 409),\n        _ => throw new InvalidOperationException()\n    };\n}",
+      "note": {
+        "ka": "Problem() აბრუნებს ProblemDetails-ს: ყველა API-სთვის საერთო შეცდომის ფორმას (RFC 9457).",
+        "en": "Problem() returns ProblemDetails: a common error shape for APIs (RFC 9457)."
+      }
     },
     {
       "title": {
@@ -233,31 +276,33 @@
       },
       "bullets": {
         "ka": [
-          "Stack trace და გამონაკლისის ტექსტი",
-          "სერვერის გზები და შიდა სახელები",
-          "იმის მინიშნება, რომელი ანგარიში არსებობს",
-          "გამოიყენეთ მოკლე title და სტაბილური კოდი ან type",
-          "დეტალები ჩაწერეთ სერვერის ლოგში"
+          "შეცდომის შიდა ტექსტი და stack trace",
+          "სერვერის საქაღალდეები და შიდა სახელები",
+          "მინიშნება, რომელი ანგარიში არსებობს",
+          "კლიენტს მოკლე შეტყობინება, დეტალები სერვერის ლოგში"
         ],
         "en": [
-          "Stack traces and exception messages",
-          "Server paths and internal names",
+          "Internal error text and stack traces",
+          "Server folders and internal names",
           "Hints about which accounts exist",
-          "Use a short title and a stable code or type",
-          "Write the details to the server log"
+          "A short message to the client, details in the server log"
         ]
+      },
+      "note": {
+        "ka": "stack trace არის კოდის ხაზების სია, სადაც შეცდომა მოხდა. ჰაკერს ის ეხმარება.",
+        "en": "A stack trace lists the code lines where an error happened. It helps an attacker."
       }
     },
     {
       "title": {
-        "ka": "პასუხების დოკუმენტირება",
-        "en": "Documenting responses"
+        "ka": "პასუხის აღწერა დოკუმენტაციაში",
+        "en": "Describing responses for the docs"
       },
-      "text": {
-        "ka": "IActionResult-ისგან OpenAPI ვერ გაიგებს, რა ბრუნდება. ProducesResponseType ამას აღწერს.",
-        "en": "OpenAPI cannot tell from IActionResult what comes back. ProducesResponseType describes it."
-      },
-      "code": "[HttpGet(\"{id:int}\")]\n[ProducesResponseType<CourseResponse>(StatusCodes.Status200OK)]\n[ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]\npublic async Task<IActionResult> Get(int id, CancellationToken ct)\n{\n    var course = await courses.FindAsync(id, ct);\n\n    return course is null\n        ? Problem(title: \"Course not found\", statusCode: 404)\n        : Ok(course);\n}"
+      "code": "[HttpGet(\"{id:int}\")]\n[ProducesResponseType<CourseResponse>(StatusCodes.Status200OK)]\n[ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]\npublic async Task<IActionResult> Get(int id, CancellationToken ct)\n{\n    var course = await courses.FindAsync(id, ct);\n\n    return course is null\n        ? Problem(title: \"Course not found\", statusCode: 404)\n        : Ok(course);\n}",
+      "note": {
+        "ka": "OpenAPI არის API-ის აღწერა. IActionResult-ით ის ვერ გაიგებს, რა ბრუნდება, ამიტომ ვეუბნებით.",
+        "en": "OpenAPI is a description of your API. It cannot guess from IActionResult, so we tell it."
+      }
     },
     {
       "title": {
@@ -265,89 +310,147 @@
         "en": "Content negotiation"
       },
       "text": {
-        "ka": "კლიენტი Accept სათაურით ითხოვს ფორმატს, სერვერი კი შესაბამის formatter-ს ირჩევს. ნაგულისხმევი ფორმატი JSON-ია.",
-        "en": "The client asks for a format with the Accept header and the server picks a matching formatter. JSON is the default."
+        "ka": "კლიენტი ამბობს: „XML მინდა“. სერვერი ცდილობს, ასე უპასუხოს.",
+        "en": "The client says: “I want XML”. The server tries to answer that way."
       },
       "diagram": {
         "ka": [
           "Accept: application/xml",
-          "Formatter-ის არჩევა",
-          "სერიალიზაცია",
+          "ფორმატის არჩევა",
+          "გადაქცევა",
           "Content-Type: application/xml"
         ],
         "en": [
           "Accept: application/xml",
-          "Pick a formatter",
-          "Serialize",
+          "Pick a format",
+          "Convert",
           "Content-Type: application/xml"
         ]
+      },
+      "note": {
+        "ka": "Accept არის „რა მინდა მივიღო“, Content-Type კი „რას გიგზავნი“.",
+        "en": "Accept means “what I want to get”, Content-Type means “what I am sending”."
       }
     },
     {
       "title": {
-        "ka": "ფორმატების კონფიგურაცია",
-        "en": "Configuring formats"
+        "ka": "ფორმატების ჩართვა",
+        "en": "Turning formats on"
       },
-      "text": {
-        "ka": "ნაგულისხმევად უცნობი ფორმატის მოთხოვნაზე JSON ბრუნდება. ReturnHttpNotAcceptable ამას ცვლის.",
-        "en": "By default a request for an unknown format still gets JSON. ReturnHttpNotAcceptable changes that."
-      },
-      "code": "builder.Services.AddProblemDetails();\n\nbuilder.Services.AddControllers(options =>\n    {\n        // Honour the Accept header sent by browsers too\n        options.RespectBrowserAcceptHeader = true;\n\n        // Unsupported format -> 406 Not Acceptable\n        options.ReturnHttpNotAcceptable = true;\n    })\n    .AddXmlSerializerFormatters(); // JSON stays the default"
+      "code": "// Standard error format for the whole app\nbuilder.Services.AddProblemDetails();\n\nbuilder.Services.AddControllers(options =>\n    {\n        // Also listen to the browser's Accept header\n        options.RespectBrowserAcceptHeader = true;\n\n        // Unknown format -> 406 Not Acceptable\n        options.ReturnHttpNotAcceptable = true;\n    })\n    .AddXmlSerializerFormatters(); // JSON stays the default",
+      "note": {
+        "ka": "ნაგულისხმევი ფორმატი JSON-ია. ამ პარამეტრის გარეშე უცნობ ფორმატზეც JSON დაბრუნდება.",
+        "en": "JSON is the default. Without the 406 setting an unknown format still gets JSON."
+      }
     },
     {
       "title": {
         "ka": "Produces და Consumes",
         "en": "Produces and Consumes"
       },
-      "text": {
-        "ka": "ატრიბუტები ზღუდავს, რომელ ფორმატს აბრუნებს და იღებს action.",
-        "en": "These attributes limit the formats an action returns and accepts."
-      },
-      "code": "[ApiController]\n[Route(\"api/reports\")]\n[Produces(\"application/json\")]          // what this controller returns\npublic class ReportsController : ControllerBase\n{\n    [HttpPost]\n    [Consumes(\"application/json\")]      // otherwise 415\n    public IActionResult Create(CourseResponse report) => Ok(report);\n}"
+      "code": "[ApiController]\n[Route(\"api/reports\")]\n[Produces(\"application/json\")]        // we answer with JSON\npublic class ReportsController : ControllerBase\n{\n    [HttpPost]\n    [Consumes(\"application/json\")]    // we accept JSON only (415)\n    public IActionResult Create(CourseResponse report) => Ok(report);\n}",
+      "note": {
+        "ka": "Produces: რას ვაძლევთ. Consumes: რას ვიღებთ. სხვა ფორმატზე 415.",
+        "en": "Produces: what we give. Consumes: what we take. Anything else gets 415."
+      }
     },
     {
       "title": {
         "ka": "ფაილის დაბრუნება",
         "en": "Returning a file"
       },
-      "text": {
-        "ka": "File() აბრუნებს ორობით შიგთავსს შესაბამისი Content-Type-ით. ფაილის გზას კლიენტის მონაცემებიდან ნუ ააგებთ.",
-        "en": "File() returns binary content with the right Content-Type. Never build a file path from client input."
-      },
-      "code": "[HttpGet(\"export\")]\n[Produces(\"text/csv\")]\npublic async Task<IActionResult> Export(CancellationToken ct)\n{\n    var bytes = await courses.ExportAsync(ct);\n\n    // Sets Content-Type and Content-Disposition\n    return File(bytes, \"text/csv\", \"courses.csv\");\n}"
-    },
-    {
-      "title": {
-        "ka": "შეცდომები და შეჯამება",
-        "en": "Mistakes and recap"
-      },
-      "bullets": {
-        "ka": [
-          "შეცდომა: ყველაფერზე 200 OK",
-          "შეცდომა: 401-ისა და 403-ის არევა",
-          "შეცდომა: გამონაკლისის ტექსტი პასუხში",
-          "შეჯამება: კოდი ამბობს შედეგს, ტანი კი დეტალს",
-          "შეჯამება: შეცდომებს ერთიანი ProblemDetails ფორმატი აქვს",
-          "შეჯამება: ფორმატს Accept და Content-Type განსაზღვრავს"
-        ],
-        "en": [
-          "Mistake: 200 OK for everything",
-          "Mistake: mixing up 401 and 403",
-          "Mistake: exception text in a response",
-          "Recap: the code states the outcome, the body the detail",
-          "Recap: errors share one ProblemDetails format",
-          "Recap: Accept and Content-Type decide the format"
-        ]
+      "code": "[HttpGet(\"export\")]\n[Produces(\"text/csv\")]\npublic async Task<IActionResult> Export(CancellationToken ct)\n{\n    var bytes = await courses.ExportAsync(ct);\n\n    // content, type, file name for the download\n    return File(bytes, \"text/csv\", \"courses.csv\");\n}",
+      "note": {
+        "ka": "ფაილის გზა კლიენტის ტექსტისგან არასდროს ააგოთ: შეიძლება სხვა ფაილი წაიღოს.",
+        "en": "Never build a file path from client text: they could take another file."
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ყველაფერზე 200",
+              "კლიენტი შეცდომას ვერ ამჩნევს",
+              "აირჩიეთ სწორი კოდი"
+            ],
+            [
+              "401 და 403 არეულია",
+              "კლიენტი თავიდან ცდილობს შესვლას",
+              "401: უცნობია, 403: აკრძალულია"
+            ],
+            [
+              "შეცდომის ტექსტი პასუხში",
+              "საიდუმლო ჟონავს",
+              "Problem() მოკლე სათაურით"
+            ]
+          ],
+          "en": [
+            [
+              "200 for everything",
+              "The client misses errors",
+              "Choose the right code"
+            ],
+            [
+              "Mixing 401 and 403",
+              "The client keeps logging in again",
+              "401 unknown, 403 forbidden"
+            ],
+            [
+              "Exception text in the response",
+              "Secrets leak",
+              "Problem() with a short title"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "წიგნების API-ში ყველა action-ს დაუწერეთ ProducesResponseType, დუბლიკატზე დააბრუნეთ 409, ჩართეთ XML და შეამოწმეთ 406 პასუხი უცნობი Accept სათაურით.",
-        "en": "In the book API add ProducesResponseType to every action, return 409 for a duplicate, enable XML and verify the 406 response with an unknown Accept header."
+        "ka": "კლიენტი ითხოვს უცნობ ფორმატს და ReturnHttpNotAcceptable ჩართულია. რა კოდი დაბრუნდება?",
+        "en": "The client asks for an unknown format and ReturnHttpNotAcceptable is on. Which code comes back?"
+      },
+      "answer": {
+        "ka": "406 Not Acceptable.",
+        "en": "406 Not Acceptable."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
+      },
+      "bullets": {
+        "ka": [
+          "პასუხი = კოდი + სათაურები + ტანი",
+          "2xx გამოვიდა, 4xx კლიენტის შეცდომა, 5xx სერვერის",
+          "შეცდომებს ერთი ფორმა ჰქონდეს: ProblemDetails"
+        ],
+        "en": [
+          "Response = code + headers + body",
+          "2xx worked, 4xx client error, 5xx server error",
+          "Give errors one shape: ProblemDetails"
+        ]
       }
     }
   ]

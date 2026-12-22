@@ -10,7 +10,7 @@
 <p class="muted">@Model.T("Module") @lecture.Module · @Model.T("Lecture") @lecture.Number</p>
 <h1>@lecture.Title.Get(lang)</h1>
 
-<div id="stage" class="stage">
+<div id="stage" class="stage" data-module="@lecture.Module">
     <div class="progress"><span id="progress"></span></div>
     <div id="deck" class="deck" data-number="@lecture.Number" data-title="@lecture.Title.Get(lang)">
         <article class="slide title-slide">
@@ -19,8 +19,14 @@
         </article>
         @foreach (var slide in lecture.Slides)
         {
+            var icon = slide.Answer is not null ? "❓"
+                : slide.Code is not null ? "💻"
+                : slide.Table is not null ? "📊"
+                : slide.Diagram is not null ? "🧭"
+                : slide.Bullets is not null ? "📌"
+                : "📖";
             <article class="slide">
-                <h2>@slide.Title.Get(lang)</h2>
+                <h2><span class="slide-icon" aria-hidden="true">@icon</span> @slide.Title.Get(lang)</h2>
                 @if (slide.Text is not null)
                 {
                     <p>@slide.Text.Get(lang)</p>
@@ -72,6 +78,20 @@
                 @if (slide.Code is not null)
                 {
                     <pre><code>@slide.Code</code></pre>
+                }
+                @if (slide.Note is not null)
+                {
+                    <aside class="note">
+                        <strong>💡 @Model.T("InPlainWords")</strong>
+                        <p>@slide.Note.Get(lang)</p>
+                    </aside>
+                }
+                @if (slide.Answer is not null)
+                {
+                    <details class="answer">
+                        <summary>@Model.T("ShowAnswer")</summary>
+                        <p>@slide.Answer.Get(lang)</p>
+                    </details>
                 }
             </article>
         }

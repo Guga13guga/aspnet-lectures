@@ -8,26 +8,38 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
           "რა არის model binding",
-          "მონაცემების წყაროები",
-          "Query, header და body",
+          "საიდან მოდის მონაცემი",
           "მოდელი და ვალიდაცია",
           "JSON-ის პარამეტრები",
           "ფაილის ატვირთვა"
         ],
         "en": [
           "What model binding is",
-          "Data sources",
-          "Query, header and body",
+          "Where the data comes from",
           "Models and validation",
           "JSON options",
-          "File upload"
+          "Uploading a file"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "წარმოიდგინეთ მდივანი",
+        "en": "Imagine a receptionist"
+      },
+      "text": {
+        "ka": "კლინიკაში მოხვედით და ფურცელი შეავსეთ. მდივანი თითო პასუხს სწორ უჯრაში გადაიტანს და შეამოწმებს, ხომ არაფერი გაკლიათ.",
+        "en": "You visit a clinic and fill in a paper. The receptionist copies each answer into the right box and checks that nothing is missing."
+      },
+      "note": {
+        "ka": "ASP.NET Core ამ მდივანს ჰგავს: მოთხოვნიდან იღებს მონაცემს და მეთოდის პარამეტრებში დებს.",
+        "en": "ASP.NET Core is that receptionist: it takes data from the request and puts it into method parameters."
       }
     },
     {
@@ -36,8 +48,8 @@
         "en": "What model binding is"
       },
       "text": {
-        "ka": "Model binding მოთხოვნის ტექსტურ მონაცემებს action-ის ტიპიზირებულ პარამეტრებად გარდაქმნის. შემდეგ მოდელი მოწმდება და მხოლოდ ამის შემდეგ სრულდება action.",
-        "en": "Model binding turns the text data of a request into typed action parameters. The model is then validated and only after that does the action run."
+        "ka": "მოთხოვნაში ყველაფერი ტექსტია. Model binding ტექსტს int-ად, თარიღად ან ობიექტად აქცევს.",
+        "en": "Everything in a request is text. Model binding turns that text into an int, a date or an object."
       },
       "diagram": {
         "ka": [
@@ -52,23 +64,38 @@
           "Validation",
           "Action"
         ]
+      },
+      "note": {
+        "ka": "bind ნიშნავს „მიბმას“: მონაცემს პარამეტრს ვაბამთ.",
+        "en": "To bind means to connect: a piece of data is connected to a parameter."
+      }
+    },
+    {
+      "title": {
+        "ka": "ყველაზე მარტივი მაგალითი",
+        "en": "The simplest example"
+      },
+      "code": "// GET api/courses/7?page=2\n[HttpGet(\"{id}\")]\npublic string Get(int id, int page)\n{\n    // id comes from the path, page from after the \"?\"\n    return $\"course {id}, page {page}\";\n}",
+      "note": {
+        "ka": "არაფერი დაგვიწერია წასაკითხად. სახელები ემთხვევა და ASP.NET Core თვითონ აკეთებს.",
+        "en": "We wrote no reading code. The names match and ASP.NET Core does the rest."
       }
     },
     {
       "title": {
         "ka": "საიდან მოდის მონაცემი",
-        "en": "Where data comes from"
+        "en": "Where the data comes from"
       },
       "table": {
         "headers": {
           "ka": [
             "ატრიბუტი",
-            "წყარო",
+            "საიდან",
             "მაგალითი"
           ],
           "en": [
             "Attribute",
-            "Source",
+            "From",
             "Example"
           ]
         },
@@ -76,141 +103,150 @@
           "ka": [
             [
               "[FromRoute]",
-              "მარშრუტის სეგმენტი",
+              "მისამართის გზა",
               "/courses/7"
             ],
             [
               "[FromQuery]",
-              "Query string",
+              "კითხვის ნიშნის შემდეგ",
               "?page=2"
             ],
             [
               "[FromHeader]",
-              "მოთხოვნის სათაური",
+              "სათაური (header)",
               "X-Client: mobile"
             ],
             [
               "[FromBody]",
-              "მოთხოვნის ტანი (JSON)",
+              "ტანი (JSON)",
               "{ \"title\": \"C#\" }"
             ]
           ],
           "en": [
             [
               "[FromRoute]",
-              "Route segment",
+              "The address path",
               "/courses/7"
             ],
             [
               "[FromQuery]",
-              "Query string",
+              "After the question mark",
               "?page=2"
             ],
             [
               "[FromHeader]",
-              "Request header",
+              "A header",
               "X-Client: mobile"
             ],
             [
               "[FromBody]",
-              "Request body (JSON)",
+              "The body (JSON)",
               "{ \"title\": \"C#\" }"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "header არის მოთხოვნის დამატებითი წარწერა, body კი მისი შიგთავსი.",
+        "en": "A header is a label on the request; the body is what is inside it."
       }
     },
     {
       "title": {
-        "ka": "წყაროს ავტომატური განსაზღვრა",
-        "en": "Source inference"
+        "ka": "წყაროს ცხადად მითითება",
+        "en": "Naming the source"
       },
       "text": {
-        "ka": "[ApiController] თავად განსაზღვრავს წყაროს, თუ ატრიბუტი არ დაგიწერიათ.",
-        "en": "[ApiController] infers the source when you write no attribute."
+        "ka": "ატრიბუტი ამბობს, საიდან აიღოს მნიშვნელობა.",
+        "en": "The attribute says where to take the value from."
+      },
+      "code": "[HttpGet(\"{id:int}/materials\")]\npublic string Materials(\n    int id,                            // from the path\n    [FromQuery] string? type,          // ?type=pdf\n    [FromHeader(Name = \"X-Client\")] string? client, // header\n    [FromServices] IClock clock)       // from DI\n{\n    return $\"{id} {type} {client} {clock.Now}\";\n}",
+      "note": {
+        "ka": "DI-დან მოსული სერვისი მონაცემი არ არის, ის კონტეინერიდან მოდის.",
+        "en": "A service from DI is not request data; it comes from the container."
+      }
+    },
+    {
+      "title": {
+        "ka": "თუ ატრიბუტი არ დავწერეთ",
+        "en": "If you write no attribute"
+      },
+      "text": {
+        "ka": "[ApiController] თვითონ გამოიცნობს:",
+        "en": "[ApiController] guesses for you:"
       },
       "bullets": {
         "ka": [
           "DI-ში რეგისტრირებული ტიპი: სერვისებიდან",
-          "რთული ტიპი: body-დან, ოღონდ მხოლოდ ერთი",
+          "კლასი (რთული ტიპი): body-დან, ოღონდ მხოლოდ ერთი",
           "IFormFile: ფორმიდან",
-          "მარშრუტის შაბლონში ნახსენები სახელი: route-დან",
+          "სახელი შაბლონშია: route-დან",
           "დანარჩენი მარტივი ტიპები: query-დან"
         ],
         "en": [
           "A type registered in DI: from services",
-          "A complex type: from the body, only one of them",
+          "A class (complex type): from the body, only one",
           "IFormFile: from the form",
-          "A name found in the route template: from the route",
+          "Name is in the pattern: from the route",
           "Other simple types: from the query"
         ]
       }
     },
     {
       "title": {
-        "ka": "რამდენიმე წყარო ერთად",
-        "en": "Several sources at once"
+        "ka": "ბევრი პარამეტრი? ერთი კლასი",
+        "en": "Many parameters? One class"
       },
       "text": {
-        "ka": "წყაროს აშკარად მითითება კოდს უფრო გასაგებს ხდის. სათაურის სახელს Name-ით ვუთითებთ.",
-        "en": "Naming the source explicitly makes the code clearer. Name gives the header name."
+        "ka": "ძებნის პარამეტრები ერთ კლასში შევკრათ.",
+        "en": "Let us put the search settings into one class."
       },
-      "code": "[HttpGet(\"{id:int}/materials\")]\npublic IActionResult GetMaterials(\n    int id,                                        // route\n    [FromQuery] string? type,                      // ?type=pdf\n    [FromHeader(Name = \"X-Client\")] string? client, // header\n    [FromServices] IClock clock,                   // DI\n    CancellationToken ct)                          // request abort\n{\n    return Ok(new { id, type, client, at = clock.Now });\n}"
+      "code": "public class CourseQuery\n{\n    public string? Search { get; set; }        // may be missing\n\n    [Range(1, 1000)]\n    public int Page { get; set; } = 1;         // default: first page\n\n    [Range(1, 100)]                            // upper limit!\n    public int PageSize { get; set; } = 20;\n}",
+      "note": {
+        "ka": "გამოყენება: Search([FromQuery] CourseQuery query). ზედა ზღვარი PageSize-ზე გვიცავს მილიონი ჩანაწერის მოთხოვნისგან.",
+        "en": "Use it as Search([FromQuery] CourseQuery query). The PageSize limit stops requests for a million records."
+      }
     },
     {
       "title": {
-        "ka": "Query ობიექტი",
-        "en": "A query object"
+        "ka": "მოდელი წესებით",
+        "en": "A model with rules"
       },
       "text": {
-        "ka": "ბევრი query პარამეტრი ერთ კლასში გააერთიანეთ. რთული ტიპისთვის [FromQuery] აუცილებელია, თორემ body-დან წასაკითხად ჩაითვლება.",
-        "en": "Group many query parameters into one class. A complex type needs [FromQuery], otherwise it is read from the body."
+        "ka": "წესებს პირდაპირ თვისებებს ვაწერთ.",
+        "en": "We write the rules right on the properties."
       },
-      "code": "public class CourseQuery\n{\n    public string? Search { get; set; }\n\n    [Range(1, int.MaxValue)]\n    public int Page { get; set; } = 1;\n\n    [Range(1, 100)]\n    public int PageSize { get; set; } = 20;\n}"
-    },
-    {
-      "title": {
-        "ka": "Query ობიექტის გამოყენება",
-        "en": "Using the query object"
-      },
-      "text": {
-        "ka": "გვერდის ზომას ყოველთვის შეუზღუდეთ ზედა ზღვარი, რომ ერთმა მოთხოვნამ სერვერი არ გადატვირთოს.",
-        "en": "Always put an upper limit on the page size, so that one request cannot overload the server."
-      },
-      "code": "// GET api/courses?search=net&page=2&pageSize=10\npublic IActionResult Search([FromQuery] CourseQuery query)\n{\n    return Ok(new { query.Search, query.Page, query.PageSize });\n}"
-    },
-    {
-      "title": {
-        "ka": "Request მოდელი და ვალიდაცია",
-        "en": "Request model and validation"
-      },
-      "text": {
-        "ka": "Data Annotations ატრიბუტები ფორმის წესებს მოდელზე აღწერს. ბიზნეს წესები, რომლებსაც მონაცემების ძებნა სჭირდება, სერვისში მოწმდება.",
-        "en": "Data Annotations describe shape rules on the model. Business rules that need a data lookup are checked in the service."
-      },
-      "code": "public class CreateCourseRequest\n{\n    [Required, StringLength(100, MinimumLength = 3)]\n    public string? Title { get; set; }\n\n    [Range(1, 10)]\n    public int Credits { get; set; }\n\n    [EmailAddress]\n    public string? TeacherEmail { get; set; }\n}"
+      "code": "public class CreateCourseRequest\n{\n    [Required, StringLength(100, MinimumLength = 3)]\n    public string? Title { get; set; }      // 3 to 100 letters\n\n    [Range(1, 10)]\n    public int Credits { get; set; }        // from 1 to 10\n\n    [EmailAddress]\n    public string? TeacherEmail { get; set; } // looks like email\n}",
+      "note": {
+        "ka": "ამ ატრიბუტებს Data Annotations ჰქვია. რთული ბიზნეს წესები კი სერვისში იწერება.",
+        "en": "These attributes are called Data Annotations. Deeper business rules belong in the service."
+      }
     },
     {
       "title": {
         "ka": "სავალდებულო და არასავალდებულო",
         "en": "Required and optional"
       },
-      "text": {
-        "ka": "Non-nullable reference ტიპის თვისება MVC-ს სავალდებულოდ მიაჩნია. value ტიპებთან კი ფრთხილად უნდა ვიყოთ.",
-        "en": "MVC treats a non-nullable reference property as required. Value types need more care."
-      },
-      "code": "public class EnrollRequest\n{\n    public required string StudentName { get; set; } // must be in JSON\n    public string? Comment { get; set; }             // optional\n\n    // int cannot be null: a missing value silently becomes 0\n    public int Priority { get; set; }\n\n    // int? + [Required] makes a missing value an error\n    [Required]\n    public int? CourseId { get; set; }\n}"
+      "code": "public class EnrollRequest\n{\n    // Must be in the JSON\n    public required string StudentName { get; set; }\n\n    // \"?\" means optional\n    public string? Comment { get; set; }\n\n    // Careful: a missing int silently becomes 0\n    public int Priority { get; set; }\n\n    // int? + [Required]: missing value is an error\n    [Required]\n    public int? CourseId { get; set; }\n}",
+      "note": {
+        "ka": "int ცარიელი ვერ იქნება, ამიტომ გამოტოვებას ვერ შეამჩნევთ. int? შეიძლება იყოს null.",
+        "en": "An int cannot be empty, so you will not notice it is missing. An int? can be null."
+      }
     },
     {
       "title": {
-        "ka": "ავტომატური 400",
-        "en": "The automatic 400"
+        "ka": "რას ხედავს კლიენტი შეცდომისას",
+        "en": "What the client sees on error"
       },
       "text": {
-        "ka": "თუ binding ან ვალიდაცია ჩავარდა, [ApiController] action-ს აღარ უშვებს და ValidationProblemDetails-ს აბრუნებს.",
-        "en": "If binding or validation fails, [ApiController] skips the action and returns ValidationProblemDetails."
+        "ka": "არასწორ მონაცემზე action საერთოდ არ სრულდება.",
+        "en": "With bad data the action does not run at all."
       },
-      "code": "HTTP/1.1 400 Bad Request\nContent-Type: application/problem+json\n\n{\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Credits\": [\"The field Credits must be between 1 and 10.\"],\n    \"TeacherEmail\": [\n      \"The TeacherEmail field is not a valid e-mail address.\"\n    ]\n  }\n}"
+      "code": "HTTP/1.1 400 Bad Request\nContent-Type: application/problem+json\n\n{\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Credits\": [\"The field Credits must be between 1 and 10.\"]\n  }\n}",
+      "note": {
+        "ka": "ამ პასუხს [ApiController] თვითონ აგზავნის. კოდის დაწერა არ გჭირდებათ.",
+        "en": "[ApiController] sends this answer by itself. You write no code for it."
+      }
     },
     {
       "title": {
@@ -218,52 +254,158 @@
         "en": "JSON options"
       },
       "text": {
-        "ka": "სახელები ნაგულისხმევად camelCase-ია და წაკითხვისას რეგისტრი არ განსხვავდება. enum-ები კი რიცხვებად გადაიცემა, თუ converter-ს არ დავამატებთ.",
-        "en": "Names are camelCase by default and reading ignores case. Enums travel as numbers unless you add a converter."
+        "ka": "ნაგულისხმევად სახელები camelCase-ია (studentName), enum-ები კი რიცხვებია.",
+        "en": "By default names are camelCase (studentName) and enums are numbers."
       },
-      "code": "builder.Services.AddControllers()\n    .AddJsonOptions(options =>\n    {\n        var json = options.JsonSerializerOptions;\n\n        // \"advanced\" instead of 1; numbers are rejected\n        json.Converters.Add(new JsonStringEnumConverter(\n            allowIntegerValues: false));\n\n        // Unknown properties in the body become an error\n        json.UnmappedMemberHandling =\n            JsonUnmappedMemberHandling.Disallow;\n    });"
+      "code": "builder.Services.AddControllers()\n    .AddJsonOptions(options =>\n    {\n        var json = options.JsonSerializerOptions;\n\n        // Show words (\"Advanced\"), not numbers (1)\n        json.Converters.Add(new JsonStringEnumConverter(\n            allowIntegerValues: false));\n\n        // An unknown field in the body is an error\n        json.UnmappedMemberHandling =\n            JsonUnmappedMemberHandling.Disallow;\n    });",
+      "note": {
+        "ka": "enum არის მნიშვნელობების მოკლე სია, მაგალითად Beginner, Advanced.",
+        "en": "An enum is a short list of allowed values, such as Beginner and Advanced."
+      }
     },
     {
       "title": {
         "ka": "ფაილის ატვირთვა",
-        "en": "File upload"
+        "en": "Uploading a file"
       },
-      "text": {
-        "ka": "ფაილი multipart/form-data ფორმატით მოდის. შეამოწმეთ ზომა და ტიპი; გაფართოება მხოლოდ პირველი ფილტრია.",
-        "en": "A file arrives as multipart/form-data. Check size and type; the extension is only a first filter."
-      },
-      "code": "[HttpPost]\n[RequestSizeLimit(2 * 1024 * 1024)]\npublic async Task<IActionResult> Upload(\n    IFormFile file, [FromForm] string title, CancellationToken ct)\n{\n    var extension = Path.GetExtension(file.FileName).ToLowerInvariant();\n    if (extension != \".pdf\")\n        return Problem(\"Only PDF files\", statusCode: 400);\n\n    // Never use the client's file name as a path\n    var path = Path.Combine(\n        Path.GetTempPath(), $\"{Guid.NewGuid()}.pdf\");\n\n    await using var stream = System.IO.File.Create(path);\n    await file.CopyToAsync(stream, ct);\n    return Ok(new { title, file.Length });\n}"
+      "code": "[HttpPost]\n[RequestSizeLimit(2 * 1024 * 1024)]          // max 2 MB\npublic async Task<IActionResult> Upload(\n    IFormFile file, CancellationToken ct)\n{\n    // 1. Check the type (only a first check)\n    var ext = Path.GetExtension(file.FileName).ToLowerInvariant();\n    if (ext != \".pdf\")\n        return Problem(\"Only PDF files\", statusCode: 400);\n\n    // 2. Make our own name, never use the client's name\n    var name = $\"{Guid.NewGuid()}.pdf\";\n    var path = Path.Combine(Path.GetTempPath(), name);\n\n    // 3. Save the file\n    await using var stream = System.IO.File.Create(path);\n    await file.CopyToAsync(stream, ct);\n    return Ok(file.Length);\n}",
+      "note": {
+        "ka": "ფაილი multipart/form-data ფორმატით მოდის: ეს ფორმაა, რომელშიც ფაილიც ჩადის.",
+        "en": "A file arrives as multipart/form-data: a form that can carry files."
+      }
     },
     {
       "title": {
-        "ka": "შეცდომები და შეჯამება",
-        "en": "Mistakes and recap"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "Credits = 15 გაიგზავნა. შესრულდება action?",
+        "en": "Credits = 15 is sent. Will the action run?"
+      },
+      "answer": {
+        "ka": "არა. Range(1, 10) დაირღვა და კლიენტი მიიღებს 400-ს.",
+        "en": "No. Range(1, 10) is broken and the client gets 400."
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ორი კლასი body-დან",
+              "აპლიკაცია შეცდომას აგდებს",
+              "გააერთიანეთ ერთ კლასში"
+            ],
+            [
+              "int და Range სავალდებულობისთვის",
+              "გამოტოვება 0 ხდება",
+              "int? და [Required]"
+            ],
+            [
+              "შიდა კლასი request-ად",
+              "კლიენტი ზედმეტ ველებს ავსებს",
+              "შექმენით ცალკე request კლასი"
+            ],
+            [
+              "ფაილის სახელი გზად",
+              "სხვის ფაილს გადააწერენ",
+              "შექმენით საკუთარი სახელი"
+            ]
+          ],
+          "en": [
+            [
+              "Two classes from the body",
+              "The app throws an error",
+              "Merge them into one class"
+            ],
+            [
+              "int with Range to require it",
+              "Missing becomes 0",
+              "int? with [Required]"
+            ],
+            [
+              "An internal class as request",
+              "The client fills extra fields",
+              "Make a separate request class"
+            ],
+            [
+              "Client file name as a path",
+              "Other files get overwritten",
+              "Make your own name"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "საიდან აიღებს ASP.NET Core პარამეტრს page მისამართში api/courses/5?page=3?",
+        "en": "In api/courses/5?page=3, where does ASP.NET Core take page from?"
+      },
+      "answer": {
+        "ka": "query-დან, ანუ კითხვის ნიშნის შემდეგ ნაწილიდან.",
+        "en": "From the query: the part after the question mark."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "შეცდომა: ორი რთული პარამეტრი body-დან",
-          "შეცდომა: Range int-ზე იმის იმედით, რომ გამოტოვება შესამჩნევი იქნება",
-          "შეცდომა: მონაცემთა შიდა კლასის პირდაპირ მიღება request-ად",
-          "შეჯამება: წყარო ან ცხადია, ან [ApiController] გამოიცნობს",
-          "შეჯამება: არასწორ მოდელზე action საერთოდ არ სრულდება"
+          "binding ტექსტს C# ობიექტად აქცევს",
+          "წესებს მოდელზე ვწერთ, 400 თავისით ბრუნდება",
+          "კლიენტის მონაცემს არასდროს ვენდოთ"
         ],
         "en": [
-          "Mistake: two complex parameters from the body",
-          "Mistake: relying on Range to notice a missing int",
-          "Mistake: accepting an internal data class as the request",
-          "Recap: the source is explicit or inferred by [ApiController]",
-          "Recap: with an invalid model the action does not run"
+          "Binding turns text into C# objects",
+          "Put rules on the model; 400 comes by itself",
+          "Never trust data from the client"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "შექმენით წიგნების ძებნის endpoint query ობიექტით და POST წიგნის შესაქმნელად ვალიდაციით. გაგზავნეთ არასწორი, ნაკლული და ზედმეტი ველები და შეადარეთ პასუხები.",
-        "en": "Create a book search endpoint with a query object and a validated POST that creates a book. Send wrong, missing and extra fields and compare the responses."
+      "bullets": {
+        "ka": [
+          "1. შექმენით BookQuery კლასი Search, Page, PageSize თვისებებით",
+          "2. დაწერეთ GET ძებნის action",
+          "3. შექმენით CreateBookRequest ვალიდაციის ატრიბუტებით",
+          "4. დაწერეთ POST action",
+          "5. გაგზავნეთ არასწორი და ნაკლული ველები და წაიკითხეთ პასუხები"
+        ],
+        "en": [
+          "1. Create a BookQuery class with Search, Page and PageSize",
+          "2. Write a GET search action",
+          "3. Create a CreateBookRequest with validation attributes",
+          "4. Write a POST action",
+          "5. Send wrong and missing fields and read the answers"
+        ]
       }
     }
   ]

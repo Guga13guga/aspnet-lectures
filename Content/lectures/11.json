@@ -8,148 +8,174 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "რა არის მარშრუტიზაცია",
-          "ატრიბუტებით მარშრუტიზაცია",
-          "პარამეტრები და შეზღუდვები",
-          "მარშრუტების პრიორიტეტი",
-          "ჩადგმული რესურსები",
-          "ბმულების გენერაცია"
+          "რა არის მარშრუტი",
+          "მისამართის პარამეტრები",
+          "შეზღუდვები",
+          "რომელი მარშრუტი იმარჯვებს",
+          "ჩადგმული მისამართები და ბმულები"
         ],
         "en": [
-          "What routing is",
-          "Attribute routing",
-          "Parameters and constraints",
-          "Route precedence",
-          "Nested resources",
-          "Generating links"
+          "What a route is",
+          "Parameters in the address",
+          "Constraints",
+          "Which route wins",
+          "Nested addresses and links"
         ]
       }
     },
     {
       "title": {
-        "ka": "რა არის მარშრუტიზაცია",
-        "en": "What routing is"
+        "ka": "წარმოიდგინეთ ფოსტალიონი",
+        "en": "Imagine a postman"
       },
       "text": {
-        "ka": "მარშრუტიზაცია შემოსულ მოთხოვნას მეთოდისა და მისამართის მიხედვით უსაბამებს endpoint-ს. API-ში endpoint ჩვეულებრივ კონტროლერის action-ია.",
-        "en": "Routing matches an incoming request to an endpoint by its method and address. In an API the endpoint is usually a controller action."
+        "ka": "ფოსტალიონი წერილზე წერია მისამართს კითხულობს: ქუჩა, სახლი, ბინა. მისამართით ზუსტად ერთ კარს პოულობს.",
+        "en": "A postman reads the address on a letter: street, building, flat. From the address they find exactly one door."
+      },
+      "note": {
+        "ka": "მარშრუტიზაცია ფოსტალიონია: მისამართით პოულობს საჭირო მეთოდს.",
+        "en": "Routing is the postman: it uses the address to find the right method."
+      }
+    },
+    {
+      "title": {
+        "ka": "რა არის მარშრუტი",
+        "en": "What a route is"
+      },
+      "text": {
+        "ka": "მარშრუტი ორი რამისგან შედგება: HTTP მეთოდი და მისამართის შაბლონი.",
+        "en": "A route is two things: an HTTP method and an address pattern."
       },
       "diagram": {
         "ka": [
           "GET /api/products/5",
-          "შაბლონების შედარება",
+          "შაბლონებთან შედარება",
           "action-ის არჩევა",
           "action-ის შესრულება"
         ],
         "en": [
           "GET /api/products/5",
-          "Match templates",
-          "Select the action",
+          "Compare with patterns",
+          "Pick the action",
           "Run the action"
         ]
+      },
+      "note": {
+        "ka": "შაბლონი არის მისამართი ცარიელი ადგილებით, მაგალითად api/products/{id}.",
+        "en": "A pattern (template) is an address with blanks, for example api/products/{id}."
       }
     },
     {
       "title": {
-        "ka": "ატრიბუტებით მარშრუტიზაცია",
-        "en": "Attribute routing"
+        "ka": "მარშრუტს ატრიბუტებით ვწერთ",
+        "en": "We write routes with attributes"
       },
       "text": {
-        "ka": "კონტროლერის [Route] საერთო პრეფიქსს განსაზღვრავს, მეთოდის ატრიბუტი კი HTTP მეთოდსა და დანარჩენ გზას.",
-        "en": "[Route] on the controller sets the common prefix; the method attribute gives the HTTP method and the rest of the path."
+        "ka": "[Route] საერთო დასაწყისია. [HttpGet] და [HttpPost] მეთოდზე იწერება.",
+        "en": "[Route] is the shared start. [HttpGet] and [HttpPost] go on the methods."
       },
-      "code": "[ApiController]\n[Route(\"api/[controller]\")]        // [controller] -> products\npublic class ProductsController : ControllerBase\n{\n    [HttpGet]                      // GET  api/products\n    public IActionResult GetAll() => Ok();\n\n    [HttpGet(\"{id:int}\")]          // GET  api/products/5\n    public IActionResult GetById(int id) => Ok(id);\n\n    [HttpPost]                     // POST api/products\n    public IActionResult Create() => Ok();\n\n    [HttpPost(\"{id:int}/archive\")] // POST api/products/5/archive\n    public IActionResult Archive(int id) => NoContent();\n}"
+      "code": "[ApiController]\n[Route(\"api/products\")]            // shared start of the address\npublic class ProductsController : ControllerBase\n{\n    [HttpGet]                      // GET  api/products\n    public string GetAll() => \"all products\";\n\n    [HttpGet(\"{id}\")]              // GET  api/products/5\n    public string GetOne(int id) => $\"product {id}\";\n\n    [HttpPost]                     // POST api/products\n    public string Create() => \"created\";\n}",
+      "note": {
+        "ka": "GET კითხულობს, POST ქმნის. მისამართი ერთია, მეთოდი განსხვავებული.",
+        "en": "GET reads, POST creates. The same address, a different method."
+      }
     },
     {
       "title": {
-        "ka": "მარშრუტის პარამეტრები",
-        "en": "Route parameters"
+        "ka": "პარამეტრი მისამართში",
+        "en": "A parameter in the address"
       },
       "text": {
-        "ka": "ფიგურულ ფრჩხილებში ჩასმული სეგმენტი პარამეტრია და იმავე სახელის არგუმენტს გადაეცემა.",
-        "en": "A segment in braces is a parameter and is passed to the argument with the same name."
+        "ka": "ფიგურული ფრჩხილები ცარიელი ადგილია. იქ ჩაწერილი მნიშვნელობა იმავე სახელის არგუმენტში ჩავარდება.",
+        "en": "Braces are a blank. What is written there goes into the argument with the same name."
       },
-      "code": "// Required segment\n[HttpGet(\"users/{userName}\")]\npublic IActionResult GetUser(string userName) => Ok(userName);\n\n// Optional segment: the parameter must be nullable\n[HttpGet(\"reports/{year:int?}\")]\npublic IActionResult GetReport(int? year) => Ok(year);\n\n// Default value inside the template\n[HttpGet(\"news/{language=en}\")]\npublic IActionResult GetNews(string language) => Ok(language);\n\n// Catch-all: also matches slashes, e.g. docs/a/b/c.txt\n[HttpGet(\"docs/{**path}\")]\npublic IActionResult GetDocument(string path) => Ok(path);"
+      "code": "// Required: the name must be in the address\n[HttpGet(\"users/{name}\")]           // users/nino\npublic string GetUser(string name) => name;\n\n// Optional: \"?\" means it may be missing\n[HttpGet(\"reports/{year:int?}\")]    // reports or reports/2026\npublic string Report(int? year) => $\"year: {year}\";\n\n// Default: used when nothing is written\n[HttpGet(\"news/{language=en}\")]     // news or news/ka\npublic string News(string language) => language;",
+      "note": {
+        "ka": "route პარამეტრი არის მისამართის ცვლადი ნაწილი.",
+        "en": "A route parameter is the part of the address that can change."
+      }
     },
     {
       "title": {
-        "ka": "შეზღუდვები (constraints)",
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რას დააბრუნებს GET api/products/7 ჩვენს ProductsController-ში?",
+        "en": "What does GET api/products/7 return in our ProductsController?"
+      },
+      "answer": {
+        "ka": "„product 7“. 7 ჩავარდება id არგუმენტში.",
+        "en": "“product 7”. The 7 goes into the id argument."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეზღუდვები",
         "en": "Constraints"
+      },
+      "text": {
+        "ka": "შეზღუდვა ამბობს, რა შეიძლება ჩაიწეროს ცარიელ ადგილას.",
+        "en": "A constraint says what is allowed in the blank."
       },
       "table": {
         "headers": {
           "ka": [
-            "შეზღუდვა",
-            "მაგალითი",
-            "რას ემთხვევა"
+            "შაბლონი",
+            "რას იღებს"
           ],
           "en": [
-            "Constraint",
-            "Example",
-            "What it matches"
+            "Pattern",
+            "What it accepts"
           ]
         },
         "rows": {
           "ka": [
             [
-              "int, long, bool",
               "{id:int}",
-              "შესაბამისი ტიპის მნიშვნელობას"
+              "მხოლოდ მთელ რიცხვს"
             ],
             [
-              "guid",
               "{key:guid}",
-              "GUID-ს"
+              "GUID-ს (გრძელი უნიკალური კოდი)"
             ],
             [
-              "datetime",
-              "{date:datetime}",
-              "თარიღს (invariant კულტურით)"
-            ],
-            [
-              "min, max, range",
               "{age:range(18,99)}",
-              "რიცხვს დიაპაზონში"
+              "რიცხვს 18-დან 99-მდე"
             ],
             [
-              "minlength, alpha",
               "{name:alpha:minlength(2)}",
-              "მხოლოდ ასოებს, მინიმუმ ორს"
+              "მხოლოდ ასოებს, მინიმუმ 2"
             ]
           ],
           "en": [
             [
-              "int, long, bool",
               "{id:int}",
-              "A value of that type"
+              "Only a whole number"
             ],
             [
-              "guid",
               "{key:guid}",
-              "A GUID"
+              "A GUID (a long unique code)"
             ],
             [
-              "datetime",
-              "{date:datetime}",
-              "A date (invariant culture)"
-            ],
-            [
-              "min, max, range",
               "{age:range(18,99)}",
-              "A number within a range"
+              "A number from 18 to 99"
             ],
             [
-              "minlength, alpha",
               "{name:alpha:minlength(2)}",
-              "Letters only, at least two"
+              "Letters only, at least 2"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "სხვა შეზღუდვებიც არსებობს: long, bool, datetime, regex.",
+        "en": "There are more: long, bool, datetime, regex."
       }
     },
     {
@@ -158,44 +184,56 @@
         "en": "A constraint is not validation"
       },
       "text": {
-        "ka": "შეზღუდვა მხოლოდ მარშრუტის არჩევაში გვეხმარება. შეუსაბამო მნიშვნელობა 404-ს იწვევს და კლიენტი მიზეზს ვერ იგებს.",
-        "en": "A constraint only helps to choose a route. A value that does not match gives 404 and the client never learns why."
+        "ka": "თუ მნიშვნელობა შეზღუდვას არ ერგება, პასუხი 404-ია და კლიენტი ვერ გაიგებს რატომ. ახსნისთვის კოდში შეამოწმეთ.",
+        "en": "If a value does not fit the constraint, the answer is 404 and the client cannot tell why. To explain, check in code."
       },
-      "code": "[HttpGet(\"orders/{id:int:min(1)}\")]\npublic IActionResult ById(int id) => Ok(id);\n\n[HttpGet(\"orders/{code:regex(^ORD-\\\\d{{4}}$)}\")]\npublic IActionResult ByCode(string code) => Ok(code);\n\n// GET orders/0 -> 404 (no route matched), not 400\n// For a helpful 400 response, validate the value instead:\n[HttpGet(\"pages/{number:int}\")]\npublic IActionResult Page(int number) =>\n    number < 1\n        ? Problem(\"Page number starts at 1\", statusCode: 400)\n        : Ok(number);"
+      "code": "[HttpGet(\"pages/{number:int}\")]\npublic IActionResult Page(int number)\n{\n    // Check the value and explain what is wrong\n    if (number < 1)\n    {\n        return Problem(\"Page number starts at 1\", statusCode: 400);\n    }\n\n    return Ok(number);\n}",
+      "note": {
+        "ka": "ვალიდაცია არის მონაცემის შემოწმება. 400 ნიშნავს „შენი მოთხოვნა არასწორია“.",
+        "en": "Validation means checking the data. 400 means “your request is wrong”."
+      }
     },
     {
       "title": {
-        "ka": "მარშრუტების პრიორიტეტი",
-        "en": "Route precedence"
+        "ka": "რომელი მარშრუტი იმარჯვებს",
+        "en": "Which route wins"
       },
       "text": {
-        "ka": "ატრიბუტებით მარშრუტიზაციისას მეთოდების თანმიმდევრობას მნიშვნელობა არ აქვს: უფრო კონკრეტული შაბლონი იმარჯვებს.",
-        "en": "With attribute routing the order of methods does not matter: the more specific template wins."
+        "ka": "უფრო ზუსტი შაბლონი იმარჯვებს. მეთოდების რიგს მნიშვნელობა არ აქვს.",
+        "en": "The more exact pattern wins. The order of the methods does not matter."
       },
-      "code": "[HttpGet(\"latest\")]          // literal: the most specific\npublic IActionResult Latest() => Ok();\n\n[HttpGet(\"{id:int}\")]        // constrained parameter\npublic IActionResult ById(int id) => Ok(id);\n\n[HttpGet(\"{slug}\")]          // any text: the least specific\npublic IActionResult BySlug(string slug) => Ok(slug);\n\n// Two equally specific templates, such as {name} and {slug},\n// cause AmbiguousMatchException when a request arrives"
+      "code": "[HttpGet(\"latest\")]          // exact word: wins first\npublic string Latest() => \"latest\";\n\n[HttpGet(\"{id:int}\")]        // only a number\npublic string ById(int id) => $\"id {id}\";\n\n[HttpGet(\"{slug}\")]          // any text: the last choice\npublic string BySlug(string slug) => $\"slug {slug}\";",
+      "note": {
+        "ka": "ორი ერთნაირად ზოგადი შაბლონი, მაგალითად {name} და {slug}, შეცდომას გამოიწვევს.",
+        "en": "Two equally general patterns, such as {name} and {slug}, cause an error."
+      }
     },
     {
       "title": {
-        "ka": "ჩადგმული რესურსები",
-        "en": "Nested resources"
+        "ka": "ჩადგმული მისამართი",
+        "en": "A nested address"
       },
       "text": {
-        "ka": "ჩადგმული მისამართი აჩვენებს კუთვნილებას. ერთ დონეზე ღრმად ნუ წახვალთ და სერვისში შეამოწმეთ, რომ სტუდენტი მართლა ამ კურსს ეკუთვნის.",
-        "en": "A nested address shows ownership. Avoid going deeper than one level and check in the service that the student really belongs to that course."
+        "ka": "მისამართი იკითხება როგორც „მე-3 კურსის მე-8 სტუდენტი“.",
+        "en": "The address reads as “student 8 of course 3”."
       },
-      "code": "[ApiController]\n[Route(\"api/courses/{courseId:int}/students\")]\npublic class CourseStudentsController : ControllerBase\n{\n    [HttpGet]                        // api/courses/3/students\n    public IActionResult GetAll(int courseId) => Ok(courseId);\n\n    [HttpGet(\"{studentId:int}\")]     // api/courses/3/students/8\n    public IActionResult Get(int courseId, int studentId) =>\n        Ok(new { courseId, studentId });\n\n    [HttpGet(\"/api/students/count\")] // leading \"/\" ignores the prefix\n    public IActionResult Count() => Ok(0);\n}"
+      "code": "[ApiController]\n[Route(\"api/courses/{courseId:int}/students\")]\npublic class CourseStudentsController : ControllerBase\n{\n    // GET api/courses/3/students\n    [HttpGet]\n    public string GetAll(int courseId) =>\n        $\"students of course {courseId}\";\n\n    // GET api/courses/3/students/8\n    [HttpGet(\"{studentId:int}\")]\n    public string GetOne(int courseId, int studentId) =>\n        $\"course {courseId}, student {studentId}\";\n}",
+      "note": {
+        "ka": "სერვისში შეამოწმეთ, რომ სტუდენტი მართლა ამ კურსზეა. ერთ დონეზე ღრმად ნუ წახვალთ.",
+        "en": "Check in the service that the student really is on that course. Do not nest deeper than one level."
+      }
     },
     {
       "title": {
-        "ka": "Route თუ query",
+        "ka": "route თუ query",
         "en": "Route or query"
       },
       "table": {
         "headers": {
           "ka": [
-            "საკითხი",
-            "Route პარამეტრი",
-            "Query პარამეტრი"
+            "კითხვა",
+            "route პარამეტრი",
+            "query პარამეტრი"
           ],
           "en": [
             "Question",
@@ -206,14 +244,9 @@
         "rows": {
           "ka": [
             [
-              "რას აღწერს",
-              "რომელი რესურსია",
-              "როგორ ვნახოთ სია"
-            ],
-            [
-              "სავალდებულოა",
-              "ჩვეულებრივ დიახ",
-              "ჩვეულებრივ არა"
+              "რას ამბობს",
+              "რომელი რესურსი",
+              "როგორ ვაჩვენოთ სია"
             ],
             [
               "მაგალითი",
@@ -222,20 +255,15 @@
             ],
             [
               "გამოყენება",
-              "იდენტიფიკატორი",
-              "ფილტრი, სორტირება, გვერდები"
+              "id",
+              "ფილტრი, სორტირება, გვერდი"
             ]
           ],
           "en": [
             [
-              "What it describes",
-              "Which resource",
-              "How to view a list"
-            ],
-            [
-              "Required",
-              "Usually yes",
-              "Usually no"
+              "What it says",
+              "Which item",
+              "How to show a list"
             ],
             [
               "Example",
@@ -243,9 +271,94 @@
               "/api/courses?page=2"
             ],
             [
-              "Typical use",
-              "An identifier",
-              "Filtering, sorting, paging"
+              "Used for",
+              "The id",
+              "Filter, sort, page"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "query არის მისამართის ნაწილი კითხვის ნიშნის შემდეგ.",
+        "en": "The query is the part of the address after the question mark."
+      }
+    },
+    {
+      "title": {
+        "ka": "ბმულის აგება",
+        "en": "Building a link"
+      },
+      "text": {
+        "ka": "მისამართს ხელით ნუ აწყობთ. დაარქვით მარშრუტს სახელი.",
+        "en": "Do not glue addresses together by hand. Give the route a name."
+      },
+      "code": "// 1. Give the route a name\n[HttpGet(\"{id:int}\", Name = \"GetOrder\")]\npublic IActionResult Get(int id) => Ok(id);\n\n// 2. Build the address from that name\n[HttpPost]\npublic IActionResult Create()\n{\n    var newId = 42;\n    return CreatedAtRoute(\"GetOrder\", new { id = newId }, newId);\n}",
+      "note": {
+        "ka": "თუ შაბლონს შეცვლით, სახელით აგებული ბმული მაინც სწორი დარჩება.",
+        "en": "If you change the pattern, a link built from the name stays correct."
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ორი action ერთი მეთოდითა და შაბლონით",
+              "შეცდომა მოთხოვნისას",
+              "შეცვალეთ ერთ-ერთი შაბლონი"
+            ],
+            [
+              "არასავალდებულო int",
+              "გამოტოვებული მნიშვნელობა 0 ხდება",
+              "დაწერეთ int?"
+            ],
+            [
+              "404 შეზღუდვის გამო",
+              "კოდში ტყუილად ეძებთ ბაგს",
+              "ჯერ შაბლონი შეამოწმეთ"
+            ],
+            [
+              "კლასის გადარქმევა",
+              "[controller] მისამართს ცვლის",
+              "გახსოვდეთ, რომ კლიენტები გატყდება"
+            ]
+          ],
+          "en": [
+            [
+              "Two actions, same method and pattern",
+              "Error on request",
+              "Change one pattern"
+            ],
+            [
+              "Optional int",
+              "A missing value becomes 0",
+              "Write int?"
+            ],
+            [
+              "404 caused by a constraint",
+              "You hunt a bug in the wrong place",
+              "Check the pattern first"
+            ],
+            [
+              "Renaming the class",
+              "[controller] changes the address",
+              "Remember clients will break"
             ]
           ]
         }
@@ -253,78 +366,56 @@
     },
     {
       "title": {
-        "ka": "ბმულების გენერაცია",
-        "en": "Generating links"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "მისამართს ხელით ნუ ააწყობთ: სახელიანი მარშრუტიდან აგებული ბმული შაბლონის შეცვლისას არ ფუჭდება.",
-        "en": "Do not build addresses by hand: a link built from a named route survives template changes."
+        "ka": "მოდის GET api/demo/latest. რომელი მეთოდი შესრულდება: Latest თუ BySlug?",
+        "en": "GET api/demo/latest arrives. Which method runs: Latest or BySlug?"
       },
-      "code": "[HttpGet(\"{id:int}\", Name = \"GetOrder\")]\npublic IActionResult Get(int id) => Ok(id);\n\n[HttpPost]\npublic IActionResult Create() =>\n    CreatedAtRoute(\"GetOrder\", new { id = 42 }, value: null);\n\n[HttpGet(\"{id:int}/links\")]\npublic IActionResult Links(int id) => Ok(new\n{\n    self = Url.Link(\"GetOrder\", new { id }),       // absolute\n    path = links.GetPathByName(\"GetOrder\", new { id })\n});"
-    },
-    {
-      "title": {
-        "ka": "გლობალური პარამეტრები",
-        "en": "Global settings"
-      },
-      "text": {
-        "ka": "მარშრუტების შედარება რეგისტრს არ განასხვავებს. LowercaseUrls მხოლოდ გენერირებულ ბმულებზე მოქმედებს.",
-        "en": "Route matching ignores letter case. LowercaseUrls only affects generated links."
-      },
-      "code": "builder.Services.AddRouting(options =>\n{\n    options.LowercaseUrls = true;          // generated links\n    options.LowercaseQueryStrings = false; // keep values as is\n});\nbuilder.Services.AddControllers();\n\nvar app = builder.Build();\napp.MapControllers(); // matching ignores letter case"
-    },
-    {
-      "title": {
-        "ka": "ხშირი შეცდომები",
-        "en": "Common mistakes"
-      },
-      "bullets": {
-        "ka": [
-          "ორი action ერთი და იგივე მეთოდითა და შაბლონით",
-          "არასავალდებულო პარამეტრი non-nullable ტიპით",
-          "404-ის ძებნა კოდში, როცა შეზღუდვა არ დაემთხვა",
-          "ბმულების სტრიქონების შეერთებით აწყობა",
-          "კლასის სახელის გადარქმევა, რომელიც [controller]-ით საჯარო მისამართს ცვლის"
-        ],
-        "en": [
-          "Two actions with the same method and template",
-          "An optional parameter with a non-nullable type",
-          "Debugging the code for a 404 caused by a constraint",
-          "Building links by concatenating strings",
-          "Renaming a class that changes the public address through [controller]"
-        ]
+      "answer": {
+        "ka": "Latest. ზუსტი სიტყვა უფრო კონკრეტულია, ვიდრე {slug}.",
+        "en": "Latest. An exact word is more specific than {slug}."
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
           "მარშრუტი = HTTP მეთოდი + შაბლონი",
-          "[Route] პრეფიქსია, [HttpGet] და სხვები კი მეთოდზეა",
-          "შეზღუდვა ირჩევს მარშრუტს, მაგრამ ვერ ანაცვლებს ვალიდაციას",
-          "კონკრეტული შაბლონი ზოგადზე მაღლა დგას",
-          "ბმულები მარშრუტის სახელიდან ააგეთ"
+          "შეზღუდვა ირჩევს მარშრუტს, ვალიდაცია ამოწმებს მონაცემს",
+          "ზუსტი შაბლონი ზოგადზე მაღლა დგას"
         ],
         "en": [
-          "A route is an HTTP method plus a template",
-          "[Route] is the prefix; [HttpGet] and others go on methods",
-          "A constraint selects a route but does not replace validation",
-          "A specific template ranks above a general one",
-          "Build links from route names"
+          "Route = HTTP method + pattern",
+          "A constraint picks a route, validation checks data",
+          "An exact pattern beats a general one"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "ბიბლიოთეკის API-ში დაამატეთ /api/authors/{authorId}/books და /api/books/latest. შეზღუდეთ id მთელ რიცხვად, შექმენით სახელიანი მარშრუტი და POST-ის პასუხში Location მისგან ააგეთ.",
-        "en": "In the library API add /api/authors/{authorId}/books and /api/books/latest. Constrain ids to integers, create a named route and build the Location of the POST response from it."
+      "bullets": {
+        "ka": [
+          "1. შექმენით BooksController მისამართით api/books",
+          "2. დაამატეთ {id:int} მარშრუტი",
+          "3. დაამატეთ latest მარშრუტი და შეამოწმეთ, რომ ის იმარჯვებს",
+          "4. დაამატეთ api/authors/{authorId}/books",
+          "5. POST-ის პასუხში ბმული სახელიანი მარშრუტით ააგეთ"
+        ],
+        "en": [
+          "1. Create a BooksController at api/books",
+          "2. Add a {id:int} route",
+          "3. Add a latest route and check that it wins",
+          "4. Add api/authors/{authorId}/books",
+          "5. Build the POST response link from a named route"
+        ]
       }
     }
   ]

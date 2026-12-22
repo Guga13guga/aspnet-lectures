@@ -8,26 +8,38 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "პროფილები",
-          "რეგისტრაცია",
-          "კონფიგურაციის შემოწმება",
+          "რა არის პროფილი",
+          "როგორ შევამოწმოთ წესები",
           "ნაწილობრივი განახლება და converter",
-          "ტესტირება",
+          "ტესტები",
           "როდის არ გამოვიყენოთ"
         ],
         "en": [
-          "Profiles",
-          "Registration",
-          "Configuration validation",
+          "What a profile is",
+          "How to check the rules",
           "Partial updates and converters",
-          "Testing",
+          "Tests",
           "When not to use it"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "წარმოიდგინეთ საქაღალდეები",
+        "en": "Imagine folders"
+      },
+      "text": {
+        "ka": "თუ ყველა საბუთი ერთ გროვაშია, ვერაფერს იპოვით. საქაღალდეებში თემის მიხედვით დაწყობა ყველაფერს ამარტივებს.",
+        "en": "If all papers lie in one heap you find nothing. Sorting them into folders by topic makes it easy."
+      },
+      "note": {
+        "ka": "პროფილი საქაღალდეა: ერთი თემის ყველა მაპი ერთად.",
+        "en": "A profile is a folder: all the maps of one topic together."
       }
     },
     {
@@ -35,44 +47,48 @@
         "ka": "პროფილი",
         "en": "A profile"
       },
-      "text": {
-        "ka": "პროფილი ერთი თემის მაპებს აერთიანებს: მაგალითად, ყველაფერს, რაც პროდუქტს ეხება. PreCondition წყაროს წაკითხვამდე ამოწმებს, გადაიტანოს თუ არა ველი.",
-        "en": "A profile groups the maps of one area, for example everything about products. PreCondition decides before reading the source whether to map a field."
-      },
-      "code": "public class ProductProfile : Profile\n{\n    public ProductProfile()\n    {\n        CreateMap<Product, ProductResponse>();\n\n        // Request -> model: check that every SOURCE member is used\n        CreateMap<CreateProductRequest, Product>(MemberList.Source);\n\n        CreateMap<PatchProductRequest, Product>(MemberList.Source)\n            .ForMember(d => d.Name, o => o.PreCondition(\n                (PatchProductRequest s) => s.Name is not null))\n            .ForMember(d => d.Stock, o => o.PreCondition(\n                (PatchProductRequest s) => s.Stock.HasValue));\n    }\n}"
+      "code": "public class ProductProfile : Profile\n{\n    public ProductProfile()\n    {\n        // Product -> what we send\n        CreateMap<Product, ProductResponse>();\n\n        // Request -> Product: every field we RECEIVE must be used\n        CreateMap<CreateProductRequest, Product>(MemberList.Source);\n    }\n}",
+      "note": {
+        "ka": "პროფილი კლასია, რომელიც Profile-ისგან მემკვიდრეობს. MemberList.Source-ს მალე აგიხსნით.",
+        "en": "A profile is a class that inherits from Profile. MemberList.Source is explained soon."
+      }
     },
     {
       "title": {
-        "ka": "პროფილების რეგისტრაცია",
-        "en": "Registering profiles"
+        "ka": "რეგისტრაცია",
+        "en": "Registering"
       },
-      "text": {
-        "ka": "Assembly-ის მითითებით ყველა პროფილი ავტომატურად იძებნება.",
-        "en": "Given an assembly, all profiles are discovered automatically."
-      },
-      "code": "builder.Services.AddAutoMapper(\n    cfg => cfg.LicenseKey =\n        builder.Configuration[\"AutoMapper:LicenseKey\"],\n    typeof(ProductProfile).Assembly); // finds all profiles\n\nvar app = builder.Build();"
+      "code": "builder.Services.AddAutoMapper(\n    cfg => cfg.LicenseKey =\n        builder.Configuration[\"AutoMapper:LicenseKey\"],\n    typeof(ProductProfile).Assembly); // finds all profiles",
+      "note": {
+        "ka": "Assembly არის აგებული პროექტი. მასში ყველა პროფილი თავისით მოიძებნება.",
+        "en": "An assembly is your built project. Every profile inside it is found by itself."
+      }
     },
     {
       "title": {
-        "ka": "კონფიგურაციის შემოწმება",
-        "en": "Validating the configuration"
+        "ka": "შემოწმება გაშვებისას",
+        "en": "Checking at startup"
       },
-      "text": {
-        "ka": "AssertConfigurationIsValid ამოწმებს, რომ არცერთი თვისება შემთხვევით არ დარჩა შეუვსებელი.",
-        "en": "AssertConfigurationIsValid checks that no property was left unmapped by accident."
-      },
-      "code": "// Fail early, at startup, not on the first request\nif (app.Environment.IsDevelopment())\n{\n    var mapper = app.Services.GetRequiredService<IMapper>();\n    mapper.ConfigurationProvider.AssertConfigurationIsValid();\n}"
+      "code": "// Find mistakes when the app starts, not later\nif (app.Environment.IsDevelopment())\n{\n    var mapper = app.Services.GetRequiredService<IMapper>();\n    mapper.ConfigurationProvider.AssertConfigurationIsValid();\n}",
+      "note": {
+        "ka": "AssertConfigurationIsValid ეძებს თვისებას, რომელიც შემთხვევით შეუვსებელი დარჩა.",
+        "en": "AssertConfigurationIsValid looks for a property that was left empty by accident."
+      }
     },
     {
       "title": {
         "ka": "როგორ ჩანს შეცდომა",
-        "en": "What a failure looks like"
+        "en": "What an error looks like"
       },
       "text": {
-        "ka": "შეტყობინება ასახელებს ტიპებს და შეუვსებელ თვისებებს. გამოსავალია ForMember, Ignore ან MemberList.Source.",
-        "en": "The message names the types and the unmapped properties. Fix it with ForMember, Ignore or MemberList.Source."
+        "ka": "შეტყობინება ასახელებს კლასებს და თვისებებს. წაიკითხეთ ქვემოდან ზემოთ.",
+        "en": "The message names the classes and properties. Read it from the bottom up."
       },
-      "code": "AutoMapper.AutoMapperConfigurationException:\nUnmapped members were found.\n...\nCreateProductRequest -> Product (Destination member list)\n\nUnmapped properties:\nId\nCategory\nSupplierNote"
+      "code": "AutoMapper.AutoMapperConfigurationException:\nUnmapped members were found.\n...\nCreateProductRequest -> Product (Destination member list)\n\nUnmapped properties:\nId\nCategory\nSupplierNote",
+      "note": {
+        "ka": "გამოსავალია ForMember, Ignore ან MemberList.Source.",
+        "en": "Fix it with ForMember, Ignore or MemberList.Source."
+      }
     },
     {
       "title": {
@@ -84,24 +100,24 @@
           "ka": [
             "MemberList",
             "რას ამოწმებს",
-            "სად გამოვიყენოთ"
+            "სად"
           ],
           "en": [
             "MemberList",
             "What is checked",
-            "Where to use it"
+            "Where"
           ]
         },
         "rows": {
           "ka": [
             [
               "Destination (ნაგულისხმევი)",
-              "დანიშნულების ყველა თვისება ივსება",
+              "მიმღების ყველა ველი ივსება",
               "მოდელი -> response"
             ],
             [
               "Source",
-              "წყაროს ყველა თვისება გამოყენებულია",
+              "გამომგზავნის ყველა ველი გამოიყენება",
               "request -> მოდელი"
             ],
             [
@@ -113,7 +129,7 @@
           "en": [
             [
               "Destination (default)",
-              "Every destination property is filled",
+              "Every target property is filled",
               "Model -> response"
             ],
             [
@@ -132,37 +148,70 @@
     },
     {
       "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "request -> მოდელი მაპზე Id შეუვსებელია და ეს ნორმალურია. რომელი MemberList ავირჩიოთ?",
+        "en": "In a request -> model map Id stays empty, and that is fine. Which MemberList do we pick?"
+      },
+      "answer": {
+        "ka": "MemberList.Source: ის მხოლოდ request-ის ველებს ამოწმებს.",
+        "en": "MemberList.Source: it checks only the request's properties."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაწილობრივი განახლება",
+        "en": "Partial update"
+      },
+      "text": {
+        "ka": "PreCondition კითხულობს: „გადავიტანო საერთოდ?“",
+        "en": "PreCondition asks: “should I copy this at all?”"
+      },
+      "code": "public class PatchProfile : Profile\n{\n    public PatchProfile()\n    {\n        CreateMap<PatchProductRequest, Product>(MemberList.Source)\n            // Copy the name only if it was sent\n            .ForMember(d => d.Name, o => o.PreCondition(\n                (PatchProductRequest s) => s.Name is not null))\n            // Copy the stock only if it was sent\n            .ForMember(d => d.Stock, o => o.PreCondition(\n                (PatchProductRequest s) => s.Stock.HasValue));\n    }\n}",
+      "note": {
+        "ka": "გაუგზავნელი ველი null-ია და არსებული მნიშვნელობა რჩება.",
+        "en": "A field that was not sent is null, and the old value stays."
+      }
+    },
+    {
+      "title": {
         "ka": "Value converter",
         "en": "A value converter"
       },
       "text": {
-        "ka": "ერთი მნიშვნელობის განმეორებად გარდაქმნას converter კლასში ვწერთ.",
-        "en": "A repeated conversion of one value goes into a converter class."
+        "ka": "თუ ერთნაირი გარდაქმნა ხშირად გჭირდებათ, ცალკე კლასში დაწერეთ.",
+        "en": "If you need the same conversion often, write it in its own class."
       },
-      "code": "public class MoneyConverter : IValueConverter<decimal, string>\n{\n    public string Convert(decimal value, ResolutionContext context) =>\n        value.ToString(\"0.00\", CultureInfo.InvariantCulture) + \" GEL\";\n}\n\npublic class PriceProfile : Profile\n{\n    public PriceProfile()\n    {\n        CreateMap<Product, PriceRow>()\n            .ForMember(d => d.Price, o => o.ConvertUsing(\n                new MoneyConverter(), s => s.Price));\n    }\n}"
+      "code": "public class MoneyConverter : IValueConverter<decimal, string>\n{\n    public string Convert(decimal value, ResolutionContext context) =>\n        value.ToString(\"0.00\", CultureInfo.InvariantCulture) + \" GEL\";\n}\n\npublic class PriceProfile : Profile\n{\n    public PriceProfile()\n    {\n        CreateMap<Product, PriceRow>()\n            .ForMember(d => d.Price, o => o.ConvertUsing(\n                new MoneyConverter(), s => s.Price));\n    }\n}",
+      "note": {
+        "ka": "converter არის გადამქცევი: აქ რიცხვს ფასის ტექსტად აქცევს.",
+        "en": "A converter turns one value into another: here a number into a price text."
+      }
     },
     {
       "title": {
-        "ka": "ტესტის სქემა",
-        "en": "How the test works"
-      },
-      "text": {
-        "ka": "კონფიგურაციის ტესტი სწრაფია და CI-ში გადარქმეულ თვისებას დაუყოვნებლივ იჭერს.",
-        "en": "A configuration test is fast and catches a renamed property in CI at once."
+        "ka": "რატომ ვტესტავთ",
+        "en": "Why we test"
       },
       "diagram": {
         "ka": [
           "პროფილები",
-          "MapperConfiguration",
+          "ტესტი",
           "AssertConfigurationIsValid",
-          "CI შედეგი"
+          "შეცდომა ადრე ჩანს"
         ],
         "en": [
           "Profiles",
-          "MapperConfiguration",
+          "Test",
           "AssertConfigurationIsValid",
-          "CI result"
+          "Errors show early"
         ]
+      },
+      "note": {
+        "ka": "CI არის სერვერი, რომელიც ყოველი ცვლილების შემდეგ ტესტებს თვითონ უშვებს.",
+        "en": "CI is a server that runs the tests by itself after every change."
       }
     },
     {
@@ -170,11 +219,11 @@
         "ka": "კონფიგურაციის ტესტი",
         "en": "The configuration test"
       },
-      "text": {
-        "ka": "xUnit ტესტს სერვერი არ სჭირდება.",
-        "en": "The xUnit test needs no server."
-      },
-      "code": "public class MappingTests\n{\n    private static readonly MapperConfiguration Configuration = new(\n        cfg => cfg.AddMaps(typeof(ProductProfile).Assembly),\n        NullLoggerFactory.Instance);\n\n    [Fact]\n    public void Configuration_is_valid() =>\n        Configuration.AssertConfigurationIsValid();"
+      "code": "private static readonly MapperConfiguration Configuration = new(\n    cfg => cfg.AddMaps(typeof(ProductProfile).Assembly),\n    NullLoggerFactory.Instance);\n\n[Fact]\npublic void Configuration_is_valid() =>\n    Configuration.AssertConfigurationIsValid();",
+      "note": {
+        "ka": "ერთი პატარა ტესტი ყველა პროფილს ამოწმებს.",
+        "en": "One small test checks every profile."
+      }
     },
     {
       "title": {
@@ -182,10 +231,10 @@
         "en": "A behaviour test"
       },
       "text": {
-        "ka": "სწორი კონფიგურაცია ჯერ კიდევ არ ნიშნავს სწორ ქცევას: მნიშვნელოვანი წესები ცალკე შეამოწმეთ. მეთოდი იმავე ტესტის კლასშია.",
-        "en": "A valid configuration does not yet mean correct behaviour: test important rules separately. The method is in the same test class."
+        "ka": "სწორი კონფიგურაცია ჯერ არ ნიშნავს სწორ შედეგს. მეთოდი იმავე კლასშია.",
+        "en": "A valid setup does not yet mean a correct result. The method is in the same class."
       },
-      "code": "[Fact]\npublic void Patch_keeps_values_that_were_not_sent()\n{\n    var mapper = Configuration.CreateMapper();\n    var product = new Product { Name = \"Pen\", Stock = 5 };\n\n    mapper.Map(new PatchProductRequest { Name = \"Pencil\" }, product);\n\n    Assert.Equal(\"Pencil\", product.Name);\n    Assert.Equal(5, product.Stock);   // untouched\n}"
+      "code": "[Fact]\npublic void Patch_keeps_values_that_were_not_sent()\n{\n    var mapper = Configuration.CreateMapper();\n    var product = new Product { Name = \"Pen\", Stock = 5 };\n\n    // Only the name is sent\n    mapper.Map(new PatchProductRequest { Name = \"Pencil\" }, product);\n\n    Assert.Equal(\"Pencil\", product.Name);  // changed\n    Assert.Equal(5, product.Stock);        // untouched\n}"
     },
     {
       "title": {
@@ -195,16 +244,16 @@
       "bullets": {
         "ka": [
           "ცოტა და მარტივი DTO: ხელით მაპინგი საკმარისია",
-          "რთული ბიზნეს წესები: ისინი სერვისში უნდა იყოს და ხილული",
-          "ბევრი ForMember: ავტომატიზაციის სარგებელი იკარგება",
+          "რთული ბიზნეს წესები: ისინი სერვისში უნდა ჩანდეს",
+          "ბევრი ForMember: სარგებელი იკარგება",
           "ლიცენზიის პირობები პროექტს არ ერგება",
-          "უსაფრთხოებისთვის კრიტიკული ველები: აშკარა კოდი სჯობს"
+          "უსაფრთხოებისთვის მნიშვნელოვანი ველები: ცხადი კოდი სჯობს"
         ],
         "en": [
           "Few simple DTOs: manual mapping is enough",
           "Complex business rules: keep them visible in a service",
           "Many ForMember calls: the benefit is gone",
-          "The license terms do not fit the project",
+          "The licence terms do not fit the project",
           "Security-critical fields: explicit code is better"
         ]
       }
@@ -214,53 +263,119 @@
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "კონფიგურაციის ტესტის არქონა",
-          "მაპებში სერვისების ან ბაზის გამოძახება",
-          "ერთი უზარმაზარი პროფილი ყველაფრისთვის",
-          "ყველა შეცდომის „გამოსწორება“ Ignore-ით დაუფიქრებლად",
-          "MapperConfiguration-ის შექმნა ყოველ მოთხოვნაზე"
-        ],
-        "en": [
-          "No configuration test",
-          "Calling services or a database inside maps",
-          "One huge profile for everything",
-          "Silencing every error with Ignore without thinking",
-          "Building a MapperConfiguration on every request"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ტესტი არ გაქვთ",
+              "შეცდომა მომხმარებელთან ჩანს",
+              "დაამატეთ კონფიგურაციის ტესტი"
+            ],
+            [
+              "ბაზის გამოძახება მაპში",
+              "ნელი და დამალული კოდი",
+              "ეს სერვისში გააკეთეთ"
+            ],
+            [
+              "ყველაფერზე Ignore",
+              "საჭირო ველი ცარიელი რჩება",
+              "ჯერ დაფიქრდით"
+            ],
+            [
+              "MapperConfiguration ყოველ მოთხოვნაზე",
+              "აპლიკაცია ნელია",
+              "შექმენით ერთხელ"
+            ]
+          ],
+          "en": [
+            [
+              "No test",
+              "Users find the error",
+              "Add a configuration test"
+            ],
+            [
+              "Database calls in a map",
+              "Slow, hidden code",
+              "Do it in a service"
+            ],
+            [
+              "Ignore on everything",
+              "A needed field stays empty",
+              "Think first"
+            ],
+            [
+              "New MapperConfiguration per request",
+              "The app is slow",
+              "Create it once"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "ProductResponse-ს დავამატეთ თვისება, რომელიც Product-ში არ არის. რომელი ტესტი ჩავარდება?",
+        "en": "We add a property to ProductResponse that Product lacks. Which test fails?"
+      },
+      "answer": {
+        "ka": "Configuration_is_valid: ის შეუვსებელ თვისებას იპოვის.",
+        "en": "Configuration_is_valid: it finds the unmapped property."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
           "პროფილი აჯგუფებს მაპებს",
-          "AssertConfigurationIsValid გაუშვით ტესტში",
-          "request-ის მაპებზე MemberList.Source",
-          "PreCondition ნაწილობრივი განახლებისთვის",
+          "კონფიგურაცია ტესტით შეამოწმეთ",
           "ბიბლიოთეკა არჩევანია და არა ვალდებულება"
         ],
         "en": [
           "A profile groups maps",
-          "Run AssertConfigurationIsValid in a test",
-          "Use MemberList.Source for request maps",
-          "Use PreCondition for partial updates",
-          "The library is a choice, not an obligation"
+          "Check the configuration with a test",
+          "The library is a choice, not a duty"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "Employee-ს მაპები გადაიტანეთ EmployeeProfile-ში, დაამატეთ კონფიგურაციისა და PATCH-ის ტესტები, შემდეგ გადაარქვით ერთი თვისება და ნახეთ, რა შეტყობინებას მიიღებთ.",
-        "en": "Move the Employee maps into an EmployeeProfile, add configuration and PATCH tests, then rename one property and read the message you get."
+      "bullets": {
+        "ka": [
+          "1. შექმენით EmployeeProfile",
+          "2. დაამატეთ კონფიგურაციის ტესტი",
+          "3. დაამატეთ PATCH-ის ტესტი",
+          "4. გადაარქვით ერთი თვისება",
+          "5. წაიკითხეთ, რა შეტყობინებას მიიღებთ"
+        ],
+        "en": [
+          "1. Create an EmployeeProfile",
+          "2. Add a configuration test",
+          "3. Add a PATCH test",
+          "4. Rename one property",
+          "5. Read the message you get"
+        ]
       }
     }
   ]

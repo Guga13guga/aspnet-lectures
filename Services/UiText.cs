@@ -24,6 +24,8 @@ public static class UiText
         ["NextLecture"] = ("შემდეგი ლექცია", "Next lecture"),
         ["ShowAll"] = ("ყველა სლაიდი", "All slides"),
         ["KeyboardHint"] = ("← → ან Space — სლაიდები, F — პრეზენტაცია, Esc — გასვლა", "← → or Space: slides, F: present, Esc: exit"),
+        ["InPlainWords"] = ("მარტივად რომ ვთქვათ", "In plain words"),
+        ["ShowAnswer"] = ("პასუხის ჩვენება", "Show answer"),
         ["Present"] = ("პრეზენტაცია", "Present"),
         ["Duration"] = ("36 სალექციო ერთეული · 9 მოდული", "36 lecture units · 9 modules"),
         ["LabBadge"] = ("ინტერაქტიული ლაბორატორია", "Interactive lab"),

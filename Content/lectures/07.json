@@ -8,22 +8,36 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "რა არის Ninject და სად გვხვდება",
+          "რა არის Ninject და სად შეგხვდებათ",
           "Kernel და binding",
-          "scope-ები და მოდულები",
-          "პირობითი binding და შედარება"
+          "სიცოცხლე და მოდულები",
+          "სახელიანი და პირობითი binding"
         ],
         "en": [
           "What Ninject is and where you meet it",
           "Kernel and bindings",
-          "Scopes and modules",
-          "Conditional bindings and a comparison"
+          "Lifetimes and modules",
+          "Named and conditional bindings"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "წარმოიდგინეთ ბიბლიოთეკარი",
+        "en": "Imagine a librarian"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკარს წინასწარ აქვს ჩამონათვალი: რომელ თხოვნაზე რომელი წიგნი გასცეს. თქვენ მხოლოდ ითხოვთ.",
+        "en": "A librarian has a list made in advance: which book to hand out for which request. You just ask."
+      },
+      "note": {
+        "ka": "Ninject-ში ბიბლიოთეკარს Kernel ჰქვია, ჩამონათვალის ხაზს კი binding.",
+        "en": "In Ninject the librarian is the Kernel, and a line on the list is a binding."
       }
     },
     {
@@ -32,20 +46,24 @@
         "en": "What Ninject is"
       },
       "text": {
-        "ka": "Ninject მსუბუქი DI ფრეიმვორქია გასაგები fluent სინტაქსით. ახალ ASP.NET Core პროექტებში იშვიათია: ჩვეულებრივ ჩაშენებულ კონტეინერს ან Autofac-ს ირჩევენ. მისი ცოდნა ძირითადად არსებული, უფრო ძველი კოდის სამართავად გამოგადგებათ.",
-        "en": "Ninject is a lightweight DI framework with a readable fluent syntax. It is rare in new ASP.NET Core projects: people usually choose the built-in container or Autofac. Knowing it helps mainly with maintaining existing, older code."
+        "ka": "Ninject მსუბუქი DI ფრეიმვორქია. წესები C# კოდით იწერება და ადვილად იკითხება.",
+        "en": "Ninject is a light DI framework. Rules are written in C# and are easy to read."
       },
       "bullets": {
         "ka": [
-          "კონფიგურაცია კოდით, XML-ის გარეშე",
-          "კონკრეტულ კლასებს binding არ სჭირდება",
-          "პირობითი binding-ის მდიდარი შესაძლებლობები"
+          "ახალ ASP.NET Core პროექტებში იშვიათია",
+          "ხშირად გვხვდება ძველ პროექტებში",
+          "სინტაქსი ადვილი სასწავლია"
         ],
         "en": [
-          "Configuration in code, without XML",
-          "Concrete classes need no binding",
-          "Rich conditional bindings"
+          "Rare in new ASP.NET Core projects",
+          "Often found in older projects",
+          "The syntax is easy to learn"
         ]
+      },
+      "note": {
+        "ka": "ახალ პროექტში ჩვეულებრივ ჩაშენებულ კონტეინერს ან Autofac-ს ირჩევენ.",
+        "en": "For new projects people usually pick the built-in container or Autofac."
       }
     },
     {
@@ -53,51 +71,69 @@
         "ka": "როგორ მუშაობს",
         "en": "How it works"
       },
-      "text": {
-        "ka": "კონტეინერს Ninject-ში Kernel ჰქვია. მას ვაძლევთ წესებს (binding), შემდეგ კი ვთხოვთ ობიექტს და ის მთელ დამოკიდებულებების ხეს აწყობს.",
-        "en": "In Ninject the container is called the Kernel. We give it rules (bindings), then ask for an object and it builds the whole dependency tree."
-      },
       "diagram": {
         "ka": [
-          "StandardKernel",
-          "Bind...To",
-          "Get<T>",
-          "აწყობილი ობიექტი"
+          "ვქმნით Kernel-ს",
+          "ვაძლევთ წესს",
+          "ვითხოვთ Get-ით",
+          "ვიღებთ ობიექტს"
         ],
         "en": [
-          "StandardKernel",
-          "Bind...To",
-          "Get<T>",
-          "Built object"
+          "Create Kernel",
+          "Give a rule",
+          "Ask with Get",
+          "Get the object"
         ]
+      },
+      "note": {
+        "ka": "Get-ის დროს Kernel თვითონ აწყობს ობიექტსაც და მის საჭიროებებსაც.",
+        "en": "On Get the Kernel builds the object and everything it needs."
       }
     },
     {
       "title": {
-        "ka": "Kernel და binding",
-        "en": "Kernel and bindings"
+        "ka": "პირველი binding",
+        "en": "The first binding"
       },
       "text": {
-        "ka": "Bind...To ინტერფეისს კლასთან აკავშირებს, Get კი ობიექტს აბრუნებს.",
-        "en": "Bind...To connects an interface to a class, and Get returns an object."
+        "ka": "Bind ამბობს „რას ვითხოვთ“, To კი „რა მოგვცეს“.",
+        "en": "Bind says what we ask for, To says what we get."
       },
-      "code": "// NuGet package: Ninject\nusing Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<IMessageSender>().To<EmailSender>();\n\n// OrderService is a concrete class: no binding needed\nvar service = kernel.Get<OrderService>();\nservice.PlaceOrder();"
+      "code": "// NuGet package: Ninject\nusing Ninject;\n\n// 1. Create the Kernel\nusing var kernel = new StandardKernel();\n\n// 2. Rule: IMessageSender means EmailSender\nkernel.Bind<IMessageSender>().To<EmailSender>();\n\n// 3. Ask. OrderService is a class, so it needs no rule\nvar service = kernel.Get<OrderService>();\nservice.PlaceOrder(); // Email: Order placed"
     },
     {
       "title": {
-        "ka": "სხვა სახის binding",
-        "en": "Other kinds of binding"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "ყოველთვის კლასს არ ვუთითებთ: შეგვიძლია მივცეთ მზა მნიშვნელობა ან შექმნის ფუნქცია.",
-        "en": "We do not always bind to a class: we can supply a ready value or a factory function."
+        "ka": "რატომ არ დაგვჭირდა binding OrderService-ისთვის?",
+        "en": "Why did OrderService need no binding?"
       },
-      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\n\n// A ready-made value\nkernel.Bind<TimeProvider>().ToConstant(TimeProvider.System);\n\n// A factory method\nkernel.Bind<Uri>()\n      .ToMethod(context => new Uri(\"https://api.example.com\"));\n\nvar address = kernel.Get<Uri>();\nConsole.WriteLine(address.Host); // api.example.com"
+      "answer": {
+        "ka": "ის კონკრეტული კლასია: Ninject-მა იცის, როგორ შექმნას. წესი ინტერფეისს სჭირდება.",
+        "en": "It is a concrete class: Ninject knows how to create it. An interface needs a rule."
+      }
     },
     {
       "title": {
-        "ka": "Scope-ები",
-        "en": "Scopes"
+        "ka": "მზა მნიშვნელობა ან ფუნქცია",
+        "en": "A ready value or a function"
+      },
+      "text": {
+        "ka": "ყოველთვის კლასს არ ვუთითებთ.",
+        "en": "We do not always point to a class."
+      },
+      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\n\n// 1. Give an object we already have\nkernel.Bind<TimeProvider>().ToConstant(TimeProvider.System);\n\n// 2. Give a function that creates the object\nkernel.Bind<Uri>()\n      .ToMethod(context => new Uri(\"https://api.example.com\"));\n\nvar address = kernel.Get<Uri>();\nConsole.WriteLine(address.Host); // api.example.com",
+      "note": {
+        "ka": "ToConstant გამოგადგებათ, როცა ობიექტი უკვე გაქვთ, ToMethod კი, როცა შექმნას დამატებითი კოდი სჭირდება.",
+        "en": "Use ToConstant when you already have the object, ToMethod when creating it needs extra code."
+      }
+    },
+    {
+      "title": {
+        "ka": "რამდენ ხანს ცოცხლობს",
+        "en": "How long it lives"
       },
       "table": {
         "headers": {
@@ -109,7 +145,7 @@
           "en": [
             "Method",
             "New object",
-            "Built-in equivalent"
+            "Built-in"
           ]
         },
         "rows": {
@@ -127,13 +163,13 @@
             [
               "InThreadScope",
               "ერთი თითო ნაკადზე",
-              "პირდაპირი ანალოგი არ აქვს"
+              "არ აქვს"
             ]
           ],
           "en": [
             [
               "InTransientScope",
-              "Every time (the default)",
+              "Every time (default)",
               "Transient"
             ],
             [
@@ -144,22 +180,26 @@
             [
               "InThreadScope",
               "One per thread",
-              "No direct equivalent"
+              "None"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "ნაკადი (thread) პროგრამის ერთი სამუშაო ხაზია. ერთდროულად რამდენიმე შეიძლება იმუშაოს.",
+        "en": "A thread is one line of work in a program. Several can run at once."
       }
     },
     {
       "title": {
-        "ka": "Scope-ის შემოწმება",
-        "en": "Checking a scope"
+        "ka": "შევამოწმოთ Singleton",
+        "en": "Check a singleton"
       },
       "text": {
-        "ka": "ReferenceEquals აჩვენებს, ერთი და იგივე ობიექტი დაბრუნდა თუ არა.",
-        "en": "ReferenceEquals shows whether the same object was returned."
+        "ka": "ორჯერ ვითხოვთ და ვადარებთ: ერთი ობიექტია?",
+        "en": "We ask twice and compare: is it one object?"
       },
-      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<IMessageSender>().To<EmailSender>().InSingletonScope();\n\nvar first = kernel.Get<IMessageSender>();\nvar second = kernel.Get<IMessageSender>();\n\nConsole.WriteLine(ReferenceEquals(first, second)); // True"
+      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<IMessageSender>().To<EmailSender>().InSingletonScope();\n\n// Ask two times\nvar first = kernel.Get<IMessageSender>();\nvar second = kernel.Get<IMessageSender>();\n\n// Same object?\nConsole.WriteLine(ReferenceEquals(first, second)); // True"
     },
     {
       "title": {
@@ -167,10 +207,10 @@
         "en": "Modules"
       },
       "text": {
-        "ka": "binding-ები NinjectModule-ის მემკვიდრე კლასში ჯგუფდება. მოდულს Kernel-ის კონსტრუქტორს ვაძლევთ.",
-        "en": "Bindings are grouped in a class derived from NinjectModule. The module is passed to the Kernel constructor."
+        "ka": "მოდული ერთ თემაზე წესებს ერთ კლასში აგროვებს.",
+        "en": "A module collects the rules of one topic in one class."
       },
-      "code": "using Ninject;\nusing Ninject.Modules;\n\n// Usage\nusing var kernel = new StandardKernel(new NotificationModule());\nkernel.Get<OrderService>().PlaceOrder();\n\npublic class NotificationModule : NinjectModule\n{\n    public override void Load()\n    {\n        Bind<IMessageSender>().To<EmailSender>();\n    }\n}"
+      "code": "using Ninject;\nusing Ninject.Modules;\n\n// Usage: give the module to the Kernel\nusing var kernel = new StandardKernel(new NotificationModule());\nkernel.Get<OrderService>().PlaceOrder();\n\npublic class NotificationModule : NinjectModule\n{\n    public override void Load()\n    {\n        Bind<IMessageSender>().To<EmailSender>();\n    }\n}"
     },
     {
       "title": {
@@ -178,10 +218,14 @@
         "en": "Named bindings"
       },
       "text": {
-        "ka": "ერთ ინტერფეისს რამდენიმე კლასი რომ აქვს, სახელის გარეშე Get ვერ გადაწყვეტს, რომელი აირჩიოს, და გამონაკლისს აგდებს.",
-        "en": "When one interface has several classes, Get cannot choose without a name and throws an exception."
+        "ka": "ერთ ინტერფეისს ორი კლასი აქვს? დაარქვით სახელები.",
+        "en": "Two classes for one interface? Give them names."
       },
-      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<IMessageSender>().To<EmailSender>().Named(\"email\");\nkernel.Bind<IMessageSender>().To<SmsSender>().Named(\"sms\");\n\nvar sms = kernel.Get<IMessageSender>(\"sms\");\nsms.Send(\"Code sent\");"
+      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<IMessageSender>().To<EmailSender>().Named(\"email\");\nkernel.Bind<IMessageSender>().To<SmsSender>().Named(\"sms\");\n\n// Ask by name\nvar sms = kernel.Get<IMessageSender>(\"sms\");\nsms.Send(\"Code sent\"); // SMS: Code sent",
+      "note": {
+        "ka": "სახელის გარეშე Get ვერ გადაწყვეტს, რომელი აირჩიოს, და შეცდომას აგდებს.",
+        "en": "Without a name Get cannot choose and throws an error."
+      }
     },
     {
       "title": {
@@ -189,15 +233,19 @@
         "en": "Conditional bindings"
       },
       "text": {
-        "ka": "იმპლემენტაცია იმის მიხედვით ირჩევა, ვის გადაეცემა. პირობიან წესს უპირობოზე უპირატესობა აქვს.",
-        "en": "The implementation is chosen by who receives it. A conditional rule wins over the unconditional one."
+        "ka": "წესი შეიძლება დამოკიდებული იყოს იმაზე, ვის ეძლევა ობიექტი.",
+        "en": "A rule can depend on who receives the object."
       },
-      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<IMessageSender>().To<EmailSender>(); // default\nkernel.Bind<IMessageSender>().To<SmsSender>()\n      .WhenInjectedInto<OrderService>();\n\nkernel.Get<OrderService>().PlaceOrder();         // SMS\nkernel.Get<IMessageSender>().Send(\"Newsletter\"); // Email"
+      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\n// 1. The usual rule\nkernel.Bind<IMessageSender>().To<EmailSender>();\n// 2. The special rule, only for OrderService\nkernel.Bind<IMessageSender>().To<SmsSender>()\n      .WhenInjectedInto<OrderService>();\n\nkernel.Get<OrderService>().PlaceOrder();         // SMS\nkernel.Get<IMessageSender>().Send(\"Newsletter\"); // Email",
+      "note": {
+        "ka": "პირობიანი წესი ჩვეულებრივზე ძლიერია.",
+        "en": "A conditional rule beats the usual one."
+      }
     },
     {
       "title": {
-        "ka": "სამი კონტეინერის შედარება",
-        "en": "Comparing the three containers"
+        "ka": "სამი კონტეინერი ერთად",
+        "en": "Three containers side by side"
       },
       "table": {
         "headers": {
@@ -217,12 +265,12 @@
             [
               "ჩაშენებული",
               "AddScoped<I, T>()",
-              "დამატებითი პაკეტი არ სჭირდება"
+              "პაკეტი არ სჭირდება"
             ],
             [
               "Autofac",
               "RegisterType<T>().As<I>()",
-              "მოდულები, სკანირება, დეკორატორები"
+              "მოდულები, დეკორატორები"
             ],
             [
               "Ninject",
@@ -234,12 +282,12 @@
             [
               "Built-in",
               "AddScoped<I, T>()",
-              "No extra package needed"
+              "No package needed"
             ],
             [
               "Autofac",
               "RegisterType<T>().As<I>()",
-              "Modules, scanning, decorators"
+              "Modules, decorators"
             ],
             [
               "Ninject",
@@ -248,6 +296,10 @@
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "იდეა ერთია, განსხვავდება მხოლოდ ჩაწერა.",
+        "en": "The idea is one, only the writing differs."
       }
     },
     {
@@ -255,49 +307,109 @@
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "ერთი ინტერფეისის ორჯერ Bind სახელისა და პირობის გარეშე: Get გამონაკლისს აგდებს",
-          "ყოველ გამოყენებაზე ახალი StandardKernel: singleton აზრს კარგავს",
-          "Kernel-ის გადაცემა კლასებში (Service Locator)",
-          "ახალ პროექტში Ninject-ის არჩევა ASP.NET Core-თან მისი ინტეგრაციის შემოწმების გარეშე"
-        ],
-        "en": [
-          "Binding one interface twice without a name or condition: Get throws an exception",
-          "A new StandardKernel on every use: singletons lose their meaning",
-          "Passing the Kernel into classes (Service Locator)",
-          "Choosing Ninject for a new project without checking its ASP.NET Core integration"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ორი Bind სახელის გარეშე",
+              "Get შეცდომას აგდებს",
+              "დავამატოთ სახელი ან პირობა"
+            ],
+            [
+              "ყოველ ჯერზე ახალი StandardKernel",
+              "singleton აზრს კარგავს",
+              "შევქმნათ ერთი Kernel"
+            ],
+            [
+              "Kernel-ის გადაცემა კლასში",
+              "დამოკიდებულებები იმალება",
+              "მივიღოთ კონსტრუქტორით"
+            ]
+          ],
+          "en": [
+            [
+              "Two Binds without a name",
+              "Get throws an error",
+              "Add a name or a condition"
+            ],
+            [
+              "A new StandardKernel every time",
+              "Singletons lose their meaning",
+              "Create one Kernel"
+            ],
+            [
+              "Passing the Kernel into a class",
+              "Dependencies are hidden",
+              "Take them in the constructor"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რა განსხვავებაა Named-სა და WhenInjectedInto-ს შორის?",
+        "en": "What is the difference between Named and WhenInjectedInto?"
+      },
+      "answer": {
+        "ka": "Named-ს სახელით თვითონ ვითხოვთ. WhenInjectedInto ავტომატურად ირჩევს იმის მიხედვით, ვის ეძლევა ობიექტი.",
+        "en": "With Named we ask by name. WhenInjectedInto chooses by itself, based on who receives the object."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
           "Kernel არის Ninject-ის კონტეინერი",
-          "Bind...To წესს აღწერს, Get ობიექტს აბრუნებს",
-          "სახელი ან პირობა რამდენიმედან ერთ იმპლემენტაციას ირჩევს",
-          "იდეა ყველა კონტეინერში ერთია, განსხვავდება სინტაქსი"
+          "Bind...To წესია, Get ობიექტს გვაძლევს",
+          "სახელი ან პირობა ერთს ირჩევს რამდენიმედან"
         ],
         "en": [
           "The Kernel is the Ninject container",
-          "Bind...To describes a rule, Get returns an object",
-          "A name or a condition picks one of several implementations",
-          "The idea is the same in every container, the syntax differs"
+          "Bind...To is the rule, Get gives the object",
+          "A name or a condition picks one of several"
         ]
       }
     },
     {
       "title": {
-        "ka": "საბოლოო დავალება",
-        "en": "Final exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "კონსოლის აპლიკაციაში შექმენით NinjectModule, რომელიც IMessageSender-ს EmailSender-თან აკავშირებს, და შეამოწმეთ OrderService. შემდეგ გადადით SmsSender-ზე ისე, რომ OrderService არ შეცვალოთ, და ბოლოს დაამატეთ პირობითი binding მეორე სერვისისთვის.",
-        "en": "In a console application create a NinjectModule that binds IMessageSender to EmailSender and check OrderService. Then switch to SmsSender without changing OrderService, and finally add a conditional binding for a second service."
+      "bullets": {
+        "ka": [
+          "1. შექმენით კონსოლის პროექტი და დაამატეთ Ninject",
+          "2. დაწერეთ მოდული: IMessageSender ნიშნავს EmailSender-ს",
+          "3. გაუშვით OrderService",
+          "4. გადადით SmsSender-ზე OrderService-ის შეუცვლელად",
+          "5. დაამატეთ პირობითი binding მეორე სერვისისთვის"
+        ],
+        "en": [
+          "1. Create a console project and add Ninject",
+          "2. Write a module: IMessageSender means EmailSender",
+          "3. Run OrderService",
+          "4. Switch to SmsSender without changing OrderService",
+          "5. Add a conditional binding for a second service"
+        ]
       }
     }
   ]

@@ -8,30 +8,42 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "ტესტების დონეები",
-          "Unit ტესტი და fake",
-          "Theory: რამდენიმე შემთხვევა",
-          "Integration ტესტი WebApplicationFactory-ით",
-          "სერვისების ჩანაცვლება"
+          "რატომ ვწერთ ტესტებს",
+          "რა არის unit ტესტი და fake",
+          "როგორ დავტესტოთ მთელი API",
+          "როგორ შევცვალოთ სერვისი ტესტში"
         ],
         "en": [
-          "Levels of testing",
-          "A unit test and a fake",
-          "Theory: several cases",
-          "Integration tests with WebApplicationFactory",
-          "Replacing services"
+          "Why we write tests",
+          "What a unit test and a fake are",
+          "How to test the whole API",
+          "How to swap a service in a test"
         ]
       }
     },
     {
       "title": {
-        "ka": "ტესტების დონეები",
-        "en": "Levels of testing"
+        "ka": "წარმოიდგინეთ კვამლის დეტექტორი",
+        "en": "Imagine a smoke alarm"
+      },
+      "text": {
+        "ka": "დეტექტორი ყოველდღე ჩუმად დარაჯობს. როცა რამე ცუდად არის, მაშინვე გაგაგებინებთ.",
+        "en": "A smoke alarm watches quietly every day. When something is wrong, it tells you at once."
+      },
+      "note": {
+        "ka": "ტესტი თქვენი კოდის დეტექტორია: ცვლილების შემდეგ გაუშვებთ და ნახავთ, რამე ხომ არ გაფუჭდა.",
+        "en": "A test is the alarm for your code: run it after a change and see if something broke."
+      }
+    },
+    {
+      "title": {
+        "ka": "ტესტების სამი დონე",
+        "en": "Three levels of tests"
       },
       "table": {
         "headers": {
@@ -50,34 +62,34 @@
           "ka": [
             [
               "Unit",
-              "ერთ კლასს იზოლირებულად",
+              "ერთ კლასს ცალკე",
               "ძალიან სწრაფი"
             ],
             [
               "Integration",
-              "routing, ვალიდაცია, DI ერთად",
+              "რამდენიმე ნაწილს ერთად",
               "საშუალო"
             ],
             [
               "End-to-end",
-              "მთელ სისტემას რეალურ გარემოში",
+              "მთელ სისტემას",
               "ნელი"
             ]
           ],
           "en": [
             [
               "Unit",
-              "One class in isolation",
+              "One class on its own",
               "Very fast"
             ],
             [
               "Integration",
-              "Routing, validation, DI together",
+              "Several parts together",
               "Medium"
             ],
             [
               "End-to-end",
-              "The whole system, real environment",
+              "The whole system",
               "Slow"
             ]
           ]
@@ -86,39 +98,54 @@
     },
     {
       "title": {
-        "ka": "პროექტი და პაკეტები",
-        "en": "Project and packages"
+        "ka": "ნაბიჯი 1: ტესტების პროექტი",
+        "en": "Step 1: a test project"
       },
       "text": {
-        "ka": "ტესტები ცალკე პროექტშია და API პროექტს მიუთითებს.",
-        "en": "Tests live in a separate project that references the API project."
+        "ka": "ტესტები ცალკე პროექტშია და API პროექტს „ხედავს“.",
+        "en": "Tests live in a separate project that “sees” the API project."
       },
-      "code": "dotnet new xunit -n Api.Tests\ndotnet add Api.Tests reference Api\ndotnet add Api.Tests package Microsoft.AspNetCore.Mvc.Testing\ndotnet test"
+      "code": "# 1. create the test project\ndotnet new xunit -n Api.Tests\n# 2. let it use the API project\ndotnet add Api.Tests reference Api\n# 3. add the package for API tests\ndotnet add Api.Tests package Microsoft.AspNetCore.Mvc.Testing\n# 4. run all tests\ndotnet test",
+      "note": {
+        "ka": "xUnit პოპულარული ბიბლიოთეკაა ტესტების დასაწერად.",
+        "en": "xUnit is a popular library for writing tests."
+      }
     },
     {
       "title": {
         "ka": "რას ვტესტავთ",
-        "en": "What we test"
-      },
-      "code": "public interface IBookStore\n{\n    Task<bool> ExistsAsync(string title, CancellationToken ct);\n    Task AddAsync(string title, CancellationToken ct);\n}\n\npublic class BookService(IBookStore store)\n{\n    public async Task<bool> AddAsync(string title, CancellationToken ct)\n    {\n        if (await store.ExistsAsync(title, ct))\n            return false;\n\n        await store.AddAsync(title, ct);\n        return true;\n    }\n}"
-    },
-    {
-      "title": {
-        "ka": "Fake სერვისი",
-        "en": "A fake"
+        "en": "What we will test"
       },
       "text": {
-        "ka": "Fake არის ინტერფეისის მარტივი რეალიზაცია მეხსიერებაში.",
-        "en": "A fake is a simple in-memory implementation of the interface."
+        "ka": "წესი: ერთი და იგივე სათაურის წიგნი ორჯერ არ ემატება.",
+        "en": "The rule: a book with the same title is not added twice."
       },
-      "code": "public class FakeBookStore : IBookStore\n{\n    public List<string> Titles { get; } = [];\n\n    public Task<bool> ExistsAsync(string title, CancellationToken ct) =>\n        Task.FromResult(Titles.Contains(title));\n\n    public Task AddAsync(string title, CancellationToken ct)\n    {\n        Titles.Add(title);\n        return Task.CompletedTask;\n    }\n}"
+      "code": "public interface IBookStore\n{\n    Task<bool> ExistsAsync(string title, CancellationToken ct);\n    Task AddAsync(string title, CancellationToken ct);\n}\n\npublic class BookService(IBookStore store)\n{\n    public async Task<bool> AddAsync(string title, CancellationToken ct)\n    {\n        if (await store.ExistsAsync(title, ct))\n            return false;                     // 1. duplicate\n\n        await store.AddAsync(title, ct);      // 2. save\n        return true;\n    }\n}"
     },
     {
       "title": {
-        "ka": "Arrange, Act, Assert",
-        "en": "Arrange, Act, Assert"
+        "ka": "ნაბიჯი 2: fake საცავი",
+        "en": "Step 2: a fake store"
       },
-      "code": "public class BookServiceTests\n{\n    [Fact]\n    public async Task AddAsync_DuplicateTitle_ReturnsFalse()\n    {\n        var store = new FakeBookStore();\n        store.Titles.Add(\"C#\");\n        var service = new BookService(store);\n\n        var added = await service.AddAsync(\"C#\", CancellationToken.None);\n\n        Assert.False(added);\n        Assert.Single(store.Titles);\n    }\n}",
+      "text": {
+        "ka": "Fake არის „თითქოს“ საცავი: უბრალო სია მეხსიერებაში.",
+        "en": "A fake is a pretend store: a simple list in memory."
+      },
+      "code": "public class FakeBookStore : IBookStore\n{\n    public List<string> Titles { get; } = []; // our \"database\"\n\n    public Task<bool> ExistsAsync(string title, CancellationToken ct) =>\n        Task.FromResult(Titles.Contains(title));\n\n    public Task AddAsync(string title, CancellationToken ct)\n    {\n        Titles.Add(title);\n        return Task.CompletedTask;\n    }\n}",
+      "note": {
+        "ka": "კინოში დუბლიორის მსგავსად: ნამდვილის ადგილას დგას.",
+        "en": "Like a stunt double in a film: it stands in for the real one."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი ნაბიჯი: Arrange, Act, Assert",
+        "en": "Three steps: Arrange, Act, Assert"
+      },
+      "text": {
+        "ka": "თითქმის ყველა ტესტი ასე იწერება.",
+        "en": "Almost every test is written this way."
+      },
       "diagram": {
         "ka": [
           "Arrange: მომზადება",
@@ -126,102 +153,229 @@
           "Assert: შემოწმება"
         ],
         "en": [
-          "Arrange: set up",
-          "Act: run",
-          "Assert: verify"
+          "Arrange: prepare",
+          "Act: do it",
+          "Assert: check"
         ]
+      },
+      "note": {
+        "ka": "ჯერ ინგრედიენტებს ალაგებთ, მერე ამზადებთ, ბოლოს აგემოვნებთ.",
+        "en": "First lay out the ingredients, then cook, then taste."
       }
     },
     {
       "title": {
-        "ka": "Theory: რამდენიმე შემთხვევა",
-        "en": "Theory: several cases"
+        "ka": "ნაბიჯი 3: პირველი ტესტი",
+        "en": "Step 3: the first test"
       },
-      "text": {
-        "ka": "ერთი ტესტი რამდენიმე მონაცემით სრულდება. BookRules.IsValidTitle პატარა სტატიკური მეთოდია.",
-        "en": "One test runs with several inputs. BookRules.IsValidTitle is a small static method."
-      },
-      "code": "public class BookTitleTests\n{\n    [Theory]\n    [InlineData(\"C#\", true)]\n    [InlineData(\"\", false)]\n    [InlineData(\"   \", false)]\n    public void IsValid_ChecksTitle(string title, bool expected)\n    {\n        Assert.Equal(expected, BookRules.IsValidTitle(title));\n    }\n}"
+      "code": "public class BookServiceTests\n{\n    [Fact] // this method is a test\n    public async Task AddAsync_DuplicateTitle_ReturnsFalse()\n    {\n        var store = new FakeBookStore();          // Arrange\n        store.Titles.Add(\"C#\");\n        var service = new BookService(store);\n\n        var added = await service.AddAsync(       // Act\n            \"C#\", CancellationToken.None);\n\n        Assert.False(added);                      // Assert\n        Assert.Single(store.Titles);\n    }\n}",
+      "note": {
+        "ka": "სახელი გვეუბნება: რა მეთოდი, რა შემთხვევა, რას ველოდებით.",
+        "en": "The name says: which method, which case, what we expect."
+      }
     },
     {
       "title": {
-        "ka": "Integration ტესტი",
-        "en": "Integration test"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "WebApplicationFactory API-ს მეხსიერებაში უშვებს, ქსელის პორტის გარეშე. .NET 10-იდან Program კლასი ტესტებისთვის ავტომატურად ხილულია.",
-        "en": "WebApplicationFactory runs the API in memory, without a network port. Since .NET 10 the Program class is visible to tests automatically."
+        "ka": "რატომ ვიყენებთ unit ტესტში fake-ს და არა ნამდვილ საცავს?",
+        "en": "Why use a fake and not the real store in a unit test?"
       },
-      "code": "using System.Net;\nusing Microsoft.AspNetCore.Mvc.Testing;\n\npublic class BooksApiTests(WebApplicationFactory<Program> factory)\n    : IClassFixture<WebApplicationFactory<Program>>\n{\n    [Fact]\n    public async Task Get_ReturnsOk()\n    {\n        var client = factory.CreateClient();\n\n        var response = await client.GetAsync(\"/api/books\");\n\n        Assert.Equal(HttpStatusCode.OK, response.StatusCode);\n    }\n}"
+      "answer": {
+        "ka": "ტესტი სწრაფი და დამოუკიდებელია და მხოლოდ სერვისის ლოგიკას ამოწმებს.",
+        "en": "The test is fast and independent, and it checks only the service's logic."
+      }
     },
     {
       "title": {
-        "ka": "სტატუსისა და სხეულის შემოწმება",
-        "en": "Checking status and body"
+        "ka": "Theory: ერთი ტესტი, რამდენიმე მონაცემი",
+        "en": "Theory: one test, several inputs"
       },
-      "code": "using System.Net;\nusing System.Net.Http.Json;\n\npublic class CreateBookTests(WebApplicationFactory<Program> factory)\n    : IClassFixture<WebApplicationFactory<Program>>\n{\n    [Fact]\n    public async Task Post_EmptyTitle_ReturnsBadRequest()\n    {\n        var client = factory.CreateClient();\n\n        var response = await client.PostAsJsonAsync(\n            \"/api/books\", new { title = \"\" });\n\n        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);\n        var body = await response.Content.ReadAsStringAsync();\n        Assert.Contains(\"Title\", body);\n    }\n}"
+      "code": "public static class BookRules\n{\n    public static bool IsValidTitle(string title) =>\n        !string.IsNullOrWhiteSpace(title);\n}\n\npublic class BookTitleTests\n{\n    [Theory]                     // runs once per InlineData line\n    [InlineData(\"C#\", true)]\n    [InlineData(\"\", false)]\n    [InlineData(\"   \", false)]\n    public void IsValid_ChecksTitle(string title, bool expected)\n    {\n        Assert.Equal(expected, BookRules.IsValidTitle(title));\n    }\n}"
     },
     {
       "title": {
-        "ka": "სერვისების ჩანაცვლება",
-        "en": "Replacing services"
+        "ka": "Integration ტესტი: მთელი გზა",
+        "en": "Integration test: the whole path"
       },
       "text": {
-        "ka": "ტესტში ნამდვილი რეალიზაცია fake-ით შეგვიძლია შევცვალოთ.",
-        "en": "A test can swap the real implementation for a fake."
+        "ka": "WebApplicationFactory API-ს მეხსიერებაში უშვებს, ქსელის პორტის გარეშე. ტესტი ნამდვილი კლიენტივით აგზავნის მოთხოვნას.",
+        "en": "WebApplicationFactory runs the API in memory, without a network port. The test sends requests like a real client."
       },
-      "code": "using Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.TestHost;\nusing Microsoft.Extensions.DependencyInjection;\n\npublic class ApiFactory : WebApplicationFactory<Program>\n{\n    protected override void ConfigureWebHost(IWebHostBuilder builder)\n    {\n        builder.ConfigureTestServices(services =>\n        {\n            services.AddSingleton<IBookStore, FakeBookStore>();\n        });\n    }\n}"
+      "diagram": {
+        "ka": [
+          "ტესტი",
+          "HTTP კლიენტი",
+          "routing, DI, ვალიდაცია",
+          "პასუხი"
+        ],
+        "en": [
+          "Test",
+          "HTTP client",
+          "Routing, DI, validation",
+          "Response"
+        ]
+      },
+      "note": {
+        "ka": "ეს ფრენის სიმულატორივითაა: ყველაფერი ნამდვილს ჰგავს, ოღონდ უსაფრთხოა.",
+        "en": "It is like a flight simulator: it behaves like the real thing, but safely."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 4: პირველი API ტესტი",
+        "en": "Step 4: the first API test"
+      },
+      "code": "using System.Net;\nusing Microsoft.AspNetCore.Mvc.Testing;\n\npublic class BooksApiTests(WebApplicationFactory<Program> factory)\n    : IClassFixture<WebApplicationFactory<Program>>\n{\n    [Fact]\n    public async Task Get_ReturnsOk()\n    {\n        var client = factory.CreateClient();           // 1. client\n\n        var response = await client.GetAsync(\"/api/books\"); // 2. call\n\n        Assert.Equal(HttpStatusCode.OK, response.StatusCode); // 3.\n    }\n}",
+      "note": {
+        "ka": ".NET 10-იდან Program კლასი ტესტებისთვის ავტომატურად ხილულია.",
+        "en": "Since .NET 10 the Program class is visible to tests automatically."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 5: სტატუსი და სხეული",
+        "en": "Step 5: status and body"
+      },
+      "text": {
+        "ka": "შეცდომის შემთხვევაც უნდა დავტესტოთ.",
+        "en": "We must test the failing case too."
+      },
+      "code": "// Inside a test class that has the factory\n[Fact]\npublic async Task Post_EmptyTitle_ReturnsBadRequest()\n{\n    var client = factory.CreateClient();\n\n    var response = await client.PostAsJsonAsync(  // send JSON\n        \"/api/books\", new { title = \"\" });\n\n    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);\n    var body = await response.Content.ReadAsStringAsync();\n    Assert.Contains(\"Title\", body);               // which field\n}"
+    },
+    {
+      "title": {
+        "ka": "სერვისის შეცვლა ტესტში",
+        "en": "Swapping a service in a test"
+      },
+      "text": {
+        "ka": "ტესტში ნამდვილი საცავის ნაცვლად fake-ს ჩავსვამთ.",
+        "en": "In a test we put the fake in place of the real store."
+      },
+      "code": "public class ApiFactory : WebApplicationFactory<Program>\n{\n    protected override void ConfigureWebHost(IWebHostBuilder builder)\n    {\n        builder.ConfigureTestServices(services =>\n        {\n            // The last registration wins\n            services.AddSingleton<IBookStore, FakeBookStore>();\n        });\n    }\n}",
+      "note": {
+        "ka": "ეს შესაძლებელია იმიტომ, რომ კოდი ინტერფეისს ითხოვს და არა კონკრეტულ კლასს.",
+        "en": "This works because the code asks for an interface, not a concrete class."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "ტესტები მხოლოდ მარტო გაშვებისას გადის, ერთად კი ვარდება. რა შეიძლება იყოს მიზეზი?",
+        "en": "Tests pass one by one but fail when run together. What could be the reason?"
+      },
+      "answer": {
+        "ka": "ისინი ერთმანეთის მონაცემებზეა დამოკიდებული. თითო ტესტს თავისი მონაცემები უნდა ჰქონდეს.",
+        "en": "They depend on each other's data. Each test should have its own data."
+      }
     },
     {
       "title": {
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "ტესტები, რომლებიც ერთმანეთის მონაცემებზეა დამოკიდებული",
-          "რეალური გარე სერვისების გამოძახება",
-          "მხოლოდ წარმატებული სცენარის შემოწმება",
-          "async ტესტი void-ით Task-ის ნაცვლად",
-          "რეალური საიდუმლოებები ტესტის კოდში"
-        ],
-        "en": [
-          "Tests that depend on each other's data",
-          "Calling real external services",
-          "Testing only the happy path",
-          "An async test returning void instead of Task",
-          "Real secrets in test code"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ტესტები ერთმანეთზეა დამოკიდებული",
+              "ხან გადის, ხან ვარდება",
+              "თითოს საკუთარი მონაცემები"
+            ],
+            [
+              "მხოლოდ წარმატებული შემთხვევა",
+              "შეცდომები შეუმჩნეველია",
+              "ტესტეთ 400, 401, 404"
+            ],
+            [
+              "async void ტესტი",
+              "შედეგი არასანდოა",
+              "დააბრუნეთ Task"
+            ],
+            [
+              "ნამდვილი საიდუმლო ტესტში",
+              "საიდუმლო Git-ში ჟონავს",
+              "გამოიყენეთ შემთხვევითი სატესტო მნიშვნელობა"
+            ]
+          ],
+          "en": [
+            [
+              "Tests depend on each other",
+              "They pass only sometimes",
+              "Give each its own data"
+            ],
+            [
+              "Only the happy path",
+              "Failures go unnoticed",
+              "Test 400, 401, 404"
+            ],
+            [
+              "An async void test",
+              "Results cannot be trusted",
+              "Return Task"
+            ],
+            [
+              "A real secret in a test",
+              "It leaks into Git",
+              "Use a random test value"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "Unit ტესტი ამოწმებს ლოგიკას fake-ებით",
+          "Unit ტესტი ამოწმებს ლოგიკას fake-ით",
           "Integration ტესტი ამოწმებს მთელ HTTP გზას",
-          "შეამოწმეთ სტატუსიც და სხეულიც",
           "ტესტი დამოუკიდებელი და განმეორებადი უნდა იყოს"
         ],
         "en": [
-          "Unit tests check logic with fakes",
-          "Integration tests check the whole HTTP path",
-          "Check both the status and the body",
+          "A unit test checks logic with a fake",
+          "An integration test checks the whole HTTP path",
           "A test must be independent and repeatable"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "დაწერეთ ორი unit ტესტი BookService-ისთვის და ორი integration ტესტი: წარმატებული დამატება და გამეორებული სათაური (409).",
-        "en": "Write two unit tests for BookService and two integration tests: a successful add and a duplicate title (409)."
+      "bullets": {
+        "ka": [
+          "1. დაწერეთ FakeBookStore",
+          "2. დაწერეთ ორი unit ტესტი BookService-ისთვის",
+          "3. დაწერეთ integration ტესტი წარმატებულ დამატებაზე",
+          "4. დაამატეთ ტესტი გამეორებულ სათაურზე: პასუხი 409"
+        ],
+        "en": [
+          "1. Write FakeBookStore",
+          "2. Write two unit tests for BookService",
+          "3. Write an integration test for a successful add",
+          "4. Add a test for a duplicate title: the answer is 409"
+        ]
       }
     }
   ]

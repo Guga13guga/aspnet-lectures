@@ -8,26 +8,36 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
           "რა არის Web API",
-          "HTTP მოთხოვნა და პასუხი",
-          "მისამართი, სათაურები, მეთოდები",
-          "სტატუს კოდები",
-          "REST-ის პრინციპები",
-          "პირველი endpoint-ები და შემოწმება"
+          "რისგან შედგება მოთხოვნა და პასუხი",
+          "მეთოდები და სტატუს კოდები",
+          "რა არის REST"
         ],
         "en": [
           "What a Web API is",
-          "HTTP request and response",
-          "Address, headers, methods",
-          "Status codes",
-          "REST principles",
-          "First endpoints and testing them"
+          "What a request and a response are made of",
+          "Methods and status codes",
+          "What REST is"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "წარმოიდგინეთ მენიუ",
+        "en": "Imagine a menu"
+      },
+      "text": {
+        "ka": "რესტორნის მენიუ გეუბნებათ, რისი შეკვეთა შეგიძლიათ. სამზარეულოში როგორ ამზადებენ, არ გაინტერესებთ.",
+        "en": "A menu tells you what you can order. You do not care how the kitchen cooks it."
+      },
+      "note": {
+        "ka": "API ასეთი მენიუა: ჩამონათვალი, რა შეიძლება სთხოვო პროგრამას.",
+        "en": "An API is such a menu: a list of what you can ask a program."
       }
     },
     {
@@ -36,56 +46,91 @@
         "en": "What a Web API is"
       },
       "text": {
-        "ka": "API არის კონტრაქტი, რომლითაც ერთი პროგრამა მეორეს იყენებს. Web API ამ კონტრაქტს HTTP-ით გვთავაზობს და, როგორც წესი, მონაცემებს JSON ფორმატში აბრუნებს.",
-        "en": "An API is a contract through which one program uses another. A Web API offers that contract over HTTP and usually returns data as JSON."
+        "ka": "Web API არის API, რომელსაც ინტერნეტით, HTTP-ით, მივმართავთ. პასუხი ჩვეულებრივ JSON-ია.",
+        "en": "A Web API is an API we reach over the internet with HTTP. The answer is usually JSON."
       },
       "bullets": {
         "ka": [
-          "ერთი API ემსახურება ვებ, მობილურ და სხვა სერვისებს",
-          "კლიენტი და სერვერი ერთმანეთისგან დამოუკიდებლად ვითარდება",
-          "კლიენტმა იცის მხოლოდ კონტრაქტი და არა შიდა იმპლემენტაცია"
+          "ერთი API ემსახურება საიტს და ტელეფონს",
+          "კლიენტი და სერვერი ცალ-ცალკე ვითარდება",
+          "კლიენტმა შიდა კოდი არ იცის"
         ],
         "en": [
-          "One API serves web, mobile and other services",
-          "Client and server evolve independently",
-          "The client knows only the contract, not the implementation"
+          "One API serves a website and a phone",
+          "Client and server grow separately",
+          "The client does not know the inside code"
         ]
+      },
+      "note": {
+        "ka": "JSON არის მონაცემების ტექსტი: {\"title\": \"C#\"}.",
+        "en": "JSON is data as text: {\"title\": \"C#\"}."
       }
     },
     {
       "title": {
-        "ka": "მოთხოვნა-პასუხის ციკლი",
-        "en": "The request-response cycle"
+        "ka": "მოთხოვნა და პასუხი",
+        "en": "Request and response"
       },
       "text": {
-        "ka": "საუბარს ყოველთვის კლიენტი იწყებს: ერთ მოთხოვნას ზუსტად ერთი პასუხი შეესაბამება.",
-        "en": "The client always starts the conversation: every request gets exactly one response."
+        "ka": "კლიენტი ითხოვს, სერვერი პასუხობს. ერთ მოთხოვნაზე ერთი პასუხი.",
+        "en": "The client asks, the server answers. One response for one request."
       },
       "diagram": {
         "ka": [
           "კლიენტი",
-          "HTTP მოთხოვნა",
+          "მოთხოვნა",
           "API სერვერი",
-          "HTTP პასუხი"
+          "პასუხი"
         ],
         "en": [
           "Client",
-          "HTTP request",
+          "Request",
           "API server",
-          "HTTP response"
+          "Response"
         ]
+      },
+      "note": {
+        "ka": "წერილს ჰგავს: კონვერტი, მისამართი და შიგთავსი.",
+        "en": "It is like a letter: envelope, address and content."
       }
     },
     {
       "title": {
-        "ka": "როგორ გამოიყურება HTTP",
-        "en": "What HTTP looks like"
+        "ka": "მოთხოვნის ნაწილები",
+        "en": "Parts of a request"
       },
       "text": {
-        "ka": "მოთხოვნა შედგება მეთოდის, მისამართის, სათაურებისა (headers) და არასავალდებულო ტანისგან (body). პასუხს აქვს სტატუს კოდი, სათაურები და ტანი.",
-        "en": "A request has a method, an address, headers and an optional body. A response has a status code, headers and a body."
+        "ka": "მეთოდი, მისამართი, სათაურები და ტანი.",
+        "en": "A method, an address, headers and a body."
       },
-      "code": "POST /api/courses HTTP/1.1\nHost: localhost:5001\nContent-Type: application/json\nAccept: application/json\n\n{ \"title\": \"C# Basics\", \"credits\": 5 }\n\nHTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\nLocation: https://localhost:5001/api/courses/1\n\n{ \"id\": 1, \"title\": \"C# Basics\", \"credits\": 5 }"
+      "code": "POST /api/courses HTTP/1.1          <- method and address\nHost: localhost:5001                <- headers\nContent-Type: application/json\nAccept: application/json\n\n{ \"title\": \"C# Basics\", \"credits\": 5 }  <- body",
+      "note": {
+        "ka": "სათაური (header) არის წერილის კონვერტზე დაწერილი ინფორმაცია. ტანი (body) თვითონ შიგთავსია.",
+        "en": "A header is information written on the envelope. The body is the content itself."
+      }
+    },
+    {
+      "title": {
+        "ka": "პასუხის ნაწილები",
+        "en": "Parts of a response"
+      },
+      "bullets": {
+        "ka": [
+          "Content-Type: რა ფორმატისაა ტანი",
+          "Accept: რა ფორმატს ელოდება კლიენტი",
+          "Authorization: ვინ აგზავნის მოთხოვნას",
+          "Location: სად არის ახალი ჩანაწერი",
+          "Cache-Control: შეიძლება თუ არა პასუხის შენახვა"
+        ],
+        "en": [
+          "Content-Type: the format of the body",
+          "Accept: the format the client wants",
+          "Authorization: who sends the request",
+          "Location: where the new item is",
+          "Cache-Control: may the answer be saved"
+        ]
+      },
+      "code": "HTTP/1.1 201 Created                <- status code\nContent-Type: application/json      <- headers\nLocation: https://localhost:5001/api/courses/1\n\n{ \"id\": 1, \"title\": \"C# Basics\", \"credits\": 5 }  <- body"
     },
     {
       "title": {
@@ -98,12 +143,12 @@
           "ka": [
             "ნაწილი",
             "მაგალითი",
-            "დანიშნულება"
+            "რისთვისაა"
           ],
           "en": [
             "Part",
             "Example",
-            "Purpose"
+            "What it is for"
           ]
         },
         "rows": {
@@ -111,73 +156,51 @@
             [
               "სქემა",
               "https",
-              "პროტოკოლი და დაშიფვრა"
+              "დაცული კავშირი"
             ],
             [
               "ჰოსტი და პორტი",
               "api.example.com:443",
-              "რომელ სერვერს მივმართავთ"
+              "რომელი სერვერი"
             ],
             [
-              "გზა (path)",
+              "გზა",
               "/api/courses/7/students",
-              "რომელი რესურსია საჭირო"
+              "რა გვინდა"
             ],
             [
               "Query",
               "page=2&size=10",
-              "ფილტრი, სორტირება, გვერდები"
+              "ფილტრი და გვერდები"
             ]
           ],
           "en": [
             [
               "Scheme",
               "https",
-              "Protocol and encryption"
+              "A protected connection"
             ],
             [
               "Host and port",
               "api.example.com:443",
-              "Which server to reach"
+              "Which server"
             ],
             [
               "Path",
               "/api/courses/7/students",
-              "Which resource is wanted"
+              "What we want"
             ],
             [
               "Query",
               "page=2&size=10",
-              "Filtering, sorting, paging"
+              "Filters and pages"
             ]
           ]
         }
-      }
-    },
-    {
-      "title": {
-        "ka": "სათაურები (headers)",
-        "en": "Headers"
       },
-      "text": {
-        "ka": "სათაურები მოთხოვნისა და პასუხის შესახებ დამატებით ინფორმაციას გადასცემს.",
-        "en": "Headers carry extra information about a request or a response."
-      },
-      "bullets": {
-        "ka": [
-          "Content-Type: რა ფორმატისაა გაგზავნილი ტანი",
-          "Accept: რა ფორმატს ელოდება კლიენტი",
-          "Authorization: ვინ აგზავნის მოთხოვნას",
-          "Location: ახლად შექმნილი რესურსის მისამართი",
-          "Cache-Control: შეიძლება თუ არა პასუხის ქეშირება"
-        ],
-        "en": [
-          "Content-Type: the format of the body that is sent",
-          "Accept: the format the client expects",
-          "Authorization: who is sending the request",
-          "Location: the address of a newly created resource",
-          "Cache-Control: whether the response may be cached"
-        ]
+      "note": {
+        "ka": "მისამართი ფოსტის მისამართივითაა: ქალაქი, ქუჩა, ბინა.",
+        "en": "An address is like a postal one: city, street, flat."
       }
     },
     {
@@ -185,21 +208,17 @@
         "ka": "HTTP მეთოდები",
         "en": "HTTP methods"
       },
-      "text": {
-        "ka": "უსაფრთხო მეთოდი მონაცემებს არ ცვლის. იდემპოტენტური მეთოდის გამეორება სერვერის მდგომარეობას დამატებით აღარ ცვლის.",
-        "en": "A safe method changes no data. Repeating an idempotent method causes no further change on the server."
-      },
       "table": {
         "headers": {
           "ka": [
             "მეთოდი",
-            "დანიშნულება",
+            "რას ნიშნავს",
             "უსაფრთხო",
             "იდემპოტენტური"
           ],
           "en": [
             "Method",
-            "Purpose",
+            "Meaning",
             "Safe",
             "Idempotent"
           ]
@@ -209,8 +228,8 @@
             [
               "GET",
               "წაკითხვა",
-              "დიახ",
-              "დიახ"
+              "კი",
+              "კი"
             ],
             [
               "POST",
@@ -220,21 +239,21 @@
             ],
             [
               "PUT",
-              "სრული ჩანაცვლება",
+              "მთლიანად შეცვლა",
               "არა",
-              "დიახ"
+              "კი"
             ],
             [
               "PATCH",
-              "ნაწილობრივი ცვლილება",
+              "ნაწილის შეცვლა",
               "არა",
-              "გარანტირებული არ არის"
+              "არა აუცილებლად"
             ],
             [
               "DELETE",
               "წაშლა",
               "არა",
-              "დიახ"
+              "კი"
             ]
           ],
           "en": [
@@ -252,24 +271,42 @@
             ],
             [
               "PUT",
-              "Replace fully",
+              "Replace",
               "No",
               "Yes"
             ],
             [
               "PATCH",
-              "Partial change",
+              "Change a part",
               "No",
-              "Not guaranteed"
+              "Not always"
             ],
             [
               "DELETE",
-              "Remove",
+              "Delete",
               "No",
               "Yes"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "უსაფრთხო: არაფერს ცვლის. იდემპოტენტური: ათჯერ რომ გაიმეოროთ, შედეგი იგივეა, რაც ერთხელ.",
+        "en": "Safe: changes nothing. Idempotent: doing it ten times gives the same result as once."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "ღილაკს „შეკვეთა“ ორჯერ დააჭირეს და POST ორჯერ გაიგზავნა. რა შეიძლება მოხდეს?",
+        "en": "The “Order” button was pressed twice and POST was sent twice. What can happen?"
+      },
+      "answer": {
+        "ka": "შეიძლება ორი შეკვეთა შეიქმნას, რადგან POST იდემპოტენტური არ არის.",
+        "en": "Two orders may be created, because POST is not idempotent."
       }
     },
     {
@@ -277,62 +314,146 @@
         "ka": "სტატუს კოდები",
         "en": "Status codes"
       },
+      "bullets": {
+        "ka": [
+          "2xx გამოვიდა: 200 OK, 201 შეიქმნა, 204 პასუხი ცარიელია",
+          "3xx გადადით სხვაგან ან გამოიყენეთ შენახული: 301, 304",
+          "4xx კლიენტის შეცდომა: 400, 401, 403, 404, 409",
+          "5xx სერვერის შეცდომა: 500, 503"
+        ],
+        "en": [
+          "2xx it worked: 200 OK, 201 Created, 204 No Content",
+          "3xx go elsewhere or use your copy: 301, 304",
+          "4xx the client made a mistake: 400, 401, 403, 404, 409",
+          "5xx the server failed: 500, 503"
+        ]
+      },
+      "note": {
+        "ka": "401: „ვერ გიცანი“. 403: „გიცანი, მაგრამ უფლება არ გაქვს“. 409: „კონფლიქტია“.",
+        "en": "401: “who are you?”. 403: “I know you, but you may not”. 409: “there is a conflict”."
+      }
+    },
+    {
+      "title": {
+        "ka": "რა არის REST",
+        "en": "What REST is"
+      },
+      "text": {
+        "ka": "REST არის წესების ნაკრები API-ის დასაგეგმად. ეს არც პროტოკოლია და არც ბიბლიოთეკა.",
+        "en": "REST is a set of rules for designing an API. It is not a protocol and not a library."
+      },
+      "bullets": {
+        "ka": [
+          "კლიენტი და სერვერი ცალ-ცალკეა",
+          "Stateless: ყოველ მოთხოვნას ყველაფერი თან მოაქვს",
+          "ყველგან ერთნაირი ენა: რესურსი, მეთოდი, კოდი",
+          "პასუხი ამბობს, შეიძლება თუ არა მისი შენახვა",
+          "შუაში შეიძლება იდგეს შუამავალი სერვერი"
+        ],
+        "en": [
+          "Client and server are separate",
+          "Stateless: each request brings everything it needs",
+          "One language everywhere: resource, method, code",
+          "A response says whether it may be saved",
+          "A middle server may stand in between"
+        ]
+      },
+      "note": {
+        "ka": "Stateless: სერვერს წინა საუბარი არ ახსოვს. ყოველ ჯერზე საშვი თავიდან უნდა აჩვენოთ.",
+        "en": "Stateless: the server does not remember the last talk. You show your pass every time."
+      }
+    },
+    {
+      "title": {
+        "ka": "კარგი მისამართები",
+        "en": "Good addresses"
+      },
+      "text": {
+        "ka": "მისამართში საგნის სახელია (მრავლობითში), მოქმედებას მეთოდი ამბობს.",
+        "en": "The address names a thing (plural); the method names the action."
+      },
+      "code": "GET    /api/courses            // list\nGET    /api/courses/7          // one item\nPOST   /api/courses            // create\nPUT    /api/courses/7          // replace\nDELETE /api/courses/7          // delete\nGET    /api/courses/7/students // related items\n\n// Avoid verbs: /api/getCourses, /api/deleteCourse?id=7",
+      "note": {
+        "ka": "რესურსი არის ის, რაზეც API მუშაობს: კურსი, სტუდენტი, წიგნი.",
+        "en": "A resource is what the API works with: a course, a student, a book."
+      }
+    },
+    {
+      "title": {
+        "ka": "სცადეთ თვითონ: endpoint-ები",
+        "en": "Try it: endpoints"
+      },
+      "text": {
+        "ka": "Minimal API HTTP-ის საცდელად ყველაზე მოკლე გზაა.",
+        "en": "A Minimal API is the shortest way to try HTTP."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\nvar courses = new[] { new { Id = 1, Title = \"C# Basics\" } };\n\n// 1. All courses\napp.MapGet(\"/api/courses\", () => courses);\n\n// 2. One course, or 404\napp.MapGet(\"/api/courses/{id:int}\", (int id) =>\n    courses.FirstOrDefault(c => c.Id == id) is { } course\n        ? Results.Ok(course)\n        : Results.NotFound());\n\napp.Run();",
+      "note": {
+        "ka": "endpoint არის ერთი მისამართი ერთი მეთოდით, რომელსაც API პასუხობს.",
+        "en": "An endpoint is one address with one method that the API answers."
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
       "table": {
         "headers": {
           "ka": [
-            "ჯგუფი",
-            "მნიშვნელობა",
-            "ხშირი კოდები"
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
           ],
           "en": [
-            "Family",
-            "Meaning",
-            "Common codes"
+            "Mistake",
+            "What happens",
+            "How to fix"
           ]
         },
         "rows": {
           "ka": [
             [
-              "2xx",
-              "წარმატება",
-              "200, 201, 204"
+              "ზმნა მისამართში: /api/createCourse",
+              "API არეულია",
+              "POST /api/courses"
             ],
             [
-              "3xx",
-              "გადამისამართება ან ქეში",
-              "301, 302, 304"
+              "GET, რომელიც რამეს ცვლის",
+              "მონაცემი შემთხვევით იცვლება",
+              "გამოვიყენოთ POST ან PUT"
             ],
             [
-              "4xx",
-              "კლიენტის შეცდომა",
-              "400, 401, 403, 404, 409"
+              "შეცდომაზე 200 OK",
+              "კლიენტი ფიქრობს, რომ გამოვიდა",
+              "დავაბრუნოთ 4xx ან 5xx"
             ],
             [
-              "5xx",
-              "სერვერის შეცდომა",
-              "500, 503"
+              "პაროლი query-ში",
+              "ის ლოგებში ხვდება",
+              "გავგზავნოთ სათაურში ან ტანში"
             ]
           ],
           "en": [
             [
-              "2xx",
-              "Success",
-              "200, 201, 204"
+              "A verb in the address: /api/createCourse",
+              "The API gets messy",
+              "POST /api/courses"
             ],
             [
-              "3xx",
-              "Redirection or cache",
-              "301, 302, 304"
+              "A GET that changes data",
+              "Data changes by accident",
+              "Use POST or PUT"
             ],
             [
-              "4xx",
-              "Client error",
-              "400, 401, 403, 404, 409"
+              "200 OK for an error",
+              "The client thinks it worked",
+              "Return 4xx or 5xx"
             ],
             [
-              "5xx",
-              "Server error",
-              "500, 503"
+              "A password in the query",
+              "It ends up in logs",
+              "Send it in a header or body"
             ]
           ]
         }
@@ -340,104 +461,56 @@
     },
     {
       "title": {
-        "ka": "REST-ის პრინციპები",
-        "en": "REST principles"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "REST არქიტექტურული სტილია და არა პროტოკოლი ან ბიბლიოთეკა.",
-        "en": "REST is an architectural style, not a protocol or a library."
+        "ka": "კლიენტმა არარსებული კურსი მოითხოვა. 404 თუ 500?",
+        "en": "A client asks for a course that does not exist. 404 or 500?"
+      },
+      "answer": {
+        "ka": "404. სერვერი არ გაფუჭებულა, უბრალოდ ასეთი რესურსი არ არის.",
+        "en": "404. The server did not break; there is just no such resource."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "კლიენტი და სერვერი გამიჯნულია",
-          "Stateless: თითო მოთხოვნა შეიცავს ყველაფერს, რაც მის დასამუშავებლად საჭიროა",
-          "ერთგვაროვანი ინტერფეისი: რესურსები, მეთოდები, სტატუს კოდები",
-          "ქეშირებადობა: პასუხი აცხადებს, შეიძლება თუ არა მისი შენახვა",
-          "ფენოვანი სისტემა: შუაში შეიძლება იდგეს proxy ან gateway"
+          "მეთოდი ამბობს რას ვაკეთებთ, მისამართი რაზე",
+          "სტატუს კოდი ამბობს, როგორ დამთავრდა",
+          "REST API stateless-ია"
         ],
         "en": [
-          "Client and server are separated",
-          "Stateless: each request carries everything needed to process it",
-          "Uniform interface: resources, methods, status codes",
-          "Cacheable: a response says whether it may be stored",
-          "Layered system: a proxy or gateway may sit in between"
+          "The method says what we do, the address says on what",
+          "The status code says how it ended",
+          "A REST API is stateless"
         ]
       }
     },
     {
       "title": {
-        "ka": "რესურსები და მისამართები",
-        "en": "Resources and addresses"
-      },
-      "text": {
-        "ka": "მისამართში არსებითი სახელი წერია (მრავლობით რიცხვში), მოქმედებას კი მეთოდი გამოხატავს.",
-        "en": "The address holds a plural noun, while the method expresses the action."
-      },
-      "code": "GET    /api/courses               // list\nGET    /api/courses/7             // one item\nPOST   /api/courses               // create\nPUT    /api/courses/7             // replace\nDELETE /api/courses/7             // delete\nGET    /api/courses/7/students    // related items\n\n// Avoid verbs: /api/getCourses, /api/deleteCourse?id=7"
-    },
-    {
-      "title": {
-        "ka": "პირველი endpoint-ები",
-        "en": "First endpoints"
-      },
-      "text": {
-        "ka": "ყველაზე მოკლე გზა HTTP-ის საცდელად Minimal API-ა. შემდეგი ლექციიდან კონტროლერებს გამოვიყენებთ. ობიექტები ავტომატურად JSON-ად იქცევა, თვისებების სახელები კი camelCase ხდება.",
-        "en": "Minimal APIs are the shortest way to try HTTP. From the next lecture we use controllers. Objects become JSON automatically, with camelCase property names."
-      },
-      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\nvar courses = new[] { new { Id = 1, Title = \"C# Basics\" } };\n\napp.MapGet(\"/api/courses\", () => courses);\n\napp.MapGet(\"/api/courses/{id:int}\", (int id) =>\n    courses.FirstOrDefault(c => c.Id == id) is { } course\n        ? Results.Ok(course)\n        : Results.NotFound());\n\napp.Run();"
-    },
-    {
-      "title": {
-        "ka": "ხშირი შეცდომები",
-        "en": "Common mistakes"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
       "bullets": {
         "ka": [
-          "ზმნები მისამართში: /api/createCourse",
-          "GET მოთხოვნა, რომელიც მონაცემებს ცვლის",
-          "შეცდომის დროს 200 OK და ტანში success: false",
-          "კლიენტის შეცდომაზე 500-ის დაბრუნება",
-          "საიდუმლო მონაცემები query string-ში: ის ლოგებში ხვდება"
+          "1. დაგეგმეთ ბიბლიოთეკის API: წიგნები და ავტორები",
+          "2. თითო ოპერაციაზე ჩაწერეთ მეთოდი და მისამართი",
+          "3. დაამატეთ ტანი და შესაძლო სტატუს კოდები",
+          "4. დაწერეთ ორი GET endpoint",
+          "5. შეამოწმეთ ისინი .http ფაილით"
         ],
         "en": [
-          "Verbs in addresses: /api/createCourse",
-          "A GET request that changes data",
-          "200 OK with success: false in the body for an error",
-          "Returning 500 for a client mistake",
-          "Secrets in the query string: it ends up in logs"
+          "1. Plan a library API: books and authors",
+          "2. For each action write the method and address",
+          "3. Add the body and possible status codes",
+          "4. Write two GET endpoints",
+          "5. Test them with an .http file"
         ]
-      }
-    },
-    {
-      "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
-      },
-      "bullets": {
-        "ka": [
-          "Web API არის HTTP-ზე დაფუძნებული კონტრაქტი",
-          "მოთხოვნა: მეთოდი, მისამართი, სათაურები, ტანი",
-          "მეთოდი გამოხატავს მოქმედებას, მისამართი კი რესურსს",
-          "სტატუს კოდი კლიენტს შედეგს ატყობინებს",
-          "REST მოითხოვს stateless და ერთგვაროვან ინტერფეისს"
-        ],
-        "en": [
-          "A Web API is a contract over HTTP",
-          "A request: method, address, headers, body",
-          "The method is the action, the address is the resource",
-          "The status code tells the client the outcome",
-          "REST asks for statelessness and a uniform interface"
-        ]
-      }
-    },
-    {
-      "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
-      },
-      "text": {
-        "ka": "დაგეგმეთ ბიბლიოთეკის REST API წიგნებისა და ავტორებისთვის: თითოეული ოპერაციისთვის ჩაწერეთ მეთოდი, მისამართი, მოთხოვნის ტანი და შესაძლო სტატუს კოდები. ორი GET endpoint დაწერეთ და შეამოწმეთ .http ფაილით.",
-        "en": "Design a library REST API for books and authors: for every operation write the method, address, request body and possible status codes. Implement two GET endpoints and test them with an .http file."
       }
     }
   ]

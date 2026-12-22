@@ -8,50 +8,62 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "რატომ ტოკენი",
-          "JWT-ის აგებულება და claim-ები",
-          "ხელმოწერის გასაღები და კონფიგურაცია",
-          "ტოკენის შექმნა",
-          "Login endpoint",
+          "რისთვის გვჭირდება ტოკენი",
+          "JWT-ის სამი ნაწილი",
+          "საიდუმლო გასაღები",
+          "ტოკენის შექმნა და login",
           "ვადა და refresh ტოკენი"
         ],
         "en": [
-          "Why tokens",
-          "JWT structure and claims",
-          "Signing key and configuration",
-          "Creating a token",
-          "The login endpoint",
+          "Why we need a token",
+          "The three parts of a JWT",
+          "The secret key",
+          "Creating a token and login",
           "Lifetime and refresh tokens"
         ]
       }
     },
     {
       "title": {
-        "ka": "რატომ ტოკენი",
-        "en": "Why tokens"
+        "ka": "წარმოიდგინეთ ფესტივალის სამაჯური",
+        "en": "Imagine a festival wristband"
       },
       "text": {
-        "ka": "მომხმარებელი პაროლს ერთხელ აგზავნის და იღებს შეზღუდული ვადის ტოკენს. შემდეგ ყოველ მოთხოვნას ტოკენი მოჰყვება Authorization თავსართში.",
-        "en": "The user sends the password once and receives a short-lived token. After that every request carries the token in the Authorization header."
+        "ka": "შესასვლელში ერთხელ აჩვენებთ ბილეთს და სამაჯურს გიკეთებენ. მერე მხოლოდ სამაჯურს აჩვენებთ. საღამოს მას ვადა გასდის.",
+        "en": "At the gate you show your ticket once and get a wristband. After that you only show the band. In the evening it expires."
+      },
+      "note": {
+        "ka": "ტოკენი სწორედ ეს სამაჯურია: პაროლს ყოველ ჯერზე აღარ ვაგზავნით.",
+        "en": "A token is that wristband: we no longer send the password every time."
+      }
+    },
+    {
+      "title": {
+        "ka": "როგორ მუშაობს",
+        "en": "How it works"
       },
       "diagram": {
         "ka": [
-          "შესვლა",
-          "ტოკენის გაცემა",
-          "Bearer მოთხოვნა",
-          "შემოწმება"
+          "შესვლა პაროლით",
+          "სერვერი გასცემს ტოკენს",
+          "მოთხოვნა ტოკენით",
+          "სერვერი ამოწმებს"
         ],
         "en": [
-          "Sign in",
-          "Issue token",
-          "Bearer request",
-          "Validation"
+          "Sign in with password",
+          "Server issues a token",
+          "Request with the token",
+          "Server checks it"
         ]
+      },
+      "note": {
+        "ka": "ტოკენი მოთხოვნის Authorization header-ში მიდის: Bearer <token>.",
+        "en": "The token travels in the Authorization header: Bearer <token>."
       }
     },
     {
@@ -60,19 +72,19 @@
         "en": "The three parts of a JWT"
       },
       "text": {
-        "ka": "ნაწილები წერტილებით არის გაყოფილი და Base64Url-ით კოდირებული. ხელმოწერა ცვლილებას აღმოაჩენს, მაგრამ შიგთავსს არ მალავს.",
-        "en": "The parts are separated by dots and Base64Url-encoded. The signature detects changes but does not hide the content."
+        "ka": "ნაწილები წერტილებით არის გამოყოფილი.",
+        "en": "The parts are separated by dots."
       },
       "table": {
         "headers": {
           "ka": [
             "ნაწილი",
-            "შიგთავსი",
+            "რა წერია",
             "მაგალითი"
           ],
           "en": [
             "Part",
-            "Content",
+            "What is inside",
             "Example"
           ]
         },
@@ -80,147 +92,142 @@
           "ka": [
             [
               "Header",
-              "ალგორითმი და ტიპი",
+              "ალგორითმი",
               "\"alg\": \"HS256\""
             ],
             [
               "Payload",
-              "claim-ები",
+              "ცნობები (claims)",
               "\"sub\": \"42\""
             ],
             [
               "Signature",
-              "header და payload-ის ხელმოწერა",
-              "HMAC ან RSA/ECDSA"
+              "ხელმოწერა",
+              "HMAC / RSA / ECDSA"
             ]
           ],
           "en": [
             [
               "Header",
-              "Algorithm and type",
+              "Algorithm",
               "\"alg\": \"HS256\""
             ],
             [
               "Payload",
-              "Claims",
+              "Facts (claims)",
               "\"sub\": \"42\""
             ],
             [
               "Signature",
-              "Signature over header and payload",
-              "HMAC or RSA/ECDSA"
+              "Signature",
+              "HMAC / RSA / ECDSA"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "ხელმოწერა ბეჭედია: ცვლილება შეინიშნება, მაგრამ შიგთავსი არ იმალება.",
+        "en": "The signature is a seal: changes are noticed, but the content is not hidden."
       }
     },
     {
       "title": {
-        "ka": "მნიშვნელოვანი claim-ები",
-        "en": "Important claims"
+        "ka": "ტოკენი წაკითხვადია",
+        "en": "A token can be read"
       },
       "text": {
-        "ka": "payload-ს ნებისმიერი ტოკენის მფლობელი კითხულობს. პაროლი, საიდუმლო ან ზედმეტი პერსონალური მონაცემი შიგ არ ჩადოთ.",
-        "en": "Anyone holding the token can read the payload. Do not put passwords, secrets or unnecessary personal data in it."
+        "ka": "Payload მხოლოდ Base64Url-ით არის კოდირებული. ვისაც ტოკენი აქვს, წაიკითხავს.",
+        "en": "The payload is only Base64Url encoded. Anyone who has the token can read it."
       },
-      "table": {
-        "headers": {
-          "ka": [
-            "Claim",
-            "მნიშვნელობა"
-          ],
-          "en": [
-            "Claim",
-            "Meaning"
-          ]
-        },
-        "rows": {
-          "ka": [
-            [
-              "sub",
-              "მომხმარებლის უცვლელი იდენტიფიკატორი"
-            ],
-            [
-              "iss",
-              "ვინ გასცა ტოკენი"
-            ],
-            [
-              "aud",
-              "ვისთვის არის გაცემული"
-            ],
-            [
-              "exp",
-              "მოქმედების ვადის ბოლო"
-            ],
-            [
-              "jti",
-              "ტოკენის უნიკალური ID"
-            ]
-          ],
-          "en": [
-            [
-              "sub",
-              "Stable identifier of the user"
-            ],
-            [
-              "iss",
-              "Who issued the token"
-            ],
-            [
-              "aud",
-              "Who the token is meant for"
-            ],
-            [
-              "exp",
-              "Expiry time"
-            ],
-            [
-              "jti",
-              "Unique ID of the token"
-            ]
-          ]
-        }
+      "bullets": {
+        "ka": [
+          "sub: მომხმარებლის ნომერი",
+          "iss: ვინ გასცა",
+          "aud: ვისთვისაა",
+          "exp: როდის იწურება",
+          "jti: ტოკენის ნომერი"
+        ],
+        "en": [
+          "sub: the user ID",
+          "iss: who issued it",
+          "aud: who it is for",
+          "exp: when it expires",
+          "jti: the token ID"
+        ]
+      },
+      "note": {
+        "ka": "ღია ბარათს ჰგავს: პაროლი, საიდუმლო და ზედმეტი პირადი მონაცემი შიგ არ ჩაწეროთ.",
+        "en": "Like a postcard: put no passwords, secrets or extra personal data in it."
       }
     },
     {
       "title": {
-        "ka": "ხელმოწერის გასაღები",
-        "en": "The signing key"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "გასაღების მფლობელს ნებისმიერი ტოკენის შექმნა შეუძლია. HS256-ს სჭირდება შემთხვევითი, მინიმუმ 32 ბაიტიანი გასაღები. კოდში, appsettings.json-ში და Git-ში ის არ იწერება.",
-        "en": "Whoever has the key can forge any token. HS256 needs a random key of at least 32 bytes. It never goes into code, appsettings.json or Git."
+        "ka": "შეიძლება თუ არა ტოკენის payload-ში პაროლის ჩაწერა, რადგან ტოკენი ხელმოწერილია?",
+        "en": "May we put a password into the payload, since the token is signed?"
       },
-      "code": "# Development: user secrets, stored outside the project folder\ndotnet user-secrets init\ndotnet user-secrets set \"Jwt:Key\" \"<random value, 32+ bytes>\"\n\n# Server: environment variable or a secret manager\n#   Jwt__Key=..."
+      "answer": {
+        "ka": "არა. ხელმოწერა ცვლილებისგან იცავს, წაკითხვისგან არა.",
+        "en": "No. The signature protects against changes, not against reading."
+      }
     },
     {
       "title": {
-        "ka": "პარამეტრების კლასი",
-        "en": "An options class"
+        "ka": "საიდუმლო გასაღები",
+        "en": "The secret key"
       },
       "text": {
-        "ka": "საჯარო პარამეტრები appsettings.json-შია, გასაღები კი საიდუმლო წყაროდან მოდის. ValidateOnStart არასწორი კონფიგურაციისას აპლიკაციას არ გაუშვებს.",
-        "en": "Public settings live in appsettings.json and the key comes from a secret source. ValidateOnStart stops the application from starting with bad configuration."
+        "ka": "ვისაც გასაღები აქვს, ნებისმიერ ტოკენს გააყალბებს. HS256-ს სჭირდება შემთხვევითი, მინიმუმ 32 ბაიტიანი გასაღები.",
+        "en": "Whoever has the key can forge any token. HS256 needs a random key of at least 32 bytes."
       },
-      "code": "// appsettings.json (no key here):\n// \"Jwt\": { \"Issuer\": \"library-api\", \"Audience\": \"library-clients\" }\npublic class JwtOptions\n{\n    [Required] public string Issuer { get; init; } = \"\";\n    [Required] public string Audience { get; init; } = \"\";\n    [Required, MinLength(32)] public string Key { get; init; } = \"\";\n    [Range(1, 60)] public int LifetimeMinutes { get; init; } = 15;\n}\n\n// Program.cs\nbuilder.Services.AddOptions<JwtOptions>()\n    .BindConfiguration(\"Jwt\")\n    .ValidateDataAnnotations()\n    .ValidateOnStart();\n\nbuilder.Services.AddSingleton<TokenService>();"
+      "code": "# Development: user secrets, kept outside the project\ndotnet user-secrets init\ndotnet user-secrets set \"Jwt:Key\" \"<random value, 32+ bytes>\"\n\n# Server: environment variable or a secret manager\n#   Jwt__Key=...",
+      "note": {
+        "ka": "გასაღები არასდროს იწერება კოდში, appsettings.json-ში ან Git-ში.",
+        "en": "The key never goes into code, appsettings.json or Git."
+      }
     },
     {
       "title": {
-        "ka": "ტოკენის შექმნა",
-        "en": "Creating a token"
+        "ka": "ნაბიჯი 1: პარამეტრების კლასი",
+        "en": "Step 1: an options class"
       },
-      "code": "public class TokenService(IOptions<JwtOptions> options)\n{\n    public string Create(User user)\n    {\n        var jwt = options.Value;\n        var key = new SymmetricSecurityKey(\n            Encoding.UTF8.GetBytes(jwt.Key));\n        var token = new SecurityTokenDescriptor\n        {\n            Issuer = jwt.Issuer,\n            Audience = jwt.Audience,\n            Expires = DateTime.UtcNow.AddMinutes(jwt.LifetimeMinutes),\n            Subject = new ClaimsIdentity(\n                [new(\"sub\", user.Id.ToString()), new(\"name\", user.UserName),\n                 new(\"role\", user.Role)]),\n            SigningCredentials = new(key, SecurityAlgorithms.HmacSha256)\n        };\n        return new JsonWebTokenHandler().CreateToken(token);\n    }\n}"
+      "code": "// appsettings.json holds public values only (no key):\n// \"Jwt\": { \"Issuer\": \"library-api\",\n//          \"Audience\": \"library-clients\" }\npublic class JwtOptions\n{\n    [Required] public string Issuer { get; init; } = \"\";\n    [Required] public string Audience { get; init; } = \"\";\n\n    [Required, MinLength(32)]   // comes from the secret store\n    public string Key { get; init; } = \"\";\n\n    [Range(1, 60)]\n    public int LifetimeMinutes { get; init; } = 15;\n}",
+      "note": {
+        "ka": "Options კლასი პარამეტრებს ერთ ობიექტში აგროვებს.",
+        "en": "An options class gathers settings into one object."
+      }
     },
     {
       "title": {
-        "ka": "Login endpoint",
-        "en": "The login endpoint"
+        "ka": "ნაბიჯი 2: რეგისტრაცია და შემოწმება",
+        "en": "Step 2: register and check"
+      },
+      "code": "builder.Services.AddOptions<JwtOptions>()\n    .BindConfiguration(\"Jwt\")     // 1. read the settings\n    .ValidateDataAnnotations()    // 2. check the rules\n    .ValidateOnStart();           // 3. check at startup\n\nbuilder.Services.AddSingleton<TokenService>();",
+      "note": {
+        "ka": "თუ გასაღები არ არის, აპლიკაცია საერთოდ არ გაეშვება. ეს კარგია: შეცდომა მაშინვე ჩანს.",
+        "en": "If the key is missing the application does not start. That is good: you see the problem at once."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 3: ტოკენის შექმნა",
+        "en": "Step 3: create the token"
+      },
+      "code": "public class TokenService(IOptions<JwtOptions> options)\n{\n    public string Create(User user)\n    {\n        var jwt = options.Value;\n        var key = new SymmetricSecurityKey(\n            Encoding.UTF8.GetBytes(jwt.Key));\n        var token = new SecurityTokenDescriptor\n        {\n            Issuer = jwt.Issuer,\n            Audience = jwt.Audience,\n            Expires = DateTime.UtcNow.AddMinutes(jwt.LifetimeMinutes),\n            Subject = new ClaimsIdentity(\n                [new(\"sub\", user.Id.ToString()),\n                 new(\"name\", user.UserName), new(\"role\", user.Role)]),\n            SigningCredentials = new(key, SecurityAlgorithms.HmacSha256)\n        };\n        return new JsonWebTokenHandler().CreateToken(token);\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 4: login",
+        "en": "Step 4: login"
       },
       "text": {
-        "ka": "AuthService.Check წინა ლექციის პაროლის შემოწმებაა. წარუმატებლობისას ვაბრუნებთ 401-ს დეტალების გარეშე.",
-        "en": "AuthService.Check is the password check from the previous lecture. On failure we return 401 without details."
+        "ka": "auth.Check არის წინა ლექციის პაროლის შემოწმება.",
+        "en": "auth.Check is the password check from the previous lecture."
       },
-      "code": "public class LoginRequest\n{\n    [Required] public required string UserName { get; init; }\n    [Required] public required string Password { get; init; }\n}\n\npublic class TokenResponse\n{\n    public required string AccessToken { get; init; }\n}\n\n[AllowAnonymous, HttpPost(\"login\")]\npublic ActionResult<TokenResponse> Login(LoginRequest request)\n{\n    var user = auth.Check(request.UserName, request.Password);\n    if (user is null) return Unauthorized();\n\n    return new TokenResponse { AccessToken = tokens.Create(user) };\n}"
+      "code": "public class LoginRequest\n{\n    [Required] public string UserName { get; init; } = \"\";\n    [Required] public string Password { get; init; } = \"\";\n}\n\npublic class TokenResponse\n{\n    public required string AccessToken { get; init; }\n}\n\n[AllowAnonymous, HttpPost(\"login\")]\npublic ActionResult<TokenResponse> Login(LoginRequest request)\n{\n    var user = auth.Check(request.UserName, request.Password);\n    if (user is null) return Unauthorized(); // no details\n\n    return new TokenResponse { AccessToken = tokens.Create(user) };\n}"
     },
     {
       "title": {
@@ -228,15 +235,15 @@
         "en": "Lifetime and refresh tokens"
       },
       "text": {
-        "ka": "გაცემულ JWT-ს სერვერი ჩვეულებრივ ვეღარ აუქმებს, ამიტომ access ტოკენი მოკლევადიანია (მაგალითად, 15 წუთი).",
-        "en": "A server usually cannot revoke an issued JWT, so the access token is short-lived (for example 15 minutes)."
+        "ka": "გაცემული JWT-ის გაუქმება, როგორც წესი, ძნელია. ამიტომ ის მოკლე ვადისაა.",
+        "en": "An issued JWT is usually hard to cancel. So it lives only a short time."
       },
       "table": {
         "headers": {
           "ka": [
             "თვისება",
-            "Access ტოკენი",
-            "Refresh ტოკენი"
+            "Access token",
+            "Refresh token"
           ],
           "en": [
             "Property",
@@ -253,18 +260,18 @@
             ],
             [
               "სად იგზავნება",
-              "API-ს ყოველ მოთხოვნაში",
-              "მხოლოდ განახლების endpoint-ზე"
+              "ყოველ მოთხოვნაზე",
+              "მხოლოდ განახლებისას"
             ],
             [
               "სერვერზე ინახება",
               "არა",
-              "დიახ, ჰეშის სახით"
+              "კი, ჰეშად"
             ],
             [
               "გაუქმება",
-              "რთულია",
-              "მარტივია; ყოველ ჯერზე იცვლება"
+              "ძნელი",
+              "ადვილი"
             ]
           ],
           "en": [
@@ -275,8 +282,8 @@
             ],
             [
               "Sent to",
-              "The API, on every request",
-              "Only the refresh endpoint"
+              "Every request",
+              "Refresh only"
             ],
             [
               "Stored on server",
@@ -284,9 +291,117 @@
               "Yes, as a hash"
             ],
             [
-              "Revocation",
+              "Cancelling",
               "Hard",
-              "Easy; rotated on each use"
+              "Easy"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "Refresh ტოკენით კლიენტი იღებს ახალ access ტოკენს პაროლის გარეშე. ყოველ გამოყენებაზე ის იცვლება.",
+        "en": "With a refresh token the client gets a new access token without a password. It is replaced on every use."
+      }
+    },
+    {
+      "title": {
+        "ka": "ვინ უნდა გასცეს ტოკენი",
+        "en": "Who should issue tokens"
+      },
+      "bullets": {
+        "ka": [
+          "სასწავლო მაგალითში API თავად გასცემს",
+          "ნამდვილ სისტემაში: OpenID Connect / OAuth 2.0 სერვერი",
+          "მაგალითად: Microsoft Entra ID, Keycloak, Duende IdentityServer",
+          "ადგილობრივი ტესტისთვის: dotnet user-jwts create"
+        ],
+        "en": [
+          "In this lesson the API issues its own",
+          "In real systems: an OpenID Connect / OAuth 2.0 server",
+          "For example: Microsoft Entra ID, Keycloak, Duende IdentityServer",
+          "For local testing: dotnet user-jwts create"
+        ]
+      },
+      "note": {
+        "ka": "ასეთი სერვერი ხელს ასიმეტრიული გასაღებით აწერს: API-ს მხოლოდ შემოწმების საჯარო გასაღები სჭირდება.",
+        "en": "Such a server signs with an asymmetric key: the API only needs the public key to check."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რატომ აქვს access ტოკენს მოკლე ვადა, მაგალითად 15 წუთი?",
+        "en": "Why does an access token live only briefly, for example 15 minutes?"
+      },
+      "answer": {
+        "ka": "თუ ვინმე მოიპარავს, დიდხანს ვერ გამოიყენებს, რადგან მისი გაუქმება ძნელია.",
+        "en": "If someone steals it, they cannot use it for long, because cancelling it is hard."
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "გასაღები კოდში ან Git-ში",
+              "ტოკენები ყალბდება",
+              "საიდუმლო საცავი, გასაღების შეცვლა"
+            ],
+            [
+              "მოკლე ან გამოსაცნობი გასაღები",
+              "გატეხვა ადვილია",
+              "32+ შემთხვევითი ბაიტი"
+            ],
+            [
+              "ვადის გარეშე ტოკენი",
+              "მოპარული სამუდამოდ მუშაობს",
+              "მოკლე exp"
+            ],
+            [
+              "ტოკენი URL-ში ან ჟურნალში",
+              "ადვილად ხვდება სხვას",
+              "მხოლოდ header-ში"
+            ]
+          ],
+          "en": [
+            [
+              "Key in code or Git",
+              "Tokens can be forged",
+              "Secret store, change the key"
+            ],
+            [
+              "Short or guessable key",
+              "Easy to break",
+              "32+ random bytes"
+            ],
+            [
+              "No expiry",
+              "A stolen one works forever",
+              "Short exp"
+            ],
+            [
+              "Token in a URL or log",
+              "Others can easily get it",
+              "Header only"
             ]
           ]
         }
@@ -294,78 +409,42 @@
     },
     {
       "title": {
-        "ka": "სად გაიცეს ტოკენი",
-        "en": "Who should issue tokens"
-      },
-      "bullets": {
-        "ka": [
-          "სასწავლო მაგალითი: API თავად გასცემს ტოკენს",
-          "რეალურ სისტემაში: OpenID Connect / OAuth 2.0 სერვერი",
-          "მაგალითად: Microsoft Entra ID, Keycloak, Duende IdentityServer",
-          "ასეთი სერვერი ხელს აწერს ასიმეტრიული გასაღებით",
-          "ლოკალური ტესტისთვის: dotnet user-jwts create"
-        ],
-        "en": [
-          "Learning example: the API issues its own tokens",
-          "Real systems: an OpenID Connect / OAuth 2.0 server",
-          "Examples: Microsoft Entra ID, Keycloak, Duende IdentityServer",
-          "Such a server signs with an asymmetric key",
-          "For local testing: dotnet user-jwts create"
-        ]
-      }
-    },
-    {
-      "title": {
-        "ka": "გავრცელებული შეცდომები",
-        "en": "Common mistakes"
-      },
-      "bullets": {
-        "ka": [
-          "გასაღები პირდაპირ კოდშია ან Git-ში",
-          "მოკლე ან ადვილად გამოსაცნობი გასაღები",
-          "ტოკენს exp არ აქვს ან თვეები ცოცხლობს",
-          "საიდუმლო მონაცემები payload-ში",
-          "ტოკენი URL-ში ან ლოგში ხვდება"
-        ],
-        "en": [
-          "The key is written in code or committed to Git",
-          "A short or guessable key",
-          "The token has no expiry or lives for months",
-          "Secret data in the payload",
-          "The token ends up in a URL or a log"
-        ]
-      }
-    },
-    {
-      "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
           "JWT ხელმოწერილია, მაგრამ არა დაშიფრული",
-          "გასაღები მოდის კონფიგურაციიდან ან საიდუმლო საცავიდან",
-          "მიუთითეთ iss, aud, exp და sub",
-          "access ტოკენი მოკლევადიანია",
-          "რეალურ პროექტში გამოიყენეთ identity provider"
+          "გასაღები მხოლოდ საიდუმლო საცავში",
+          "Access ტოკენი მოკლე ვადისაა"
         ],
         "en": [
           "A JWT is signed, not encrypted",
-          "The key comes from configuration or a secret store",
-          "Set iss, aud, exp and sub",
-          "Access tokens are short-lived",
-          "Use an identity provider in real projects"
+          "The key lives only in a secret store",
+          "Access tokens are short-lived"
         ]
       }
     },
     {
       "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "დაამატეთ login endpoint, რომელიც ტოკენს გასცემს. გასაღები შეინახეთ user secrets-ში. სატესტო ტოკენის payload გაშიფრეთ ლოკალურად (Base64Url) და ახსენით ყოველი claim.",
-        "en": "Add a login endpoint that issues a token. Keep the key in user secrets. Decode the payload of a test token locally (Base64Url) and explain every claim."
+      "bullets": {
+        "ka": [
+          "1. შეინახეთ გასაღები user secrets-ში",
+          "2. დაამატეთ JwtOptions და TokenService",
+          "3. შექმენით login მისამართი",
+          "4. გახსენით სატესტო ტოკენის payload თქვენს კომპიუტერზე (Base64Url)",
+          "5. ახსენით თითოეული claim"
+        ],
+        "en": [
+          "1. Put the key into user secrets",
+          "2. Add JwtOptions and TokenService",
+          "3. Create the login address",
+          "4. Decode a test token payload on your own computer (Base64Url)",
+          "5. Explain every claim"
+        ]
       }
     }
   ]

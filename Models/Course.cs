@@ -53,6 +53,12 @@ public class Slide
     public Localized<List<string>>? Diagram { get; init; }
 
     public SlideTable? Table { get; init; }
+
+    /// <summary>Everyday-language explanation shown in a highlighted box.</summary>
+    public Localized<string>? Note { get; init; }
+
+    /// <summary>Answer to the slide's question, hidden until the student asks.</summary>
+    public Localized<string>? Answer { get; init; }
 }
 
 public class SlideTable

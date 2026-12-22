@@ -8,44 +8,62 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "ASP.NET Core-ის მიზნები, პლუსები და მინუსები",
-          "პროექტების ტიპები და სტრუქტურა",
-          "Program.cs და მოთხოვნის გზა",
+          "რისთვის შეიქმნა ASP.NET Core",
+          "როგორ შევქმნათ და გავუშვათ პროექტი",
+          "რა გზას გადის მოთხოვნა",
           "პირველი კონტროლერი: GET და POST"
         ],
         "en": [
-          "Goals, strengths and weaknesses of ASP.NET Core",
-          "Project types and structure",
-          "Program.cs and the path of a request",
+          "Why ASP.NET Core was made",
+          "How to create and run a project",
+          "What path a request takes",
           "The first controller: GET and POST"
         ]
       }
     },
     {
       "title": {
-        "ka": "ASP.NET Core-ის მიზნები",
-        "en": "Goals of ASP.NET Core"
+        "ka": "წარმოიდგინეთ კონსტრუქტორის ნაკრები",
+        "en": "Imagine a box of building bricks"
+      },
+      "text": {
+        "ka": "მზა სათამაშოს ვერ შეცვლით. კუბიკებით კი მხოლოდ იმ ნაწილებს აწყობთ, რაც გჭირდებათ.",
+        "en": "You cannot change a finished toy. With bricks you build only the parts you need."
+      },
+      "note": {
+        "ka": "ASP.NET Core ასეთი ნაკრებია: ამატებთ მხოლოდ საჭირო ნაწილებს.",
+        "en": "ASP.NET Core is such a box: you add only the parts you need."
+      }
+    },
+    {
+      "title": {
+        "ka": "რა არის მისი მიზნები",
+        "en": "What it aims for"
       },
       "bullets": {
         "ka": [
-          "კროსპლატფორმულობა: Linux სერვერები და კონტეინერებიც გამოგვადგება",
-          "წარმადობა: ნაკლები სერვერი იმავე დატვირთვისთვის",
-          "მოდულურობა: ამატებთ მხოლოდ საჭირო პაკეტებს და middleware-ს",
-          "ჩაშენებული Dependency Injection: კოდი ადვილად იტესტება",
-          "ღია კოდი: შეგიძლიათ ნახოთ, როგორ მუშაობს შიგნიდან"
+          "მუშაობს Windows-ზე, Linux-სა და macOS-ზე",
+          "სწრაფია",
+          "მოდულურია: ზედმეტი არაფერი ერთვება",
+          "კოდის ტესტირება მარტივია",
+          "ღია კოდისაა"
         ],
         "en": [
-          "Cross-platform: Linux servers and containers become an option",
-          "Performance: fewer servers for the same load",
-          "Modularity: you add only the packages and middleware you need",
-          "Built-in Dependency Injection: code is easy to test",
-          "Open source: you can see how it works inside"
+          "Runs on Windows, Linux and macOS",
+          "It is fast",
+          "Modular: nothing extra is switched on",
+          "Code is easy to test",
+          "It is open source"
         ]
+      },
+      "note": {
+        "ka": "ფრეიმვორქი არის მზა საფუძველი, რომელზეც ჩვენს აპლიკაციას ვაშენებთ.",
+        "en": "A framework is a ready base on which we build our application."
       }
     },
     {
@@ -69,13 +87,13 @@
         "rows": {
           "ka": [
             [
-              "წარმადობა",
-              "სწრაფია და კარგად მასშტაბირდება",
+              "სისწრაფე",
+              "სწრაფია",
               "ცუდი კოდი მაინც ნელია"
             ],
             [
               "ენა",
-              "C# შეცდომებს კომპილაციისას იჭერს",
+              "C# შეცდომებს ადრე იჭერს",
               "დასაწყისში ბევრი ცნებაა"
             ],
             [
@@ -85,30 +103,30 @@
             ],
             [
               "ძველი კოდი",
-              "სუფთა, თანამედროვე API",
-              "ძველი ASP.NET-დან გადმოტანა რთულია"
+              "სუფთა, ახალი API",
+              "ძველის გადმოტანა რთულია"
             ]
           ],
           "en": [
             [
-              "Performance",
-              "Fast and scales well",
+              "Speed",
+              "It is fast",
               "Bad code is still slow"
             ],
             [
               "Language",
-              "C# catches mistakes at compile time",
-              "Many concepts at the start"
+              "C# catches mistakes early",
+              "Many new words at first"
             ],
             [
               "Versions",
-              "Yearly improvements",
-              "Upgrades must be planned"
+              "Better every year",
+              "Upgrades need planning"
             ],
             [
               "Old code",
-              "Clean, modern APIs",
-              "Porting from old ASP.NET is hard"
+              "Clean, new APIs",
+              "Moving old code is hard"
             ]
           ]
         }
@@ -116,8 +134,8 @@
     },
     {
       "title": {
-        "ka": "პროექტების ტიპები",
-        "en": "Project types"
+        "ka": "რა სახის პროექტები არსებობს",
+        "en": "Kinds of projects"
       },
       "table": {
         "headers": {
@@ -137,29 +155,29 @@
             [
               "Web API კონტროლერებით",
               "dotnet new webapi --use-controllers",
-              "დიდი, სტრუქტურირებული API"
+              "დიდი API"
             ],
             [
               "Minimal API",
               "dotnet new webapi",
-              "მცირე სერვისი"
+              "პატარა სერვისი"
             ],
             [
               "MVC",
               "dotnet new mvc",
-              "HTML გვერდები სერვერიდან"
+              "HTML გვერდები"
             ],
             [
               "Worker Service",
               "dotnet new worker",
-              "ფონური ამოცანები"
+              "ფონური საქმე"
             ]
           ],
           "en": [
             [
               "Web API with controllers",
               "dotnet new webapi --use-controllers",
-              "A larger, structured API"
+              "A larger API"
             ],
             [
               "Minimal API",
@@ -169,69 +187,94 @@
             [
               "MVC",
               "dotnet new mvc",
-              "HTML pages from the server"
+              "HTML pages"
             ],
             [
               "Worker Service",
               "dotnet new worker",
-              "Background jobs"
+              "Background work"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "ბრძანებას ტერმინალში წერთ: ეს შავი ფანჯარაა, სადაც კომპიუტერს ტექსტით ელაპარაკებით.",
+        "en": "You type a command in the terminal: the window where you talk to the computer in text."
       }
     },
     {
       "title": {
-        "ka": "პირველი აპლიკაციის შექმნა",
-        "en": "Creating the first application"
+        "ka": "პირველი პროექტი",
+        "en": "Your first project"
       },
       "text": {
-        "ka": "საჭიროა .NET 11 SDK. მისამართი, რომელზეც API მუშაობს, კონსოლში გამოჩნდება.",
-        "en": "You need the .NET 11 SDK. The address of the running API is printed in the console."
+        "ka": "საჭიროა .NET 11 SDK. ბრძანებები რიგრიგობით გაუშვით.",
+        "en": "You need the .NET 11 SDK. Run the commands one by one."
       },
-      "code": "# Check the installed SDK\ndotnet --version\n\n# Create a Web API project with controllers and run it\ndotnet new webapi --use-controllers -o HelloApi\ncd HelloApi\ndotnet run\n\n# Or: restart or hot-reload on every code change\ndotnet watch"
+      "code": "# 1. Check that the SDK is installed\ndotnet --version\n\n# 2. Create a Web API project\ndotnet new webapi --use-controllers -o HelloApi\n\n# 3. Go into the folder and run it\ncd HelloApi\ndotnet run",
+      "note": {
+        "ka": "SDK არის ხელსაწყოების ნაკრები პროგრამის ასაწყობად. კონსოლში გამოჩნდება მისამართი, სადაც API მუშაობს.",
+        "en": "An SDK is a tool set for building programs. The console shows the address where your API runs."
+      }
     },
     {
       "title": {
-        "ka": "პროექტის სტრუქტურა",
-        "en": "Project structure"
+        "ka": "რა დევს საქაღალდეში",
+        "en": "What is in the folder"
       },
       "bullets": {
         "ka": [
-          "Program.cs: აპლიკაციის გაშვება და კონფიგურაცია",
-          "Controllers/: კლასები, რომლებიც HTTP მოთხოვნებს ამუშავებს",
-          "appsettings.json: პარამეტრები; საიდუმლო მონაცემები აქ არ იწერება",
-          "Properties/launchSettings.json: ლოკალური გაშვების პარამეტრები",
-          "HelloApi.csproj: სამიზნე ფრეიმვორქი და პაკეტები"
+          "Program.cs: აქედან იწყება აპლიკაცია",
+          "Controllers/: კლასები, რომლებიც მოთხოვნებს პასუხობს",
+          "appsettings.json: პარამეტრები, პაროლების გარეშე",
+          "HelloApi.csproj: ფრეიმვორქის ვერსია და პაკეტები"
         ],
         "en": [
-          "Program.cs: application startup and configuration",
-          "Controllers/: classes that handle HTTP requests",
-          "appsettings.json: settings; secrets do not belong here",
-          "Properties/launchSettings.json: local run settings",
-          "HelloApi.csproj: target framework and packages"
+          "Program.cs: the application starts here",
+          "Controllers/: classes that answer requests",
+          "appsettings.json: settings, but no passwords",
+          "HelloApi.csproj: framework version and packages"
         ]
+      },
+      "note": {
+        "ka": "პაკეტი არის სხვის მიერ დაწერილი მზა კოდი, რომელსაც პროექტში ამატებთ.",
+        "en": "A package is ready code written by others that you add to your project."
       }
     },
     {
       "title": {
-        "ka": "Program.cs",
-        "en": "Program.cs"
+        "ka": "Program.cs: ნაბიჯი 1",
+        "en": "Program.cs: step 1"
       },
       "text": {
-        "ka": "ორი ეტაპია: აგებამდე ვარეგისტრირებთ სერვისებს, აგების შემდეგ კი ვაწყობთ მოთხოვნის დამუშავებას.",
-        "en": "There are two stages: before Build we register services, after Build we set up request handling."
+        "ka": "ჯერ ვამზადებთ: ვეუბნებით, რა სერვისები გვჭირდება.",
+        "en": "First we prepare: we say which services we need."
       },
-      "code": "var builder = WebApplication.CreateBuilder(args);\n\n// 1. Register services\nbuilder.Services.AddControllers();\nbuilder.Services.AddOpenApi();\n\nvar app = builder.Build();\n\n// 2. Configure the request pipeline\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi(); // /openapi/v1.json describes the API\n}\n\napp.UseHttpsRedirection();\napp.UseAuthorization();\napp.MapControllers();\n\napp.Run();"
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\n// 1. We want to use controllers\nbuilder.Services.AddControllers();\n\n// 2. We want a description of our API\nbuilder.Services.AddOpenApi();",
+      "note": {
+        "ka": "სერვისი არის კლასი, რომელიც აპლიკაციისთვის რაღაც საქმეს აკეთებს.",
+        "en": "A service is a class that does some job for the application."
+      }
     },
     {
       "title": {
-        "ka": "მოთხოვნის გზა: middleware pipeline",
-        "en": "The path of a request: the middleware pipeline"
+        "ka": "Program.cs: ნაბიჯი 2",
+        "en": "Program.cs: step 2"
       },
       "text": {
-        "ka": "მოთხოვნა რგოლებს რიგრიგობით გადის, პასუხი კი უკუღმა ბრუნდება. ამიტომ რეგისტრაციის თანმიმდევრობას მნიშვნელობა აქვს: უფლება უნდა შემოწმდეს კონტროლერის გაშვებამდე.",
-        "en": "A request passes the steps one by one, and the response travels back in reverse. So the order matters: permission must be checked before the controller runs."
+        "ka": "შემდეგ ვაგებთ აპლიკაციას და ვეუბნებით, როგორ დაამუშაოს მოთხოვნა.",
+        "en": "Then we build the application and say how to handle a request."
+      },
+      "code": "var app = builder.Build();\n\n// 3. Only on a developer machine: show the API description\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi(); // /openapi/v1.json\n}\n\n// 4. The steps every request goes through\napp.UseHttpsRedirection();\napp.UseAuthorization();\napp.MapControllers();\n\n// 5. Start\napp.Run();"
+    },
+    {
+      "title": {
+        "ka": "მოთხოვნის გზა",
+        "en": "The path of a request"
+      },
+      "text": {
+        "ka": "აეროპორტივით: ჯერ ბილეთი, შემდეგ უსაფრთხოება, ბოლოს თვითმფრინავი. რიგს მნიშვნელობა აქვს.",
+        "en": "Like an airport: ticket first, then security, then the plane. The order matters."
       },
       "diagram": {
         "ka": [
@@ -246,6 +289,10 @@
           "Authorization",
           "Controller"
         ]
+      },
+      "note": {
+        "ka": "ამ რგოლებს middleware ჰქვია. მარშრუტიზაცია მისამართით პოულობს მეთოდს, ავტორიზაცია კი ამოწმებს უფლებას.",
+        "en": "These steps are called middleware. Routing finds the method by the address, authorization checks permission."
       }
     },
     {
@@ -254,10 +301,28 @@
         "en": "The first controller: GET"
       },
       "text": {
-        "ka": "მისამართი GET /products. დაბრუნებული ობიექტები ავტომატურად JSON-ად გარდაიქმნება.",
-        "en": "The address is GET /products. The returned objects are converted to JSON automatically."
+        "ka": "GET /products აბრუნებს პროდუქტების სიას.",
+        "en": "GET /products returns a list of products."
       },
-      "code": "using Microsoft.AspNetCore.Mvc;\n\nnamespace HelloApi.Controllers;\n[ApiController]\n[Route(\"products\")]\npublic class ProductsController : ControllerBase\n{\n    [HttpGet]\n    public IEnumerable<Product> GetAll() =>\n    [\n        new Product { Id = 1, Name = \"Laptop\" },\n        new Product { Id = 2, Name = \"Phone\" }\n    ];\n}\n\npublic class Product\n{\n    public int Id { get; set; }\n    public string Name { get; set; } = \"\";\n}"
+      "code": "using Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"products\")]           // 1. The address\npublic class ProductsController : ControllerBase\n{\n    [HttpGet]                 // 2. Answers GET\n    public IEnumerable<Product> GetAll() => // 3. Returns a list\n    [\n        new Product { Id = 1, Name = \"Laptop\" },\n        new Product { Id = 2, Name = \"Phone\" }\n    ];\n}",
+      "note": {
+        "ka": "კონტროლერი არის კლასი, რომლის მეთოდებიც მოთხოვნებს პასუხობს. ობიექტები თვითონ იქცევა JSON-ად.",
+        "en": "A controller is a class whose methods answer requests. Objects turn into JSON by themselves."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რომელ მისამართზე და რომელი მეთოდით გაიხსნება GetAll?",
+        "en": "Which address and which method call GetAll?"
+      },
+      "answer": {
+        "ka": "GET მეთოდით /products მისამართზე. მისამართს [Route] ადგენს, მეთოდს კი [HttpGet].",
+        "en": "The GET method at /products. [Route] sets the address and [HttpGet] sets the method."
+      }
     },
     {
       "title": {
@@ -265,70 +330,138 @@
         "en": "POST: receiving data"
       },
       "text": {
-        "ka": "[ApiController] JSON შიგთავსს ობიექტად გარდაქმნის და არასწორ მოთხოვნაზე თვითონ აბრუნებს 400 კოდს.",
-        "en": "[ApiController] turns the JSON body into an object and answers 400 by itself when the request is invalid."
+        "ka": "POST-ით კლიენტი ჩვენ გვიგზავნის მონაცემს.",
+        "en": "With POST the client sends data to us."
       },
-      "code": "using System.ComponentModel.DataAnnotations;\nusing Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"greetings\")]\npublic class GreetingsController : ControllerBase\n{\n    [HttpPost]\n    public ActionResult<string> Greet(GreetingRequest request)\n    {\n        return Ok($\"Hello, {request.Name}!\");\n    }\n}\n\npublic class GreetingRequest\n{\n    [Required, StringLength(50)]\n    public string Name { get; set; } = \"\";\n}"
+      "code": "using System.ComponentModel.DataAnnotations;\nusing Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"greetings\")]\npublic class GreetingsController : ControllerBase\n{\n    [HttpPost]\n    public ActionResult<string> Greet(GreetingRequest request) =>\n        Ok($\"Hello, {request.Name}!\");\n}\n\npublic class GreetingRequest\n{\n    [Required, StringLength(50)]   // must be filled, max 50\n    public string Name { get; set; } = \"\";\n}",
+      "note": {
+        "ka": "[ApiController] ცარიელ სახელს არ მიიღებს: თვითონ აბრუნებს 400 კოდს, ანუ „არასწორი მოთხოვნა“.",
+        "en": "[ApiController] rejects an empty name: it returns code 400, which means “bad request”."
+      }
     },
     {
       "title": {
-        "ka": "API-ის შემოწმება",
-        "en": "Testing the API"
+        "ka": "შევამოწმოთ API",
+        "en": "Test the API"
       },
       "text": {
-        "ka": "POST მოთხოვნას ბრაუზერის მისამართის ველი ვერ აგზავნის. გამოიყენეთ .http ფაილი (Visual Studio, VS Code გაფართოებით) ან curl. პორტი თქვენი კონსოლიდან აიღეთ.",
-        "en": "The browser address bar cannot send a POST. Use an .http file (Visual Studio, or VS Code with an extension) or curl. Take the port from your console."
+        "ka": "ბრაუზერის მისამართის ველი POST-ს ვერ აგზავნის. გამოიყენეთ .http ფაილი.",
+        "en": "The browser address bar cannot send a POST. Use an .http file."
       },
-      "code": "### requests.http\n@host = https://localhost:5001\n\nGET {{host}}/products\n\n###\nPOST {{host}}/greetings\nContent-Type: application/json\n\n{ \"name\": \"Student\" }"
+      "code": "### requests.http\n@host = https://localhost:5001\n\nGET {{host}}/products\n\n###\nPOST {{host}}/greetings\nContent-Type: application/json\n\n{ \"name\": \"Student\" }",
+      "note": {
+        "ka": "პორტი (აქ 5001) თქვენი კონსოლიდან აიღეთ. .http ფაილი Visual Studio-ში პირდაპირ მუშაობს.",
+        "en": "Take the port (5001 here) from your console. Visual Studio runs .http files directly."
+      }
     },
     {
       "title": {
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
-      "bullets": {
-        "ka": [
-          "[ApiController] ან [Route] ატრიბუტის გამოტოვება",
-          "MapControllers-ის დავიწყება: ყველა მისამართი 404-ს აბრუნებს",
-          "middleware-ის არასწორი თანმიმდევრობა",
-          "შემომავალი მონაცემის შემოწმების გარეშე გამოყენება"
-        ],
-        "en": [
-          "Leaving out [ApiController] or [Route]",
-          "Forgetting MapControllers: every address returns 404",
-          "Putting middleware in the wrong order",
-          "Using incoming data without validating it"
-        ]
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "[ApiController] ან [Route] გამოგვრჩა",
+              "მისამართი ისე არ მუშაობს, როგორც ველით",
+              "დავამატოთ კლასის თავზე"
+            ],
+            [
+              "MapControllers დაგვავიწყდა",
+              "ყველა მისამართი 404-ს აბრუნებს",
+              "დავამატოთ Run-ის წინ"
+            ],
+            [
+              "შემომავალ მონაცემს არ ვამოწმებთ",
+              "ცუდი მონაცემი შიგნით ხვდება",
+              "დავამატოთ [Required] და მსგავსი"
+            ]
+          ],
+          "en": [
+            [
+              "Missing [ApiController] or [Route]",
+              "The address does not work as expected",
+              "Add them above the class"
+            ],
+            [
+              "Forgot MapControllers",
+              "Every address returns 404",
+              "Add it before Run"
+            ],
+            [
+              "Not checking incoming data",
+              "Bad data gets in",
+              "Add [Required] and similar"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რა დაემართება POST /greetings-ს, თუ name ცარიელია?",
+        "en": "What happens to POST /greetings when name is empty?"
+      },
+      "answer": {
+        "ka": "დაბრუნდება 400 კოდი და ჩვენი მეთოდი საერთოდ არ გაეშვება.",
+        "en": "Code 400 is returned and our method does not run at all."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
       },
       "bullets": {
         "ka": [
-          "ASP.NET Core კროსპლატფორმული, სწრაფი და მოდულურია",
-          "Program.cs: ჯერ სერვისები, შემდეგ pipeline",
-          "კონტროლერის მეთოდი HTTP მეთოდსა და მისამართს შეესაბამება",
+          "Program.cs: ჯერ სერვისები, შემდეგ მოთხოვნის გზა",
+          "კონტროლერის მეთოდი პასუხობს HTTP მეთოდსა და მისამართს",
           "JSON-ში გარდაქმნას ფრეიმვორქი აკეთებს"
         ],
         "en": [
-          "ASP.NET Core is cross-platform, fast and modular",
-          "Program.cs: services first, then the pipeline",
-          "A controller method matches an HTTP method and an address",
-          "The framework handles the JSON conversion"
+          "Program.cs: services first, then the request path",
+          "A controller method answers an HTTP method and address",
+          "The framework turns objects into JSON"
         ]
       }
     },
     {
       "title": {
-        "ka": "საბოლოო დავალება",
-        "en": "Final exercise"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
-      "text": {
-        "ka": "შექმენით Web API პროექტი და დაამატეთ CalculatorController: GET /calculator/add?a=2&b=3 აბრუნებს ჯამს. შემდეგ დაამატეთ გაყოფა და ნულზე გაყოფისას 400 კოდი გასაგები შეტყობინებით დააბრუნეთ. ყველაფერი .http ფაილით შეამოწმეთ.",
-        "en": "Create a Web API project and add a CalculatorController: GET /calculator/add?a=2&b=3 returns the sum. Then add division and return 400 with a clear message when dividing by zero. Test everything with an .http file."
+      "bullets": {
+        "ka": [
+          "1. შექმენით Web API პროექტი",
+          "2. დაამატეთ CalculatorController",
+          "3. GET /calculator/add?a=2&b=3 აბრუნებდეს ჯამს",
+          "4. დაამატეთ გაყოფა; ნულზე გაყოფისას დააბრუნეთ 400",
+          "5. შეამოწმეთ ყველაფერი .http ფაილით"
+        ],
+        "en": [
+          "1. Create a Web API project",
+          "2. Add a CalculatorController",
+          "3. GET /calculator/add?a=2&b=3 returns the sum",
+          "4. Add division; return 400 when dividing by zero",
+          "5. Test everything with an .http file"
+        ]
       }
     }
   ]

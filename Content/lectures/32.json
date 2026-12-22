@@ -8,38 +8,48 @@
   "slides": [
     {
       "title": {
-        "ka": "ლექციის გეგმა",
-        "en": "Lecture plan"
+        "ka": "რას ვისწავლით დღეს",
+        "en": "What we learn today"
       },
       "bullets": {
         "ka": [
-          "რატომ ვერსიონირება",
-          "ვერსიის გადაცემის გზები",
-          "Asp.Versioning",
-          "ძველი ვერსიის გაუქმება",
+          "რატომ სჭირდება API-ს ვერსიები",
+          "როგორ გავაკეთოთ მეორე ვერსია",
           "რა არის CORS",
-          "CORS პოლიტიკა"
+          "როგორ დავუშვათ ჩვენი საიტი"
         ],
         "en": [
-          "Why version an API",
-          "Ways to pass the version",
-          "Asp.Versioning",
-          "Deprecating a version",
+          "Why an API needs versions",
+          "How to make a second version",
           "What CORS is",
-          "A CORS policy"
+          "How to allow our own website"
         ]
       }
     },
     {
       "title": {
-        "ka": "რა არღვევს კონტრაქტს",
-        "en": "What breaks the contract"
+        "ka": "წარმოიდგინეთ ტელეფონის დამტენი",
+        "en": "Imagine a phone charger"
+      },
+      "text": {
+        "ka": "თუ მწარმოებელი შტეფსელს უცებ შეცვლის, ძველი დამტენები გამოუსადეგარი გახდება. ამიტომ ძველი და ახალი გარკვეული ხანი ერთად არსებობს.",
+        "en": "If the maker suddenly changes the plug, old chargers stop working. So the old and the new exist together for a while."
+      },
+      "note": {
+        "ka": "API-ის ვერსია იგივეა: ძველი კლიენტები არ უნდა გაფუჭდეს.",
+        "en": "An API version is the same idea: old clients must not break."
+      }
+    },
+    {
+      "title": {
+        "ka": "რა აფუჭებს კლიენტს",
+        "en": "What breaks a client"
       },
       "table": {
         "headers": {
           "ka": [
             "ცვლილება",
-            "არღვევს?"
+            "საშიშია?"
           ],
           "en": [
             "Change",
@@ -53,6 +63,10 @@
               "ჩვეულებრივ არა"
             ],
             [
+              "ახალი endpoint",
+              "არა"
+            ],
+            [
               "ველის წაშლა ან გადარქმევა",
               "დიახ"
             ],
@@ -63,16 +77,16 @@
             [
               "ახალი სავალდებულო პარამეტრი",
               "დიახ"
-            ],
-            [
-              "ახალი endpoint",
-              "არა"
             ]
           ],
           "en": [
             [
               "A new optional field in a response",
               "Usually not"
+            ],
+            [
+              "A new endpoint",
+              "No"
             ],
             [
               "Removing or renaming a field",
@@ -85,19 +99,19 @@
             [
               "A new required parameter",
               "Yes"
-            ],
-            [
-              "A new endpoint",
-              "No"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "„საშიში“ ცვლილებისთვის ახალ ვერსიას ვაკეთებთ.",
+        "en": "For a breaking change we make a new version."
       }
     },
     {
       "title": {
-        "ka": "ვერსიის გადაცემის გზები",
-        "en": "Ways to pass the version"
+        "ka": "სად ვწერთ ვერსიას",
+        "en": "Where to write the version"
       },
       "table": {
         "headers": {
@@ -115,26 +129,26 @@
         "rows": {
           "ka": [
             [
-              "URL სეგმენტი",
+              "მისამართში",
               "/api/v2/books",
               "თვალსაჩინო და მარტივი"
             ],
             [
               "Query string",
               "?api-version=2.0",
-              "URL იგივე რჩება"
+              "მისამართი იგივეა"
             ],
             [
-              "სათაური",
+              "სათაურში",
               "X-Api-Version: 2.0",
               "ბრაუზერში არ ჩანს"
             ]
           ],
           "en": [
             [
-              "URL segment",
+              "In the URL",
               "/api/v2/books",
-              "Visible and simple"
+              "Easy to see"
             ],
             [
               "Query string",
@@ -142,9 +156,9 @@
               "Same path"
             ],
             [
-              "Header",
+              "In a header",
               "X-Api-Version: 2.0",
-              "Not visible in a browser"
+              "Hidden in a browser"
             ]
           ]
         }
@@ -152,121 +166,298 @@
     },
     {
       "title": {
-        "ka": "ვერსიონირების ჩართვა",
-        "en": "Enabling versioning"
+        "ka": "ნაბიჯი 1: ჩავრთოთ ვერსიები",
+        "en": "Step 1: switch versions on"
       },
       "text": {
-        "ka": "პაკეტები: Asp.Versioning.Mvc კონტროლერებისთვის და Asp.Versioning.Http Minimal API-სთვის.",
-        "en": "Packages: Asp.Versioning.Mvc for controllers and Asp.Versioning.Http for Minimal APIs."
+        "ka": "კონტროლერებისთვის გვჭირდება პაკეტი Asp.Versioning.Mvc.",
+        "en": "For controllers we need the package Asp.Versioning.Mvc."
       },
-      "code": "builder.Services.AddControllers();\n\nbuilder.Services.AddApiVersioning(options =>\n{\n    options.DefaultApiVersion = new ApiVersion(1, 0);\n    options.ReportApiVersions = true; // api-supported-versions header\n    options.ApiVersionReader = new UrlSegmentApiVersionReader();\n})\n.AddMvc();"
+      "code": "builder.Services.AddControllers();\n\nbuilder.Services.AddApiVersioning(options =>\n{\n    options.DefaultApiVersion = new ApiVersion(1, 0); // 1. default\n    options.ReportApiVersions = true;  // 2. tell clients the list\n    options.ApiVersionReader =\n        new UrlSegmentApiVersionReader(); // 3. read from the URL\n})\n.AddMvc();"
     },
     {
       "title": {
-        "ka": "ორი ვერსია კონტროლერში",
-        "en": "Two versions in a controller"
+        "ka": "ნაბიჯი 2: ორი ვერსია",
+        "en": "Step 2: two versions"
       },
-      "code": "[ApiController]\n[ApiVersion(\"1.0\")]\n[ApiVersion(\"2.0\")]\n[Route(\"api/v{version:apiVersion}/books\")]\npublic class BooksController : ControllerBase\n{\n    [HttpGet, MapToApiVersion(\"1.0\")]\n    public IActionResult GetV1() => Ok(new[] { \"C#\" });\n\n    [HttpGet, MapToApiVersion(\"2.0\")]\n    public IActionResult GetV2() =>\n        Ok(new[] { new { Id = 1, Title = \"C#\" } });\n}"
+      "code": "[ApiController]\n[ApiVersion(\"1.0\"), ApiVersion(\"2.0\")]      // 1. both exist\n[Route(\"api/v{version:apiVersion}/books\")]  // 2. version in URL\npublic class BooksController : ControllerBase\n{\n    [HttpGet, MapToApiVersion(\"1.0\")]       // old: just names\n    public IActionResult GetV1() => Ok(new[] { \"C#\" });\n\n    [HttpGet, MapToApiVersion(\"2.0\")]       // new: objects\n    public IActionResult GetV2() =>\n        Ok(new[] { new { Id = 1, Title = \"C#\" } });\n}",
+      "note": {
+        "ka": "ძველი კლიენტი v1-ს იძახებს და ვერაფერს ამჩნევს.",
+        "en": "An old client calls v1 and notices nothing."
+      }
     },
     {
       "title": {
-        "ka": "ვერსიები Minimal API-ში",
-        "en": "Versions in Minimal APIs"
+        "ka": "იგივე Minimal API-ში",
+        "en": "The same in Minimal APIs"
       },
-      "code": "var api = app.NewVersionedApi(\"Books\");\n\nvar v1 = api.MapGroup(\"/api/v{version:apiVersion}/authors\")\n    .HasApiVersion(1.0);\nv1.MapGet(\"/\", () => new[] { \"Shota\" });\n\nvar v2 = api.MapGroup(\"/api/v{version:apiVersion}/authors\")\n    .HasApiVersion(2.0);\nv2.MapGet(\"/\", () => new[] { new { Id = 1, Name = \"Shota\" } });"
+      "text": {
+        "ka": "აქ საჭიროა პაკეტი Asp.Versioning.Http.",
+        "en": "Here we need the package Asp.Versioning.Http."
+      },
+      "code": "var api = app.NewVersionedApi(\"Authors\");\n\nvar v1 = api.MapGroup(\"/api/v{version:apiVersion}/authors\")\n    .HasApiVersion(1.0);\nv1.MapGet(\"/\", () => new[] { \"Shota\" });\n\nvar v2 = api.MapGroup(\"/api/v{version:apiVersion}/authors\")\n    .HasApiVersion(2.0);\nv2.MapGet(\"/\", () => new[] { new { Id = 1, Name = \"Shota\" } });"
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "პასუხში ველი title-ს name დავარქვით. საჭიროა ახალი ვერსია?",
+        "en": "We rename the field title to name in a response. Do we need a new version?"
+      },
+      "answer": {
+        "ka": "დიახ. კლიენტი ისევ title-ს ეძებს და ვერ იპოვის.",
+        "en": "Yes. The client still looks for title and will not find it."
+      }
     },
     {
       "title": {
         "ka": "ძველი ვერსიის გაუქმება",
-        "en": "Deprecating a version"
+        "en": "Retiring an old version"
       },
       "text": {
-        "ka": "ჯერ მონიშნეთ Deprecated-ით, აცნობეთ კლიენტებს ვადა და მხოლოდ შემდეგ წაშალეთ. პასუხში ჩნდება api-deprecated-versions სათაური.",
-        "en": "Mark it Deprecated first, give clients a date and only then remove it. Responses carry an api-deprecated-versions header."
+        "ka": "ჯერ აფრთხილებენ, მერე შლიან.",
+        "en": "First warn, then remove."
       },
-      "code": "[ApiController]\n[ApiVersion(\"1.0\", Deprecated = true)]\n[ApiVersion(\"2.0\")]\n[Route(\"api/v{version:apiVersion}/loans\")]\npublic class LoansController : ControllerBase\n{\n}"
+      "code": "[ApiController]\n[ApiVersion(\"1.0\", Deprecated = true)] // still works, but warned\n[ApiVersion(\"2.0\")]\n[Route(\"api/v{version:apiVersion}/loans\")]\npublic class LoansController : ControllerBase\n{\n}",
+      "note": {
+        "ka": "პასუხში ჩნდება სათაური api-deprecated-versions.",
+        "en": "Responses then carry an api-deprecated-versions header."
+      }
     },
     {
       "title": {
-        "ka": "რა არის CORS",
-        "en": "What CORS is"
+        "ka": "წარმოიდგინეთ კორპუსის დარაჯი",
+        "en": "Imagine a doorman"
       },
       "text": {
-        "ka": "ბრაუზერი ნაგულისხმევად არ აძლევს ერთი origin-ის (სქემა, ჰოსტი, პორტი) სკრიპტს მეორის პასუხის წაკითხვას. CORS სერვერის ნებართვაა.",
-        "en": "By default a browser does not let a script from one origin (scheme, host, port) read a response from another. CORS is the server granting permission."
+        "ka": "ბრაუზერი დარაჯივითაა. ერთი საიტის კოდს მეორე საიტის პასუხს არ აჩვენებს, სანამ ის მეორე საიტი თანხმობას არ იტყვის.",
+        "en": "A browser is like a doorman. It does not show one site's code the answer of another site until that other site agrees."
+      },
+      "note": {
+        "ka": "CORS არის სერვერის თანხმობა: „ამ საიტს ნებას ვაძლევ“.",
+        "en": "CORS is the server saying: “I allow this website”."
+      }
+    },
+    {
+      "title": {
+        "ka": "რა არის origin",
+        "en": "What an origin is"
+      },
+      "text": {
+        "ka": "origin = სქემა + ჰოსტი + პორტი. ვადარებთ https://app.example.com-ს.",
+        "en": "An origin = scheme + host + port. We compare with https://app.example.com."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მისამართი",
+            "იგივე origin?"
+          ],
+          "en": [
+            "Address",
+            "Same origin?"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "https://app.example.com/books",
+              "დიახ"
+            ],
+            [
+              "http://app.example.com",
+              "არა, სხვა სქემა"
+            ],
+            [
+              "https://api.example.com",
+              "არა, სხვა ჰოსტი"
+            ],
+            [
+              "https://app.example.com:8443",
+              "არა, სხვა პორტი"
+            ]
+          ],
+          "en": [
+            [
+              "https://app.example.com/books",
+              "Yes"
+            ],
+            [
+              "http://app.example.com",
+              "No, other scheme"
+            ],
+            [
+              "https://api.example.com",
+              "No, other host"
+            ],
+            [
+              "https://app.example.com:8443",
+              "No, other port"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "წინასწარი კითხვა: preflight",
+        "en": "The question in advance: preflight"
+      },
+      "text": {
+        "ka": "ზოგი მოთხოვნის წინ ბრაუზერი ჯერ OPTIONS-ით კითხულობს, შეიძლება თუ არა.",
+        "en": "Before some requests the browser first asks with OPTIONS whether it is allowed."
       },
       "diagram": {
         "ka": [
-          "SPA გვერდი",
-          "Preflight OPTIONS",
-          "CORS სათაურები",
+          "საიტის გვერდი",
+          "OPTIONS: შეიძლება?",
+          "სერვერი: CORS სათაურები",
           "ნამდვილი მოთხოვნა"
         ],
         "en": [
-          "SPA page",
-          "Preflight OPTIONS",
-          "CORS headers",
+          "Web page",
+          "OPTIONS: may I?",
+          "Server: CORS headers",
           "Real request"
         ]
       }
     },
     {
       "title": {
-        "ka": "CORS პოლიტიკა",
-        "en": "A CORS policy"
+        "ka": "ნაბიჯი 3: CORS პოლიტიკა",
+        "en": "Step 3: a CORS policy"
       },
-      "code": "builder.Services.AddCors(options => options.AddPolicy(\"spa\", policy =>\n    policy.WithOrigins(\"https://app.example.com\")\n        .WithMethods(\"GET\", \"POST\")\n        .WithHeaders(\"Content-Type\", \"Authorization\")));\n\nvar app = builder.Build();\n\napp.UseRouting();\napp.UseCors(\"spa\");\napp.UseAuthentication();\napp.UseAuthorization();"
+      "code": "builder.Services.AddCors(options => options.AddPolicy(\"spa\",\n    policy => policy\n        .WithOrigins(\"https://app.example.com\") // 1. which site\n        .WithMethods(\"GET\", \"POST\")             // 2. which verbs\n        .WithHeaders(\"Content-Type\", \"Authorization\"))); // 3. headers",
+      "note": {
+        "ka": "ჩამოწერეთ მხოლოდ ის, რაც ნამდვილად გჭირდებათ. მისამართის ბოლოს / არ იწერება.",
+        "en": "List only what you really need. No / at the end of the address."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 4: სწორ ადგილას ჩართვა",
+        "en": "Step 4: switch it on in the right place"
+      },
+      "code": "app.UseRouting();\napp.UseCors(\"spa\");       // before authentication\napp.UseAuthentication();\napp.UseAuthorization();\n\napp.MapControllers();"
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "CORS პოლიტიკა იცავს API-ს Postman-იდან გაგზავნილი მოთხოვნებისგან?",
+        "en": "Does a CORS policy protect the API from requests sent by Postman?"
+      },
+      "answer": {
+        "ka": "არა. CORS მხოლოდ ბრაუზერის წესია. დაცვას ავთენტიფიკაცია და ავტორიზაცია უზრუნველყოფს.",
+        "en": "No. CORS is only a browser rule. Protection comes from authentication and authorization."
+      }
     },
     {
       "title": {
         "ka": "ხშირი შეცდომები",
         "en": "Common mistakes"
       },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეცდომა",
+            "რა მოხდება",
+            "როგორ გავასწოროთ"
+          ],
+          "en": [
+            "Mistake",
+            "What happens",
+            "How to fix"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "CORS დაცვა გვგონია",
+              "API ღია რჩება",
+              "გამოიყენეთ ავტორიზაცია"
+            ],
+            [
+              "AllowAnyOrigin და AllowCredentials ერთად",
+              "აკრძალულია, აპი შეცდომას აგდებს",
+              "ჩამოწერეთ origin-ები"
+            ],
+            [
+              "origin-ის ბოლოს /",
+              "საიტი ვერ ემთხვევა",
+              "მოაშორეთ /"
+            ],
+            [
+              "კონტრაქტი ახალი ვერსიის გარეშე შევცვალეთ",
+              "კლიენტები ფუჭდება",
+              "გააკეთეთ ახალი ვერსია"
+            ]
+          ],
+          "en": [
+            [
+              "Treating CORS as protection",
+              "The API stays open",
+              "Use authorization"
+            ],
+            [
+              "AllowAnyOrigin with AllowCredentials",
+              "Not allowed, the app throws",
+              "List the origins"
+            ],
+            [
+              "A trailing / on the origin",
+              "The site does not match",
+              "Remove the /"
+            ],
+            [
+              "Changed the contract without a new version",
+              "Clients break",
+              "Make a new version"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი რამ, რაც უნდა დაიმახსოვროთ",
+        "en": "Three things to remember"
+      },
       "bullets": {
         "ka": [
-          "CORS-ის დაცვის მექანიზმად მიჩნევა: Postman და სერვერები მას არ იცავენ",
-          "AllowAnyOrigin და AllowCredentials ერთად: ეს აკრძალულია",
-          "origin ბოლო დახრილი ხაზით (https://app.example.com/)",
-          "კონტრაქტის შეცვლა ახალი ვერსიის გარეშე",
-          "ძველი ვერსიის გაფრთხილების გარეშე წაშლა"
+          "საშიში ცვლილება ახალ ვერსიას ითხოვს",
+          "ძველს ჯერ Deprecated-ით ვნიშნავთ, მერე ვშლით",
+          "CORS ბრაუზერის წესია და არა ავტორიზაცია"
         ],
         "en": [
-          "Treating CORS as protection: Postman and servers ignore it",
-          "AllowAnyOrigin with AllowCredentials: this is not allowed",
-          "An origin with a trailing slash (https://app.example.com/)",
-          "Changing the contract without a new version",
-          "Removing an old version without warning"
+          "A breaking change needs a new version",
+          "Mark the old one Deprecated first, remove it later",
+          "CORS is a browser rule, not authorization"
         ]
       }
     },
     {
       "title": {
-        "ka": "შეჯამება",
-        "en": "Recap"
+        "ka": "დავალება, ნაბიჯ-ნაბიჯ",
+        "en": "Exercise, step by step"
       },
       "bullets": {
         "ka": [
-          "ახალი ვერსია საჭიროა შემრღვევი ცვლილებისას",
-          "ვერსია შეიძლება იყოს URL-ში, query-ში ან სათაურში",
-          "CORS ბრაუზერის წესია და არა ავტორიზაცია",
-          "პოლიტიკაში მხოლოდ საჭირო origin-ები, მეთოდები და სათაურები"
+          "1. დაამატეთ მეორე ვერსია შეცვლილი პასუხით",
+          "2. პირველი ვერსია მონიშნეთ Deprecated-ად",
+          "3. დაამატეთ CORS პოლიტიკა ერთი origin-ისთვის",
+          "4. შეამოწმეთ პასუხის სათაურები"
         ],
         "en": [
-          "A new version is needed for breaking changes",
-          "The version may sit in the URL, the query or a header",
-          "CORS is a browser rule, not authorization",
-          "A policy lists only the needed origins, methods and headers"
+          "1. Add a second version with a changed response",
+          "2. Mark the first version as Deprecated",
+          "3. Add a CORS policy for one origin",
+          "4. Check the response headers"
         ]
-      }
-    },
-    {
-      "title": {
-        "ka": "დავალება",
-        "en": "Exercise"
-      },
-      "text": {
-        "ka": "დაამატეთ API-ს მეორე ვერსია, რომელშიც პასუხის ფორმა შეცვლილია, პირველი კი Deprecated-ად მონიშნეთ. დაამატეთ CORS პოლიტიკა ერთი origin-ისთვის და შეამოწმეთ სათაურები.",
-        "en": "Add a second API version with a changed response shape and mark the first as Deprecated. Add a CORS policy for one origin and check the headers."
       }
     }
   ]
