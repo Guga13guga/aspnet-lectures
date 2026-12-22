@@ -1,48 +1,310 @@
 {
   "number": 29,
-  "module": 6,
-  "title": { "ka": "პრაქტიკული მაგალითი: კურსების ვებ სერვისი", "en": "Practical example: a course web service" },
+  "module": 7,
+  "title": {
+    "ka": "როლები და claim-ები",
+    "en": "Roles and claims"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["ამოცანა და endpoint-ები", "მოდელი და DTO-ები", "აპლიკაციის კონფიგურაცია", "სია ფილტრითა და გვერდებით", "შექმნა და წაშლა", "ტესტირება და კლიენტი"],
-        "en": ["The task and endpoints", "Model and DTOs", "Application configuration", "A list with filtering and paging", "Creating and deleting", "Testing and a client"]
+        "ka": [
+          "როლი და claim",
+          "როლით ავტორიზაცია",
+          "AND და OR",
+          "claim-ით ავტორიზაცია",
+          "claim-ების წაკითხვა და დამატება",
+          "ცვლილებები და უსაფრთხოება"
+        ],
+        "en": [
+          "Role and claim",
+          "Role-based authorization",
+          "AND and OR",
+          "Claim-based authorization",
+          "Reading and adding claims",
+          "Changes and security"
+        ]
       }
     },
     {
-      "title": { "ka": "ამოცანა და endpoint-ები", "en": "The task and endpoints" },
-      "text": { "ka": "ვქმნით სერვისს კურსების სამართავად: Minimal API, EF Core და SQLite.", "en": "We build a service for managing courses with a Minimal API, EF Core and SQLite." },
-      "code": "GET    /api/courses?search=&page=1&pageSize=10   // 200\nGET    /api/courses/{id}                         // 200, 404\nPOST   /api/courses                              // 201, 400, 409\nDELETE /api/courses/{id}                         // 204, 404"
+      "title": {
+        "ka": "როლი და claim",
+        "en": "Role and claim"
+      },
+      "text": {
+        "ka": "როლიც claim-ია, ოღონდ განსაკუთრებული დანიშნულებით: ის მომხმარებლების ჯგუფს აღნიშნავს. სხვა claim-ები ნებისმიერ ფაქტს აღწერს.",
+        "en": "A role is also a claim, with a special purpose: it names a group of users. Other claims describe any fact."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "სახე",
+            "მაგალითი",
+            "პასუხობს კითხვას"
+          ],
+          "en": [
+            "Kind",
+            "Example",
+            "Answers"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "როლი",
+              "role = Admin",
+              "რომელ ჯგუფშია?"
+            ],
+            [
+              "უფლება",
+              "permission = books.delete",
+              "რისი გაკეთება შეუძლია?"
+            ],
+            [
+              "ატრიბუტი",
+              "department = sales",
+              "რა ვიცით მასზე?"
+            ]
+          ],
+          "en": [
+            [
+              "Role",
+              "role = Admin",
+              "Which group?"
+            ],
+            [
+              "Permission",
+              "permission = books.delete",
+              "What can they do?"
+            ],
+            [
+              "Attribute",
+              "department = sales",
+              "What do we know?"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "მოდელი და DTO-ები", "en": "Model and DTOs" },
-      "text": { "ka": "ენტიტი ბაზისთვისაა, DTO-ები კი API-ის კონტრაქტისთვის.", "en": "The entity is for the database, the DTOs are for the API contract." },
-      "code": "public class Course\n{\n    public int Id { get; set; }\n    public required string Title { get; set; }\n    public int Credits { get; set; }\n}\n\npublic class CourseDto\n{\n    public int Id { get; init; }\n    public required string Title { get; init; }\n    public int Credits { get; init; }\n}\n\npublic class CreateCourseRequest\n{\n    [Required, StringLength(100)]\n    public required string Title { get; init; }\n\n    [Range(1, 30)]\n    public int Credits { get; init; }\n}\n\npublic class PagedResult<T>\n{\n    public required List<T> Items { get; init; }\n    public int Total { get; init; }\n}"
+      "title": {
+        "ka": "საიდან მოდის",
+        "en": "Where they come from"
+      },
+      "text": {
+        "ka": "გამცემი claim-ებს ტოკენში წერს შესვლის მომენტში. API მათ ენდობა მხოლოდ ხელმოწერის შემოწმების შემდეგ.",
+        "en": "The issuer writes claims into the token at sign-in. The API trusts them only after checking the signature."
+      },
+      "diagram": {
+        "ka": [
+          "მომხმარებლის მონაცემები",
+          "ტოკენის claim-ები",
+          "ClaimsPrincipal",
+          "წესის შემოწმება"
+        ],
+        "en": [
+          "User data",
+          "Token claims",
+          "ClaimsPrincipal",
+          "Rule check"
+        ]
+      }
     },
     {
-      "title": { "ka": "კონფიგურაცია", "en": "Configuration" },
-      "text": { "ka": "სათაურის უნიკალურობა ბაზის ინდექსითაც დაიცავით: ორი ერთდროული მოთხოვნა კოდში შემოწმებას გვერდს აუვლის.", "en": "Enforce title uniqueness with a database index as well: two concurrent requests can both pass a check made in code." },
-      "code": "// Program.cs\nbuilder.Services.AddDbContext<SchoolContext>(options =>\n    options.UseSqlite(builder.Configuration.GetConnectionString(\"School\")));\nbuilder.Services.AddValidation();\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddOpenApi();\n\nvar app = builder.Build();\napp.UseExceptionHandler();\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi();\n}\napp.MapCourseEndpoints(); // MapGroup with GET, POST and DELETE\napp.Run();\n\n// SchoolContext.OnModelCreating\nmodelBuilder.Entity<Course>().HasIndex(c => c.Title).IsUnique();"
+      "title": {
+        "ka": "როლით ავტორიზაცია",
+        "en": "Role-based authorization"
+      },
+      "text": {
+        "ka": "RoleClaimType უნდა ემთხვეოდეს ტოკენის claim-ის სახელს (ჩვენთან role).",
+        "en": "RoleClaimType must match the claim name in the token (role in our case)."
+      },
+      "code": "public static class Roles\n{\n    public const string Admin = \"Admin\";\n    public const string Editor = \"Editor\";\n}\n\n[ApiController, Route(\"api/articles\")]\npublic class ArticlesController : ControllerBase\n{\n    [HttpPost]\n    [Authorize(Roles = $\"{Roles.Admin},{Roles.Editor}\")]\n    public IActionResult Create() => Ok();\n\n    [HttpDelete(\"{id:int}\")]\n    [Authorize(Roles = Roles.Admin)]\n    public IActionResult Delete(int id) => NoContent();\n}"
     },
     {
-      "title": { "ka": "სია ფილტრითა და გვერდებით", "en": "A list with filtering and paging" },
-      "text": { "ka": "არასავალდებულო query პარამეტრებს ნაგულისხმევი მნიშვნელობები აქვს, გვერდის ზომა კი შეზღუდულია.", "en": "Optional query parameters have default values and the page size is limited." },
-      "code": "static async Task<Ok<PagedResult<CourseDto>>> GetAllAsync(\n    SchoolContext db, CancellationToken ct,\n    string? search = null, int page = 1, int pageSize = 10)\n{\n    page = Math.Max(page, 1);\n    pageSize = Math.Clamp(pageSize, 1, 50);\n\n    var query = db.Courses.AsNoTracking();\n    if (!string.IsNullOrWhiteSpace(search))\n    {\n        query = query.Where(c => c.Title.Contains(search));\n    }\n\n    var total = await query.CountAsync(ct);\n    var items = await query\n        .OrderBy(c => c.Title).ThenBy(c => c.Id)\n        .Skip((page - 1) * pageSize)\n        .Take(pageSize)\n        .Select(c => new CourseDto { Id = c.Id, Title = c.Title, Credits = c.Credits })\n        .ToListAsync(ct);\n\n    return TypedResults.Ok(new PagedResult<CourseDto> { Items = items, Total = total });\n}"
+      "title": {
+        "ka": "AND თუ OR",
+        "en": "AND or OR"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ჩანაწერი",
+            "მნიშვნელობა"
+          ],
+          "en": [
+            "Declaration",
+            "Meaning"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "[Authorize(Roles = \"A,B\")]",
+              "A ან B"
+            ],
+            [
+              "[Authorize(Roles=\"A\")] + [Authorize(Roles=\"B\")]",
+              "A და B ერთად"
+            ],
+            [
+              "კონტროლერზე და action-ზე",
+              "ორივე წესი უნდა შესრულდეს"
+            ],
+            [
+              "[AllowAnonymous]",
+              "აუქმებს ყველა დანარჩენს"
+            ]
+          ],
+          "en": [
+            [
+              "[Authorize(Roles = \"A,B\")]",
+              "A or B"
+            ],
+            [
+              "[Authorize(Roles=\"A\")] + [Authorize(Roles=\"B\")]",
+              "Both A and B"
+            ],
+            [
+              "On controller and on action",
+              "Both rules must pass"
+            ],
+            [
+              "[AllowAnonymous]",
+              "Overrides all the others"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "შექმნა და წაშლა", "en": "Creating and deleting" },
-      "text": { "ka": "დუბლიკატი სათაური 409-ს აბრუნებს. ერთდროული ჩაწერისას უნიკალური ინდექსი DbUpdateException-ს გამოიწვევს, რომელიც რეალურ პროექტში ასევე 409-ად უნდა დამუშავდეს.", "en": "A duplicate title returns 409. With concurrent inserts the unique index throws DbUpdateException, which a real project should also turn into 409." },
-      "code": "static async Task<Results<Created<CourseDto>, Conflict>> CreateAsync(\n    CreateCourseRequest request, SchoolContext db, CancellationToken ct)\n{\n    if (await db.Courses.AnyAsync(c => c.Title == request.Title, ct))\n    {\n        return TypedResults.Conflict();\n    }\n\n    var course = new Course { Title = request.Title, Credits = request.Credits };\n    db.Courses.Add(course);\n    await db.SaveChangesAsync(ct);\n\n    var dto = new CourseDto { Id = course.Id, Title = course.Title, Credits = course.Credits };\n    return TypedResults.Created($\"/api/courses/{course.Id}\", dto);\n}\n\nstatic async Task<Results<NoContent, NotFound>> DeleteAsync(\n    int id, SchoolContext db, CancellationToken ct)\n{\n    var count = await db.Courses.Where(c => c.Id == id).ExecuteDeleteAsync(ct);\n    return count == 0 ? TypedResults.NotFound() : TypedResults.NoContent();\n}"
+      "title": {
+        "ka": "claim-ით პოლიტიკა",
+        "en": "A policy based on a claim"
+      },
+      "text": {
+        "ka": "პოლიტიკა არის სახელდებული წესი. კოდში უფლებას ვამოწმებთ და არა თანამდებობას; როლებისა და უფლებების კავშირი ერთ ადგილას რჩება.",
+        "en": "A policy is a named rule. The code checks a permission rather than a job title, and the mapping from roles to permissions stays in one place."
+      },
+      "code": "builder.Services.AddAuthorizationBuilder()\n    .AddPolicy(\"CanDeleteBooks\", policy =>\n        policy.RequireClaim(\"permission\", \"books.delete\"));\n\n[ApiController, Route(\"api/books\")]\npublic class BooksController : ControllerBase\n{\n    [HttpDelete(\"{id:int}\")]\n    [Authorize(Policy = \"CanDeleteBooks\")]\n    public IActionResult Delete(int id) => NoContent();\n}"
     },
     {
-      "title": { "ka": "ტესტირება და კლიენტი", "en": "Testing and a client" },
-      "text": { "ka": "მოთხოვნები .http ფაილიდან შეგიძლიათ გაუშვათ. .NET კლიენტი HttpClient-ს და JSON გაფართოებებს იყენებს; აპლიკაციაში HttpClient-ს IHttpClientFactory-ით იღებენ.", "en": "You can send requests from an .http file. A .NET client uses HttpClient with the JSON extensions; inside an application obtain HttpClient through IHttpClientFactory." },
-      "code": "### requests.http\nPOST https://localhost:5001/api/courses\nContent-Type: application/json\n\n{ \"title\": \"Web API\", \"credits\": 5 }\n\n// C# client\nusing var client = new HttpClient\n{\n    BaseAddress = new Uri(\"https://localhost:5001\")\n};\n\nvar result = await client.GetFromJsonAsync<PagedResult<CourseDto>>(\n    \"/api/courses?search=Web\");\n\nConsole.WriteLine(result?.Total);"
+      "title": {
+        "ka": "უფლებები ტოკენში",
+        "en": "Permissions in the token"
+      },
+      "text": {
+        "ka": "ერთი claim სახელით რამდენიმე მნიშვნელობა შეიძლება არსებობდეს. გაითვალისწინეთ, რომ ყოველი claim ტოკენს ადიდებს.",
+        "en": "One claim name may have several values. Remember that every claim makes the token bigger."
+      },
+      "code": "public static class Permissions\n{\n    public static IEnumerable<Claim> For(string role) => role switch\n    {\n        Roles.Admin =>\n        [\n            new(\"permission\", \"books.write\"),\n            new(\"permission\", \"books.delete\")\n        ],\n        Roles.Editor => [new(\"permission\", \"books.write\")],\n        _ => []\n    };\n}\n\n// In TokenService, after building the descriptor:\n// token.Subject.AddClaims(Permissions.For(user.Role));"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "სერვისს დაამატეთ GET /api/courses/{id} და PUT endpoint-ები, დაამუშავეთ DbUpdateException 409-ად და დაწერეთ კონსოლის კლიენტი, რომელიც კურსს ქმნის და სიას ბეჭდავს.", "en": "Add GET /api/courses/{id} and PUT endpoints to the service, turn DbUpdateException into 409 and write a console client that creates a course and prints the list." }
+      "title": {
+        "ka": "claim-ების წაკითხვა",
+        "en": "Reading claims"
+      },
+      "code": "public static class UserClaims\n{\n    public static Guid? GetUserId(this ClaimsPrincipal user) =>\n        Guid.TryParse(user.FindFirstValue(\"sub\"), out var id)\n            ? id\n            : null;\n\n    public static bool HasPermission(\n        this ClaimsPrincipal user, string permission) =>\n        user.HasClaim(\"permission\", permission);\n}"
+    },
+    {
+      "title": {
+        "ka": "ცვლილებები არ ჩანს მაშინვე",
+        "en": "Changes are not immediate"
+      },
+      "text": {
+        "ka": "თუ მომხმარებელს როლი ჩამოართვით, უკვე გაცემულ ტოკენში ის ისევ წერია.",
+        "en": "If you take a role away from a user, an already issued token still contains it."
+      },
+      "bullets": {
+        "ka": [
+          "access ტოკენის მოკლე ვადა",
+          "refresh ტოკენის გაუქმება უფლებების შეცვლისას",
+          "კრიტიკული მოქმედებისას უფლება სერვერზე თავიდან შეამოწმეთ"
+        ],
+        "en": [
+          "Keep access tokens short-lived",
+          "Revoke refresh tokens when permissions change",
+          "Re-check permissions on the server for critical actions"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "უსაფრთხოების წესები",
+        "en": "Security rules"
+      },
+      "bullets": {
+        "ka": [
+          "მინიმალური უფლებები: მხოლოდ საჭირო",
+          "რეგისტრაციის DTO-ში Role ველი არ უნდა იყოს",
+          "როლის მინიჭება მხოლოდ ადმინისტრატორის დაცულ endpoint-ზე",
+          "უარყოფითი შემთხვევებიც დატესტეთ: 401 და 403"
+        ],
+        "en": [
+          "Least privilege: only what is needed",
+          "The registration DTO must not have a Role field",
+          "Assign roles only through a protected administrator endpoint",
+          "Test the refusals too: 401 and 403"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "გავრცელებული შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "კლიენტის გამოგზავნილ როლს ენდობიან",
+          "როლების სახელები სტრიქონებად მთელ კოდშია გაფანტული",
+          "\"A,B\" AND-ად არის გაგებული",
+          "ათეულობით როლი იქ, სადაც პოლიტიკა სჯობს",
+          "მოსალოდნელია, რომ როლის ჩამორთმევა ტოკენს მაშინვე შეცვლის"
+        ],
+        "en": [
+          "Trusting a role sent by the client",
+          "Role names scattered as string literals",
+          "Reading \"A,B\" as AND",
+          "Dozens of roles where a policy would be better",
+          "Expecting a removed role to change the token at once"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "როლი არის claim-ის კერძო შემთხვევა",
+          "Roles სიაში მძიმე ნიშნავს OR-ს",
+          "უფლებები გამოხატეთ პოლიტიკებით",
+          "claim-ები ტოკენის ვადამდე არ იცვლება",
+          "როლს მხოლოდ სერვერი ანიჭებს"
+        ],
+        "en": [
+          "A role is a special kind of claim",
+          "A comma in Roles means OR",
+          "Express permissions as policies",
+          "Claims do not change until the token expires",
+          "Only the server assigns roles"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "თქვენს API-ში შემოიღეთ სამი როლი და ორი უფლება. დაიცავით შესაბამისი endpoint-ები და შეადგინეთ ცხრილი: რომელი როლი რას აკეთებს. შეამოწმეთ 200, 401 და 403.",
+        "en": "Add three roles and two permissions to your API. Protect the matching endpoints and write a table of what each role can do. Verify 200, 401 and 403."
+      }
     }
   ]
 }

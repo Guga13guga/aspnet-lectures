@@ -1,53 +1,267 @@
 {
   "number": 18,
   "module": 4,
-  "title": { "ka": "მარშრუტიზაცია და HTML Helpers", "en": "Routing and HTML Helpers" },
+  "title": {
+    "ka": "AutoMapper: პროფილები, კონფიგურაცია, ტესტირება",
+    "en": "AutoMapper: profiles, configuration, testing"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
-      "bullets": {
-        "ka": ["ჩვეულებრივი (conventional) მარშრუტიზაცია", "ატრიბუტებით მარშრუტიზაცია", "მისამართების გენერაცია", "HTML Helpers", "საკუთარი HTML Helper", "HTML Helpers და Tag Helpers"],
-        "en": ["Conventional routing", "Attribute routing", "Generating URLs", "HTML Helpers", "A custom HTML Helper", "HTML Helpers versus Tag Helpers"]
-      }
-    },
-    {
-      "title": { "ka": "Conventional routing", "en": "Conventional routing" },
-      "text": { "ka": "მარშრუტის შაბლონი განსაზღვრავს, URL-ის რომელი ნაწილია კონტროლერი, action და პარამეტრი. მარშრუტების რიგს მნიშვნელობა აქვს: კონკრეტული მარშრუტი ზოგადზე ადრე დაამატეთ.", "en": "A route template says which part of the URL is the controller, the action and the parameter. Order matters for conventional routes: add specific routes before general ones." },
-      "code": "app.MapControllerRoute(\n    name: \"blog\",\n    pattern: \"blog/{year:int}\",\n    defaults: new { controller = \"Blog\", action = \"Archive\" });\n\napp.MapControllerRoute(\n    name: \"default\",\n    pattern: \"{controller=Home}/{action=Index}/{id?}\");\n\n// /blog/2026          -> BlogController.Archive(2026)\n// /Products/Details/5 -> ProductsController.Details(5)"
-    },
-    {
-      "title": { "ka": "ატრიბუტებით მარშრუტიზაცია", "en": "Attribute routing" },
-      "text": { "ka": "მარშრუტი პირდაპირ კონტროლერსა და action-ზე იწერება. ის განსაკუთრებით მოსახერხებელია Web API-ში და მაშინ, როცა URL-ები კოდის სახელებისგან განსხვავდება.", "en": "The route is written directly on the controller and action. It is especially convenient for Web APIs and when URLs differ from code names." },
-      "code": "[Route(\"catalog\")]\npublic class ProductsController : Controller\n{\n    [HttpGet(\"\")]                // GET /catalog\n    public IActionResult Index() => View();\n\n    [HttpGet(\"item/{id:int}\")]   // GET /catalog/item/5\n    public IActionResult Details(int id) => View();\n}"
-    },
-    {
-      "title": { "ka": "მისამართების გენერაცია", "en": "Generating URLs" },
-      "text": { "ka": "ნუ ჩაწერთ URL-ებს ხელით: გამოიყენეთ Url.Action, Tag Helper-ები ან RedirectToAction, რათა ბმულები მარშრუტის შეცვლისას არ გაფუჭდეს.", "en": "Do not hard-code URLs: use Url.Action, Tag Helpers or RedirectToAction so links survive route changes." },
-      "code": "var url = Url.Action(\"Details\", \"Products\", new { id = 5 });\n\nreturn RedirectToAction(\"Details\", \"Products\", new { id = 5 });\n\n@Html.ActionLink(\"Details\", \"Details\", \"Products\", new { id = 5 }, null)\n\n<a asp-controller=\"Products\" asp-action=\"Details\" asp-route-id=\"5\">Details</a>"
-    },
-    {
-      "title": { "ka": "HTML Helpers", "en": "HTML Helpers" },
-      "bullets": {
-        "ka": ["Html.BeginForm — ფორმა", "Html.LabelFor, Html.TextBoxFor, Html.EditorFor — ველები", "Html.DropDownListFor — სია", "Html.ValidationMessageFor — ვალიდაციის შეტყობინება", "For სუფიქსიანი ვერსიები ტიპიზირებულია"],
-        "en": ["Html.BeginForm: a form", "Html.LabelFor, Html.TextBoxFor, Html.EditorFor: inputs", "Html.DropDownListFor: a list", "Html.ValidationMessageFor: a validation message", "The For versions are strongly typed"]
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
       },
-      "code": "@model ProductViewModel\n\n@using (Html.BeginForm(\"Create\", \"Products\", FormMethod.Post))\n{\n    @Html.LabelFor(m => m.Name)\n    @Html.TextBoxFor(m => m.Name, new { @class = \"form-control\" })\n    @Html.ValidationMessageFor(m => m.Name)\n\n    <button type=\"submit\">Save</button>\n}"
-    },
-    {
-      "title": { "ka": "საკუთარი HTML Helper", "en": "A custom HTML Helper" },
-      "text": { "ka": "HTML Helper არის IHtmlHelper-ის გაფართოების მეთოდი. TagBuilder ტექსტსა და ატრიბუტებს უსაფრთხოდ კოდირებს.", "en": "An HTML Helper is an extension method on IHtmlHelper. TagBuilder encodes text and attributes safely." },
-      "code": "using Microsoft.AspNetCore.Html;\nusing Microsoft.AspNetCore.Mvc.Rendering;\n\npublic static class BadgeExtensions\n{\n    public static IHtmlContent Badge(this IHtmlHelper html, string text)\n    {\n        var tag = new TagBuilder(\"span\");\n        tag.AddCssClass(\"badge text-bg-primary\");\n        tag.InnerHtml.Append(text);   // encoded\n        return tag;\n    }\n}\n\n@* View (add the namespace with @using) *@\n@Html.Badge(\"New\")"
-    },
-    {
-      "title": { "ka": "HTML Helpers თუ Tag Helpers", "en": "HTML Helpers or Tag Helpers" },
       "bullets": {
-        "ka": ["ორივე სერვერზე აგენერირებს HTML-ს", "Tag Helpers ჩვეულებრივ HTML-ს ჰგავს და ახალ კოდში უმეტესად მათ ირჩევენ", "HTML Helpers ხშირად გვხვდება არსებულ პროექტებში, ამიტომ მათი ცოდნა საჭიროა"],
-        "en": ["Both generate HTML on the server", "Tag Helpers read like ordinary HTML and are usually preferred in new code", "HTML Helpers are common in existing projects, so you need to know them"]
+        "ka": [
+          "პროფილები",
+          "რეგისტრაცია",
+          "კონფიგურაციის შემოწმება",
+          "ნაწილობრივი განახლება და converter",
+          "ტესტირება",
+          "როდის არ გამოვიყენოთ"
+        ],
+        "en": [
+          "Profiles",
+          "Registration",
+          "Configuration validation",
+          "Partial updates and converters",
+          "Testing",
+          "When not to use it"
+        ]
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "დაამატეთ /courses/{code} მარშრუტი ატრიბუტით. ერთი და იგივე ფორმა ააგეთ ჯერ HTML Helpers-ით, შემდეგ Tag Helpers-ით და შეადარეთ მიღებული HTML.", "en": "Add a /courses/{code} route with an attribute. Build the same form first with HTML Helpers and then with Tag Helpers, and compare the produced HTML." }
+      "title": {
+        "ka": "პროფილი",
+        "en": "A profile"
+      },
+      "text": {
+        "ka": "პროფილი ერთი თემის მაპებს აერთიანებს: მაგალითად, ყველაფერს, რაც პროდუქტს ეხება. PreCondition წყაროს წაკითხვამდე ამოწმებს, გადაიტანოს თუ არა ველი.",
+        "en": "A profile groups the maps of one area, for example everything about products. PreCondition decides before reading the source whether to map a field."
+      },
+      "code": "public class ProductProfile : Profile\n{\n    public ProductProfile()\n    {\n        CreateMap<Product, ProductResponse>();\n\n        // Request -> model: check that every SOURCE member is used\n        CreateMap<CreateProductRequest, Product>(MemberList.Source);\n\n        CreateMap<PatchProductRequest, Product>(MemberList.Source)\n            .ForMember(d => d.Name, o => o.PreCondition(\n                (PatchProductRequest s) => s.Name is not null))\n            .ForMember(d => d.Stock, o => o.PreCondition(\n                (PatchProductRequest s) => s.Stock.HasValue));\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "პროფილების რეგისტრაცია",
+        "en": "Registering profiles"
+      },
+      "text": {
+        "ka": "Assembly-ის მითითებით ყველა პროფილი ავტომატურად იძებნება.",
+        "en": "Given an assembly, all profiles are discovered automatically."
+      },
+      "code": "builder.Services.AddAutoMapper(\n    cfg => cfg.LicenseKey =\n        builder.Configuration[\"AutoMapper:LicenseKey\"],\n    typeof(ProductProfile).Assembly); // finds all profiles\n\nvar app = builder.Build();"
+    },
+    {
+      "title": {
+        "ka": "კონფიგურაციის შემოწმება",
+        "en": "Validating the configuration"
+      },
+      "text": {
+        "ka": "AssertConfigurationIsValid ამოწმებს, რომ არცერთი თვისება შემთხვევით არ დარჩა შეუვსებელი.",
+        "en": "AssertConfigurationIsValid checks that no property was left unmapped by accident."
+      },
+      "code": "// Fail early, at startup, not on the first request\nif (app.Environment.IsDevelopment())\n{\n    var mapper = app.Services.GetRequiredService<IMapper>();\n    mapper.ConfigurationProvider.AssertConfigurationIsValid();\n}"
+    },
+    {
+      "title": {
+        "ka": "როგორ ჩანს შეცდომა",
+        "en": "What a failure looks like"
+      },
+      "text": {
+        "ka": "შეტყობინება ასახელებს ტიპებს და შეუვსებელ თვისებებს. გამოსავალია ForMember, Ignore ან MemberList.Source.",
+        "en": "The message names the types and the unmapped properties. Fix it with ForMember, Ignore or MemberList.Source."
+      },
+      "code": "AutoMapper.AutoMapperConfigurationException:\nUnmapped members were found.\n...\nCreateProductRequest -> Product (Destination member list)\n\nUnmapped properties:\nId\nCategory\nSupplierNote"
+    },
+    {
+      "title": {
+        "ka": "რომელი მხარე მოწმდება",
+        "en": "Which side is checked"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "MemberList",
+            "რას ამოწმებს",
+            "სად გამოვიყენოთ"
+          ],
+          "en": [
+            "MemberList",
+            "What is checked",
+            "Where to use it"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Destination (ნაგულისხმევი)",
+              "დანიშნულების ყველა თვისება ივსება",
+              "მოდელი -> response"
+            ],
+            [
+              "Source",
+              "წყაროს ყველა თვისება გამოყენებულია",
+              "request -> მოდელი"
+            ],
+            [
+              "None",
+              "არაფერს",
+              "იშვიათად"
+            ]
+          ],
+          "en": [
+            [
+              "Destination (default)",
+              "Every destination property is filled",
+              "Model -> response"
+            ],
+            [
+              "Source",
+              "Every source property is used",
+              "Request -> model"
+            ],
+            [
+              "None",
+              "Nothing",
+              "Rarely"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "Value converter",
+        "en": "A value converter"
+      },
+      "text": {
+        "ka": "ერთი მნიშვნელობის განმეორებად გარდაქმნას converter კლასში ვწერთ.",
+        "en": "A repeated conversion of one value goes into a converter class."
+      },
+      "code": "public class MoneyConverter : IValueConverter<decimal, string>\n{\n    public string Convert(decimal value, ResolutionContext context) =>\n        value.ToString(\"0.00\", CultureInfo.InvariantCulture) + \" GEL\";\n}\n\npublic class PriceProfile : Profile\n{\n    public PriceProfile()\n    {\n        CreateMap<Product, PriceRow>()\n            .ForMember(d => d.Price, o => o.ConvertUsing(\n                new MoneyConverter(), s => s.Price));\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "ტესტის სქემა",
+        "en": "How the test works"
+      },
+      "text": {
+        "ka": "კონფიგურაციის ტესტი სწრაფია და CI-ში გადარქმეულ თვისებას დაუყოვნებლივ იჭერს.",
+        "en": "A configuration test is fast and catches a renamed property in CI at once."
+      },
+      "diagram": {
+        "ka": [
+          "პროფილები",
+          "MapperConfiguration",
+          "AssertConfigurationIsValid",
+          "CI შედეგი"
+        ],
+        "en": [
+          "Profiles",
+          "MapperConfiguration",
+          "AssertConfigurationIsValid",
+          "CI result"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "კონფიგურაციის ტესტი",
+        "en": "The configuration test"
+      },
+      "text": {
+        "ka": "xUnit ტესტს სერვერი არ სჭირდება.",
+        "en": "The xUnit test needs no server."
+      },
+      "code": "public class MappingTests\n{\n    private static readonly MapperConfiguration Configuration = new(\n        cfg => cfg.AddMaps(typeof(ProductProfile).Assembly),\n        NullLoggerFactory.Instance);\n\n    [Fact]\n    public void Configuration_is_valid() =>\n        Configuration.AssertConfigurationIsValid();"
+    },
+    {
+      "title": {
+        "ka": "ქცევის ტესტი",
+        "en": "A behaviour test"
+      },
+      "text": {
+        "ka": "სწორი კონფიგურაცია ჯერ კიდევ არ ნიშნავს სწორ ქცევას: მნიშვნელოვანი წესები ცალკე შეამოწმეთ. მეთოდი იმავე ტესტის კლასშია.",
+        "en": "A valid configuration does not yet mean correct behaviour: test important rules separately. The method is in the same test class."
+      },
+      "code": "[Fact]\npublic void Patch_keeps_values_that_were_not_sent()\n{\n    var mapper = Configuration.CreateMapper();\n    var product = new Product { Name = \"Pen\", Stock = 5 };\n\n    mapper.Map(new PatchProductRequest { Name = \"Pencil\" }, product);\n\n    Assert.Equal(\"Pencil\", product.Name);\n    Assert.Equal(5, product.Stock);   // untouched\n}"
+    },
+    {
+      "title": {
+        "ka": "როდის არ გამოვიყენოთ",
+        "en": "When not to use it"
+      },
+      "bullets": {
+        "ka": [
+          "ცოტა და მარტივი DTO: ხელით მაპინგი საკმარისია",
+          "რთული ბიზნეს წესები: ისინი სერვისში უნდა იყოს და ხილული",
+          "ბევრი ForMember: ავტომატიზაციის სარგებელი იკარგება",
+          "ლიცენზიის პირობები პროექტს არ ერგება",
+          "უსაფრთხოებისთვის კრიტიკული ველები: აშკარა კოდი სჯობს"
+        ],
+        "en": [
+          "Few simple DTOs: manual mapping is enough",
+          "Complex business rules: keep them visible in a service",
+          "Many ForMember calls: the benefit is gone",
+          "The license terms do not fit the project",
+          "Security-critical fields: explicit code is better"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "კონფიგურაციის ტესტის არქონა",
+          "მაპებში სერვისების ან ბაზის გამოძახება",
+          "ერთი უზარმაზარი პროფილი ყველაფრისთვის",
+          "ყველა შეცდომის „გამოსწორება“ Ignore-ით დაუფიქრებლად",
+          "MapperConfiguration-ის შექმნა ყოველ მოთხოვნაზე"
+        ],
+        "en": [
+          "No configuration test",
+          "Calling services or a database inside maps",
+          "One huge profile for everything",
+          "Silencing every error with Ignore without thinking",
+          "Building a MapperConfiguration on every request"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "პროფილი აჯგუფებს მაპებს",
+          "AssertConfigurationIsValid გაუშვით ტესტში",
+          "request-ის მაპებზე MemberList.Source",
+          "PreCondition ნაწილობრივი განახლებისთვის",
+          "ბიბლიოთეკა არჩევანია და არა ვალდებულება"
+        ],
+        "en": [
+          "A profile groups maps",
+          "Run AssertConfigurationIsValid in a test",
+          "Use MemberList.Source for request maps",
+          "Use PreCondition for partial updates",
+          "The library is a choice, not an obligation"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "Employee-ს მაპები გადაიტანეთ EmployeeProfile-ში, დაამატეთ კონფიგურაციისა და PATCH-ის ტესტები, შემდეგ გადაარქვით ერთი თვისება და ნახეთ, რა შეტყობინებას მიიღებთ.",
+        "en": "Move the Employee maps into an EmployeeProfile, add configuration and PATCH tests, then rename one property and read the message you get."
+      }
     }
   ]
 }

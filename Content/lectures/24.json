@@ -1,48 +1,234 @@
 {
   "number": 24,
-  "module": 5,
-  "title": { "ka": "პრაქტიკული მაგალითი: კურსების კატალოგი EF Core-ით", "en": "Practical example: a course catalog with EF Core" },
+  "module": 6,
+  "title": {
+    "ka": "Middleware პრაქტიკაში",
+    "en": "Middleware in practice"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["ამოცანა და სტრუქტურა", "მოდელი და კონტექსტი", "Program.cs-ის კონფიგურაცია", "სია ძებნითა და გვერდებით", "ჩანაწერის დამატება", "რედაქტირება და წაშლა"],
-        "en": ["The task and structure", "Model and context", "Configuring Program.cs", "A list with search and paging", "Adding a record", "Editing and deleting"]
+        "ka": [
+          "მოთხოვნის ხანგრძლივობა",
+          "Correlation ID",
+          "უსაფრთხოების სათაურები",
+          "API გასაღების შემოწმება",
+          "ტექნიკური სამუშაოების რეჟიმი",
+          "რიგი და უსაფრთხო ჟურნალი"
+        ],
+        "en": [
+          "Request duration",
+          "Correlation ID",
+          "Security headers",
+          "Checking an API key",
+          "Maintenance mode",
+          "Order and safe logging"
+        ]
       }
     },
     {
-      "title": { "ka": "ამოცანა და სტრუქტურა", "en": "The task and structure" },
-      "text": { "ka": "ვაწყობთ Razor Pages აპლიკაციას, რომელშიც კურსების ნახვა, ძებნა, დამატება, რედაქტირება და წაშლაა შესაძლებელი.", "en": "We build a Razor Pages application that can list, search, add, edit and delete courses." },
-      "code": "CourseCatalog/\n  Data/SchoolContext.cs\n  Models/Course.cs\n  Pages/Courses/Index.cshtml\n  Pages/Courses/Create.cshtml\n  Pages/Courses/Edit.cshtml\n  Program.cs\n  appsettings.json"
+      "title": {
+        "ka": "რომელი ამოცანა სად",
+        "en": "Which task belongs where"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ამოცანა",
+            "სად",
+            "რატომ"
+          ],
+          "en": [
+            "Task",
+            "Where",
+            "Why"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ჟურნალი, სათაურები",
+              "Middleware",
+              "ყველა მოთხოვნას ეხება"
+            ],
+            [
+              "action-ის არგუმენტები",
+              "ფილტრი",
+              "MVC კონტექსტი სჭირდება"
+            ],
+            [
+              "ბიზნეს წესი",
+              "სერვისი",
+              "HTTP-ზე დამოკიდებული არ არის"
+            ]
+          ],
+          "en": [
+            [
+              "Logging, headers",
+              "Middleware",
+              "Applies to every request"
+            ],
+            [
+              "Action arguments",
+              "Filter",
+              "Needs the MVC context"
+            ],
+            [
+              "Business rule",
+              "Service",
+              "Independent of HTTP"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "მოდელი და კონტექსტი", "en": "Model and context" },
-      "text": { "ka": "მონაცემთა ანოტაციები ერთდროულად ვალიდაციასაც განსაზღვრავს და სქემასაც.", "en": "Data annotations define both validation rules and the schema." },
-      "code": "using System.ComponentModel.DataAnnotations;\nusing Microsoft.EntityFrameworkCore;\n\npublic class Course\n{\n    public int Id { get; set; }\n\n    [Required, StringLength(100)]\n    public string Title { get; set; } = \"\";\n\n    [Range(1, 30)]\n    public int Credits { get; set; }\n}\n\npublic class SchoolContext(DbContextOptions<SchoolContext> options)\n    : DbContext(options)\n{\n    public DbSet<Course> Courses => Set<Course>();\n}"
+      "title": {
+        "ka": "მოთხოვნის ხანგრძლივობა",
+        "en": "Request timing"
+      },
+      "text": {
+        "ka": "finally ბლოკი ჩაწერას გამონაკლისის დროსაც უზრუნველყოფს.",
+        "en": "The finally block logs even when an exception is thrown."
+      },
+      "code": "public class TimingMiddleware(\n    RequestDelegate next, ILogger<TimingMiddleware> logger)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var start = Stopwatch.GetTimestamp();\n        try\n        {\n            await next(context);\n        }\n        finally\n        {\n            var ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;\n            logger.LogInformation(\"{Method} {Path} took {Ms} ms\",\n                context.Request.Method, context.Request.Path, ms);\n        }\n    }\n}"
     },
     {
-      "title": { "ka": "Program.cs", "en": "Program.cs" },
-      "text": { "ka": "რეგისტრაციის შემდეგ შექმენით ბაზა: dotnet ef migrations add InitialCreate და dotnet ef database update.", "en": "After registration create the database: dotnet ef migrations add InitialCreate and dotnet ef database update." },
-      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddRazorPages();\nbuilder.Services.AddDbContext<SchoolContext>(options =>\n    options.UseSqlite(builder.Configuration.GetConnectionString(\"School\")));\n\nvar app = builder.Build();\n\napp.UseHttpsRedirection();\napp.MapStaticAssets();\napp.MapRazorPages();\n\napp.Run();"
+      "title": {
+        "ka": "Correlation ID",
+        "en": "Correlation ID"
+      },
+      "text": {
+        "ka": "ერთი იდენტიფიკატორი აკავშირებს ერთი მოთხოვნის ყველა ჩანაწერს.",
+        "en": "One identifier links all log entries of one request."
+      },
+      "code": "public class CorrelationMiddleware(\n    RequestDelegate next, ILogger<CorrelationMiddleware> logger)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var id = context.TraceIdentifier;\n        context.Response.Headers[\"X-Correlation-ID\"] = id;\n\n        using (logger.BeginScope(\"CorrelationId: {CorrelationId}\", id))\n        {\n            await next(context);\n        }\n    }\n}"
     },
     {
-      "title": { "ka": "სია ძებნითა და გვერდებით", "en": "A list with search and paging" },
-      "text": { "ka": "SupportsGet საშუალებას იძლევა მნიშვნელობები მისამართის სტრიქონიდან მივიღოთ.", "en": "SupportsGet lets the values be bound from the query string." },
-      "code": "public class IndexModel(SchoolContext db) : PageModel\n{\n    private const int PageSize = 10;\n\n    [BindProperty(SupportsGet = true)]\n    public string? Search { get; set; }\n\n    [BindProperty(SupportsGet = true)]\n    public int PageNumber { get; set; } = 1;\n\n    public List<Course> Courses { get; private set; } = [];\n\n    public async Task OnGetAsync(CancellationToken ct)\n    {\n        var query = db.Courses.AsNoTracking();\n\n        if (!string.IsNullOrWhiteSpace(Search))\n        {\n            query = query.Where(c => c.Title.Contains(Search));\n        }\n\n        Courses = await query\n            .OrderBy(c => c.Title)\n            .ThenBy(c => c.Id)\n            .Skip((Math.Max(PageNumber, 1) - 1) * PageSize)\n            .Take(PageSize)\n            .ToListAsync(ct);\n    }\n}"
+      "title": {
+        "ka": "უსაფრთხოების სათაურები",
+        "en": "Security headers"
+      },
+      "text": {
+        "ka": "ეს სათაურები ყველა პასუხს ემატება.",
+        "en": "These headers are added to every response."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    var headers = context.Response.Headers;\n    headers[\"X-Content-Type-Options\"] = \"nosniff\"; // no type guessing\n    headers[\"Referrer-Policy\"] = \"no-referrer\";\n    headers[\"X-Frame-Options\"] = \"DENY\";           // no framing\n\n    await next(context);\n});"
     },
     {
-      "title": { "ka": "ჩანაწერის დამატება", "en": "Adding a record" },
-      "text": { "ka": "ფორმიდან მხოლოდ დაშვებული ველები მიიღეთ ცალკე Input კლასით. ასე მომხმარებელი ვერ შეცვლის იმას, რაც ფორმაში არ არის (over-posting).", "en": "Accept only the allowed fields through a separate Input class. This way a user cannot set anything that is not on the form (over-posting)." },
-      "code": "public class CreateModel(SchoolContext db) : PageModel\n{\n    public class InputModel\n    {\n        [Required, StringLength(100)]\n        public string Title { get; set; } = \"\";\n\n        [Range(1, 30)]\n        public int Credits { get; set; }\n    }\n\n    [BindProperty]\n    public InputModel Input { get; set; } = new();\n\n    public async Task<IActionResult> OnPostAsync(CancellationToken ct)\n    {\n        if (!ModelState.IsValid)\n        {\n            return Page();\n        }\n\n        db.Courses.Add(new Course { Title = Input.Title, Credits = Input.Credits });\n        await db.SaveChangesAsync(ct);\n        return RedirectToPage(\"Index\");\n    }\n}"
+      "title": {
+        "ka": "API გასაღები",
+        "en": "An API key"
+      },
+      "text": {
+        "ka": "მარტივი დაცვა სერვისებს შორის. გასაღები კონფიგურაციის საიდუმლო საცავიდან მოდის და არა კოდიდან. მომხმარებლებისთვის გამოიყენეთ ავთენტიფიკაცია.",
+        "en": "Simple protection between services. The key comes from secret configuration, never from the code. For users, use authentication."
+      },
+      "code": "public class ApiKeyMiddleware(RequestDelegate next, IConfiguration config)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var expected = config[\"ApiKey\"];\n        var actual = context.Request.Headers[\"X-Api-Key\"].ToString();\n\n        if (string.IsNullOrEmpty(expected) || !CryptographicOperations\n            .FixedTimeEquals(Encoding.UTF8.GetBytes(actual),\n                             Encoding.UTF8.GetBytes(expected)))\n        {\n            context.Response.StatusCode = 401;\n            return;\n        }\n        await next(context);\n    }\n}"
     },
     {
-      "title": { "ka": "რედაქტირება და წაშლა", "en": "Editing and deleting" },
-      "text": { "ka": "წაშლა მხოლოდ POST მოთხოვნით შეასრულეთ. Razor Pages ფორმებს anti-forgery დაცვა ავტომატურად აქვს. ქვემოთ InputModel-ს იგივე ველები აქვს, რაც დამატებისას.", "en": "Delete only through a POST request. Razor Pages forms have anti-forgery protection automatically. InputModel below has the same fields as on the Create page." },
-      "code": "// Edit.cshtml.cs\npublic async Task<IActionResult> OnPostAsync(int id, CancellationToken ct)\n{\n    if (!ModelState.IsValid)\n    {\n        return Page();\n    }\n\n    var course = await db.Courses.FindAsync([id], ct);\n    if (course is null)\n    {\n        return NotFound();\n    }\n\n    course.Title = Input.Title;\n    course.Credits = Input.Credits;\n    await db.SaveChangesAsync(ct);\n    return RedirectToPage(\"Index\");\n}\n\n// Index.cshtml.cs, used with asp-page-handler=\"Delete\"\npublic async Task<IActionResult> OnPostDeleteAsync(int id, CancellationToken ct)\n{\n    await db.Courses.Where(c => c.Id == id).ExecuteDeleteAsync(ct);\n    return RedirectToPage();\n}"
+      "title": {
+        "ka": "ტექნიკური სამუშაოები",
+        "en": "Maintenance mode"
+      },
+      "text": {
+        "ka": "კონფიგურაციის პარამეტრით API დროებით აბრუნებს 503-ს, health endpoint კი მუშაობს.",
+        "en": "A configuration setting makes the API return 503 while the health endpoint keeps working."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    if (app.Configuration.GetValue<bool>(\"Maintenance\")\n        && !context.Request.Path.StartsWithSegments(\"/health\"))\n    {\n        context.Response.StatusCode = 503;\n        context.Response.Headers.RetryAfter = \"600\"; // seconds\n        return;\n    }\n\n    await next(context);\n});"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "ააწყვეთ იგივე ტიპის აპლიკაცია ბიბლიოთეკისთვის: წიგნების სია ძებნითა და გვერდებით, დამატება, რედაქტირება და წაშლა. წიგნის ფორმაში ავტორი ჩამოსაშლელი სიიდან აირჩეს.", "en": "Build the same kind of application for a library: a book list with search and paging, plus add, edit and delete. In the book form choose the author from a drop-down list." }
+      "title": {
+        "ka": "გამონაკლისები: ნუ დაწერთ ხელახლა",
+        "en": "Exceptions: do not rewrite it"
+      },
+      "text": {
+        "ka": "შეცდომებისთვის საკუთარი try/catch კომპონენტის ნაცვლად გამოიყენეთ UseExceptionHandler და IExceptionHandler (ლექცია 20).",
+        "en": "For errors, use UseExceptionHandler with IExceptionHandler instead of a hand-written try/catch component (lecture 20)."
+      }
+    },
+    {
+      "title": {
+        "ka": "აწყობის რიგი",
+        "en": "Putting them in order"
+      },
+      "diagram": {
+        "ka": [
+          "ExceptionHandler",
+          "Correlation ID",
+          "Timing",
+          "API key",
+          "Endpoint"
+        ],
+        "en": [
+          "ExceptionHandler",
+          "Correlation ID",
+          "Timing",
+          "API key",
+          "Endpoint"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "Program.cs",
+        "en": "Program.cs"
+      },
+      "code": "app.UseExceptionHandler();\napp.UseMiddleware<CorrelationMiddleware>();\napp.UseMiddleware<TimingMiddleware>();\napp.UseMiddleware<ApiKeyMiddleware>();\napp.MapControllers();"
+    },
+    {
+      "title": {
+        "ka": "უსაფრთხო ჟურნალირება",
+        "en": "Safe logging"
+      },
+      "bullets": {
+        "ka": [
+          "არ ჩაწეროთ პაროლები, ტოკენები, პირადი ნომრები, ბარათის მონაცემები",
+          "ფრთხილად: Authorization და Cookie სათაურები, query string, სხეული",
+          "გამოიყენეთ შაბლონი სახელიანი ადგილებით და არა სტრიქონების შეერთება",
+          "კლიენტს არ დაუბრუნოთ შიდა დეტალები"
+        ],
+        "en": [
+          "Never log passwords, tokens, personal IDs or card data",
+          "Be careful with Authorization and Cookie headers, query strings, bodies",
+          "Use message templates with named placeholders, not concatenation",
+          "Never return internal details to the client"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "მოთხოვნის სხეულის წაკითხვა და უკან არდაბრუნება (EnableBuffering)",
+          "საიდუმლო გასაღები კოდში ან Git-ში",
+          "მძიმე სამუშაო ყველა მოთხოვნაზე",
+          "health endpoint-ის დაბლოკვა"
+        ],
+        "en": [
+          "Reading the request body without rewinding it (EnableBuffering)",
+          "A secret key in the code or in Git",
+          "Heavy work on every request",
+          "Blocking the health endpoint"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "დაამატეთ TimingMiddleware-ში გაფრთხილება (LogWarning), თუ მოთხოვნა 500 მილიწამზე მეტხანს გრძელდება. დაწერეთ გაფართოების მეთოდები და აახსენით არჩეული რიგი.",
+        "en": "Make TimingMiddleware log a warning (LogWarning) when a request takes longer than 500 ms. Write extension methods and justify the order you chose."
+      }
     }
   ]
 }

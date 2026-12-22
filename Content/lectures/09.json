@@ -1,57 +1,444 @@
 {
   "number": 9,
   "module": 3,
-  "title": { "ka": "Razor Pages-ის სტრუქტურა", "en": "Razor Pages structure" },
+  "title": {
+    "ka": "HTTP და REST",
+    "en": "HTTP and REST"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["რა არის Razor Pages", "პროექტის სტრუქტურა", "Program.cs-ის კონფიგურაცია", "PageModel და handler მეთოდები", "საერთო ფაილები: Layout, _ViewImports, _ViewStart"],
-        "en": ["What Razor Pages is", "Project structure", "Configuration in Program.cs", "PageModel and handler methods", "Shared files: Layout, _ViewImports, _ViewStart"]
+        "ka": [
+          "რა არის Web API",
+          "HTTP მოთხოვნა და პასუხი",
+          "მისამართი, სათაურები, მეთოდები",
+          "სტატუს კოდები",
+          "REST-ის პრინციპები",
+          "პირველი endpoint-ები და შემოწმება"
+        ],
+        "en": [
+          "What a Web API is",
+          "HTTP request and response",
+          "Address, headers, methods",
+          "Status codes",
+          "REST principles",
+          "First endpoints and testing them"
+        ]
       }
     },
     {
-      "title": { "ka": "რა არის Razor Pages", "en": "What is Razor Pages" },
-      "text": { "ka": "Razor Pages არის გვერდზე ორიენტირებული მოდელი ASP.NET Core-ში: თითოეულ გვერდს აქვს საკუთარი მარკაპი (.cshtml) და ლოგიკის კლასი (.cshtml.cs). ის კარგად ერგება ფორმებსა და CRUD გვერდებს.", "en": "Razor Pages is the page-focused model in ASP.NET Core: every page has its own markup (.cshtml) and logic class (.cshtml.cs). It suits forms and CRUD screens well." },
-      "code": "# Create and run a Razor Pages project\ndotnet new webapp -o MyApp\ncd MyApp\ndotnet run"
-    },
-    {
-      "title": { "ka": "პროექტის სტრუქტურა", "en": "Project structure" },
-      "bullets": {
-        "ka": ["Pages — გვერდები და მათი კლასები", "Pages/Shared — საერთო Layout და partial-ები", "wwwroot — სტატიკური ფაილები: CSS, JS, სურათები", "appsettings.json — კონფიგურაცია", "Program.cs — აპლიკაციის გაშვების წერტილი"],
-        "en": ["Pages: the pages and their classes", "Pages/Shared: the common layout and partials", "wwwroot: static files such as CSS, JS and images", "appsettings.json: configuration", "Program.cs: the application entry point"]
+      "title": {
+        "ka": "რა არის Web API",
+        "en": "What a Web API is"
       },
-      "code": "MyApp/\n  Pages/\n    Shared/_Layout.cshtml\n    _ViewImports.cshtml\n    _ViewStart.cshtml\n    Index.cshtml\n    Index.cshtml.cs\n  wwwroot/\n  appsettings.json\n  Program.cs"
-    },
-    {
-      "title": { "ka": "Program.cs", "en": "Program.cs" },
-      "text": { "ka": "ჯერ სერვისები რეგისტრირდება DI კონტეინერში, შემდეგ კი იწყობა middleware pipeline და endpoint-ები.", "en": "Services are registered in the DI container first, then the middleware pipeline and endpoints are set up." },
-      "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRazorPages();   // register services\n\nvar app = builder.Build();\n\nif (!app.Environment.IsDevelopment())\n{\n    app.UseExceptionHandler(\"/Error\");\n    app.UseHsts();\n}\n\napp.UseHttpsRedirection();\napp.UseRouting();\napp.UseAuthorization();\n\napp.MapStaticAssets();              // optimized static files\napp.MapRazorPages().WithStaticAssets();\n\napp.Run();"
-    },
-    {
-      "title": { "ka": "გვერდი და PageModel", "en": "Page and PageModel" },
-      "text": { "ka": "@page დირექტივა ფაილს Razor Page-ად აქცევს და ის ფაილის პირველი დირექტივა უნდა იყოს. @model აკავშირებს გვერდს PageModel კლასთან.", "en": "The @page directive turns a file into a Razor Page and must be its first directive. @model connects the page to its PageModel class." },
-      "code": "@* Pages/Hello.cshtml *@\n@page\n@model HelloModel\n<h1>@Model.Message</h1>\n\n// Pages/Hello.cshtml.cs\nusing Microsoft.AspNetCore.Mvc.RazorPages;\n\nnamespace MyApp.Pages;\n\npublic class HelloModel : PageModel\n{\n    public string Message { get; private set; } = \"\";\n\n    public void OnGet() => Message = \"Hello, Razor Pages!\";\n}"
-    },
-    {
-      "title": { "ka": "Handler მეთოდები და Model Binding", "en": "Handler methods and model binding" },
-      "bullets": {
-        "ka": ["OnGet / OnGetAsync პასუხობს GET მოთხოვნას", "OnPost / OnPostAsync პასუხობს POST მოთხოვნას", "[BindProperty] ფორმის მონაცემებს თვისებაში წერს", "შენახვის შემდეგ გააკეთეთ redirect (Post-Redirect-Get)"],
-        "en": ["OnGet / OnGetAsync answers GET requests", "OnPost / OnPostAsync answers POST requests", "[BindProperty] writes form data into a property", "Redirect after saving (Post-Redirect-Get)"]
+      "text": {
+        "ka": "API არის კონტრაქტი, რომლითაც ერთი პროგრამა მეორეს იყენებს. Web API ამ კონტრაქტს HTTP-ით გვთავაზობს და, როგორც წესი, მონაცემებს JSON ფორმატში აბრუნებს.",
+        "en": "An API is a contract through which one program uses another. A Web API offers that contract over HTTP and usually returns data as JSON."
       },
-      "code": "public class ContactModel : PageModel\n{\n    [BindProperty]\n    public string Name { get; set; } = \"\";\n\n    public void OnGet() { }\n\n    public IActionResult OnPost()\n    {\n        if (!ModelState.IsValid)\n            return Page();               // show the form again\n\n        return RedirectToPage(\"Index\");  // Post-Redirect-Get\n    }\n}"
-    },
-    {
-      "title": { "ka": "საერთო ფაილები", "en": "Shared files" },
       "bullets": {
-        "ka": ["_Layout.cshtml — საერთო ჩარჩო; @RenderBody() აჩვენებს გვერდის შიგთავსს", "_ViewStart.cshtml — ყოველ გვერდამდე სრულდება და ირჩევს Layout-ს", "_ViewImports.cshtml — საერთო using-ები და Tag Helper-ები", "ქვედა ხაზით დაწყებული ფაილები ცალკე გვერდებად არ გამოიყენება"],
-        "en": ["_Layout.cshtml: the common frame; @RenderBody() shows the page content", "_ViewStart.cshtml: runs before every page and selects the layout", "_ViewImports.cshtml: shared usings and Tag Helpers", "Files starting with an underscore are not used as standalone pages"]
-      },
-      "code": "@* Pages/_ViewStart.cshtml *@\n@{\n    Layout = \"_Layout\";\n}\n\n@* Pages/_ViewImports.cshtml *@\n@using MyApp\n@namespace MyApp.Pages\n@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers"
+        "ka": [
+          "ერთი API ემსახურება ვებ, მობილურ და სხვა სერვისებს",
+          "კლიენტი და სერვერი ერთმანეთისგან დამოუკიდებლად ვითარდება",
+          "კლიენტმა იცის მხოლოდ კონტრაქტი და არა შიდა იმპლემენტაცია"
+        ],
+        "en": [
+          "One API serves web, mobile and other services",
+          "Client and server evolve independently",
+          "The client knows only the contract, not the implementation"
+        ]
+      }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შექმენით Razor Pages პროექტი და დაამატეთ About გვერდი, რომლის PageModel-ი აწვდის თქვენს სახელსა და მიმდინარე თარიღს. დაამატეთ გვერდის ბმული Layout-ის მენიუში.", "en": "Create a Razor Pages project and add an About page whose PageModel supplies your name and the current date. Add a link to the page in the layout menu." }
+      "title": {
+        "ka": "მოთხოვნა-პასუხის ციკლი",
+        "en": "The request-response cycle"
+      },
+      "text": {
+        "ka": "საუბარს ყოველთვის კლიენტი იწყებს: ერთ მოთხოვნას ზუსტად ერთი პასუხი შეესაბამება.",
+        "en": "The client always starts the conversation: every request gets exactly one response."
+      },
+      "diagram": {
+        "ka": [
+          "კლიენტი",
+          "HTTP მოთხოვნა",
+          "API სერვერი",
+          "HTTP პასუხი"
+        ],
+        "en": [
+          "Client",
+          "HTTP request",
+          "API server",
+          "HTTP response"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "როგორ გამოიყურება HTTP",
+        "en": "What HTTP looks like"
+      },
+      "text": {
+        "ka": "მოთხოვნა შედგება მეთოდის, მისამართის, სათაურებისა (headers) და არასავალდებულო ტანისგან (body). პასუხს აქვს სტატუს კოდი, სათაურები და ტანი.",
+        "en": "A request has a method, an address, headers and an optional body. A response has a status code, headers and a body."
+      },
+      "code": "POST /api/courses HTTP/1.1\nHost: localhost:5001\nContent-Type: application/json\nAccept: application/json\n\n{ \"title\": \"C# Basics\", \"credits\": 5 }\n\nHTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\nLocation: https://localhost:5001/api/courses/1\n\n{ \"id\": 1, \"title\": \"C# Basics\", \"credits\": 5 }"
+    },
+    {
+      "title": {
+        "ka": "მისამართის ნაწილები",
+        "en": "Parts of an address"
+      },
+      "code": "https://api.example.com:443/api/courses/7/students?page=2&size=10",
+      "table": {
+        "headers": {
+          "ka": [
+            "ნაწილი",
+            "მაგალითი",
+            "დანიშნულება"
+          ],
+          "en": [
+            "Part",
+            "Example",
+            "Purpose"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "სქემა",
+              "https",
+              "პროტოკოლი და დაშიფვრა"
+            ],
+            [
+              "ჰოსტი და პორტი",
+              "api.example.com:443",
+              "რომელ სერვერს მივმართავთ"
+            ],
+            [
+              "გზა (path)",
+              "/api/courses/7/students",
+              "რომელი რესურსია საჭირო"
+            ],
+            [
+              "Query",
+              "page=2&size=10",
+              "ფილტრი, სორტირება, გვერდები"
+            ]
+          ],
+          "en": [
+            [
+              "Scheme",
+              "https",
+              "Protocol and encryption"
+            ],
+            [
+              "Host and port",
+              "api.example.com:443",
+              "Which server to reach"
+            ],
+            [
+              "Path",
+              "/api/courses/7/students",
+              "Which resource is wanted"
+            ],
+            [
+              "Query",
+              "page=2&size=10",
+              "Filtering, sorting, paging"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სათაურები (headers)",
+        "en": "Headers"
+      },
+      "text": {
+        "ka": "სათაურები მოთხოვნისა და პასუხის შესახებ დამატებით ინფორმაციას გადასცემს.",
+        "en": "Headers carry extra information about a request or a response."
+      },
+      "bullets": {
+        "ka": [
+          "Content-Type: რა ფორმატისაა გაგზავნილი ტანი",
+          "Accept: რა ფორმატს ელოდება კლიენტი",
+          "Authorization: ვინ აგზავნის მოთხოვნას",
+          "Location: ახლად შექმნილი რესურსის მისამართი",
+          "Cache-Control: შეიძლება თუ არა პასუხის ქეშირება"
+        ],
+        "en": [
+          "Content-Type: the format of the body that is sent",
+          "Accept: the format the client expects",
+          "Authorization: who is sending the request",
+          "Location: the address of a newly created resource",
+          "Cache-Control: whether the response may be cached"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "HTTP მეთოდები",
+        "en": "HTTP methods"
+      },
+      "text": {
+        "ka": "უსაფრთხო მეთოდი მონაცემებს არ ცვლის. იდემპოტენტური მეთოდის გამეორება სერვერის მდგომარეობას დამატებით აღარ ცვლის.",
+        "en": "A safe method changes no data. Repeating an idempotent method causes no further change on the server."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მეთოდი",
+            "დანიშნულება",
+            "უსაფრთხო",
+            "იდემპოტენტური"
+          ],
+          "en": [
+            "Method",
+            "Purpose",
+            "Safe",
+            "Idempotent"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "GET",
+              "წაკითხვა",
+              "დიახ",
+              "დიახ"
+            ],
+            [
+              "POST",
+              "შექმნა",
+              "არა",
+              "არა"
+            ],
+            [
+              "PUT",
+              "სრული ჩანაცვლება",
+              "არა",
+              "დიახ"
+            ],
+            [
+              "PATCH",
+              "ნაწილობრივი ცვლილება",
+              "არა",
+              "გარანტირებული არ არის"
+            ],
+            [
+              "DELETE",
+              "წაშლა",
+              "არა",
+              "დიახ"
+            ]
+          ],
+          "en": [
+            [
+              "GET",
+              "Read",
+              "Yes",
+              "Yes"
+            ],
+            [
+              "POST",
+              "Create",
+              "No",
+              "No"
+            ],
+            [
+              "PUT",
+              "Replace fully",
+              "No",
+              "Yes"
+            ],
+            [
+              "PATCH",
+              "Partial change",
+              "No",
+              "Not guaranteed"
+            ],
+            [
+              "DELETE",
+              "Remove",
+              "No",
+              "Yes"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სტატუს კოდები",
+        "en": "Status codes"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ჯგუფი",
+            "მნიშვნელობა",
+            "ხშირი კოდები"
+          ],
+          "en": [
+            "Family",
+            "Meaning",
+            "Common codes"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "2xx",
+              "წარმატება",
+              "200, 201, 204"
+            ],
+            [
+              "3xx",
+              "გადამისამართება ან ქეში",
+              "301, 302, 304"
+            ],
+            [
+              "4xx",
+              "კლიენტის შეცდომა",
+              "400, 401, 403, 404, 409"
+            ],
+            [
+              "5xx",
+              "სერვერის შეცდომა",
+              "500, 503"
+            ]
+          ],
+          "en": [
+            [
+              "2xx",
+              "Success",
+              "200, 201, 204"
+            ],
+            [
+              "3xx",
+              "Redirection or cache",
+              "301, 302, 304"
+            ],
+            [
+              "4xx",
+              "Client error",
+              "400, 401, 403, 404, 409"
+            ],
+            [
+              "5xx",
+              "Server error",
+              "500, 503"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "REST-ის პრინციპები",
+        "en": "REST principles"
+      },
+      "text": {
+        "ka": "REST არქიტექტურული სტილია და არა პროტოკოლი ან ბიბლიოთეკა.",
+        "en": "REST is an architectural style, not a protocol or a library."
+      },
+      "bullets": {
+        "ka": [
+          "კლიენტი და სერვერი გამიჯნულია",
+          "Stateless: თითო მოთხოვნა შეიცავს ყველაფერს, რაც მის დასამუშავებლად საჭიროა",
+          "ერთგვაროვანი ინტერფეისი: რესურსები, მეთოდები, სტატუს კოდები",
+          "ქეშირებადობა: პასუხი აცხადებს, შეიძლება თუ არა მისი შენახვა",
+          "ფენოვანი სისტემა: შუაში შეიძლება იდგეს proxy ან gateway"
+        ],
+        "en": [
+          "Client and server are separated",
+          "Stateless: each request carries everything needed to process it",
+          "Uniform interface: resources, methods, status codes",
+          "Cacheable: a response says whether it may be stored",
+          "Layered system: a proxy or gateway may sit in between"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "რესურსები და მისამართები",
+        "en": "Resources and addresses"
+      },
+      "text": {
+        "ka": "მისამართში არსებითი სახელი წერია (მრავლობით რიცხვში), მოქმედებას კი მეთოდი გამოხატავს.",
+        "en": "The address holds a plural noun, while the method expresses the action."
+      },
+      "code": "GET    /api/courses               // list\nGET    /api/courses/7             // one item\nPOST   /api/courses               // create\nPUT    /api/courses/7             // replace\nDELETE /api/courses/7             // delete\nGET    /api/courses/7/students    // related items\n\n// Avoid verbs: /api/getCourses, /api/deleteCourse?id=7"
+    },
+    {
+      "title": {
+        "ka": "პირველი endpoint-ები",
+        "en": "First endpoints"
+      },
+      "text": {
+        "ka": "ყველაზე მოკლე გზა HTTP-ის საცდელად Minimal API-ა. შემდეგი ლექციიდან კონტროლერებს გამოვიყენებთ. ობიექტები ავტომატურად JSON-ად იქცევა, თვისებების სახელები კი camelCase ხდება.",
+        "en": "Minimal APIs are the shortest way to try HTTP. From the next lecture we use controllers. Objects become JSON automatically, with camelCase property names."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\nvar courses = new[] { new { Id = 1, Title = \"C# Basics\" } };\n\napp.MapGet(\"/api/courses\", () => courses);\n\napp.MapGet(\"/api/courses/{id:int}\", (int id) =>\n    courses.FirstOrDefault(c => c.Id == id) is { } course\n        ? Results.Ok(course)\n        : Results.NotFound());\n\napp.Run();"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "ზმნები მისამართში: /api/createCourse",
+          "GET მოთხოვნა, რომელიც მონაცემებს ცვლის",
+          "შეცდომის დროს 200 OK და ტანში success: false",
+          "კლიენტის შეცდომაზე 500-ის დაბრუნება",
+          "საიდუმლო მონაცემები query string-ში: ის ლოგებში ხვდება"
+        ],
+        "en": [
+          "Verbs in addresses: /api/createCourse",
+          "A GET request that changes data",
+          "200 OK with success: false in the body for an error",
+          "Returning 500 for a client mistake",
+          "Secrets in the query string: it ends up in logs"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "Web API არის HTTP-ზე დაფუძნებული კონტრაქტი",
+          "მოთხოვნა: მეთოდი, მისამართი, სათაურები, ტანი",
+          "მეთოდი გამოხატავს მოქმედებას, მისამართი კი რესურსს",
+          "სტატუს კოდი კლიენტს შედეგს ატყობინებს",
+          "REST მოითხოვს stateless და ერთგვაროვან ინტერფეისს"
+        ],
+        "en": [
+          "A Web API is a contract over HTTP",
+          "A request: method, address, headers, body",
+          "The method is the action, the address is the resource",
+          "The status code tells the client the outcome",
+          "REST asks for statelessness and a uniform interface"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "დაგეგმეთ ბიბლიოთეკის REST API წიგნებისა და ავტორებისთვის: თითოეული ოპერაციისთვის ჩაწერეთ მეთოდი, მისამართი, მოთხოვნის ტანი და შესაძლო სტატუს კოდები. ორი GET endpoint დაწერეთ და შეამოწმეთ .http ფაილით.",
+        "en": "Design a library REST API for books and authors: for every operation write the method, address, request body and possible status codes. Implement two GET endpoints and test them with an .http file."
+      }
     }
   ]
 }

@@ -1,54 +1,270 @@
 {
   "number": 12,
   "module": 3,
-  "title": { "ka": "მარშრუტიზაცია Razor Pages-ში", "en": "Routing in Razor Pages" },
+  "title": {
+    "ka": "Model binding და მოდელები",
+    "en": "Model binding and models"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["რა არის მარშრუტიზაცია", "ფაილის მდებარეობა და URL", "მარშრუტის პარამეტრები", "შეზღუდვები (constraints)", "საკუთარი მარშრუტები", "ბმულების გენერაცია"],
-        "en": ["What routing is", "File location and URL", "Route parameters", "Constraints", "Custom routes", "Generating links"]
+        "ka": [
+          "რა არის model binding",
+          "მონაცემების წყაროები",
+          "Query, header და body",
+          "მოდელი და ვალიდაცია",
+          "JSON-ის პარამეტრები",
+          "ფაილის ატვირთვა"
+        ],
+        "en": [
+          "What model binding is",
+          "Data sources",
+          "Query, header and body",
+          "Models and validation",
+          "JSON options",
+          "File upload"
+        ]
       }
     },
     {
-      "title": { "ka": "რა არის მარშრუტიზაცია", "en": "What is routing" },
-      "text": { "ka": "მარშრუტიზაცია არის შემოსული URL-ის შესაბამის endpoint-თან დაკავშირება. Razor Pages-ში მარშრუტები Pages საქაღალდის სტრუქტურიდან იქმნება.", "en": "Routing matches an incoming URL to an endpoint. In Razor Pages the routes come from the structure of the Pages folder." },
-      "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRazorPages();\n\nvar app = builder.Build();\napp.MapRazorPages();   // creates an endpoint for every page\napp.Run();"
-    },
-    {
-      "title": { "ka": "ფაილი და URL", "en": "File and URL" },
-      "bullets": {
-        "ka": ["URL შეესაბამება ფაილის გზას Pages საქაღალდეში", "Index.cshtml არის საქაღალდის ნაგულისხმევი გვერდი", "მარშრუტი რეგისტრს არ განასხვავებს"],
-        "en": ["The URL follows the file path inside the Pages folder", "Index.cshtml is the default page of a folder", "Route matching is case-insensitive"]
+      "title": {
+        "ka": "რა არის model binding",
+        "en": "What model binding is"
       },
-      "code": "Pages/Index.cshtml             ->  /  or  /Index\nPages/About.cshtml             ->  /About\nPages/Products/Index.cshtml    ->  /Products\nPages/Products/Edit.cshtml     ->  /Products/Edit"
-    },
-    {
-      "title": { "ka": "მარშრუტის პარამეტრები", "en": "Route parameters" },
-      "text": { "ka": "პარამეტრი @page დირექტივის შაბლონში მიეთითება და handler მეთოდს არგუმენტად გადაეცემა. ? ნიშანი პარამეტრს არასავალდებულოს ხდის.", "en": "A parameter is declared in the @page template and arrives as an argument of the handler method. A ? makes the parameter optional." },
-      "code": "@* Pages/Products/Details.cshtml *@\n@page \"{id:int}\"\n@model DetailsModel\n\n// Details.cshtml.cs\npublic class DetailsModel : PageModel\n{\n    public int ProductId { get; private set; }\n\n    public void OnGet(int id) => ProductId = id;   // /Products/Details/7\n}"
-    },
-    {
-      "title": { "ka": "შეზღუდვები და Query String", "en": "Constraints and query strings" },
-      "bullets": {
-        "ka": ["{id:int}, {id:guid} — ტიპის შეზღუდვა", "{page:int:min(1)} — მინიმალური მნიშვნელობა", "{name:alpha} — მხოლოდ ასოები a–z", "თუ შეზღუდვა არ სრულდება, მარშრუტი არ ემთხვევა (ჩვეულებრივ 404)", "query string-ის GET-ზე მისაბმელად საჭიროა SupportsGet = true"],
-        "en": ["{id:int}, {id:guid}: type constraints", "{page:int:min(1)}: minimum value", "{name:alpha}: letters a to z only", "If a constraint fails, the route does not match (usually 404)", "Binding a query string on GET needs SupportsGet = true"]
+      "text": {
+        "ka": "Model binding მოთხოვნის ტექსტურ მონაცემებს action-ის ტიპიზირებულ პარამეტრებად გარდაქმნის. შემდეგ მოდელი მოწმდება და მხოლოდ ამის შემდეგ სრულდება action.",
+        "en": "Model binding turns the text data of a request into typed action parameters. The model is then validated and only after that does the action run."
       },
-      "code": "public class IndexModel : PageModel\n{\n    // /Products?search=phone\n    [BindProperty(SupportsGet = true)]\n    public string? Search { get; set; }\n}"
+      "diagram": {
+        "ka": [
+          "მოთხოვნა",
+          "Binding",
+          "ვალიდაცია",
+          "Action"
+        ],
+        "en": [
+          "Request",
+          "Binding",
+          "Validation",
+          "Action"
+        ]
+      }
     },
     {
-      "title": { "ka": "საკუთარი მარშრუტები", "en": "Custom routes" },
-      "text": { "ka": "@page-ში / ნიშნით დაწყებული შაბლონი ფაილის გზას ანაცვლებს. დამატებითი მისამართი შეგიძლიათ Conventions-ითაც განსაზღვროთ.", "en": "A template in @page that starts with / replaces the file-based path. You can also add an extra address through conventions." },
-      "code": "@* Override the route completely *@\n@page \"/contact-us\"\n\n// Program.cs: add one more address for an existing page\nbuilder.Services.AddRazorPages(options =>\n{\n    options.Conventions.AddPageRoute(\"/Products/Index\", \"catalog\");\n});"
+      "title": {
+        "ka": "საიდან მოდის მონაცემი",
+        "en": "Where data comes from"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ატრიბუტი",
+            "წყარო",
+            "მაგალითი"
+          ],
+          "en": [
+            "Attribute",
+            "Source",
+            "Example"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "[FromRoute]",
+              "მარშრუტის სეგმენტი",
+              "/courses/7"
+            ],
+            [
+              "[FromQuery]",
+              "Query string",
+              "?page=2"
+            ],
+            [
+              "[FromHeader]",
+              "მოთხოვნის სათაური",
+              "X-Client: mobile"
+            ],
+            [
+              "[FromBody]",
+              "მოთხოვნის ტანი (JSON)",
+              "{ \"title\": \"C#\" }"
+            ]
+          ],
+          "en": [
+            [
+              "[FromRoute]",
+              "Route segment",
+              "/courses/7"
+            ],
+            [
+              "[FromQuery]",
+              "Query string",
+              "?page=2"
+            ],
+            [
+              "[FromHeader]",
+              "Request header",
+              "X-Client: mobile"
+            ],
+            [
+              "[FromBody]",
+              "Request body (JSON)",
+              "{ \"title\": \"C#\" }"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "ბმულები და გადამისამართება", "en": "Links and redirects" },
-      "text": { "ka": "მისამართები გენერირეთ გვერდის სახელით: მარშრუტის შეცვლისას ბმულები არ გაფუჭდება.", "en": "Generate addresses from the page name: links keep working when a route changes." },
-      "code": "<!-- In markup -->\n<a asp-page=\"/Products/Details\" asp-route-id=\"7\">Open</a>\n\n// In a PageModel\nvar url = Url.Page(\"/Products/Details\", new { id = 7 });\n\nreturn RedirectToPage(\"/Products/Details\", new { id = 7 });"
+      "title": {
+        "ka": "წყაროს ავტომატური განსაზღვრა",
+        "en": "Source inference"
+      },
+      "text": {
+        "ka": "[ApiController] თავად განსაზღვრავს წყაროს, თუ ატრიბუტი არ დაგიწერიათ.",
+        "en": "[ApiController] infers the source when you write no attribute."
+      },
+      "bullets": {
+        "ka": [
+          "DI-ში რეგისტრირებული ტიპი: სერვისებიდან",
+          "რთული ტიპი: body-დან, ოღონდ მხოლოდ ერთი",
+          "IFormFile: ფორმიდან",
+          "მარშრუტის შაბლონში ნახსენები სახელი: route-დან",
+          "დანარჩენი მარტივი ტიპები: query-დან"
+        ],
+        "en": [
+          "A type registered in DI: from services",
+          "A complex type: from the body, only one of them",
+          "IFormFile: from the form",
+          "A name found in the route template: from the route",
+          "Other simple types: from the query"
+        ]
+      }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შექმენით Books საქაღალდე Index და Details გვერდებით. Details იღებდეს მთელ რიცხვ id-ს, Index ფილტრავდეს query string-ით, ხოლო დამატებით /library მისამართიც ხსნიდეს წიგნების სიას.", "en": "Create a Books folder with Index and Details pages. Details takes an integer id, Index filters by a query string, and an extra /library address also opens the book list." }
+      "title": {
+        "ka": "რამდენიმე წყარო ერთად",
+        "en": "Several sources at once"
+      },
+      "text": {
+        "ka": "წყაროს აშკარად მითითება კოდს უფრო გასაგებს ხდის. სათაურის სახელს Name-ით ვუთითებთ.",
+        "en": "Naming the source explicitly makes the code clearer. Name gives the header name."
+      },
+      "code": "[HttpGet(\"{id:int}/materials\")]\npublic IActionResult GetMaterials(\n    int id,                                        // route\n    [FromQuery] string? type,                      // ?type=pdf\n    [FromHeader(Name = \"X-Client\")] string? client, // header\n    [FromServices] IClock clock,                   // DI\n    CancellationToken ct)                          // request abort\n{\n    return Ok(new { id, type, client, at = clock.Now });\n}"
+    },
+    {
+      "title": {
+        "ka": "Query ობიექტი",
+        "en": "A query object"
+      },
+      "text": {
+        "ka": "ბევრი query პარამეტრი ერთ კლასში გააერთიანეთ. რთული ტიპისთვის [FromQuery] აუცილებელია, თორემ body-დან წასაკითხად ჩაითვლება.",
+        "en": "Group many query parameters into one class. A complex type needs [FromQuery], otherwise it is read from the body."
+      },
+      "code": "public class CourseQuery\n{\n    public string? Search { get; set; }\n\n    [Range(1, int.MaxValue)]\n    public int Page { get; set; } = 1;\n\n    [Range(1, 100)]\n    public int PageSize { get; set; } = 20;\n}"
+    },
+    {
+      "title": {
+        "ka": "Query ობიექტის გამოყენება",
+        "en": "Using the query object"
+      },
+      "text": {
+        "ka": "გვერდის ზომას ყოველთვის შეუზღუდეთ ზედა ზღვარი, რომ ერთმა მოთხოვნამ სერვერი არ გადატვირთოს.",
+        "en": "Always put an upper limit on the page size, so that one request cannot overload the server."
+      },
+      "code": "// GET api/courses?search=net&page=2&pageSize=10\npublic IActionResult Search([FromQuery] CourseQuery query)\n{\n    return Ok(new { query.Search, query.Page, query.PageSize });\n}"
+    },
+    {
+      "title": {
+        "ka": "Request მოდელი და ვალიდაცია",
+        "en": "Request model and validation"
+      },
+      "text": {
+        "ka": "Data Annotations ატრიბუტები ფორმის წესებს მოდელზე აღწერს. ბიზნეს წესები, რომლებსაც მონაცემების ძებნა სჭირდება, სერვისში მოწმდება.",
+        "en": "Data Annotations describe shape rules on the model. Business rules that need a data lookup are checked in the service."
+      },
+      "code": "public class CreateCourseRequest\n{\n    [Required, StringLength(100, MinimumLength = 3)]\n    public string? Title { get; set; }\n\n    [Range(1, 10)]\n    public int Credits { get; set; }\n\n    [EmailAddress]\n    public string? TeacherEmail { get; set; }\n}"
+    },
+    {
+      "title": {
+        "ka": "სავალდებულო და არასავალდებულო",
+        "en": "Required and optional"
+      },
+      "text": {
+        "ka": "Non-nullable reference ტიპის თვისება MVC-ს სავალდებულოდ მიაჩნია. value ტიპებთან კი ფრთხილად უნდა ვიყოთ.",
+        "en": "MVC treats a non-nullable reference property as required. Value types need more care."
+      },
+      "code": "public class EnrollRequest\n{\n    public required string StudentName { get; set; } // must be in JSON\n    public string? Comment { get; set; }             // optional\n\n    // int cannot be null: a missing value silently becomes 0\n    public int Priority { get; set; }\n\n    // int? + [Required] makes a missing value an error\n    [Required]\n    public int? CourseId { get; set; }\n}"
+    },
+    {
+      "title": {
+        "ka": "ავტომატური 400",
+        "en": "The automatic 400"
+      },
+      "text": {
+        "ka": "თუ binding ან ვალიდაცია ჩავარდა, [ApiController] action-ს აღარ უშვებს და ValidationProblemDetails-ს აბრუნებს.",
+        "en": "If binding or validation fails, [ApiController] skips the action and returns ValidationProblemDetails."
+      },
+      "code": "HTTP/1.1 400 Bad Request\nContent-Type: application/problem+json\n\n{\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Credits\": [\"The field Credits must be between 1 and 10.\"],\n    \"TeacherEmail\": [\n      \"The TeacherEmail field is not a valid e-mail address.\"\n    ]\n  }\n}"
+    },
+    {
+      "title": {
+        "ka": "JSON-ის პარამეტრები",
+        "en": "JSON options"
+      },
+      "text": {
+        "ka": "სახელები ნაგულისხმევად camelCase-ია და წაკითხვისას რეგისტრი არ განსხვავდება. enum-ები კი რიცხვებად გადაიცემა, თუ converter-ს არ დავამატებთ.",
+        "en": "Names are camelCase by default and reading ignores case. Enums travel as numbers unless you add a converter."
+      },
+      "code": "builder.Services.AddControllers()\n    .AddJsonOptions(options =>\n    {\n        var json = options.JsonSerializerOptions;\n\n        // \"advanced\" instead of 1; numbers are rejected\n        json.Converters.Add(new JsonStringEnumConverter(\n            allowIntegerValues: false));\n\n        // Unknown properties in the body become an error\n        json.UnmappedMemberHandling =\n            JsonUnmappedMemberHandling.Disallow;\n    });"
+    },
+    {
+      "title": {
+        "ka": "ფაილის ატვირთვა",
+        "en": "File upload"
+      },
+      "text": {
+        "ka": "ფაილი multipart/form-data ფორმატით მოდის. შეამოწმეთ ზომა და ტიპი; გაფართოება მხოლოდ პირველი ფილტრია.",
+        "en": "A file arrives as multipart/form-data. Check size and type; the extension is only a first filter."
+      },
+      "code": "[HttpPost]\n[RequestSizeLimit(2 * 1024 * 1024)]\npublic async Task<IActionResult> Upload(\n    IFormFile file, [FromForm] string title, CancellationToken ct)\n{\n    var extension = Path.GetExtension(file.FileName).ToLowerInvariant();\n    if (extension != \".pdf\")\n        return Problem(\"Only PDF files\", statusCode: 400);\n\n    // Never use the client's file name as a path\n    var path = Path.Combine(\n        Path.GetTempPath(), $\"{Guid.NewGuid()}.pdf\");\n\n    await using var stream = System.IO.File.Create(path);\n    await file.CopyToAsync(stream, ct);\n    return Ok(new { title, file.Length });\n}"
+    },
+    {
+      "title": {
+        "ka": "შეცდომები და შეჯამება",
+        "en": "Mistakes and recap"
+      },
+      "bullets": {
+        "ka": [
+          "შეცდომა: ორი რთული პარამეტრი body-დან",
+          "შეცდომა: Range int-ზე იმის იმედით, რომ გამოტოვება შესამჩნევი იქნება",
+          "შეცდომა: მონაცემთა შიდა კლასის პირდაპირ მიღება request-ად",
+          "შეჯამება: წყარო ან ცხადია, ან [ApiController] გამოიცნობს",
+          "შეჯამება: არასწორ მოდელზე action საერთოდ არ სრულდება"
+        ],
+        "en": [
+          "Mistake: two complex parameters from the body",
+          "Mistake: relying on Range to notice a missing int",
+          "Mistake: accepting an internal data class as the request",
+          "Recap: the source is explicit or inferred by [ApiController]",
+          "Recap: with an invalid model the action does not run"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "შექმენით წიგნების ძებნის endpoint query ობიექტით და POST წიგნის შესაქმნელად ვალიდაციით. გაგზავნეთ არასწორი, ნაკლული და ზედმეტი ველები და შეადარეთ პასუხები.",
+        "en": "Create a book search endpoint with a query object and a validated POST that creates a book. Send wrong, missing and extra fields and compare the responses."
+      }
     }
   ]
 }

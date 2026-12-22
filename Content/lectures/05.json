@@ -1,55 +1,260 @@
 {
   "number": 5,
   "module": 2,
-  "title": { "ka": "DI ASP.NET Core-ში: რეგისტრაცია და სიცოცხლის ციკლები", "en": "DI in ASP.NET Core: registration and lifetimes" },
+  "title": {
+    "ka": "DI ASP.NET Core-ში: რეგისტრაცია და სიცოცხლის ციკლები",
+    "en": "DI in ASP.NET Core: registration and lifetimes"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["სერვისების რეგისტრაცია", "Transient, Scoped, Singleton", "სერვისების მიღება", "რამდენიმე იმპლემენტაცია და ტიპური შეცდომები"],
-        "en": ["Registering services", "Transient, Scoped, Singleton", "Consuming services", "Multiple implementations and typical mistakes"]
+        "ka": [
+          "სერვისების რეგისტრაცია",
+          "Transient, Scoped, Singleton",
+          "სერვისების მიღება",
+          "რამდენიმე იმპლემენტაცია და ტიპური შეცდომები"
+        ],
+        "en": [
+          "Registering services",
+          "Transient, Scoped, Singleton",
+          "Consuming services",
+          "Multiple implementations and typical mistakes"
+        ]
       }
     },
     {
-      "title": { "ka": "სერვისების რეგისტრაცია", "en": "Registering services" },
-      "text": { "ka": "ASP.NET Core-ს ჩაშენებული კონტეინერი აქვს. სერვისები Program.cs-ში builder.Services-ით რეგისტრირდება, აპლიკაციის აგებამდე.", "en": "ASP.NET Core has a built-in container. Services are registered in Program.cs through builder.Services, before the application is built." },
-      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddRazorPages();\nbuilder.Services.AddSingleton(TimeProvider.System);\nbuilder.Services.AddScoped<IOrderRepository, OrderRepository>();\nbuilder.Services.AddTransient<IMessageSender, EmailSender>();\n\nvar app = builder.Build();"
+      "title": {
+        "ka": "სერვისების რეგისტრაცია",
+        "en": "Registering services"
+      },
+      "text": {
+        "ka": "ASP.NET Core-ს ჩაშენებული კონტეინერი აქვს. რეგისტრაცია Program.cs-ში, აპლიკაციის აგებამდე კეთდება.",
+        "en": "ASP.NET Core has a built-in container. Registration happens in Program.cs before the application is built."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddControllers();\n\n// Interface -> implementation\nbuilder.Services.AddScoped<IOrderRepository, OrderRepository>();\nbuilder.Services.AddTransient<IMessageSender, EmailSender>();\n\n// A ready-made instance\nbuilder.Services.AddSingleton(TimeProvider.System);\n\nvar app = builder.Build();"
     },
     {
-      "title": { "ka": "სიცოცხლის სამი ციკლი", "en": "The three lifetimes" },
-      "bullets": {
-        "ka": ["Transient: ახალი ობიექტი ყოველი მოთხოვნისას კონტეინერიდან", "Scoped: ერთი ობიექტი ერთი scope-ის, ანუ ჩვეულებრივ ერთი HTTP მოთხოვნის, ფარგლებში", "Singleton: ერთი ობიექტი აპლიკაციის მთელი მუშაობისას; უნდა იყოს thread-safe"],
-        "en": ["Transient: a new object every time it is requested from the container", "Scoped: one object per scope, which normally means one HTTP request", "Singleton: one object for the whole life of the application; it must be thread-safe"]
+      "title": {
+        "ka": "სიცოცხლის სამი ციკლი",
+        "en": "The three lifetimes"
+      },
+      "text": {
+        "ka": "ციკლი განსაზღვრავს, რამდენ ხანს გამოიყენება ერთი და იგივე ობიექტი.",
+        "en": "The lifetime decides how long the same object is reused."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ციკლი",
+            "ახალი ობიექტი",
+            "მაგალითი",
+            "ყურადღება"
+          ],
+          "en": [
+            "Lifetime",
+            "New object",
+            "Example",
+            "Watch out"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Transient",
+              "ყოველი მიღებისას",
+              "მსუბუქი დამხმარე სერვისი",
+              "ბევრი ობიექტი"
+            ],
+            [
+              "Scoped",
+              "ერთი თითო HTTP მოთხოვნაზე",
+              "მიმდინარე მომხმარებლის კონტექსტი",
+              "Singleton-ში არ ჩადოთ"
+            ],
+            [
+              "Singleton",
+              "ერთი მთელ აპლიკაციაზე",
+              "ქეში",
+              "უნდა იყოს thread-safe"
+            ]
+          ],
+          "en": [
+            [
+              "Transient",
+              "Every time it is resolved",
+              "A light helper service",
+              "Many objects"
+            ],
+            [
+              "Scoped",
+              "One per HTTP request",
+              "Current user context",
+              "Never inside a Singleton"
+            ],
+            [
+              "Singleton",
+              "One for the whole app",
+              "A cache",
+              "Must be thread-safe"
+            ]
+          ]
+        }
       }
     },
     {
-      "title": { "ka": "განსხვავების დემონსტრაცია", "en": "Seeing the difference" },
-      "text": { "ka": "ერთი მოთხოვნის ფარგლებში Transient-ის ორი ეგზემპლარი განსხვავდება, Scoped-ისა ემთხვევა. Singleton ყველა მოთხოვნაში ერთი და იგივეა.", "en": "Within one request two Transient instances differ and two Scoped instances are the same. The Singleton is the same across all requests." },
-      "code": "public class TransientId { public Guid Value { get; } = Guid.NewGuid(); }\npublic class ScopedId    { public Guid Value { get; } = Guid.NewGuid(); }\npublic class SingletonId { public Guid Value { get; } = Guid.NewGuid(); }\n\n// Program.cs\nbuilder.Services.AddTransient<TransientId>();\nbuilder.Services.AddScoped<ScopedId>();\nbuilder.Services.AddSingleton<SingletonId>();\n\napp.MapGet(\"/ids\", (TransientId t1, TransientId t2,\n                   ScopedId s1, ScopedId s2,\n                   SingletonId single) => new\n{\n    Transient = new[] { t1.Value, t2.Value },\n    Scoped = new[] { s1.Value, s2.Value },\n    Singleton = single.Value\n});"
+      "title": {
+        "ka": "Scope ერთი მოთხოვნისას",
+        "en": "The scope of one request"
+      },
+      "text": {
+        "ka": "ყოველ HTTP მოთხოვნას თავისი scope აქვს, ამიტომ ორი მოთხოვნა Scoped ობიექტს არ იზიარებს.",
+        "en": "Every HTTP request has its own scope, so two requests never share a Scoped object."
+      },
+      "diagram": {
+        "ka": [
+          "მოთხოვნა მოდის",
+          "იქმნება scope",
+          "სერვისები იქმნება",
+          "scope იშლება"
+        ],
+        "en": [
+          "Request arrives",
+          "Scope is created",
+          "Services are resolved",
+          "Scope is disposed"
+        ]
+      }
     },
     {
-      "title": { "ka": "სერვისების მიღება", "en": "Consuming services" },
-      "text": { "ka": "PageModel-სა და Controller-ში სერვისს კონსტრუქტორით ვიღებთ, Minimal API-ში კი პარამეტრით.", "en": "A PageModel or Controller receives services through its constructor, and a Minimal API handler through its parameters." },
-      "code": "public class OrdersModel(IOrderRepository repository) : PageModel\n{\n    public int Total { get; private set; }\n\n    public async Task OnGetAsync() => Total = await repository.CountAsync();\n}\n\n// Minimal API\napp.MapGet(\"/orders/count\",\n    (IOrderRepository repository) => repository.CountAsync());"
+      "title": {
+        "ka": "განსხვავების დემონსტრაცია",
+        "en": "Seeing the difference"
+      },
+      "text": {
+        "ka": "გახსენით /ids ორჯერ: Transient-ის წყვილი ყოველთვის განსხვავდება, Scoped-ისა ერთი მოთხოვნის შიგნით ემთხვევა, Singleton კი არ იცვლება.",
+        "en": "Open /ids twice: the two Transient values always differ, the two Scoped values match within a request, and the Singleton never changes."
+      },
+      "code": "builder.Services.AddTransient<TransientId>();\nbuilder.Services.AddScoped<ScopedId>();\nbuilder.Services.AddSingleton<SingletonId>();\nvar app = builder.Build();\n\napp.MapGet(\"/ids\", (TransientId t1, TransientId t2,\n        ScopedId s1, ScopedId s2, SingletonId single) => new\n{\n    Transient = new[] { t1.Value, t2.Value },\n    Scoped = new[] { s1.Value, s2.Value },\n    Singleton = single.Value\n});\napp.Run();\n\npublic class TransientId { public Guid Value { get; } = Guid.NewGuid(); }\npublic class ScopedId { public Guid Value { get; } = Guid.NewGuid(); }\npublic class SingletonId { public Guid Value { get; } = Guid.NewGuid(); }"
     },
     {
-      "title": { "ka": "ხაფანგი: Scoped Singleton-ში", "en": "Pitfall: Scoped inside Singleton" },
-      "text": { "ka": "Singleton-მა Scoped სერვისი კონსტრუქტორით არ უნდა მიიღოს, თორემ ის აპლიკაციის ბოლომდე „გაიჭედება“. Development გარემოში კონტეინერი ამ შეცდომაზე გამონაკლისს აგდებს. საჭიროების შემთხვევაში scope ხელით იქმნება.", "en": "A Singleton must not take a Scoped service in its constructor, otherwise that service is held until the application stops. In the Development environment the container throws an exception for this mistake. When needed, create a scope yourself." },
-      "code": "public class CleanupWorker(IServiceScopeFactory scopeFactory) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        using var scope = scopeFactory.CreateScope();\n        var repository = scope.ServiceProvider\n            .GetRequiredService<IOrderRepository>();\n\n        await repository.CountAsync();\n    }\n}\n\n// Program.cs\nbuilder.Services.AddHostedService<CleanupWorker>();"
+      "title": {
+        "ka": "სერვისების მიღება",
+        "en": "Consuming services"
+      },
+      "text": {
+        "ka": "Controller სერვისს კონსტრუქტორით იღებს, Minimal API კი პარამეტრით. შეტანა-გამოტანის ოპერაციები ასინქრონულია.",
+        "en": "A controller receives a service through its constructor, and a Minimal API handler through a parameter. I/O operations are asynchronous."
+      },
+      "code": "[ApiController]\n[Route(\"orders\")]\npublic class OrdersController(IOrderRepository repository)\n    : ControllerBase\n{\n    [HttpGet(\"total\")]\n    public async Task<int> GetTotal() =>\n        await repository.CountAsync();\n}\n\n// Program.cs, Minimal API\napp.MapGet(\"/orders/count\",\n    (IOrderRepository repository) => repository.CountAsync());"
     },
     {
-      "title": { "ka": "რამდენიმე იმპლემენტაცია", "en": "Multiple implementations" },
-      "text": { "ka": "თუ ერთი ინტერფეისი რამდენჯერმე დარეგისტრირდა, ერთეულის მოთხოვნისას ბოლო რეგისტრაცია ბრუნდება, IEnumerable<T> კი ყველას აბრუნებს. კონკრეტულის ასარჩევად keyed სერვისები გამოიყენება.", "en": "If one interface is registered several times, asking for a single service returns the last registration, while IEnumerable<T> returns them all. Use keyed services to pick a specific one." },
-      "code": "builder.Services.AddKeyedScoped<IMessageSender, EmailSender>(\"email\");\nbuilder.Services.AddKeyedScoped<IMessageSender, SmsSender>(\"sms\");\n\napp.MapPost(\"/notify\",\n    ([FromKeyedServices(\"sms\")] IMessageSender sender) =>\n    {\n        sender.Send(\"Hello\");\n        return Results.Ok();\n    });"
+      "title": {
+        "ka": "ხაფანგი: Scoped Singleton-ში",
+        "en": "Pitfall: Scoped inside Singleton"
+      },
+      "text": {
+        "ka": "Singleton-ის კონსტრუქტორში მიღებული Scoped სერვისი აპლიკაციის ბოლომდე „იჭედება“: მისი მონაცემები ძველდება და მოთხოვნები ერთ ობიექტს იზიარებს. Development გარემოში კონტეინერი ამაზე გამონაკლისს აგდებს.",
+        "en": "A Scoped service taken in a Singleton constructor is held until the application stops: its data goes stale and requests share one object. In Development the container throws an exception."
+      },
+      "code": "builder.Services.AddScoped<IOrderRepository, OrderRepository>();\n\n// Wrong: the singleton captures the scoped repository\nbuilder.Services.AddSingleton<ReportCache>();\n\npublic class ReportCache(IOrderRepository repository)\n{\n    public Task<int> CountAsync() => repository.CountAsync();\n}"
     },
     {
-      "title": { "ka": "რეგისტრაციის დაჯგუფება", "en": "Grouping registrations" },
-      "text": { "ka": "როცა რეგისტრაციები მრავლდება, Program.cs-ის სისუფთავისთვის extension მეთოდში გაგვაქვს. კონტეინერი თავად ათავისუფლებს (Dispose) მის მიერ შექმნილ ობიექტებს.", "en": "When registrations pile up, move them into an extension method to keep Program.cs clean. The container disposes the objects that it created itself." },
-      "code": "public static class OrderingServiceExtensions\n{\n    public static IServiceCollection AddOrdering(this IServiceCollection services)\n    {\n        services.AddScoped<IOrderRepository, OrderRepository>();\n        services.AddTransient<IMessageSender, EmailSender>();\n        return services;\n    }\n}\n\n// Program.cs\nbuilder.Services.AddOrdering();"
+      "title": {
+        "ka": "გამოსავალი: საკუთარი scope",
+        "en": "The fix: create your own scope"
+      },
+      "text": {
+        "ka": "ფონურ სერვისს HTTP მოთხოვნა არ აქვს, ამიტომ scope-ს თვითონ ქმნის და საქმის ბოლოს ათავისუფლებს.",
+        "en": "A background service has no HTTP request, so it creates a scope itself and disposes it when the work is done."
+      },
+      "code": "public class CleanupWorker(IServiceScopeFactory scopeFactory)\n    : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken token)\n    {\n        await using var scope = scopeFactory.CreateAsyncScope();\n        var repository = scope.ServiceProvider\n            .GetRequiredService<IOrderRepository>();\n\n        await repository.CountAsync();\n    }\n}\n\n// Program.cs\nbuilder.Services.AddHostedService<CleanupWorker>();"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შექმენით სერვისი ICounter, რომელიც გამოძახებებს ითვლის. დაარეგისტრირეთ სამივე ციკლით რიგრიგობით, რამდენჯერმე განაახლეთ გვერდი და ახსენით, რატომ განსხვავდება შედეგი.", "en": "Create an ICounter service that counts calls. Register it with each of the three lifetimes in turn, refresh the page several times and explain why the results differ." }
+      "title": {
+        "ka": "რამდენიმე იმპლემენტაცია",
+        "en": "Multiple implementations"
+      },
+      "text": {
+        "ka": "ერთი ინტერფეისის რამდენჯერმე რეგისტრაციისას ერთეულის მოთხოვნა ბოლოს აბრუნებს, IEnumerable<T> კი ყველას.",
+        "en": "When an interface is registered several times, asking for one returns the last one, while IEnumerable<T> returns all of them."
+      },
+      "code": "builder.Services.AddTransient<IMessageSender, EmailSender>();\nbuilder.Services.AddTransient<IMessageSender, SmsSender>();\n\npublic class Broadcaster(IEnumerable<IMessageSender> senders)\n{\n    public void SendToAll(string message)\n    {\n        foreach (var sender in senders)\n        {\n            sender.Send(message);\n        }\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "Keyed სერვისები",
+        "en": "Keyed services"
+      },
+      "text": {
+        "ka": "როცა კონკრეტული იმპლემენტაცია გვჭირდება, რეგისტრაციას გასაღებს ვუთითებთ.",
+        "en": "When we need one particular implementation, we register it with a key."
+      },
+      "code": "// [FromKeyedServices]: Microsoft.Extensions.DependencyInjection\nbuilder.Services.AddKeyedScoped<IMessageSender, EmailSender>(\"email\");\nbuilder.Services.AddKeyedScoped<IMessageSender, SmsSender>(\"sms\");\n\napp.MapPost(\"/notify\",\n    ([FromKeyedServices(\"sms\")] IMessageSender sender) =>\n    {\n        sender.Send(\"Hello\");\n        return Results.Ok();\n    });"
+    },
+    {
+      "title": {
+        "ka": "რეგისტრაციის დაჯგუფება",
+        "en": "Grouping registrations"
+      },
+      "text": {
+        "ka": "extension მეთოდი Program.cs-ს სუფთად ტოვებს. კონტეინერი თავის შექმნილ ობიექტებს თვითონ ათავისუფლებს (Dispose).",
+        "en": "An extension method keeps Program.cs clean. The container disposes the objects that it created."
+      },
+      "code": "public static class OrderingServiceExtensions\n{\n    public static IServiceCollection AddOrdering(\n        this IServiceCollection services)\n    {\n        services.AddScoped<IOrderRepository, OrderRepository>();\n        services.AddTransient<IMessageSender, EmailSender>();\n        return services;\n    }\n}\n\n// Program.cs\nbuilder.Services.AddOrdering();"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "Scoped სერვისის ჩაჭერა Singleton-ში",
+          "Singleton-ში დაუცველი, ცვალებადი მდგომარეობა (მაგალითად, ჩვეულებრივი List)",
+          "BuildServiceProvider-ის გამოძახება რეგისტრაციისას: იქმნება მეორე კონტეინერი",
+          "კონტეინერის შექმნილი ობიექტის ხელით Dispose"
+        ],
+        "en": [
+          "Capturing a Scoped service in a Singleton",
+          "Unprotected changeable state in a Singleton (for example a plain List)",
+          "Calling BuildServiceProvider during registration: it creates a second container",
+          "Manually disposing an object that the container created"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "რეგისტრაცია ხდება Build-ამდე",
+          "Transient, Scoped, Singleton განსხვავდება ობიექტის სიცოცხლით",
+          "სერვისი არ უნდა იყოს დამოკიდებული უფრო ხანმოკლეზე",
+          "keyed სერვისი კონკრეტულ იმპლემენტაციას ირჩევს"
+        ],
+        "en": [
+          "Registration happens before Build",
+          "Transient, Scoped and Singleton differ in object lifetime",
+          "A service must not depend on a shorter-lived one",
+          "A keyed service picks a specific implementation"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "საბოლოო დავალება",
+        "en": "Final exercise"
+      },
+      "text": {
+        "ka": "შექმენით სერვისი ICounter, რომელიც გამოძახებებს ითვლის, და endpoint, რომელიც მას ორჯერ იყენებს. რიგრიგობით დაარეგისტრირეთ სამივე ციკლით, რამდენჯერმე გამოიძახეთ, შედეგები ცხრილში ჩაწერეთ და ახსენით განსხვავება. Singleton ვარიანტი thread-safe გახადეთ (Interlocked).",
+        "en": "Create an ICounter service that counts calls and an endpoint that uses it twice. Register it with each lifetime in turn, call the endpoint several times, record the results in a table and explain the difference. Make the Singleton version thread-safe (Interlocked)."
+      }
     }
   ]
 }

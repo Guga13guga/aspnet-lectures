@@ -1,51 +1,317 @@
 {
   "number": 19,
-  "module": 4,
-  "title": { "ka": "ფილტრები", "en": "Filters" },
+  "module": 5,
+  "title": {
+    "ka": "მოთხოვნის ვალიდაცია",
+    "en": "Request validation"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["რა არის ფილტრი", "ფილტრების ტიპები და შესრულების რიგი", "Action ფილტრი", "Exception ფილტრი", "მოქმედების არე: action, კონტროლერი, გლობალური", "ფილტრები და Dependency Injection"],
-        "en": ["What a filter is", "Filter types and execution order", "Action filters", "Exception filters", "Scope: action, controller, global", "Filters and dependency injection"]
+        "ka": [
+          "რატომ ვამოწმებთ შემომავალ მონაცემებს",
+          "მონაცემთა ანოტაციები",
+          "[ApiController] და ავტომატური 400",
+          "საკუთარი წესები",
+          "სერვისზე დამოკიდებული შემოწმება",
+          "ვალიდაცია Minimal API-ში"
+        ],
+        "en": [
+          "Why we check incoming data",
+          "Data annotations",
+          "[ApiController] and the automatic 400",
+          "Custom rules",
+          "Checks that need a service",
+          "Validation in Minimal APIs"
+        ]
       }
     },
     {
-      "title": { "ka": "რა არის ფილტრი", "en": "What is a filter" },
-      "text": { "ka": "ფილტრი უშვებს კოდს action-ის დამუშავების გარკვეულ ეტაპამდე ან მის შემდეგ. ასე საერთო ამოცანები (ავტორიზაცია, ლოგირება, ქეშირება, შეცდომები) action-ებში აღარ მეორდება.", "en": "A filter runs code before or after a particular stage of action processing. Shared concerns such as authorization, logging, caching and errors are then not repeated in actions." },
-      "code": "[Authorize]                  // authorization filter\npublic class AccountController : Controller\n{\n    [ResponseCache(Duration = 60)]   // sets cache headers\n    public IActionResult Info() => View();\n}"
-    },
-    {
-      "title": { "ka": "ტიპები და რიგი", "en": "Types and order" },
-      "bullets": {
-        "ka": ["Authorization — პირველია; აქვს თუ არა მომხმარებელს უფლება", "Resource — model binding-ის წინ და pipeline-ის ბოლოს", "Action — action-ის წინ და შემდეგ", "Exception — დაუმუშავებელი გამონაკლისები კონტროლერის შექმნისას, model binding-ისა და action-ის დროს", "Result — შედეგის (მაგ. View) შესრულების წინ და შემდეგ"],
-        "en": ["Authorization: runs first and decides whether the user is allowed", "Resource: before model binding and at the end of the pipeline", "Action: before and after the action", "Exception: unhandled exceptions from controller creation, model binding and actions", "Result: before and after the result (for example a view) executes"]
+      "title": {
+        "ka": "რატომ გვჭირდება ვალიდაცია",
+        "en": "Why validation matters"
       },
-      "code": "Authorization -> Resource -> model binding -> Action filter\n    -> action method -> Action filter -> Result filter\n    -> result execution -> Result filter -> Resource"
+      "text": {
+        "ka": "API-ს ნებისმიერი პროგრამა შეიძლება გამოიძახოს, ამიტომ კლიენტის მხარის შემოწმებას ვერ ვენდობით. სერვერმა ყველა შემომავალი მნიშვნელობა თავად უნდა შეამოწმოს.",
+        "en": "Any program can call an API, so checks made by the client cannot be trusted. The server must check every incoming value itself."
+      },
+      "diagram": {
+        "ka": [
+          "მოთხოვნა",
+          "Model binding",
+          "ვალიდაცია",
+          "Action",
+          "პასუხი"
+        ],
+        "en": [
+          "Request",
+          "Model binding",
+          "Validation",
+          "Action",
+          "Response"
+        ]
+      }
     },
     {
-      "title": { "ka": "Action ფილტრი", "en": "Action filters" },
-      "text": { "ka": "IAsyncActionFilter-ში next() გამოძახებამდე კოდი action-ის წინ სრულდება, შემდეგ კი action-ის შემდეგ. თუ context.Result-ს მიანიჭებთ და next()-ს არ გამოიძახებთ, action აღარ შესრულდება.", "en": "In an IAsyncActionFilter, code before next() runs before the action and code after it runs afterwards. If you set context.Result and do not call next(), the action is skipped." },
-      "code": "public class TimingFilter(ILogger<TimingFilter> logger) : IAsyncActionFilter\n{\n    public async Task OnActionExecutionAsync(\n        ActionExecutingContext context, ActionExecutionDelegate next)\n    {\n        var watch = Stopwatch.StartNew();\n\n        await next();   // runs the action\n\n        logger.LogInformation(\"{Action} took {Ms} ms\",\n            context.ActionDescriptor.DisplayName, watch.ElapsedMilliseconds);\n    }\n}"
+      "title": {
+        "ka": "ვალიდაციის ორი დონე",
+        "en": "Two levels of validation"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "დონე",
+            "მაგალითი",
+            "სად",
+            "სტატუსი"
+          ],
+          "en": [
+            "Level",
+            "Example",
+            "Where",
+            "Status"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ფორმატი",
+              "სათაური ცარიელია",
+              "DTO ანოტაციები",
+              "400"
+            ],
+            [
+              "ბიზნეს წესი",
+              "სათაური უკვე არსებობს",
+              "სერვისი",
+              "409"
+            ],
+            [
+              "არსებობა",
+              "ავტორი ვერ მოიძებნა",
+              "სერვისი",
+              "404 ან 400"
+            ]
+          ],
+          "en": [
+            [
+              "Format",
+              "Title is empty",
+              "DTO annotations",
+              "400"
+            ],
+            [
+              "Business rule",
+              "Title already exists",
+              "Service",
+              "409"
+            ],
+            [
+              "Existence",
+              "Author not found",
+              "Service",
+              "404 or 400"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "ფილტრი ატრიბუტად", "en": "A filter as an attribute" },
-      "text": { "ka": "ActionFilterAttribute საშუალებას გვაძლევს, ფილტრი ატრიბუტით გამოვიყენოთ, მაგალითად მოდელის ვალიდაციის საერთო შემოწმებისთვის.", "en": "ActionFilterAttribute lets you apply a filter as an attribute, for example to share a model validation check." },
-      "code": "public class ValidateModelAttribute : ActionFilterAttribute\n{\n    public override void OnActionExecuting(ActionExecutingContext context)\n    {\n        if (!context.ModelState.IsValid)\n        {\n            context.Result = new BadRequestObjectResult(context.ModelState);\n        }\n    }\n}\n\n[HttpPost]\n[ValidateModel]\npublic IActionResult Save(ProductViewModel model) => Ok();"
+      "title": {
+        "ka": "მონაცემთა ანოტაციები",
+        "en": "Data annotations"
+      },
+      "text": {
+        "ka": "წესები მოთხოვნის DTO-ზე ატრიბუტებით იწერება.",
+        "en": "Rules are written as attributes on the request DTO."
+      },
+      "code": "public class CreateBookRequest\n{\n    [Required, StringLength(200, MinimumLength = 2)]\n    public required string Title { get; init; }\n\n    [Required]\n    public required string Author { get; init; }\n\n    [Range(1450, 2100)]\n    public int Year { get; init; }\n\n    [EmailAddress]\n    public string? ContactEmail { get; init; }\n}"
     },
     {
-      "title": { "ka": "Exception ფილტრი", "en": "Exception filters" },
-      "text": { "ka": "Exception ფილტრი ვერ იჭერს View-ს რენდერისა და middleware-ის შეცდომებს. მთელი აპლიკაციისთვის უმჯობესია UseExceptionHandler; მომხმარებელს შეცდომის დეტალები არ აჩვენოთ.", "en": "Exception filters do not catch errors from view rendering or middleware. For the whole application prefer UseExceptionHandler, and never show error details to users." },
-      "code": "public class NotFoundExceptionFilter : IExceptionFilter\n{\n    public void OnException(ExceptionContext context)\n    {\n        if (context.Exception is KeyNotFoundException)\n        {\n            context.Result = new NotFoundResult();\n            context.ExceptionHandled = true;\n        }\n    }\n}"
+      "title": {
+        "ka": "ხშირად გამოყენებული ატრიბუტები",
+        "en": "Frequently used attributes"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ატრიბუტი",
+            "რას ამოწმებს"
+          ],
+          "en": [
+            "Attribute",
+            "What it checks"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "[Required]",
+              "მნიშვნელობა აუცილებელია"
+            ],
+            [
+              "[StringLength]",
+              "ტექსტის სიგრძე"
+            ],
+            [
+              "[Range]",
+              "რიცხვის დიაპაზონი"
+            ],
+            [
+              "[RegularExpression]",
+              "ტექსტის შაბლონი"
+            ],
+            [
+              "[EmailAddress]",
+              "ელფოსტის ფორმატი"
+            ]
+          ],
+          "en": [
+            [
+              "[Required]",
+              "A value must be present"
+            ],
+            [
+              "[StringLength]",
+              "Length of a text"
+            ],
+            [
+              "[Range]",
+              "Range of a number"
+            ],
+            [
+              "[RegularExpression]",
+              "Pattern of a text"
+            ],
+            [
+              "[EmailAddress]",
+              "Format of an e-mail address"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "მოქმედების არე და DI", "en": "Scope and dependency injection" },
-      "text": { "ka": "ფილტრი შეიძლება გამოვიყენოთ action-ზე, კონტროლერზე ან გლობალურად. ნაგულისხმევად „before“ კოდი სრულდება რიგით: გლობალური, კონტროლერი, action; „after“ კოდი — უკუღმა. სერვისებიანი ფილტრი დაამატეთ ServiceFilter ან TypeFilter ატრიბუტით.", "en": "A filter can apply to an action, a controller or globally. By default the \"before\" code runs global, controller, action and the \"after\" code runs in reverse. Apply a filter that needs services with ServiceFilter or TypeFilter." },
-      "code": "// Global\nbuilder.Services.AddControllersWithViews(options =>\n{\n    options.Filters.Add<TimingFilter>();\n});\n\n// Needed by ServiceFilter\nbuilder.Services.AddScoped<NotFoundExceptionFilter>();\n\n// Controller or action\n[ServiceFilter(typeof(NotFoundExceptionFilter))]\npublic class ProductsController : Controller { }"
+      "title": {
+        "ka": "[ApiController] და ავტომატური 400",
+        "en": "[ApiController] and the automatic 400"
+      },
+      "text": {
+        "ka": "[ApiController] ატრიბუტით არასწორ მოდელზე action საერთოდ არ სრულდება: კლიენტი იღებს 400 პასუხს.",
+        "en": "With [ApiController], an invalid model never reaches the action: the client receives a 400 response."
+      },
+      "code": "[ApiController]\n[Route(\"api/books\")]\npublic class BooksController : ControllerBase\n{\n    [HttpPost]\n    public IActionResult Create(CreateBookRequest request)\n    {\n        // No ModelState.IsValid check is needed here\n        return Created($\"/api/books/1\", request);\n    }\n}"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "დაწერეთ action ფილტრი, რომელიც ლოგავს action-ის სახელსა და შესრულების დროს, და დაარეგისტრირეთ გლობალურად. შემდეგ დაამატეთ exception ფილტრი ერთი კონტროლერისთვის და შეამოწმეთ შესრულების რიგი.", "en": "Write an action filter that logs the action name and duration and register it globally. Then add an exception filter to one controller and check the execution order." }
+      "title": {
+        "ka": "შეცდომის პასუხი",
+        "en": "The error response"
+      },
+      "text": {
+        "ka": "ნაგულისხმევი პასუხი ValidationProblemDetails ფორმატისაა: errors ობიექტში თითოეული ველი და მისი შეცდომებია.",
+        "en": "The default response is a ValidationProblemDetails: the errors object lists each field and its messages."
+      },
+      "code": "{\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Title\": [ \"The Title field is required.\" ],\n    \"Year\": [ \"The field Year must be between 1450 and 2100.\" ]\n  }\n}"
+    },
+    {
+      "title": {
+        "ka": "საკუთარი ატრიბუტი",
+        "en": "A custom attribute"
+      },
+      "text": {
+        "ka": "თუ მზა ატრიბუტი არ არის საკმარისი, ვწერთ საკუთარს. ცარიელი მნიშვნელობის შემოწმება [Required]-ის საქმეა.",
+        "en": "When no built-in attribute fits, write your own. Checking for a missing value is the job of [Required]."
+      },
+      "code": "public class NotInFutureAttribute : ValidationAttribute\n{\n    protected override ValidationResult? IsValid(\n        object? value, ValidationContext context)\n    {\n        if (value is DateOnly date\n            && date > DateOnly.FromDateTime(DateTime.UtcNow))\n        {\n            return new ValidationResult(\n                \"The date cannot be in the future.\",\n                [context.MemberName!]);\n        }\n\n        return ValidationResult.Success;\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "რამდენიმე ველის შემოწმება",
+        "en": "Rules across several fields"
+      },
+      "text": {
+        "ka": "IValidatableObject გამოიყენება, როცა წესი რამდენიმე თვისებას ადარებს. ის სრულდება მაშინ, როცა ატრიბუტების შემოწმება წარმატებულია.",
+        "en": "IValidatableObject is used when a rule compares several properties. It runs after the attribute checks succeed."
+      },
+      "code": "public class LoanRequest : IValidatableObject\n{\n    public DateOnly From { get; init; }\n    public DateOnly To { get; init; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext ctx)\n    {\n        if (To < From)\n        {\n            yield return new ValidationResult(\n                \"To must not be earlier than From.\", [nameof(To)]);\n        }\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "სერვისზე დამოკიდებული წესი",
+        "en": "A rule that needs a service"
+      },
+      "text": {
+        "ka": "უნიკალურობის შემოწმებას მონაცემები სჭირდება, ამიტომ ის სერვისში ხდება და არა ატრიბუტში.",
+        "en": "A uniqueness check needs data, so it belongs in a service, not in an attribute."
+      },
+      "code": "[HttpPost]\npublic async Task<IActionResult> Create(\n    CreateBookRequest request, CancellationToken ct)\n{\n    if (await books.TitleExistsAsync(request.Title, ct))\n    {\n        return Problem(\n            title: \"A book with this title already exists.\",\n            statusCode: StatusCodes.Status409Conflict);\n    }\n\n    var book = await books.AddAsync(request, ct);\n    return Created($\"/api/books/{book.Id}\", book);\n}"
+    },
+    {
+      "title": {
+        "ka": "ვალიდაცია Minimal API-ში",
+        "en": "Validation in Minimal APIs"
+      },
+      "text": {
+        "ka": ".NET 10-იდან Minimal API-ს ჩაშენებული ვალიდაცია აქვს: AddValidation-ის შემდეგ ანოტაციები ავტომატურად მოწმდება და შეცდომისას ბრუნდება 400.",
+        "en": "Since .NET 10 Minimal APIs have built-in validation: after AddValidation the annotations are checked automatically and an error produces a 400."
+      },
+      "code": "builder.Services.AddValidation();\n\nvar app = builder.Build();\n\napp.MapPost(\"/api/books\", (CreateBookRequest request) =>\n    TypedResults.Created(\"/api/books/1\", request));\n\napp.Run();"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "მხოლოდ კლიენტის მხარის შემოწმებაზე დაყრდნობა",
+          "Entity-ს ან შიდა მოდელის მიღება DTO-ს ნაცვლად (overposting)",
+          "სავალდებულო int ველი: გამოტოვებისას ხდება 0, ამიტომ გამოიყენეთ int? და [Required]",
+          "ბიზნეს წესის ჩაწერა ატრიბუტში",
+          "შეცდომის ტექსტში შიდა დეტალების გამოტანა"
+        ],
+        "en": [
+          "Relying only on client-side checks",
+          "Accepting an internal model instead of a DTO (overposting)",
+          "A required int: a missing value becomes 0, so use int? with [Required]",
+          "Putting business rules into attributes",
+          "Leaking internal details in error messages"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "სერვერი ყოველთვის ამოწმებს მონაცემებს",
+          "ფორმატის წესები: ანოტაციები და IValidatableObject",
+          "[ApiController] და AddValidation ავტომატურად აბრუნებს 400-ს",
+          "ბიზნეს წესები: სერვისში, შესაბამისი სტატუს კოდით"
+        ],
+        "en": [
+          "The server always checks the data",
+          "Format rules: annotations and IValidatableObject",
+          "[ApiController] and AddValidation return 400 automatically",
+          "Business rules: in a service, with a fitting status code"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "შექმენით CreateStudentRequest: სახელი (2-50 სიმბოლო), ელფოსტა, დაბადების თარიღი, რომელიც მომავალში არ არის. დაამატეთ სერვისი, რომელიც გამეორებულ ელფოსტაზე 409-ს აბრუნებს.",
+        "en": "Create a CreateStudentRequest: name (2-50 characters), e-mail and a birth date that is not in the future. Add a service so that a duplicate e-mail returns 409."
+      }
     }
   ]
 }

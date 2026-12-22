@@ -32,6 +32,29 @@ public class CourseCatalog
         return new CourseCatalog(course, lectures);
     }
 
+    private static bool IsConsistent(Slide slide)
+    {
+        if (slide.Bullets is { } bullets && bullets.Ka.Count != bullets.En.Count)
+        {
+            return false;
+        }
+
+        if (slide.Diagram is { } diagram && diagram.Ka.Count != diagram.En.Count)
+        {
+            return false;
+        }
+
+        if (slide.Table is not { } table)
+        {
+            return true;
+        }
+
+        var columns = table.Headers.Ka.Count;
+        return table.Headers.En.Count == columns
+            && table.Rows.Ka.Count == table.Rows.En.Count
+            && table.Rows.Ka.Concat(table.Rows.En).All(row => row.Count == columns);
+    }
+
     private static T Read<T>(string path)
     {
         try
@@ -57,6 +80,11 @@ public class CourseCatalog
             if (lectures[i].Slides.Count == 0)
             {
                 throw new InvalidDataException($"Lecture {i + 1} has no slides.");
+            }
+
+            if (!lectures[i].Slides.All(IsConsistent))
+            {
+                throw new InvalidDataException($"Lecture {i + 1}: Georgian and English content differ in shape.");
             }
         }
 

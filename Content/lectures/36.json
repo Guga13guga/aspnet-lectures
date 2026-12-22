@@ -1,56 +1,349 @@
 {
   "number": 36,
-  "module": 8,
-  "title": { "ka": "საკურსო პროექტი: განხორციელება, წარდგენა და შეფასება", "en": "Course project: implementation, presentation and assessment" },
+  "module": 9,
+  "title": {
+    "ka": "საკურსო პროექტი: საკონტროლო სია, წარდგენა და შეფასება",
+    "en": "Course project: checklist, presentation and assessment"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["განხორციელების საკონტროლო სია", "Program.cs-ის აწყობა", "ტესტირება და უსაფრთხოება", "წარდგენა", "შეფასების შემოთავაზებული კრიტერიუმები"],
-        "en": ["Implementation checklist", "Assembling Program.cs", "Testing and security", "Presentation", "Suggested assessment criteria"]
+        "ka": [
+          "განხორციელების საკონტროლო სია",
+          "Program.cs-ის აწყობა",
+          "ტესტები",
+          "უსაფრთხოების საკონტროლო სია",
+          "ჩაბარება და წარდგენა",
+          "შეფასების შემოთავაზებული კრიტერიუმები"
+        ],
+        "en": [
+          "Implementation checklist",
+          "Assembling Program.cs",
+          "Tests",
+          "Security checklist",
+          "Submission and presentation",
+          "Suggested assessment criteria"
+        ]
       }
     },
     {
-      "title": { "ka": "საკონტროლო სია: განხორციელება", "en": "Checklist: implementation" },
+      "title": {
+        "ka": "საკონტროლო სია: API",
+        "en": "Checklist: the API"
+      },
       "bullets": {
-        "ka": ["მოდელები, DbContext და მიგრაციები", "სერვისები რეგისტრირებულია DI-ში", "CRUD გვერდები და ვალიდაცია", "Web API სწორი სტატუსის კოდებით", "ფილტრაცია, დალაგება, გვერდებად დაყოფა", "საკუთარი middleware და შეცდომების დამუშავება"],
-        "en": ["Models, DbContext and migrations", "Services registered in DI", "CRUD pages and validation", "Web API with correct status codes", "Filtering, sorting, paging", "Custom middleware and error handling"]
+        "ka": [
+          "რესურსები, DTO-ები და მაპინგი",
+          "ვალიდაცია და ProblemDetails",
+          "სწორი სტატუს კოდები, 201 Location-ით",
+          "ფილტრაცია, დალაგება, გვერდები",
+          "სერვისები და საცავი რეგისტრირებულია DI-ში",
+          "საკუთარი middleware და OpenAPI"
+        ],
+        "en": [
+          "Resources, DTOs and mapping",
+          "Validation and ProblemDetails",
+          "Correct status codes, 201 with Location",
+          "Filtering, sorting, paging",
+          "Services and storage registered in DI",
+          "Custom middleware and OpenAPI"
+        ]
       }
     },
     {
-      "title": { "ka": "Program.cs-ის ჩონჩხი", "en": "Program.cs skeleton" },
-      "code": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddRazorPages();\nbuilder.Services.AddControllers();\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddDbContext<LibraryDbContext>(options =>\n    options.UseSqlite(builder.Configuration.GetConnectionString(\"Library\")));\nbuilder.Services.AddScoped<BookService>();\n\nvar app = builder.Build();\n\nif (!app.Environment.IsDevelopment())\n{\n    app.UseExceptionHandler(\"/Error\");\n    app.UseHsts();\n}\n\napp.UseHttpsRedirection();\napp.UseMiddleware<RequestTimingMiddleware>();\napp.UseRouting();\napp.UseAuthorization();\n\napp.MapStaticAssets();\napp.MapRazorPages().WithStaticAssets();\napp.MapControllers();\n\napp.Run();"
+      "title": {
+        "ka": "Program.cs-ის ჩონჩხი",
+        "en": "Program.cs skeleton"
+      },
+      "text": {
+        "ka": "JWT-ის კონფიგურაცია 27 და 28 ლექციებიდან AddJwtAuth გაფართოების მეთოდში გადაიტანეთ.",
+        "en": "Move the JWT configuration from lectures 27 and 28 into an AddJwtAuth extension method."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddControllers();\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddOpenApi();\nbuilder.Services.AddJwtAuth();        // your extension method\nbuilder.Services.AddSingleton<IBookStore, InMemoryBookStore>();\nbuilder.Services.AddScoped<BookService>();\n\nvar app = builder.Build();\n\napp.UseExceptionHandler();\napp.UseStatusCodePages();\napp.UseHttpsRedirection();\napp.UseAuthentication();\napp.UseAuthorization();\n\nif (app.Environment.IsDevelopment()) app.MapOpenApi();\napp.MapControllers();\napp.Run();"
     },
     {
-      "title": { "ka": "ტესტირება", "en": "Testing" },
-      "text": { "ka": "ხელით შეამოწმეთ ყველა სცენარი, მათ შორის არასწორი მონაცემები და არარსებული ჩანაწერები. სასურველია რამდენიმე ავტომატური ტესტი (მაგალითად, xUnit და Microsoft.AspNetCore.Mvc.Testing).", "en": "Check every scenario by hand, including invalid data and missing records. A few automated tests are welcome (for example xUnit with Microsoft.AspNetCore.Mvc.Testing)." },
-      "code": "using System.Net;\nusing Microsoft.AspNetCore.Mvc.Testing;\nusing Xunit;\n\npublic class BookApiTests(WebApplicationFactory<Program> factory)\n    : IClassFixture<WebApplicationFactory<Program>>\n{\n    [Fact]\n    public async Task Unknown_book_returns_404()\n    {\n        var client = factory.CreateClient();\n\n        // Assumes the project has a GET /api/books/{id} action\n        var response = await client.GetAsync(\"/api/books/999999\");\n\n        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);\n    }\n}"
-    },
-    {
-      "title": { "ka": "უსაფრთხოება და ხარისხი", "en": "Security and quality" },
-      "bullets": {
-        "ka": ["პაროლები და გასაღებები კოდში და Git-ში არ შეინახოთ (გამოიყენეთ User Secrets)", "ყოველთვის შეამოწმეთ შეყვანილი მონაცემები სერვერზე", "არ გამოიყენოთ რეალური პერსონალური მონაცემები", "გასაგები სახელები, მცირე მეთოდები, გამეორების გარეშე", ".Result და .Wait() არ გამოიყენოთ"],
-        "en": ["Keep passwords and keys out of code and Git (use User Secrets)", "Always validate input on the server", "Do not use real personal data", "Clear names, small methods, no duplication", "Do not use .Result or .Wait()"]
+      "title": {
+        "ka": "რა უნდა დატესტოთ",
+        "en": "What to test"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ტესტი",
+            "რას ამოწმებს",
+            "მაგალითი"
+          ],
+          "en": [
+            "Test",
+            "What it checks",
+            "Example"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Unit",
+              "ერთ კლასს იზოლირებულად",
+              "გვერდების ლოგიკა"
+            ],
+            [
+              "Integration",
+              "HTTP-დან პასუხამდე",
+              "401, 403, 404"
+            ],
+            [
+              "ხელით",
+              "მთლიან სცენარს",
+              "OpenAPI ან .http"
+            ]
+          ],
+          "en": [
+            [
+              "Unit",
+              "One class in isolation",
+              "Paging logic"
+            ],
+            [
+              "Integration",
+              "From HTTP to response",
+              "401, 403, 404"
+            ],
+            [
+              "Manual",
+              "A whole scenario",
+              "OpenAPI or .http"
+            ]
+          ]
+        }
       }
     },
     {
-      "title": { "ka": "წარდგენა", "en": "Presentation" },
+      "title": {
+        "ka": "Unit ტესტი",
+        "en": "A unit test"
+      },
+      "text": {
+        "ka": "სერვისი ინტერფეისზეა დამოკიდებული, ამიტომ ტესტს სერვერი არ სჭირდება.",
+        "en": "The service depends on an interface, so the test needs no server."
+      },
+      "code": "public class BookServiceTests\n{\n    [Fact]\n    public async Task Page_size_is_limited_to_50()\n    {\n        var store = new InMemoryBookStore();\n        for (var i = 0; i < 60; i++)\n            await store.AddAsync(\n                new Book { Title = $\"Book {i}\", Author = \"A\", Year = 2000 },\n                CancellationToken.None);\n\n        var service = new BookService(store);\n        var page = await service.SearchAsync(\n            null, 1, 1000, CancellationToken.None);\n\n        Assert.Equal(50, page.Count);\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "Integration ტესტი",
+        "en": "An integration test"
+      },
+      "text": {
+        "ka": "Microsoft.AspNetCore.Mvc.Testing აპლიკაციას მეხსიერებაში უშვებს. ტესტი საკუთარ შემთხვევით გასაღებს აწვდის, რომ საიდუმლო კოდში არ ჩაიწეროს.",
+        "en": "Microsoft.AspNetCore.Mvc.Testing runs the application in memory. The test supplies its own random key, so no secret is written in code."
+      },
+      "code": "public class BookApiTests(WebApplicationFactory<Program> factory)\n    : IClassFixture<WebApplicationFactory<Program>>\n{\n    [Fact]\n    public async Task Delete_without_token_returns_401()\n    {\n        var key = Convert.ToBase64String(\n            RandomNumberGenerator.GetBytes(32));\n        var client = factory\n            .WithWebHostBuilder(b => b.UseSetting(\"Jwt:Key\", key))\n            .CreateClient();\n\n        var response = await client.DeleteAsync(\"/api/books/1\");\n\n        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "უსაფრთხოების საკონტროლო სია",
+        "en": "Security checklist"
+      },
       "bullets": {
-        "ka": ["ხანგრძლივობა: დაახლოებით 10 წუთი და კითხვები", "აღწერეთ პრობლემა და მომხმარებელი", "აჩვენეთ მომუშავე აპლიკაცია", "ახსენით არქიტექტურა და კოდის ერთი საინტერესო ნაწილი", "თქვით, რა იყო რთული და რას გააუმჯობესებდით", "ჩააბარეთ Git რეპოზიტორია README ფაილით (გაშვების ინსტრუქცია)"],
-        "en": ["Length: about 10 minutes plus questions", "Describe the problem and the user", "Show the working application", "Explain the architecture and one interesting piece of code", "Say what was difficult and what you would improve", "Submit a Git repository with a README (how to run it)"]
+        "ka": [
+          "გასაღებები user secrets-ში ან გარემოს ცვლადებში, არა Git-ში",
+          "პაროლები მხოლოდ ჰეშის სახით",
+          "API საწყისად დახურულია (fallback პოლიტიკა)",
+          "მფლობელობა მოწმდება ყველა ოპერაციაში",
+          "შესვლაზე rate limiting; HTTPS",
+          "ლოგებსა და შეცდომებში საიდუმლოები და stack trace არ ჩანს"
+        ],
+        "en": [
+          "Keys in user secrets or environment variables, not in Git",
+          "Passwords stored only as hashes",
+          "The API is closed by default (fallback policy)",
+          "Ownership is checked in every operation",
+          "Rate limiting on sign-in; HTTPS",
+          "No secrets or stack traces in logs or error responses"
+        ]
       }
     },
     {
-      "title": { "ka": "შეფასების კრიტერიუმები (შემოთავაზება)", "en": "Assessment criteria (suggestion)" },
-      "text": { "ka": "ეს არის შემოთავაზება: ლექტორს შეუძლია შეცვალოს კრიტერიუმები და ქულები. სულ 100 ქულა.", "en": "This is a suggestion: the lecturer may change the criteria and points. Total: 100 points." },
+      "title": {
+        "ka": "ჩაბარება",
+        "en": "Submission"
+      },
       "bullets": {
-        "ka": ["ფუნქციონალი და CRUD — 30", "მონაცემებთან მუშაობა (EF Core, ფილტრაცია, გვერდები) — 20", "არქიტექტურა და Dependency Injection — 15", "Web API და middleware — 15", "კოდის ხარისხი და უსაფრთხოება — 10", "წარდგენა და კითხვებზე პასუხი — 10"],
-        "en": ["Functionality and CRUD: 30", "Working with data (EF Core, filtering, paging): 20", "Architecture and Dependency Injection: 15", "Web API and middleware: 15", "Code quality and security: 10", "Presentation and answering questions: 10"]
+        "ka": [
+          "Git რეპოზიტორია საიდუმლოების გარეშე",
+          "README: გაშვება და საჭირო კონფიგურაციის გასაღებები",
+          ".http ფაილი მთავარი სცენარებით",
+          "ტესტები გადის: dotnet test",
+          "სუფთა ასლიდან აწყობა შემოწმებულია"
+        ],
+        "en": [
+          "A Git repository without secrets",
+          "README: how to run it and which configuration keys it needs",
+          "An .http file with the main scenarios",
+          "Tests pass: dotnet test",
+          "The build is verified from a fresh clone"
+        ]
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შეაფასეთ საკუთარი პროექტი საკონტროლო სიისა და შემოთავაზებული კრიტერიუმების მიხედვით, გამოასწორეთ აღმოჩენილი ნაკლი და გაიარეთ წარდგენის რეპეტიცია წყვილში.", "en": "Assess your own project against the checklist and the suggested criteria, fix the gaps you find, and rehearse the presentation with a partner." }
+      "title": {
+        "ka": "წარდგენის გეგმა",
+        "en": "Presentation plan"
+      },
+      "text": {
+        "ka": "დაახლოებით 10 წუთი და კითხვები.",
+        "en": "About 10 minutes plus questions."
+      },
+      "diagram": {
+        "ka": [
+          "პრობლემა",
+          "დემო",
+          "არქიტექტურა",
+          "ტესტები",
+          "დასკვნა"
+        ],
+        "en": [
+          "Problem",
+          "Demo",
+          "Architecture",
+          "Tests",
+          "Conclusions"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეფასება (შემოთავაზება)",
+        "en": "Assessment (suggestion)"
+      },
+      "text": {
+        "ka": "ეს არის შემოთავაზება: ლექტორს შეუძლია შეცვალოს კრიტერიუმები და ქულები. სულ 100 ქულა.",
+        "en": "This is a suggestion: the lecturer may change the criteria and points. Total: 100 points."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "კრიტერიუმი",
+            "ქულა"
+          ],
+          "en": [
+            "Criterion",
+            "Points"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ფუნქციონალი და REST დიზაინი",
+              "30"
+            ],
+            [
+              "DTO, ვალიდაცია, შეცდომები",
+              "15"
+            ],
+            [
+              "ავთენტიფიკაცია და ავტორიზაცია",
+              "20"
+            ],
+            [
+              "არქიტექტურა და Dependency Injection",
+              "15"
+            ],
+            [
+              "ტესტები",
+              "10"
+            ],
+            [
+              "წარდგენა და კითხვები",
+              "10"
+            ]
+          ],
+          "en": [
+            [
+              "Functionality and REST design",
+              "30"
+            ],
+            [
+              "DTOs, validation, errors",
+              "15"
+            ],
+            [
+              "Authentication and authorization",
+              "20"
+            ],
+            [
+              "Architecture and Dependency Injection",
+              "15"
+            ],
+            [
+              "Tests",
+              "10"
+            ],
+            [
+              "Presentation and questions",
+              "10"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "გავრცელებული შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "დემო პირველად აუდიტორიაში ეშვება",
+          "README-ს გარეშე პროექტი ვერ ეშვება",
+          "ტესტები მხოლოდ წარმატებულ შემთხვევებს ამოწმებს",
+          "საიდუმლო Git-ის ისტორიაშია: წაშლა არ კმარა, გასაღები უნდა შეიცვალოს",
+          "კოდი, რომელსაც ავტორი ვერ ხსნის"
+        ],
+        "en": [
+          "The demo is run for the first time in the classroom",
+          "Without a README nobody can run the project",
+          "Tests cover only the successful cases",
+          "A secret is in Git history: deleting it is not enough, rotate the key",
+          "Code the author cannot explain"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "საკონტროლო სია წარდგენამდე გაიარეთ",
+          "ტესტები ამოწმებს უარის შემთხვევებსაც",
+          "საიდუმლოები კოდის გარეთ",
+          "დემო მოამზადეთ და გაიარეთ რეპეტიცია",
+          "კრიტერიუმები შემოთავაზებაა"
+        ],
+        "en": [
+          "Walk through the checklist before presenting",
+          "Tests cover refusals too",
+          "Secrets stay outside the code",
+          "Prepare and rehearse the demo",
+          "The criteria are a suggestion"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "შეაფასეთ საკუთარი პროექტი საკონტროლო სიისა და შემოთავაზებული კრიტერიუმების მიხედვით, გამოასწორეთ ნაკლი და გაიარეთ წარდგენის რეპეტიცია წყვილში.",
+        "en": "Assess your own project against the checklist and the suggested criteria, fix the gaps and rehearse the presentation with a partner."
+      }
     }
   ]
 }

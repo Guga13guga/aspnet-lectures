@@ -1,56 +1,375 @@
 {
   "number": 1,
   "module": 1,
-  "title": { "ka": "Microsoft-ის back-end ტექნოლოგიები და ვებ აპლიკაციები", "en": "Microsoft back-end technologies and web applications" },
+  "title": {
+    "ka": "Microsoft-ის back-end ტექნოლოგიები და ვებ აპლიკაციები",
+    "en": "Microsoft back-end technologies and web applications"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
-      "bullets": {
-        "ka": ["ASP-დან ASP.NET Core-მდე", "ვებ აპლიკაციის არქიტექტურა", "ვებ აპლიკაციების ტიპები"],
-        "en": ["From ASP to ASP.NET Core", "Web application architecture", "Types of web applications"]
-      }
-    },
-    {
-      "title": { "ka": "Classic ASP", "en": "Classic ASP" },
-      "text": { "ka": "1996 წელს Microsoft-მა წარმოადგინა Active Server Pages: სკრიპტი პირდაპირ HTML-ში იწერებოდა და სერვერზე სრულდებოდა.", "en": "In 1996 Microsoft introduced Active Server Pages: script written inside HTML and executed on the server." },
-      "code": "<% Response.Write(\"Hello \" & Now()) %>"
-    },
-    {
-      "title": { "ka": "ASP.NET Web Forms (2002)", "en": "ASP.NET Web Forms (2002)" },
-      "bullets": {
-        "ka": ["კომპილირებადი ენა: C# ან VB.NET", "ღილაკები და ფორმები სერვერულ კონტროლებად", "ViewState ინახავს მდგომარეობას", "HTML-ზე ნაკლები კონტროლი"],
-        "en": ["Compiled languages: C# or VB.NET", "Buttons and forms as server controls", "ViewState keeps page state", "Little control over the HTML"]
-      }
-    },
-    {
-      "title": { "ka": "ASP.NET MVC (2009)", "en": "ASP.NET MVC (2009)" },
-      "bullets": {
-        "ka": ["პასუხისმგებლობის გაყოფა: Model, View, Controller", "სუფთა HTML და URL-ები", "ტესტირება უფრო მარტივია"],
-        "en": ["Separation of concerns: Model, View, Controller", "Clean HTML and URLs", "Easier to test"]
-      }
-    },
-    {
-      "title": { "ka": "ASP.NET Core (2016)", "en": "ASP.NET Core (2016)" },
-      "text": { "ka": "თავიდან დაწერილი, ღია კოდის და მრავალპლატფორმიანი ფრეიმვორქი: Windows, Linux, macOS.", "en": "A rewrite that is open source and cross-platform: Windows, Linux, macOS." }
-    },
-    {
-      "title": { "ka": "ვებ აპლიკაციის არქიტექტურა", "en": "Web application architecture" },
-      "bullets": {
-        "ka": ["კლიენტი (ბრაუზერი) აგზავნის HTTP მოთხოვნას", "სერვერი ამუშავებს ბიზნეს ლოგიკას", "მონაცემთა ბაზა ინახავს მონაცემებს", "პასუხი ბრუნდება HTML ან JSON ფორმატში"],
-        "en": ["The client (browser) sends an HTTP request", "The server runs the business logic", "A database stores the data", "The response comes back as HTML or JSON"]
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
       },
-      "code": "Browser  --HTTP-->  Web server  --SQL-->  Database"
-    },
-    {
-      "title": { "ka": "ვებ აპლიკაციების ტიპები", "en": "Types of web applications" },
       "bullets": {
-        "ka": ["გვერდზე ორიენტირებული (Razor Pages)", "კომპონენტებზე ორიენტირებული (Blazor)", "Model-View-Controller (MVC)"],
-        "en": ["Page-focused (Razor Pages)", "Component-based (Blazor)", "Model-View-Controller (MVC)"]
+        "ka": [
+          "რას აკეთებს back-end",
+          "HTTP და ვებ აპლიკაციის არქიტექტურა",
+          "ASP-დან ASP.NET Core-მდე",
+          "ვებ აპლიკაციების ტიპები"
+        ],
+        "en": [
+          "What the back end does",
+          "HTTP and web application architecture",
+          "From ASP to ASP.NET Core",
+          "Types of web applications"
+        ]
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "აირჩიეთ ერთი ვებ საიტი და აღწერეთ, რა ხდება მისამართის აკრეფიდან გვერდის ჩატვირთვამდე.", "en": "Pick a website and describe what happens between typing its address and seeing the page." }
+      "title": {
+        "ka": "რას აკეთებს back-end",
+        "en": "What the back end does"
+      },
+      "text": {
+        "ka": "Front-end არის ის, რასაც მომხმარებელი ხედავს. Back-end სერვერზე მუშაობს: იქ ინახება წესები და მონაცემები, რომლებსაც კლიენტს ვერ ვანდობთ.",
+        "en": "The front end is what the user sees. The back end runs on a server: it holds the rules and data that we cannot entrust to the client."
+      },
+      "bullets": {
+        "ka": [
+          "ამოწმებს, ვინ არის მომხმარებელი და რისი უფლება აქვს",
+          "ასრულებს ბიზნეს წესებს, მაგალითად ითვლის შეკვეთის ჯამს",
+          "ინახავს და კითხულობს მონაცემებს",
+          "ურთიერთობს სხვა სისტემებთან"
+        ],
+        "en": [
+          "Checks who the user is and what they may do",
+          "Applies business rules, such as calculating an order total",
+          "Stores and reads data",
+          "Talks to other systems"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "HTTP: მოთხოვნა და პასუხი",
+        "en": "HTTP: request and response"
+      },
+      "text": {
+        "ka": "კლიენტი თვითონ იწყებს საუბარს: აგზავნის მოთხოვნას, სერვერი კი აბრუნებს სტატუს კოდს, სათაურებს და შიგთავსს.",
+        "en": "The client starts the conversation: it sends a request, and the server returns a status code, headers and a body."
+      },
+      "code": "GET /products/5 HTTP/1.1\nHost: shop.example.com\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{ \"id\": 5, \"name\": \"Laptop\", \"price\": 1200 }"
+    },
+    {
+      "title": {
+        "ka": "ვებ აპლიკაციის არქიტექტურა",
+        "en": "Web application architecture"
+      },
+      "text": {
+        "ka": "კლიენტი მონაცემთა საცავს პირდაპირ არასდროს უკავშირდება: ყველაფერი სერვერზე გადის, სადაც უფლებები და მონაცემები მოწმდება. პასუხი უკან ჩვეულებრივ JSON ან HTML ფორმატში ბრუნდება.",
+        "en": "The client never connects to the data store directly: everything goes through the server, where permissions and data are checked. The response usually comes back as JSON or HTML."
+      },
+      "diagram": {
+        "ka": [
+          "კლიენტი",
+          "HTTP მოთხოვნა",
+          "ვებ სერვერი",
+          "მონაცემები"
+        ],
+        "en": [
+          "Client",
+          "HTTP request",
+          "Web server",
+          "Data store"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "Classic ASP (1996)",
+        "en": "Classic ASP (1996)"
+      },
+      "text": {
+        "ka": "Active Server Pages-ში სკრიპტი პირდაპირ HTML-ში იწერებოდა და სერვერზე სრულდებოდა. დიდ პროექტში HTML და ლოგიკა ერთმანეთში იხლართებოდა.",
+        "en": "In Active Server Pages the script was written inside HTML and executed on the server. In a large project HTML and logic became tangled."
+      },
+      "code": "<html>\n  <body>\n    <h1>Welcome</h1>\n    <p>Server time: <% Response.Write(Now()) %></p>\n  </body>\n</html>"
+    },
+    {
+      "title": {
+        "ka": "ASP.NET Web Forms (2002)",
+        "en": "ASP.NET Web Forms (2002)"
+      },
+      "text": {
+        "ka": "მიზანი იყო, ვებ გვერდი დესკტოპ აპლიკაციასავით დაწერილიყო: ღილაკი, მოვლენა, კოდი. ამის ფასი HTML-ზე და HTTP-ზე კონტროლის დაკარგვა იყო.",
+        "en": "The goal was to write a web page like a desktop application: a button, an event, some code. The price was losing control over HTML and HTTP."
+      },
+      "bullets": {
+        "ka": [
+          "კომპილირებადი ენები: C# ან VB.NET",
+          "გვერდის ელემენტები სერვერულ კონტროლებად აღიწერება",
+          "ViewState ინახავს მდგომარეობას და ზრდის გვერდის ზომას",
+          "ავტომატური ტესტირება რთულია"
+        ],
+        "en": [
+          "Compiled languages: C# or VB.NET",
+          "Page elements are described as server controls",
+          "ViewState keeps page state and makes the page heavier",
+          "Automated testing is hard"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ASP.NET MVC და Web API",
+        "en": "ASP.NET MVC and Web API"
+      },
+      "text": {
+        "ka": "Web Forms-ის პრობლემების პასუხი იყო პასუხისმგებლობის გაყოფა. პარალელურად გაჩნდა Web API: სერვერი HTML-ის ნაცვლად მონაცემებს აბრუნებს მობილური აპებისა და JavaScript კლიენტებისთვის.",
+        "en": "The answer to the problems of Web Forms was separation of concerns. Web API appeared alongside it: the server returns data instead of HTML, for mobile apps and JavaScript clients."
+      },
+      "bullets": {
+        "ka": [
+          "MVC: Model, View, Controller",
+          "კონტროლი HTTP-ზე და გასაგები URL-ები",
+          "კოდის ტესტირება გაცილებით მარტივია"
+        ],
+        "en": [
+          "MVC: Model, View, Controller",
+          "Control over HTTP and readable URLs",
+          "Code is much easier to test"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ASP.NET Core (2016)",
+        "en": "ASP.NET Core (2016)"
+      },
+      "text": {
+        "ka": "Microsoft-მა ფრეიმვორქი თავიდან დაწერა: ღია კოდის, სწრაფი და Windows-ზე, Linux-სა და macOS-ზე მომუშავე. ქვემოთ სრული ვებ აპლიკაციაა.",
+        "en": "Microsoft rewrote the framework: open source, fast and running on Windows, Linux and macOS. Below is a complete web application."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\n// Answers GET requests sent to the root address\napp.MapGet(\"/\", () => \"Hello from ASP.NET Core\");\n\napp.Run();"
+    },
+    {
+      "title": {
+        "ka": "თაობების შედარება",
+        "en": "Comparing the generations"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ტექნოლოგია",
+            "წელი",
+            "მთავარი იდეა",
+            "პლატფორმა"
+          ],
+          "en": [
+            "Technology",
+            "Year",
+            "Main idea",
+            "Platform"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Classic ASP",
+              "1996",
+              "სკრიპტი HTML-ში",
+              "Windows"
+            ],
+            [
+              "Web Forms",
+              "2002",
+              "სერვერული კონტროლები",
+              "Windows"
+            ],
+            [
+              "ASP.NET MVC",
+              "2009",
+              "პასუხისმგებლობის გაყოფა",
+              "Windows"
+            ],
+            [
+              "ASP.NET Core",
+              "2016",
+              "მოდულური და ღია კოდის",
+              "Windows, Linux, macOS"
+            ]
+          ],
+          "en": [
+            [
+              "Classic ASP",
+              "1996",
+              "Script inside HTML",
+              "Windows"
+            ],
+            [
+              "Web Forms",
+              "2002",
+              "Server controls",
+              "Windows"
+            ],
+            [
+              "ASP.NET MVC",
+              "2009",
+              "Separation of concerns",
+              "Windows"
+            ],
+            [
+              "ASP.NET Core",
+              "2016",
+              "Modular and open source",
+              "Windows, Linux, macOS"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "Microsoft-ის back-end ეკოსისტემა",
+        "en": "The Microsoft back-end ecosystem"
+      },
+      "bullets": {
+        "ka": [
+          "C# და .NET: ენა და გარემო კოდის გასაშვებად",
+          "ASP.NET Core: Web API და საიტები",
+          "SignalR: სერვერი თვითონ უგზავნის კლიენტს სიახლეებს",
+          "gRPC: სწრაფი კავშირი სერვისებს შორის",
+          "Worker Service: ფონური ამოცანები"
+        ],
+        "en": [
+          "C# and .NET: the language and the runtime",
+          "ASP.NET Core: Web APIs and websites",
+          "SignalR: the server pushes updates to the client",
+          "gRPC: fast communication between services",
+          "Worker Service: background jobs"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ვებ აპლიკაციების ტიპები",
+        "en": "Types of web applications"
+      },
+      "text": {
+        "ka": "ტიპს კლიენტისა და ამოცანის მიხედვით ვირჩევთ. ამ კურსის მთავარი თემა Web API-ა.",
+        "en": "We choose the type by the client and by the task. The main topic of this course is Web API."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ტიპი",
+            "რას აბრუნებს",
+            "მაგალითი"
+          ],
+          "en": [
+            "Type",
+            "What it returns",
+            "Example"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Web API",
+              "JSON მონაცემებს",
+              "მობილური აპის სერვერი"
+            ],
+            [
+              "სერვერზე აგებული საიტი",
+              "მზა HTML-ს",
+              "საინფორმაციო საიტი"
+            ],
+            [
+              "SPA + API",
+              "ფაილებს და JSON-ს",
+              "Angular აპლიკაცია"
+            ],
+            [
+              "Blazor",
+              "ინტერაქტიულ კომპონენტებს",
+              "სამართავი პანელი"
+            ]
+          ],
+          "en": [
+            [
+              "Web API",
+              "JSON data",
+              "Server for a mobile app"
+            ],
+            [
+              "Server-rendered site",
+              "Ready HTML",
+              "A content site"
+            ],
+            [
+              "SPA + API",
+              "Files and JSON",
+              "An Angular app"
+            ],
+            [
+              "Blazor",
+              "Interactive components",
+              "A dashboard"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "მხოლოდ კლიენტის მხარეს შემოწმება: მოთხოვნის გაგზავნა ბრაუზერის გარეშეც შეიძლება, ამიტომ სერვერმა ყველაფერი თავიდან უნდა შეამოწმოს",
+          "პაროლების ან გასაღებების front-end კოდში ჩაწერა: მათ ნებისმიერი წაიკითხავს",
+          ".NET Framework-ისა და თანამედროვე .NET-ის არევა: ძველი მაგალითი შეიძლება არ იმუშაოს",
+          "ყველა პასუხზე 200 კოდის დაბრუნება, შეცდომის დროსაც კი"
+        ],
+        "en": [
+          "Validating only on the client: a request can be sent without your app, so the server must check everything again",
+          "Putting passwords or keys in front-end code: anyone can read them",
+          "Mixing up .NET Framework and modern .NET: an old sample may not work",
+          "Returning status 200 for every response, even for errors"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "Back-end იცავს წესებს და მონაცემებს",
+          "HTTP არის მოთხოვნა და პასუხი",
+          "ყოველი ახალი თაობა წინას პრობლემებს აგვარებდა",
+          "დღეს ახალ პროექტს ASP.NET Core-ით ვიწყებთ"
+        ],
+        "en": [
+          "The back end protects the rules and the data",
+          "HTTP is a request and a response",
+          "Each new generation solved problems of the previous one",
+          "Today we start new projects with ASP.NET Core"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "საბოლოო დავალება",
+        "en": "Final exercise"
+      },
+      "text": {
+        "ka": "აირჩიეთ ერთი ვებ საიტი და გახსენით ბრაუზერის Developer Tools-ის Network ჩანართი. იპოვეთ ერთი მოთხოვნა, რომელიც JSON-ს აბრუნებს, ჩაიწერეთ მისი მეთოდი, სტატუს კოდი და Content-Type, შემდეგ კი დახაზეთ გზა კლიენტიდან მონაცემებამდე და უკან.",
+        "en": "Pick a website and open the Network tab of the browser Developer Tools. Find a request that returns JSON, write down its method, status code and Content-Type, then draw the path from the client to the data and back."
+      }
     }
   ]
 }

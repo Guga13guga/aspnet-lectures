@@ -10,37 +10,80 @@
 <p class="muted">@Model.T("Module") @lecture.Module · @Model.T("Lecture") @lecture.Number</p>
 <h1>@lecture.Title.Get(lang)</h1>
 
-<div id="deck" class="deck" data-number="@lecture.Number" data-title="@lecture.Title.Get(lang)">
-    @foreach (var slide in lecture.Slides)
-    {
-        <article class="slide">
-            <h2>@slide.Title.Get(lang)</h2>
-            @if (slide.Text is not null)
-            {
-                <p>@slide.Text.Get(lang)</p>
-            }
-            @if (slide.Bullets is not null)
-            {
-                <ul>
-                    @foreach (var bullet in slide.Bullets.Get(lang))
-                    {
-                        <li>@bullet</li>
-                    }
-                </ul>
-            }
-            @if (slide.Code is not null)
-            {
-                <pre><code>@slide.Code</code></pre>
-            }
+<div id="stage" class="stage">
+    <div class="progress"><span id="progress"></span></div>
+    <div id="deck" class="deck" data-number="@lecture.Number" data-title="@lecture.Title.Get(lang)">
+        <article class="slide title-slide">
+            <p class="badge">@Model.T("Module") @lecture.Module · @Model.T("Lecture") @lecture.Number</p>
+            <h2>@lecture.Title.Get(lang)</h2>
         </article>
-    }
-</div>
+        @foreach (var slide in lecture.Slides)
+        {
+            <article class="slide">
+                <h2>@slide.Title.Get(lang)</h2>
+                @if (slide.Text is not null)
+                {
+                    <p>@slide.Text.Get(lang)</p>
+                }
+                @if (slide.Bullets is not null)
+                {
+                    <ul>
+                        @foreach (var bullet in slide.Bullets.Get(lang))
+                        {
+                            <li>@bullet</li>
+                        }
+                    </ul>
+                }
+                @if (slide.Diagram is not null)
+                {
+                    <ol class="diagram">
+                        @foreach (var step in slide.Diagram.Get(lang))
+                        {
+                            <li>@step</li>
+                        }
+                    </ol>
+                }
+                @if (slide.Table is not null)
+                {
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    @foreach (var header in slide.Table.Headers.Get(lang))
+                                    {
+                                        <th>@header</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in slide.Table.Rows.Get(lang))
+                                {
+                                    <tr>
+                                        @foreach (var cell in row)
+                                        {
+                                            <td>@cell</td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                @if (slide.Code is not null)
+                {
+                    <pre><code>@slide.Code</code></pre>
+                }
+            </article>
+        }
+    </div>
 
-<div class="deck-controls">
-    <button type="button" class="button" id="prev">← @Model.T("Previous")</button>
-    <span id="counter" aria-live="polite"></span>
-    <button type="button" class="button" id="next">@Model.T("Next") →</button>
-    <button type="button" class="button" id="all">@Model.T("ShowAll")</button>
+    <div class="deck-controls">
+        <button type="button" class="button" id="prev">← @Model.T("Previous")</button>
+        <span id="counter" aria-live="polite"></span>
+        <button type="button" class="button" id="next">@Model.T("Next") →</button>
+        <button type="button" class="button" id="all">@Model.T("ShowAll")</button>
+        <button type="button" class="button primary" id="present">⛶ @Model.T("Present")</button>
+    </div>
 </div>
 <p class="muted center">@Model.T("KeyboardHint")</p>
 
@@ -60,5 +103,6 @@
 </nav>
 
 @section Scripts {
+    <script src="~/js/highlight.js" asp-append-version="true"></script>
     <script src="~/js/slides.js" asp-append-version="true"></script>
 }

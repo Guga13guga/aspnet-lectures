@@ -1,60 +1,335 @@
 {
   "number": 2,
   "module": 1,
-  "title": { "ka": "ASP.NET Core: მიზნები, პროექტების ტიპები და პირველი Razor Pages აპლიკაცია", "en": "ASP.NET Core: goals, project types and the first Razor Pages application" },
+  "title": {
+    "ka": "ASP.NET Core: მიზნები, პროექტების ტიპები და პირველი Web API აპლიკაცია",
+    "en": "ASP.NET Core: goals, project types and the first Web API application"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
-      "bullets": {
-        "ka": ["ASP.NET Core-ის მიზნები", "დადებითი და უარყოფითი მხარეები", "პროექტების ტიპები: MVC, Razor Pages, Web API", "პირველი აპლიკაცია Razor Pages-ით"],
-        "en": ["Goals of ASP.NET Core", "Strengths and weaknesses", "Project types: MVC, Razor Pages, Web API", "A first application with Razor Pages"]
-      }
-    },
-    {
-      "title": { "ka": "ASP.NET Core-ის მიზნები", "en": "Goals of ASP.NET Core" },
-      "bullets": {
-        "ka": ["მუშაობა Windows-ზე, Linux-ზე და macOS-ზე", "მაღალი წარმადობა", "მოდულურობა: ემატება მხოლოდ საჭირო პაკეტები და middleware", "ჩაშენებული Dependency Injection", "ღია კოდი და ღრუბელში მარტივი განთავსება"],
-        "en": ["Run on Windows, Linux and macOS", "High performance", "Modularity: you add only the packages and middleware you need", "Built-in Dependency Injection", "Open source and easy to deploy to the cloud"]
-      }
-    },
-    {
-      "title": { "ka": "დადებითი და უარყოფითი მხარეები", "en": "Strengths and weaknesses" },
-      "bullets": {
-        "ka": ["პლუსი: სწრაფია და კარგად მასშტაბირდება", "პლუსი: C# მკაცრად ტიპიზებულია და შეცდომების დიდ ნაწილს კომპილაციისას იჭერს", "პლუსი: ერთი პლატფორმა საიტებისა და API-ებისთვის", "მინუსი: ძველი ASP.NET-ის პროექტის გადმოტანა ხშირად გადაწერას მოითხოვს", "მინუსი: ახალი ვერსია ყოველწლიურად გამოდის და განახლებაზე ზრუნვაა საჭირო", "მინუსი: დამწყებს ბევრი ცნების ერთდროულად სწავლა უწევს"],
-        "en": ["Plus: fast and scales well", "Plus: C# is strongly typed and catches many mistakes at compile time", "Plus: one platform for websites and APIs", "Minus: moving an old ASP.NET project over often means rewriting parts of it", "Minus: a new version ships every year, so you have to plan upgrades", "Minus: a beginner has to learn many concepts at once"]
-      }
-    },
-    {
-      "title": { "ka": "პროექტების ტიპები", "en": "Project types" },
-      "bullets": {
-        "ka": ["Razor Pages: გვერდზე ორიენტირებული საიტები", "MVC: დიდი საიტები, სადაც Model, View და Controller გამიჯნულია", "Web API: მონაცემებს აბრუნებს (ჩვეულებრივ JSON) სხვა აპლიკაციებისთვის", "Blazor: ინტერაქტიული ინტერფეისი C#-ით"],
-        "en": ["Razor Pages: page-focused websites", "MVC: larger sites with separate Model, View and Controller", "Web API: returns data (usually JSON) to other applications", "Blazor: interactive UI written in C#"]
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
       },
-      "code": "dotnet new webapp   # Razor Pages\ndotnet new mvc      # MVC\ndotnet new webapi   # Web API\ndotnet new blazor   # Blazor Web App"
+      "bullets": {
+        "ka": [
+          "ASP.NET Core-ის მიზნები, პლუსები და მინუსები",
+          "პროექტების ტიპები და სტრუქტურა",
+          "Program.cs და მოთხოვნის გზა",
+          "პირველი კონტროლერი: GET და POST"
+        ],
+        "en": [
+          "Goals, strengths and weaknesses of ASP.NET Core",
+          "Project types and structure",
+          "Program.cs and the path of a request",
+          "The first controller: GET and POST"
+        ]
+      }
     },
     {
-      "title": { "ka": "პირველი აპლიკაციის შექმნა", "en": "Creating the first application" },
-      "text": { "ka": "საჭიროა .NET 11 SDK. ბრძანებები ქმნის Razor Pages პროექტს და უშვებს მას; მისამართი კონსოლში გამოჩნდება.", "en": "You need the .NET 11 SDK. The commands create a Razor Pages project and run it; the address is printed in the console." },
-      "code": "dotnet --version\ndotnet new webapp -o HelloRazor\ncd HelloRazor\ndotnet run"
+      "title": {
+        "ka": "ASP.NET Core-ის მიზნები",
+        "en": "Goals of ASP.NET Core"
+      },
+      "bullets": {
+        "ka": [
+          "კროსპლატფორმულობა: Linux სერვერები და კონტეინერებიც გამოგვადგება",
+          "წარმადობა: ნაკლები სერვერი იმავე დატვირთვისთვის",
+          "მოდულურობა: ამატებთ მხოლოდ საჭირო პაკეტებს და middleware-ს",
+          "ჩაშენებული Dependency Injection: კოდი ადვილად იტესტება",
+          "ღია კოდი: შეგიძლიათ ნახოთ, როგორ მუშაობს შიგნიდან"
+        ],
+        "en": [
+          "Cross-platform: Linux servers and containers become an option",
+          "Performance: fewer servers for the same load",
+          "Modularity: you add only the packages and middleware you need",
+          "Built-in Dependency Injection: code is easy to test",
+          "Open source: you can see how it works inside"
+        ]
+      }
     },
     {
-      "title": { "ka": "Program.cs", "en": "Program.cs" },
-      "text": { "ka": "აქ ჯერ სერვისებს ვარეგისტრირებთ, შემდეგ კი ვაწყობთ მოთხოვნის დამუშავების თანმიმდევრობას.", "en": "Here we first register services and then set up the request pipeline." },
-      "code": "var builder = WebApplication.CreateBuilder(args);\n\n// Register services\nbuilder.Services.AddRazorPages();\n\nvar app = builder.Build();\n\n// Configure the request pipeline\napp.UseHttpsRedirection();\napp.UseRouting();\napp.UseAuthorization();\n\napp.MapStaticAssets();\napp.MapRazorPages().WithStaticAssets();\n\napp.Run();"
+      "title": {
+        "ka": "პლუსები და მინუსები",
+        "en": "Strengths and weaknesses"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "სფერო",
+            "პლუსი",
+            "მინუსი"
+          ],
+          "en": [
+            "Area",
+            "Strength",
+            "Weakness"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "წარმადობა",
+              "სწრაფია და კარგად მასშტაბირდება",
+              "ცუდი კოდი მაინც ნელია"
+            ],
+            [
+              "ენა",
+              "C# შეცდომებს კომპილაციისას იჭერს",
+              "დასაწყისში ბევრი ცნებაა"
+            ],
+            [
+              "ვერსიები",
+              "ყოველწლიური გაუმჯობესება",
+              "განახლება უნდა დაიგეგმოს"
+            ],
+            [
+              "ძველი კოდი",
+              "სუფთა, თანამედროვე API",
+              "ძველი ASP.NET-დან გადმოტანა რთულია"
+            ]
+          ],
+          "en": [
+            [
+              "Performance",
+              "Fast and scales well",
+              "Bad code is still slow"
+            ],
+            [
+              "Language",
+              "C# catches mistakes at compile time",
+              "Many concepts at the start"
+            ],
+            [
+              "Versions",
+              "Yearly improvements",
+              "Upgrades must be planned"
+            ],
+            [
+              "Old code",
+              "Clean, modern APIs",
+              "Porting from old ASP.NET is hard"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "Razor გვერდი და PageModel", "en": "A Razor page and its PageModel" },
-      "text": { "ka": "გვერდი ორი ფაილისგან შედგება: .cshtml შეიცავს HTML-ს, .cshtml.cs კი ლოგიკას. ფაილი Pages/Hello.cshtml იხსნება მისამართზე /Hello.", "en": "A page consists of two files: .cshtml holds the HTML and .cshtml.cs holds the logic. The file Pages/Hello.cshtml is served at /Hello." },
-      "code": "// Pages/Hello.cshtml\n@page\n@model HelloRazor.Pages.HelloModel\n<h1>@Model.Message</h1>\n\n// Pages/Hello.cshtml.cs\nusing Microsoft.AspNetCore.Mvc.RazorPages;\n\nnamespace HelloRazor.Pages;\n\npublic class HelloModel : PageModel\n{\n    public string Message { get; private set; } = \"\";\n\n    // Runs on an HTTP GET request\n    public void OnGet() => Message = $\"Hello! Today is {DateTime.Today:d}\";\n}"
+      "title": {
+        "ka": "პროექტების ტიპები",
+        "en": "Project types"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "რას ვქმნით",
+            "ბრძანება",
+            "როდის"
+          ],
+          "en": [
+            "What we create",
+            "Command",
+            "When"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Web API კონტროლერებით",
+              "dotnet new webapi --use-controllers",
+              "დიდი, სტრუქტურირებული API"
+            ],
+            [
+              "Minimal API",
+              "dotnet new webapi",
+              "მცირე სერვისი"
+            ],
+            [
+              "MVC",
+              "dotnet new mvc",
+              "HTML გვერდები სერვერიდან"
+            ],
+            [
+              "Worker Service",
+              "dotnet new worker",
+              "ფონური ამოცანები"
+            ]
+          ],
+          "en": [
+            [
+              "Web API with controllers",
+              "dotnet new webapi --use-controllers",
+              "A larger, structured API"
+            ],
+            [
+              "Minimal API",
+              "dotnet new webapi",
+              "A small service"
+            ],
+            [
+              "MVC",
+              "dotnet new mvc",
+              "HTML pages from the server"
+            ],
+            [
+              "Worker Service",
+              "dotnet new worker",
+              "Background jobs"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "ფორმის დამუშავება", "en": "Handling a form" },
-      "text": { "ka": "[BindProperty] ფორმის ველს თვისებასთან აკავშირებს, OnPost კი POST მოთხოვნისას სრულდება.", "en": "[BindProperty] connects a form field to a property, and OnPost runs on a POST request." },
-      "code": "// Pages/Greet.cshtml\n@page\n@model HelloRazor.Pages.GreetModel\n<form method=\"post\">\n    <input asp-for=\"Name\" />\n    <button type=\"submit\">Send</button>\n</form>\n<p>@Model.Greeting</p>\n\n// Pages/Greet.cshtml.cs\nusing Microsoft.AspNetCore.Mvc;\nusing Microsoft.AspNetCore.Mvc.RazorPages;\n\nnamespace HelloRazor.Pages;\n\npublic class GreetModel : PageModel\n{\n    [BindProperty]\n    public string Name { get; set; } = \"\";\n\n    public string Greeting { get; private set; } = \"\";\n\n    public void OnPost() => Greeting = $\"Hello, {Name}!\";\n}"
+      "title": {
+        "ka": "პირველი აპლიკაციის შექმნა",
+        "en": "Creating the first application"
+      },
+      "text": {
+        "ka": "საჭიროა .NET 11 SDK. მისამართი, რომელზეც API მუშაობს, კონსოლში გამოჩნდება.",
+        "en": "You need the .NET 11 SDK. The address of the running API is printed in the console."
+      },
+      "code": "# Check the installed SDK\ndotnet --version\n\n# Create a Web API project with controllers and run it\ndotnet new webapi --use-controllers -o HelloApi\ncd HelloApi\ndotnet run\n\n# Or: restart or hot-reload on every code change\ndotnet watch"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შექმენით Razor Pages პროექტი და დაამატეთ გვერდი /Calculator: მომხმარებელს შეჰყავს ორი რიცხვი, ღილაკზე დაჭერის შემდეგ კი გვერდი მათ ჯამს აჩვენებს.", "en": "Create a Razor Pages project and add a /Calculator page: the user enters two numbers and, after pressing a button, the page shows their sum." }
+      "title": {
+        "ka": "პროექტის სტრუქტურა",
+        "en": "Project structure"
+      },
+      "bullets": {
+        "ka": [
+          "Program.cs: აპლიკაციის გაშვება და კონფიგურაცია",
+          "Controllers/: კლასები, რომლებიც HTTP მოთხოვნებს ამუშავებს",
+          "appsettings.json: პარამეტრები; საიდუმლო მონაცემები აქ არ იწერება",
+          "Properties/launchSettings.json: ლოკალური გაშვების პარამეტრები",
+          "HelloApi.csproj: სამიზნე ფრეიმვორქი და პაკეტები"
+        ],
+        "en": [
+          "Program.cs: application startup and configuration",
+          "Controllers/: classes that handle HTTP requests",
+          "appsettings.json: settings; secrets do not belong here",
+          "Properties/launchSettings.json: local run settings",
+          "HelloApi.csproj: target framework and packages"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "Program.cs",
+        "en": "Program.cs"
+      },
+      "text": {
+        "ka": "ორი ეტაპია: აგებამდე ვარეგისტრირებთ სერვისებს, აგების შემდეგ კი ვაწყობთ მოთხოვნის დამუშავებას.",
+        "en": "There are two stages: before Build we register services, after Build we set up request handling."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\n// 1. Register services\nbuilder.Services.AddControllers();\nbuilder.Services.AddOpenApi();\n\nvar app = builder.Build();\n\n// 2. Configure the request pipeline\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi(); // /openapi/v1.json describes the API\n}\n\napp.UseHttpsRedirection();\napp.UseAuthorization();\napp.MapControllers();\n\napp.Run();"
+    },
+    {
+      "title": {
+        "ka": "მოთხოვნის გზა: middleware pipeline",
+        "en": "The path of a request: the middleware pipeline"
+      },
+      "text": {
+        "ka": "მოთხოვნა რგოლებს რიგრიგობით გადის, პასუხი კი უკუღმა ბრუნდება. ამიტომ რეგისტრაციის თანმიმდევრობას მნიშვნელობა აქვს: უფლება უნდა შემოწმდეს კონტროლერის გაშვებამდე.",
+        "en": "A request passes the steps one by one, and the response travels back in reverse. So the order matters: permission must be checked before the controller runs."
+      },
+      "diagram": {
+        "ka": [
+          "HTTPS გადამისამართება",
+          "მარშრუტიზაცია",
+          "ავტორიზაცია",
+          "კონტროლერი"
+        ],
+        "en": [
+          "HTTPS redirect",
+          "Routing",
+          "Authorization",
+          "Controller"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "პირველი კონტროლერი: GET",
+        "en": "The first controller: GET"
+      },
+      "text": {
+        "ka": "მისამართი GET /products. დაბრუნებული ობიექტები ავტომატურად JSON-ად გარდაიქმნება.",
+        "en": "The address is GET /products. The returned objects are converted to JSON automatically."
+      },
+      "code": "using Microsoft.AspNetCore.Mvc;\n\nnamespace HelloApi.Controllers;\n[ApiController]\n[Route(\"products\")]\npublic class ProductsController : ControllerBase\n{\n    [HttpGet]\n    public IEnumerable<Product> GetAll() =>\n    [\n        new Product { Id = 1, Name = \"Laptop\" },\n        new Product { Id = 2, Name = \"Phone\" }\n    ];\n}\n\npublic class Product\n{\n    public int Id { get; set; }\n    public string Name { get; set; } = \"\";\n}"
+    },
+    {
+      "title": {
+        "ka": "POST: მონაცემის მიღება",
+        "en": "POST: receiving data"
+      },
+      "text": {
+        "ka": "[ApiController] JSON შიგთავსს ობიექტად გარდაქმნის და არასწორ მოთხოვნაზე თვითონ აბრუნებს 400 კოდს.",
+        "en": "[ApiController] turns the JSON body into an object and answers 400 by itself when the request is invalid."
+      },
+      "code": "using System.ComponentModel.DataAnnotations;\nusing Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"greetings\")]\npublic class GreetingsController : ControllerBase\n{\n    [HttpPost]\n    public ActionResult<string> Greet(GreetingRequest request)\n    {\n        return Ok($\"Hello, {request.Name}!\");\n    }\n}\n\npublic class GreetingRequest\n{\n    [Required, StringLength(50)]\n    public string Name { get; set; } = \"\";\n}"
+    },
+    {
+      "title": {
+        "ka": "API-ის შემოწმება",
+        "en": "Testing the API"
+      },
+      "text": {
+        "ka": "POST მოთხოვნას ბრაუზერის მისამართის ველი ვერ აგზავნის. გამოიყენეთ .http ფაილი (Visual Studio, VS Code გაფართოებით) ან curl. პორტი თქვენი კონსოლიდან აიღეთ.",
+        "en": "The browser address bar cannot send a POST. Use an .http file (Visual Studio, or VS Code with an extension) or curl. Take the port from your console."
+      },
+      "code": "### requests.http\n@host = https://localhost:5001\n\nGET {{host}}/products\n\n###\nPOST {{host}}/greetings\nContent-Type: application/json\n\n{ \"name\": \"Student\" }"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "[ApiController] ან [Route] ატრიბუტის გამოტოვება",
+          "MapControllers-ის დავიწყება: ყველა მისამართი 404-ს აბრუნებს",
+          "middleware-ის არასწორი თანმიმდევრობა",
+          "შემომავალი მონაცემის შემოწმების გარეშე გამოყენება"
+        ],
+        "en": [
+          "Leaving out [ApiController] or [Route]",
+          "Forgetting MapControllers: every address returns 404",
+          "Putting middleware in the wrong order",
+          "Using incoming data without validating it"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "ASP.NET Core კროსპლატფორმული, სწრაფი და მოდულურია",
+          "Program.cs: ჯერ სერვისები, შემდეგ pipeline",
+          "კონტროლერის მეთოდი HTTP მეთოდსა და მისამართს შეესაბამება",
+          "JSON-ში გარდაქმნას ფრეიმვორქი აკეთებს"
+        ],
+        "en": [
+          "ASP.NET Core is cross-platform, fast and modular",
+          "Program.cs: services first, then the pipeline",
+          "A controller method matches an HTTP method and an address",
+          "The framework handles the JSON conversion"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "საბოლოო დავალება",
+        "en": "Final exercise"
+      },
+      "text": {
+        "ka": "შექმენით Web API პროექტი და დაამატეთ CalculatorController: GET /calculator/add?a=2&b=3 აბრუნებს ჯამს. შემდეგ დაამატეთ გაყოფა და ნულზე გაყოფისას 400 კოდი გასაგები შეტყობინებით დააბრუნეთ. ყველაფერი .http ფაილით შეამოწმეთ.",
+        "en": "Create a Web API project and add a CalculatorController: GET /calculator/add?a=2&b=3 returns the sum. Then add division and return 400 with a clear message when dividing by zero. Test everything with an .http file."
+      }
     }
   ]
 }

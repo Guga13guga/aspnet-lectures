@@ -1,54 +1,327 @@
 {
   "number": 15,
   "module": 4,
-  "title": { "ka": "მოდელი (Model)", "en": "The Model" },
+  "title": {
+    "ka": "რატომ DTO",
+    "en": "Why DTOs"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["მოდელის როლი", "დომენის მოდელი და ViewModel", "Model binding", "ვალიდაცია Data Annotations-ით", "საკუთარი ვალიდაციის წესები", "ბიზნეს ლოგიკა სერვისში"],
-        "en": ["The role of the model", "Domain model and view model", "Model binding", "Validation with Data Annotations", "Custom validation rules", "Business logic in a service"]
+        "ka": [
+          "დომენის მოდელი და API",
+          "ველების გაჟონვა",
+          "Over-posting",
+          "კონტრაქტის სტაბილურობა",
+          "Request და response DTO",
+          "დიზაინის წესები"
+        ],
+        "en": [
+          "Domain model and the API",
+          "Leaking fields",
+          "Over-posting",
+          "Contract stability",
+          "Request and response DTOs",
+          "Design rules"
+        ]
       }
     },
     {
-      "title": { "ka": "მოდელის როლი", "en": "The role of the model" },
-      "text": { "ka": "მოდელი აღწერს აპლიკაციის მონაცემებსა და წესებს. ის არ უნდა იყოს დამოკიდებული View-ზე ან კონტროლერზე. MVC-ში მოდელი ჩვეულებრივი C# კლასია.", "en": "The model describes the application's data and rules. It should not depend on views or controllers. In MVC a model is an ordinary C# class." },
-      "code": "namespace MyApp.Models;\n\npublic class Student\n{\n    public int Id { get; set; }\n    public required string FullName { get; set; }\n    public DateOnly BirthDate { get; set; }\n    public int Score { get; set; }\n}"
-    },
-    {
-      "title": { "ka": "ViewModel", "en": "View models" },
-      "bullets": {
-        "ka": ["ViewModel შეიცავს მხოლოდ იმას, რაც კონკრეტულ View-ს სჭირდება", "იცავს over-posting-ისგან: მომხმარებელი ვერ შეცვლის ზედმეტ ველებს", "აცალკევებს მონაცემთა ბაზის მოდელს ინტერფეისისგან"],
-        "en": ["A view model contains only what a particular view needs", "It protects against over-posting: users cannot change extra fields", "It separates the database model from the interface"]
+      "title": {
+        "ka": "დომენის მოდელი",
+        "en": "The domain model"
       },
-      "code": "public class StudentCreateViewModel\n{\n    public string FullName { get; set; } = \"\";\n    public DateOnly BirthDate { get; set; }\n    // Id and Score are not here, so a form cannot set them\n}"
-    },
-    {
-      "title": { "ka": "Model binding", "en": "Model binding" },
-      "text": { "ka": "Model binding ავტომატურად ავსებს action-ის პარამეტრებს ფორმის ველების, მარშრუტისა და query string-ის მონაცემებით. წყარო შეგიძლიათ აშკარად მიუთითოთ: [FromForm], [FromRoute], [FromQuery], [FromBody].", "en": "Model binding fills action parameters from form fields, route values and the query string. You can name the source explicitly: [FromForm], [FromRoute], [FromQuery], [FromBody]." },
-      "code": "// POST /Students/Create  (form fields: FullName, BirthDate)\n[HttpPost]\n[ValidateAntiForgeryToken]\npublic IActionResult Create(StudentCreateViewModel model)\n{\n    if (!ModelState.IsValid)\n        return View(model);\n\n    return RedirectToAction(nameof(Index));\n}"
-    },
-    {
-      "title": { "ka": "Data Annotations", "en": "Data Annotations" },
-      "bullets": {
-        "ka": ["[Required] — სავალდებულო ველი", "[StringLength], [Range] — ზომისა და დიაპაზონის შეზღუდვა", "[EmailAddress], [RegularExpression] — ფორმატი", "[Display] — ველის წარწერა; [Compare] — ორი ველის შედარება", "შედეგი ინახება ModelState-ში"],
-        "en": ["[Required]: a mandatory field", "[StringLength], [Range]: length and range limits", "[EmailAddress], [RegularExpression]: format", "[Display]: the field label; [Compare]: compares two fields", "The result is stored in ModelState"]
+      "text": {
+        "ka": "ეს კლასი აპლიკაციის შიდა მოდელია. მასში არის ველები, რომლებიც კლიენტმა არც უნდა ნახოს და არც უნდა შეცვალოს.",
+        "en": "This class is the application's internal model. It holds fields that a client must neither see nor change."
       },
-      "code": "using System.ComponentModel.DataAnnotations;\n\npublic class RegisterViewModel\n{\n    [Required, StringLength(50, MinimumLength = 2)]\n    [Display(Name = \"Full name\")]\n    public string FullName { get; set; } = \"\";\n\n    [Required, EmailAddress]\n    public string Email { get; set; } = \"\";\n\n    [Range(16, 99)]\n    public int Age { get; set; }\n}"
+      "code": "public class User\n{\n    public int Id { get; set; }\n    public required string Email { get; set; }\n    public required string DisplayName { get; set; }\n    public required string PasswordHash { get; set; }\n    public bool IsAdmin { get; set; }\n    public string? InternalNote { get; set; }\n    public DateTimeOffset CreatedAt { get; set; }\n}"
     },
     {
-      "title": { "ka": "საკუთარი ვალიდაცია", "en": "Custom validation" },
-      "text": { "ka": "როცა ჩაშენებული ატრიბუტები არ კმარა, შექმენით ValidationAttribute-ის მემკვიდრე კლასი ან განახორციელეთ IValidatableObject რამდენიმე ველის ერთად შესამოწმებლად.", "en": "When the built-in attributes are not enough, derive from ValidationAttribute, or implement IValidatableObject to check several fields together." },
-      "code": "public class PeriodViewModel : IValidatableObject\n{\n    public DateOnly Start { get; set; }\n    public DateOnly End { get; set; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext context)\n    {\n        if (End < Start)\n            yield return new ValidationResult(\n                \"End date must not be before start date\", [nameof(End)]);\n    }\n}"
+      "title": {
+        "ka": "ველების გაჟონვა",
+        "en": "Leaking fields"
+      },
+      "text": {
+        "ka": "თუ action პირდაპირ User-ს აბრუნებს, JSON-ში ყველა საჯარო თვისება მოხვდება.",
+        "en": "If an action returns User directly, every public property ends up in the JSON."
+      },
+      "code": "GET /api/bad-users/5\n\n{\n  \"id\": 5,\n  \"email\": \"student@example.test\",\n  \"displayName\": \"Nino\",\n  \"passwordHash\": \"<hash leaked>\",\n  \"isAdmin\": false,\n  \"internalNote\": \"<private note leaked>\",\n  \"createdAt\": \"2026-09-01T10:00:00+00:00\"\n}"
     },
     {
-      "title": { "ka": "ბიზნეს ლოგიკა სერვისში", "en": "Business logic in a service" },
-      "text": { "ka": "კონტროლერი მსუბუქი უნდა დარჩეს: ბიზნეს ლოგიკა გაიტანეთ სერვისში და მიიღეთ ის Dependency Injection-ით.", "en": "Keep the controller thin: move business logic into a service and receive it through dependency injection." },
-      "code": "public interface IStudentService\n{\n    Task<IReadOnlyList<Student>> GetAllAsync();\n}\n\n// Program.cs\nbuilder.Services.AddScoped<IStudentService, StudentService>();\n\n// Controller\npublic class StudentsController(IStudentService students) : Controller\n{\n    public async Task<IActionResult> Index() =>\n        View(await students.GetAllAsync());\n}"
+      "title": {
+        "ka": "Over-posting: სახიფათო კოდი",
+        "en": "Over-posting: dangerous code"
+      },
+      "text": {
+        "ka": "action იღებს მთელ მოდელს, ამიტომ კლიენტს ნებისმიერი თვისების შევსება შეუძლია.",
+        "en": "The action accepts the whole model, so the client can fill any property."
+      },
+      "code": "// BAD: the client decides the value of every property\n[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, User user, CancellationToken ct)\n{\n    user.Id = id;\n    await users.SaveAsync(user, ct);\n    return NoContent();\n}"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შექმენით კურსზე რეგისტრაციის ViewModel (სახელი, ელფოსტა, ასაკი, პაროლი და გამეორებული პაროლი) შესაბამისი ვალიდაციით და შეამოწმეთ ModelState POST action-ში.", "en": "Create a course registration view model (name, email, age, password and repeated password) with suitable validation and check ModelState in the POST action." }
+      "title": {
+        "ka": "Over-posting: შეტევა",
+        "en": "Over-posting: the attack"
+      },
+      "text": {
+        "ka": "ფორმაში მხოლოდ სახელია, მაგრამ მოთხოვნას ხელით ვინმე ზედმეტ ველს დაამატებს (mass assignment).",
+        "en": "The form shows only a name, but anyone can add an extra field to the request by hand (mass assignment)."
+      },
+      "code": "PUT /api/bad-users/5\nContent-Type: application/json\n\n{\n  \"email\": \"student@example.test\",\n  \"displayName\": \"Nino\",\n  \"passwordHash\": \"<any value>\",\n  \"isAdmin\": true\n}",
+      "diagram": {
+        "ka": [
+          "ზედმეტი ველი body-ში",
+          "Binding ავსებს მოდელს",
+          "სერვისი ინახავს",
+          "მომხმარებელი ადმინია"
+        ],
+        "en": [
+          "Extra field in the body",
+          "Binding fills the model",
+          "Service saves it",
+          "User is now admin"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "კონტრაქტის სტაბილურობა",
+        "en": "Contract stability"
+      },
+      "text": {
+        "ka": "მოდელის დაბრუნებისას შიდა რეფაქტორინგი საჯარო API-ს ცვლის.",
+        "en": "When the model is returned, internal refactoring changes the public API."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შიდა ცვლილება",
+            "მოდელის დაბრუნებისას",
+            "DTO-ს გამოყენებისას"
+          ],
+          "en": [
+            "Internal change",
+            "Returning the model",
+            "Using a DTO"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "თვისების გადარქმევა",
+              "კლიენტები ტყდება",
+              "იცვლება მხოლოდ მაპინგი"
+            ],
+            [
+              "ახალი შიდა ველი",
+              "ავტომატურად ქვეყნდება",
+              "არ ჩანს"
+            ],
+            [
+              "ტიპის შეცვლა",
+              "JSON იცვლება",
+              "DTO უცვლელი რჩება"
+            ]
+          ],
+          "en": [
+            [
+              "Rename a property",
+              "Clients break",
+              "Only mapping changes"
+            ],
+            [
+              "Add an internal field",
+              "Published automatically",
+              "Stays hidden"
+            ],
+            [
+              "Change a type",
+              "The JSON changes",
+              "The DTO stays the same"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სხვა პრობლემები",
+        "en": "Other problems"
+      },
+      "bullets": {
+        "ka": [
+          "ობიექტების ურთიერთმითითება სერიალიზაციისას ციკლს ქმნის",
+          "პასუხში ხვდება ზედმეტად დიდი გრაფი",
+          "ერთი კლასის ვალიდაცია შექმნასა და განახლებას ვერ მოერგება",
+          "OpenAPI აჩვენებს ველებს, რომლებსაც API არ ელოდება",
+          "[JsonIgnore] სუსტი დაცვაა: ახალი ველი ნაგულისხმევად ღიაა"
+        ],
+        "en": [
+          "Objects that reference each other create a cycle when serialized",
+          "Far too large a graph ends up in the response",
+          "Validation on one class cannot fit both create and update",
+          "OpenAPI shows fields the API does not expect",
+          "[JsonIgnore] is weak protection: a new field is exposed by default"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "რა არის DTO",
+        "en": "What a DTO is"
+      },
+      "text": {
+        "ka": "Data Transfer Object არის კლასი, რომელიც აღწერს ზუსტად იმას, რაც API-ს საზღვარს კვეთს. მასში ბიზნეს ლოგიკა არ არის.",
+        "en": "A Data Transfer Object describes exactly what crosses the API boundary. It contains no business logic."
+      },
+      "diagram": {
+        "ka": [
+          "Request DTO",
+          "დომენის მოდელი",
+          "Response DTO"
+        ],
+        "en": [
+          "Request DTO",
+          "Domain model",
+          "Response DTO"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "Request DTO-ები",
+        "en": "Request DTOs"
+      },
+      "text": {
+        "ka": "თითო ოპერაციას თავისი კლასი აქვს. აქ არ არის Id, IsAdmin და PasswordHash.",
+        "en": "Each operation has its own class. There is no Id, IsAdmin or PasswordHash here."
+      },
+      "code": "public class RegisterUserRequest\n{\n    [Required, EmailAddress]\n    public required string Email { get; set; }\n\n    [Required, StringLength(50)]\n    public required string DisplayName { get; set; }\n\n    [Required, StringLength(100, MinimumLength = 8)]\n    public required string Password { get; set; }\n}\n\npublic class UpdateProfileRequest // only what a user may change\n{\n    [Required, StringLength(50)]\n    public required string DisplayName { get; set; }\n}"
+    },
+    {
+      "title": {
+        "ka": "Response DTO",
+        "en": "Response DTO"
+      },
+      "text": {
+        "ka": "პასუხში მხოლოდ ის ველებია, რომლებიც შეგნებულად ჩავამატეთ.",
+        "en": "The response holds only the fields we added on purpose."
+      },
+      "code": "public class UserResponse\n{\n    public required int Id { get; init; }\n    public required string Email { get; init; }\n    public required string DisplayName { get; init; }\n}"
+    },
+    {
+      "title": {
+        "ka": "DTO კონტროლერში",
+        "en": "A DTO in the controller"
+      },
+      "text": {
+        "ka": "კონტროლერი მოდელს DTO-ად გარდაქმნის. შემდეგ ლექციაში ამ კოდს უკეთ დავალაგებთ.",
+        "en": "The controller turns the model into a DTO. The next lecture organizes this code better."
+      },
+      "code": "[HttpGet(\"{id:int}\")]\npublic async Task<ActionResult<UserResponse>> Get(\n    int id, CancellationToken ct)\n{\n    var user = await users.FindAsync(id, ct);\n    if (user is null) return NotFound();\n\n    return new UserResponse\n    {\n        Id = user.Id,\n        Email = user.Email,\n        DisplayName = user.DisplayName\n    };\n}"
+    },
+    {
+      "title": {
+        "ka": "დიზაინის წესები",
+        "en": "Design rules"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ოპერაცია",
+            "შემომავალი",
+            "გამომავალი"
+          ],
+          "en": [
+            "Operation",
+            "Input",
+            "Output"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "რეგისტრაცია",
+              "RegisterUserRequest",
+              "UserResponse"
+            ],
+            [
+              "პროფილის შეცვლა",
+              "UpdateProfileRequest",
+              "204 ტანის გარეშე"
+            ],
+            [
+              "ერთის წაკითხვა",
+              "id მისამართში",
+              "UserResponse"
+            ],
+            [
+              "სია",
+              "query პარამეტრები",
+              "მოკლე list DTO"
+            ]
+          ],
+          "en": [
+            [
+              "Register",
+              "RegisterUserRequest",
+              "UserResponse"
+            ],
+            [
+              "Change profile",
+              "UpdateProfileRequest",
+              "204, no body"
+            ],
+            [
+              "Read one",
+              "id in the address",
+              "UserResponse"
+            ],
+            [
+              "List",
+              "query parameters",
+              "A short list DTO"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "შეცდომები და შეჯამება",
+        "en": "Mistakes and recap"
+      },
+      "bullets": {
+        "ka": [
+          "შეცდომა: ერთი „უნივერსალური“ DTO ყველა ოპერაციისთვის",
+          "შეცდომა: DTO, რომელიც მოდელისგან მემკვიდრეობს",
+          "შეცდომა: პაროლი ან ჰეში response DTO-ში",
+          "შეჯამება: მოდელი შიდაა, DTO კი საჯარო კონტრაქტი",
+          "შეჯამება: request-ში მხოლოდ ის, რისი შეცვლაც დაშვებულია"
+        ],
+        "en": [
+          "Mistake: one universal DTO for every operation",
+          "Mistake: a DTO that inherits from the model",
+          "Mistake: a password or hash in a response DTO",
+          "Recap: the model is internal, the DTO is the public contract",
+          "Recap: a request holds only what may be changed"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "აიღეთ Employee კლასი (Id, FullName, Email, Salary, IsManager, Notes). შექმენით create, update და response DTO-ები და დაასაბუთეთ, რატომ მოხვდა ან არ მოხვდა თითოეული ველი.",
+        "en": "Take an Employee class (Id, FullName, Email, Salary, IsManager, Notes). Create create, update and response DTOs and justify why each field is or is not included."
+      }
     }
   ]
 }

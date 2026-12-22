@@ -1,54 +1,278 @@
 {
   "number": 17,
   "module": 4,
-  "title": { "ka": "კონტროლერები", "en": "Controllers" },
+  "title": {
+    "ka": "AutoMapper-ის საფუძვლები",
+    "en": "AutoMapper basics"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["კონტროლერი და action", "Dependency Injection კონტროლერში", "Action-ის შედეგები", "HTTP მეთოდების ატრიბუტები", "Post-Redirect-Get", "ასინქრონული action-ები"],
-        "en": ["Controllers and actions", "Dependency injection in controllers", "Action results", "HTTP method attributes", "Post-Redirect-Get", "Asynchronous actions"]
+        "ka": [
+          "რას აკეთებს AutoMapper",
+          "ლიცენზია",
+          "რეგისტრაცია და პირველი მაპი",
+          "კონვენციები და ForMember",
+          "კონტროლერში გამოყენება",
+          "არსებული ობიექტის განახლება"
+        ],
+        "en": [
+          "What AutoMapper does",
+          "Licensing",
+          "Registration and the first map",
+          "Conventions and ForMember",
+          "Use in a controller",
+          "Updating an existing object"
+        ]
       }
     },
     {
-      "title": { "ka": "კონტროლერი და action", "en": "Controllers and actions" },
-      "text": { "ka": "კონტროლერი არის კლასი, რომლის საჯარო მეთოდები (action) პასუხობს მოთხოვნებს. Controller საბაზო კლასი გვაძლევს View, Redirect, NotFound და სხვა დამხმარე მეთოდებს. [NonAction] მეთოდს action-ებიდან გამორიცხავს.", "en": "A controller is a class whose public methods (actions) answer requests. The Controller base class provides View, Redirect, NotFound and other helpers. [NonAction] excludes a method from the actions." },
-      "code": "public class ProductsController : Controller\n{\n    public IActionResult Index() => View();\n\n    public IActionResult Details(int id) => Content($\"Product {id}\");\n\n    [NonAction]\n    public string Helper() => \"not reachable by URL\";\n}"
-    },
-    {
-      "title": { "ka": "Dependency Injection", "en": "Dependency injection" },
-      "text": { "ka": "სერვისები კონტროლერს კონსტრუქტორით გადაეცემა; C#-ის primary constructor კოდს ამოკლებს. კონტროლერი ყოველი მოთხოვნისთვის ახლად იქმნება.", "en": "Services reach a controller through its constructor; a C# primary constructor keeps the code short. A new controller instance is created for every request." },
-      "code": "public class ProductsController(\n    IProductService products,\n    ILogger<ProductsController> logger) : Controller\n{\n    public async Task<IActionResult> Index()\n    {\n        logger.LogInformation(\"Product list requested\");\n        return View(await products.GetAllAsync());\n    }\n}"
-    },
-    {
-      "title": { "ka": "Action-ის შედეგები", "en": "Action results" },
-      "bullets": {
-        "ka": ["View() — HTML გვერდი", "RedirectToAction() — გადამისამართება", "Json() — JSON პასუხი", "File() — ფაილის ჩამოტვირთვა", "NotFound(), BadRequest() — შეცდომის სტატუს კოდები"],
-        "en": ["View(): an HTML page", "RedirectToAction(): a redirect", "Json(): a JSON response", "File(): a file download", "NotFound(), BadRequest(): error status codes"]
+      "title": {
+        "ka": "რას აკეთებს AutoMapper",
+        "en": "What AutoMapper does"
       },
-      "code": "public async Task<IActionResult> Details(int id)\n{\n    var product = await products.FindAsync(id);\n\n    if (product is null)\n        return NotFound();   // 404\n\n    return View(product);    // 200 + HTML\n}"
-    },
-    {
-      "title": { "ka": "HTTP მეთოდები", "en": "HTTP methods" },
-      "text": { "ka": "[HttpGet] და [HttpPost] განასხვავებს ერთი სახელის action-ებს: GET აჩვენებს ფორმას, POST ამუშავებს მას. POST action დაიცავით [ValidateAntiForgeryToken]-ით.", "en": "[HttpGet] and [HttpPost] separate actions that share a name: GET shows the form and POST processes it. Protect POST actions with [ValidateAntiForgeryToken]." },
-      "code": "[HttpGet]\npublic IActionResult Create() => View(new ProductViewModel());\n\n[HttpPost]\n[ValidateAntiForgeryToken]\npublic async Task<IActionResult> Create(ProductViewModel model)\n{\n    if (!ModelState.IsValid)\n        return View(model);\n\n    await products.AddAsync(model);\n    return RedirectToAction(nameof(Index));\n}"
-    },
-    {
-      "title": { "ka": "Post-Redirect-Get", "en": "Post-Redirect-Get" },
-      "text": { "ka": "წარმატებული POST-ის შემდეგ აბრუნეთ redirect: გვერდის განახლება ფორმას ხელახლა აღარ გააგზავნის. შეტყობინება TempData-თი გადაეცით.", "en": "Return a redirect after a successful POST: refreshing the page will not send the form again. Pass a message with TempData." },
-      "code": "[HttpPost]\n[ValidateAntiForgeryToken]\npublic async Task<IActionResult> Delete(int id)\n{\n    await products.DeleteAsync(id);\n\n    TempData[\"Message\"] = \"Product deleted\";\n    return RedirectToAction(nameof(Index));\n}"
-    },
-    {
-      "title": { "ka": "ასინქრონული action-ები", "en": "Asynchronous actions" },
-      "bullets": {
-        "ka": ["I/O ოპერაციებისთვის (ბაზა, HTTP) გამოიყენეთ async და await", "ნაკადი ლოდინისას თავისუფლდება სხვა მოთხოვნებისთვის", "არ გამოიყენოთ .Result და .Wait()", "CancellationToken აუქმებს სამუშაოს, თუ კლიენტი კავშირს გაწყვეტს"],
-        "en": ["Use async and await for I/O work such as database and HTTP calls", "The thread is free to serve other requests while waiting", "Do not use .Result or .Wait()", "A CancellationToken cancels work when the client disconnects"]
+      "text": {
+        "ka": "AutoMapper ბიბლიოთეკაა, რომელიც ერთი კონფიგურაციის მიხედვით ობიექტებს გარდაქმნის და ერთნაირი სახელის თვისებებს ავტომატურად აკოპირებს.",
+        "en": "AutoMapper is a library that converts objects from one configuration and copies equally named properties automatically."
       },
-      "code": "public async Task<IActionResult> Search(string term, CancellationToken token)\n{\n    var result = await products.SearchAsync(term, token);\n    return View(\"Index\", result);\n}"
+      "diagram": {
+        "ka": [
+          "CreateMap კონფიგურაცია",
+          "IMapper",
+          "Map<T>(source)",
+          "DTO"
+        ],
+        "en": [
+          "CreateMap configuration",
+          "IMapper",
+          "Map<T>(source)",
+          "DTO"
+        ]
+      }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შექმენით BooksController სრული CRUD action-ებით მეხსიერებაში მყოფ სერვისზე. არარსებულ id-ზე დააბრუნეთ NotFound და ყველა POST-ის შემდეგ გააკეთეთ redirect.", "en": "Create a BooksController with full CRUD actions over an in-memory service. Return NotFound for a missing id and redirect after every successful POST." }
+      "title": {
+        "ka": "მნიშვნელოვანი: ლიცენზია",
+        "en": "Important: licensing"
+      },
+      "bullets": {
+        "ka": [
+          "AutoMapper-ის ახალ ვერსიებს ლიცენზიის გასაღები სჭირდება",
+          "უფასოა მხოლოდ მათთვის, ვინც პირობებს აკმაყოფილებს",
+          "ვრცელდება ორმაგი ლიცენზიით: RPL-1.5 ან კომერციული",
+          "პროექტში დამატებამდე წაიკითხეთ მოქმედი პირობები (luckypennysoftware.com)",
+          "გასაღები საიდუმლოა: შეინახეთ კონფიგურაციაში და არა კოდში",
+          "ალტერნატივა ყოველთვის არსებობს: ხელით მაპინგი"
+        ],
+        "en": [
+          "Current AutoMapper versions need a license key",
+          "It is free only for qualifying users",
+          "It is dual licensed: RPL-1.5 or commercial",
+          "Read the current terms before adding it (luckypennysoftware.com)",
+          "The key is a secret: keep it in configuration, not in code",
+          "There is always an alternative: manual mapping"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დაყენება და რეგისტრაცია",
+        "en": "Install and register"
+      },
+      "text": {
+        "ka": "ჯერ პაკეტი: dotnet add package AutoMapper. AddAutoMapper არეგისტრირებს IMapper-ს DI-ში.",
+        "en": "First the package: dotnet add package AutoMapper. AddAutoMapper registers IMapper in DI."
+      },
+      "code": "builder.Services.AddAutoMapper(cfg =>\n{\n    // Keep the key in configuration or a secret store,\n    // never in source code\n    cfg.LicenseKey = builder.Configuration[\"AutoMapper:LicenseKey\"];\n\n    cfg.CreateMap<Product, ProductResponse>();\n});"
+    },
+    {
+      "title": {
+        "ka": "კლასები",
+        "en": "The classes"
+      },
+      "text": {
+        "ka": "CategoryName თვისებას AutoMapper თავად შეავსებს Category.Name-იდან (flattening).",
+        "en": "AutoMapper fills CategoryName from Category.Name on its own (flattening)."
+      },
+      "code": "public class ProductResponse\n{\n    public int Id { get; set; }\n    public string Name { get; set; } = \"\";\n    public decimal Price { get; set; }\n    public string? CategoryName { get; set; } // from Category.Name\n}\n\npublic class CreateProductRequest\n{\n    public string Name { get; set; } = \"\";\n    public decimal Price { get; set; }\n    public int Stock { get; set; }\n}"
+    },
+    {
+      "title": {
+        "ka": "პირველი მაპი DI-ის გარეშე",
+        "en": "First map without DI"
+      },
+      "text": {
+        "ka": "ეს ფორმა გამოსადეგია ტესტებში და მექანიზმის გასაგებად.",
+        "en": "This form is useful in tests and for understanding the mechanism."
+      },
+      "code": "var configuration = new MapperConfiguration(\n    cfg => cfg.CreateMap<Product, ProductResponse>(),\n    NullLoggerFactory.Instance);\n\nIMapper mapper = configuration.CreateMapper();\n\nProductResponse response = mapper.Map<ProductResponse>(product);"
+    },
+    {
+      "title": {
+        "ka": "კონვენციები",
+        "en": "Conventions"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "წყარო",
+            "დანიშნულება",
+            "შედეგი"
+          ],
+          "en": [
+            "Source",
+            "Destination",
+            "Result"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Name",
+              "Name",
+              "კოპირდება"
+            ],
+            [
+              "Category.Name",
+              "CategoryName",
+              "flattening"
+            ],
+            [
+              "GetTotal()",
+              "Total",
+              "მეთოდის შედეგი"
+            ],
+            [
+              "Category = null",
+              "CategoryName",
+              "null, გამონაკლისის გარეშე"
+            ],
+            [
+              "SupplierNote",
+              "(არ არის)",
+              "იგნორირდება"
+            ]
+          ],
+          "en": [
+            [
+              "Name",
+              "Name",
+              "Copied"
+            ],
+            [
+              "Category.Name",
+              "CategoryName",
+              "Flattened"
+            ],
+            [
+              "GetTotal()",
+              "Total",
+              "Method result"
+            ],
+            [
+              "Category = null",
+              "CategoryName",
+              "null, no exception"
+            ],
+            [
+              "SupplierNote",
+              "(missing)",
+              "Ignored"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "ForMember",
+        "en": "ForMember"
+      },
+      "text": {
+        "ka": "როცა სახელები ან ფორმა არ ემთხვევა, წესს თავად ვწერთ.",
+        "en": "When names or shapes do not match, we write the rule ourselves."
+      },
+      "code": "cfg.CreateMap<Product, ProductSummary>()\n    .ForMember(\n        dest => dest.Label,\n        opt => opt.MapFrom(src => $\"{src.Name} ({src.Price:0.00})\"))\n    .ForMember(\n        dest => dest.InStock,\n        opt => opt.MapFrom(src => src.Stock > 0))\n    .ForMember(dest => dest.Highlighted, opt => opt.Ignore());"
+    },
+    {
+      "title": {
+        "ka": "Request-დან მოდელში",
+        "en": "Request to model"
+      },
+      "text": {
+        "ka": "ველები, რომლებსაც კლიენტი არ უნდა ეხებოდეს, აშკარად იგნორირებულია.",
+        "en": "Fields the client must not touch are ignored explicitly."
+      },
+      "code": "cfg.CreateMap<CreateProductRequest, Product>()\n    .ForMember(d => d.Id, o => o.Ignore())       // server sets it\n    .ForMember(d => d.Category, o => o.Ignore()) // service sets it\n    .ForMember(d => d.SupplierNote, o => o.Ignore());"
+    },
+    {
+      "title": {
+        "ka": "კონტროლერში",
+        "en": "In a controller"
+      },
+      "text": {
+        "ka": "IMapper DI-დან მოდის.",
+        "en": "IMapper comes from DI."
+      },
+      "code": "[ApiController]\n[Route(\"api/products\")]\npublic class ProductsController(IProducts products, IMapper mapper)\n    : ControllerBase\n{\n    [HttpGet(\"{id:int}\")]\n    public async Task<ActionResult<ProductResponse>> Get(\n        int id, CancellationToken ct)\n    {\n        var product = await products.FindAsync(id, ct);\n        if (product is null) return NotFound();\n\n        return mapper.Map<ProductResponse>(product);\n    }"
+    },
+    {
+      "title": {
+        "ka": "სიები",
+        "en": "Lists"
+      },
+      "text": {
+        "ka": "კოლექციისთვის ცალკე მაპი საჭირო არ არის.",
+        "en": "A collection needs no map of its own."
+      },
+      "code": "[HttpGet]\npublic async Task<ActionResult<List<ProductResponse>>> GetAll(\n    CancellationToken ct)\n{\n    var items = await products.GetAllAsync(ct);\n\n    // One CreateMap for the element type is enough\n    return mapper.Map<List<ProductResponse>>(items);\n}"
+    },
+    {
+      "title": {
+        "ka": "არსებულის განახლება",
+        "en": "Updating an existing object"
+      },
+      "text": {
+        "ka": "Map(source, destination) ახალ ობიექტს არ ქმნის. CreateMap<CreateProductRequest, Product> წინა სლაიდიდან აუცილებელია.",
+        "en": "Map(source, destination) creates no new object. The CreateMap<CreateProductRequest, Product> from earlier is required."
+      },
+      "code": "[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, CreateProductRequest request, CancellationToken ct)\n{\n    var product = await products.FindAsync(id, ct);\n    if (product is null) return NotFound();\n\n    mapper.Map(request, product); // changes the existing object\n    await products.SaveAsync(product, ct);\n    return NoContent();\n}"
+    },
+    {
+      "title": {
+        "ka": "შეცდომები და შეჯამება",
+        "en": "Mistakes and recap"
+      },
+      "bullets": {
+        "ka": [
+          "შეცდომა: CreateMap დაგავიწყდათ და გამონაკლისი გაშვებისას ჩნდება",
+          "შეცდომა: ReverseMap request-ისა და მოდელისთვის over-posting-ს აბრუნებს",
+          "შეცდომა: ლიცენზიის გასაღები კოდში ან Git-ში",
+          "შეჯამება: CreateMap აღწერს, IMapper ასრულებს",
+          "შეჯამება: ავტომატური კოპირება სახელებს ეყრდნობა, ამიტომ გადარქმევა ჩუმად ტეხს მაპს"
+        ],
+        "en": [
+          "Mistake: a forgotten CreateMap fails only at run time",
+          "Mistake: ReverseMap between request and model brings over-posting back",
+          "Mistake: the license key in code or in Git",
+          "Recap: CreateMap describes, IMapper executes",
+          "Recap: copying relies on names, so a rename silently breaks a map"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "Employee-ს მაპინგი გადაიყვანეთ AutoMapper-ზე: CreateMap პასუხისა და request-ისთვის, flattening განყოფილების სახელზე და ერთი ForMember. შეადარეთ კოდი ხელით მაპინგს.",
+        "en": "Move the Employee mapping to AutoMapper: maps for response and request, flattening for the department name and one ForMember. Compare the code with manual mapping."
+      }
     }
   ]
 }

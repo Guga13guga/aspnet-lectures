@@ -1,50 +1,228 @@
 {
   "number": 34,
-  "module": 7,
-  "title": { "ka": "პრაქტიკული Middleware: ჟურნალირება და შეცდომები", "en": "Practical middleware: logging and error handling" },
+  "module": 8,
+  "title": {
+    "ka": "API-ის ტესტირება",
+    "en": "Testing an API"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["მოთხოვნის ხანგრძლივობის ჟურნალირება", "Correlation ID", "გამონაკლისების ცენტრალიზებული დამუშავება", "IExceptionHandler და ProblemDetails", "უსაფრთხო ჟურნალირების წესები"],
-        "en": ["Logging request duration", "Correlation ID", "Centralized exception handling", "IExceptionHandler and ProblemDetails", "Rules for safe logging"]
+        "ka": [
+          "ტესტების დონეები",
+          "Unit ტესტი და fake",
+          "Theory: რამდენიმე შემთხვევა",
+          "Integration ტესტი WebApplicationFactory-ით",
+          "სერვისების ჩანაცვლება"
+        ],
+        "en": [
+          "Levels of testing",
+          "A unit test and a fake",
+          "Theory: several cases",
+          "Integration tests with WebApplicationFactory",
+          "Replacing services"
+        ]
       }
     },
     {
-      "title": { "ka": "მოთხოვნის ჟურნალირება", "en": "Request logging" },
-      "text": { "ka": "კომპონენტი ზომავს მოთხოვნის დამუშავების დროს. finally ბლოკი უზრუნველყოფს ჩაწერას გამონაკლისის შემთხვევაშიც; ასეთ დროს სტატუსის კოდი შეიძლება ჯერ საბოლოო არ იყოს.", "en": "The component measures how long a request takes. The finally block makes sure it logs even when an exception is thrown; in that case the status code may not be final yet." },
-      "code": "using System.Diagnostics;\n\npublic class RequestTimingMiddleware(\n    RequestDelegate next,\n    ILogger<RequestTimingMiddleware> logger)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var start = Stopwatch.GetTimestamp();\n        try\n        {\n            await next(context);\n        }\n        finally\n        {\n            var elapsed = Stopwatch.GetElapsedTime(start);\n            logger.LogInformation(\n                \"{Method} {Path} responded {StatusCode} in {Elapsed} ms\",\n                context.Request.Method,\n                context.Request.Path,\n                context.Response.StatusCode,\n                elapsed.TotalMilliseconds);\n        }\n    }\n}"
-    },
-    {
-      "title": { "ka": "Correlation ID", "en": "Correlation ID" },
-      "text": { "ka": "ერთი იდენტიფიკატორი აკავშირებს ერთი მოთხოვნის ყველა ჩანაწერს. ვიყენებთ context.TraceIdentifier-ს, ვაბრუნებთ პასუხის სათაურში და ვამატებთ ჟურნალის scope-ში.", "en": "One identifier links all log entries of a request. We use context.TraceIdentifier, return it in a response header and add it to the logging scope." },
-      "code": "public class CorrelationMiddleware(\n    RequestDelegate next,\n    ILogger<CorrelationMiddleware> logger)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var id = context.TraceIdentifier;\n        context.Response.Headers[\"X-Correlation-ID\"] = id;\n\n        using (logger.BeginScope(\"CorrelationId: {CorrelationId}\", id))\n        {\n            await next(context);\n        }\n    }\n}"
-    },
-    {
-      "title": { "ka": "შეცდომების დამმუშავებელი Middleware", "en": "Error-handling middleware" },
-      "text": { "ka": "try/catch next-ის გარშემო იჭერს შემდგომი კომპონენტების გამონაკლისებს. კლიენტს ზოგადი შეტყობინება უბრუნდება, დეტალები კი მხოლოდ ჟურნალში რჩება.", "en": "A try/catch around next catches exceptions from later components. The client gets a general message; the details stay in the log only." },
-      "code": "public class ErrorMiddleware(RequestDelegate next, ILogger<ErrorMiddleware> logger)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        try\n        {\n            await next(context);\n        }\n        catch (Exception ex) when (!context.Response.HasStarted)\n        {\n            logger.LogError(ex, \"Unhandled exception\");\n\n            context.Response.Clear();\n            context.Response.StatusCode = StatusCodes.Status500InternalServerError;\n            await context.Response.WriteAsJsonAsync(\n                new { error = \"Something went wrong\" });\n        }\n    }\n}"
-    },
-    {
-      "title": { "ka": "თანამედროვე გზა: IExceptionHandler", "en": "The modern way: IExceptionHandler" },
-      "text": { "ka": ".NET 8-დან საკუთარი try/catch middleware-ის ნაცვლად შეგვიძლია ჩაშენებული UseExceptionHandler და IExceptionHandler გამოვიყენოთ. ProblemDetails შეცდომის პასუხის სტანდარტული ფორმატია (RFC 9457).", "en": "Since .NET 8, instead of a hand-written try/catch middleware you can use the built-in UseExceptionHandler with IExceptionHandler. ProblemDetails is the standard format for error responses (RFC 9457)." },
-      "code": "using Microsoft.AspNetCore.Diagnostics;\nusing Microsoft.AspNetCore.Mvc;\n\npublic class NotFoundExceptionHandler : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(\n        HttpContext context, Exception exception, CancellationToken cancellationToken)\n    {\n        if (exception is not KeyNotFoundException)\n            return false; // let the next handler try\n\n        context.Response.StatusCode = StatusCodes.Status404NotFound;\n        await context.Response.WriteAsJsonAsync(\n            new ProblemDetails\n            {\n                Status = StatusCodes.Status404NotFound,\n                Title = \"Resource not found\"\n            },\n            options: null,\n            contentType: \"application/problem+json\",\n            cancellationToken: cancellationToken);\n\n        return true;\n    }\n}"
-    },
-    {
-      "title": { "ka": "ყველაფრის შეერთება", "en": "Putting it together" },
-      "text": { "ka": "შეცდომების დამმუშავებელი კონვეიერის დასაწყისში დგას.", "en": "The exception handler sits at the start of the pipeline." },
-      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddExceptionHandler<NotFoundExceptionHandler>();\n\nvar app = builder.Build();\n\napp.UseExceptionHandler();\napp.UseMiddleware<CorrelationMiddleware>();\napp.UseMiddleware<RequestTimingMiddleware>();\n\napp.MapGet(\"/books/{id:int}\", (int id) =>\n{\n    if (id != 1)\n        throw new KeyNotFoundException();\n\n    return Results.Ok(new { id, title = \"C#\" });\n});\n\napp.Run();"
-    },
-    {
-      "title": { "ka": "უსაფრთხო ჟურნალირება", "en": "Safe logging" },
-      "bullets": {
-        "ka": ["არასოდეს ჩაწეროთ პაროლები, ტოკენები, პირადი ნომრები, ბარათის მონაცემები", "ფრთხილად მოეკიდეთ სათაურებს (Authorization, Cookie), query string-სა და მოთხოვნის სხეულს", "გამოიყენეთ სტრუქტურირებული შაბლონები და არა სტრიქონების შეერთება", "კლიენტს არ დაუბრუნოთ stack trace", "მზა ალტერნატივა: AddHttpLogging და UseHttpLogging"],
-        "en": ["Never log passwords, tokens, personal ID numbers or card data", "Be careful with headers (Authorization, Cookie), query strings and request bodies", "Use structured message templates, not string concatenation", "Never return a stack trace to the client", "A ready-made alternative: AddHttpLogging and UseHttpLogging"]
+      "title": {
+        "ka": "ტესტების დონეები",
+        "en": "Levels of testing"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "დონე",
+            "რას ამოწმებს",
+            "სიჩქარე"
+          ],
+          "en": [
+            "Level",
+            "What it checks",
+            "Speed"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Unit",
+              "ერთ კლასს იზოლირებულად",
+              "ძალიან სწრაფი"
+            ],
+            [
+              "Integration",
+              "routing, ვალიდაცია, DI ერთად",
+              "საშუალო"
+            ],
+            [
+              "End-to-end",
+              "მთელ სისტემას რეალურ გარემოში",
+              "ნელი"
+            ]
+          ],
+          "en": [
+            [
+              "Unit",
+              "One class in isolation",
+              "Very fast"
+            ],
+            [
+              "Integration",
+              "Routing, validation, DI together",
+              "Medium"
+            ],
+            [
+              "End-to-end",
+              "The whole system, real environment",
+              "Slow"
+            ]
+          ]
+        }
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "დაამატეთ თქვენს API-ში მოთხოვნის დროის ჟურნალირება და გაფრთხილება (LogWarning), თუ მოთხოვნა 500 მილიწამზე მეტხანს გრძელდება. დაწერეთ IExceptionHandler, რომელიც ArgumentException-ზე აბრუნებს 400 სტატუსს ProblemDetails ფორმატში.", "en": "Add request timing to your API and log a warning (LogWarning) when a request takes longer than 500 ms. Write an IExceptionHandler that returns status 400 as ProblemDetails for an ArgumentException." }
+      "title": {
+        "ka": "პროექტი და პაკეტები",
+        "en": "Project and packages"
+      },
+      "text": {
+        "ka": "ტესტები ცალკე პროექტშია და API პროექტს მიუთითებს.",
+        "en": "Tests live in a separate project that references the API project."
+      },
+      "code": "dotnet new xunit -n Api.Tests\ndotnet add Api.Tests reference Api\ndotnet add Api.Tests package Microsoft.AspNetCore.Mvc.Testing\ndotnet test"
+    },
+    {
+      "title": {
+        "ka": "რას ვტესტავთ",
+        "en": "What we test"
+      },
+      "code": "public interface IBookStore\n{\n    Task<bool> ExistsAsync(string title, CancellationToken ct);\n    Task AddAsync(string title, CancellationToken ct);\n}\n\npublic class BookService(IBookStore store)\n{\n    public async Task<bool> AddAsync(string title, CancellationToken ct)\n    {\n        if (await store.ExistsAsync(title, ct))\n            return false;\n\n        await store.AddAsync(title, ct);\n        return true;\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "Fake სერვისი",
+        "en": "A fake"
+      },
+      "text": {
+        "ka": "Fake არის ინტერფეისის მარტივი რეალიზაცია მეხსიერებაში.",
+        "en": "A fake is a simple in-memory implementation of the interface."
+      },
+      "code": "public class FakeBookStore : IBookStore\n{\n    public List<string> Titles { get; } = [];\n\n    public Task<bool> ExistsAsync(string title, CancellationToken ct) =>\n        Task.FromResult(Titles.Contains(title));\n\n    public Task AddAsync(string title, CancellationToken ct)\n    {\n        Titles.Add(title);\n        return Task.CompletedTask;\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "Arrange, Act, Assert",
+        "en": "Arrange, Act, Assert"
+      },
+      "code": "public class BookServiceTests\n{\n    [Fact]\n    public async Task AddAsync_DuplicateTitle_ReturnsFalse()\n    {\n        var store = new FakeBookStore();\n        store.Titles.Add(\"C#\");\n        var service = new BookService(store);\n\n        var added = await service.AddAsync(\"C#\", CancellationToken.None);\n\n        Assert.False(added);\n        Assert.Single(store.Titles);\n    }\n}",
+      "diagram": {
+        "ka": [
+          "Arrange: მომზადება",
+          "Act: მოქმედება",
+          "Assert: შემოწმება"
+        ],
+        "en": [
+          "Arrange: set up",
+          "Act: run",
+          "Assert: verify"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "Theory: რამდენიმე შემთხვევა",
+        "en": "Theory: several cases"
+      },
+      "text": {
+        "ka": "ერთი ტესტი რამდენიმე მონაცემით სრულდება. BookRules.IsValidTitle პატარა სტატიკური მეთოდია.",
+        "en": "One test runs with several inputs. BookRules.IsValidTitle is a small static method."
+      },
+      "code": "public class BookTitleTests\n{\n    [Theory]\n    [InlineData(\"C#\", true)]\n    [InlineData(\"\", false)]\n    [InlineData(\"   \", false)]\n    public void IsValid_ChecksTitle(string title, bool expected)\n    {\n        Assert.Equal(expected, BookRules.IsValidTitle(title));\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "Integration ტესტი",
+        "en": "Integration test"
+      },
+      "text": {
+        "ka": "WebApplicationFactory API-ს მეხსიერებაში უშვებს, ქსელის პორტის გარეშე. .NET 10-იდან Program კლასი ტესტებისთვის ავტომატურად ხილულია.",
+        "en": "WebApplicationFactory runs the API in memory, without a network port. Since .NET 10 the Program class is visible to tests automatically."
+      },
+      "code": "using System.Net;\nusing Microsoft.AspNetCore.Mvc.Testing;\n\npublic class BooksApiTests(WebApplicationFactory<Program> factory)\n    : IClassFixture<WebApplicationFactory<Program>>\n{\n    [Fact]\n    public async Task Get_ReturnsOk()\n    {\n        var client = factory.CreateClient();\n\n        var response = await client.GetAsync(\"/api/books\");\n\n        Assert.Equal(HttpStatusCode.OK, response.StatusCode);\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "სტატუსისა და სხეულის შემოწმება",
+        "en": "Checking status and body"
+      },
+      "code": "using System.Net;\nusing System.Net.Http.Json;\n\npublic class CreateBookTests(WebApplicationFactory<Program> factory)\n    : IClassFixture<WebApplicationFactory<Program>>\n{\n    [Fact]\n    public async Task Post_EmptyTitle_ReturnsBadRequest()\n    {\n        var client = factory.CreateClient();\n\n        var response = await client.PostAsJsonAsync(\n            \"/api/books\", new { title = \"\" });\n\n        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);\n        var body = await response.Content.ReadAsStringAsync();\n        Assert.Contains(\"Title\", body);\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "სერვისების ჩანაცვლება",
+        "en": "Replacing services"
+      },
+      "text": {
+        "ka": "ტესტში ნამდვილი რეალიზაცია fake-ით შეგვიძლია შევცვალოთ.",
+        "en": "A test can swap the real implementation for a fake."
+      },
+      "code": "using Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.TestHost;\nusing Microsoft.Extensions.DependencyInjection;\n\npublic class ApiFactory : WebApplicationFactory<Program>\n{\n    protected override void ConfigureWebHost(IWebHostBuilder builder)\n    {\n        builder.ConfigureTestServices(services =>\n        {\n            services.AddSingleton<IBookStore, FakeBookStore>();\n        });\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "ტესტები, რომლებიც ერთმანეთის მონაცემებზეა დამოკიდებული",
+          "რეალური გარე სერვისების გამოძახება",
+          "მხოლოდ წარმატებული სცენარის შემოწმება",
+          "async ტესტი void-ით Task-ის ნაცვლად",
+          "რეალური საიდუმლოებები ტესტის კოდში"
+        ],
+        "en": [
+          "Tests that depend on each other's data",
+          "Calling real external services",
+          "Testing only the happy path",
+          "An async test returning void instead of Task",
+          "Real secrets in test code"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "Unit ტესტი ამოწმებს ლოგიკას fake-ებით",
+          "Integration ტესტი ამოწმებს მთელ HTTP გზას",
+          "შეამოწმეთ სტატუსიც და სხეულიც",
+          "ტესტი დამოუკიდებელი და განმეორებადი უნდა იყოს"
+        ],
+        "en": [
+          "Unit tests check logic with fakes",
+          "Integration tests check the whole HTTP path",
+          "Check both the status and the body",
+          "A test must be independent and repeatable"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "დაწერეთ ორი unit ტესტი BookService-ისთვის და ორი integration ტესტი: წარმატებული დამატება და გამეორებული სათაური (409).",
+        "en": "Write two unit tests for BookService and two integration tests: a successful add and a duplicate title (409)."
+      }
     }
   ]
 }

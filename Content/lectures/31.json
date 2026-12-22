@@ -1,60 +1,311 @@
 {
   "number": 31,
-  "module": 7,
-  "title": { "ka": "ჩაშენებული Middleware და მათი რიგი", "en": "Built-in application middleware and ordering" },
+  "module": 8,
+  "title": {
+    "ka": "Minimal API და OpenAPI",
+    "en": "Minimal APIs and OpenAPI"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
-      "bullets": {
-        "ka": ["ჩაშენებული კომპონენტების მიმოხილვა", "შეცდომები და HTTPS", "სტატიკური ფაილები და მარშრუტიზაცია", "CORS, აუთენტიფიკაცია, ავტორიზაცია", "მოთხოვნების შეზღუდვა და სწორი რიგი"],
-        "en": ["Overview of built-in components", "Errors and HTTPS", "Static files and routing", "CORS, authentication, authorization", "Rate limiting and the correct order"]
-      }
-    },
-    {
-      "title": { "ka": "ძირითადი ჩაშენებული Middleware", "en": "Main built-in middleware" },
-      "bullets": {
-        "ka": ["UseExceptionHandler — გამონაკლისების დამუშავება", "UseHsts და UseHttpsRedirection — უსაფრთხო კავშირი", "UseStaticFiles — სტატიკური ფაილები", "UseRouting — ბოლო წერტილის (endpoint) შერჩევა", "UseCors, UseAuthentication, UseAuthorization — წვდომა", "UseRateLimiter — მოთხოვნების რაოდენობის შეზღუდვა"],
-        "en": ["UseExceptionHandler: exception handling", "UseHsts and UseHttpsRedirection: secure connection", "UseStaticFiles: static files", "UseRouting: selects the endpoint", "UseCors, UseAuthentication, UseAuthorization: access control", "UseRateLimiter: limits the number of requests"]
-      }
-    },
-    {
-      "title": { "ka": "შეცდომები და HTTPS", "en": "Errors and HTTPS" },
-      "text": { "ka": "შეცდომების დამმუშავებელი კონვეიერის დასაწყისში უნდა იდგეს, რომ შემდგომი კომპონენტების გამონაკლისები დაიჭიროს. Development გარემოში WebApplication დეტალურ შეცდომის გვერდს ავტომატურად რთავს; მომხმარებელს წარმოების გარემოში შიდა დეტალები არ უნდა ვაჩვენოთ.", "en": "The exception handler belongs at the start of the pipeline so it can catch exceptions from later components. In Development, WebApplication adds the developer exception page automatically; users in production must never see internal details." },
-      "code": "if (!app.Environment.IsDevelopment())\n{\n    app.UseExceptionHandler(\"/Error\"); // friendly error page\n    app.UseHsts();                     // tells browsers to use HTTPS only\n}\n\napp.UseHttpsRedirection();"
-    },
-    {
-      "title": { "ka": "სტატიკური ფაილები", "en": "Static files" },
-      "text": { "ka": "UseStaticFiles გასცემს wwwroot საქაღალდის ფაილებს. MapStaticAssets (.NET 9-დან) ბოლო წერტილებზე დაფუძნებული ალტერნატივაა აგებისას ცნობილი ფაილებისთვის: კუმშვითა და ქეშირების სათაურებით.", "en": "UseStaticFiles serves files from the wwwroot folder. MapStaticAssets (since .NET 9) is an endpoint-based alternative for files known at build time, with compression and caching headers." },
-      "code": "app.UseStaticFiles();   // middleware\n\napp.MapStaticAssets();  // endpoints, optimized for build-time assets"
-    },
-    {
-      "title": { "ka": "აუთენტიფიკაცია და ავტორიზაცია", "en": "Authentication and authorization" },
-      "bullets": {
-        "ka": ["აუთენტიფიკაცია პასუხობს კითხვას: ვინ ხარ?", "ავტორიზაცია პასუხობს კითხვას: რისი უფლება გაქვს?", "აუთენტიფიკაცია ყოველთვის ავტორიზაციამდე უნდა იდგეს", "ორივე მარშრუტიზაციის შემდეგ და endpoint-ის შესრულებამდე"],
-        "en": ["Authentication answers: who are you?", "Authorization answers: what are you allowed to do?", "Authentication must always come before authorization", "Both come after routing and before the endpoint runs"]
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
       },
-      "code": "app.UseRouting();\napp.UseAuthentication();\napp.UseAuthorization();"
-    },
-    {
-      "title": { "ka": "CORS და მოთხოვნების შეზღუდვა", "en": "CORS and rate limiting" },
-      "text": { "ka": "CORS განსაზღვრავს, რომელი სხვა წარმომავლობის (origin) ვებ გვერდებს შეუძლიათ ბრაუზერიდან API-ის გამოძახება. Rate limiter იცავს სერვერს ზედმეტი მოთხოვნებისგან.", "en": "CORS defines which other origins' web pages may call your API from a browser. The rate limiter protects the server from too many requests." },
-      "code": "using Microsoft.AspNetCore.RateLimiting;\n\nvar builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddCors(options =>\n    options.AddPolicy(\"spa\", policy =>\n        policy.WithOrigins(\"https://app.example.com\")\n              .AllowAnyHeader()\n              .AllowAnyMethod()));\n\nbuilder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;\n    options.AddFixedWindowLimiter(\"fixed\", limiter =>\n    {\n        limiter.PermitLimit = 10;                  // 10 requests\n        limiter.Window = TimeSpan.FromSeconds(10); // per 10 seconds\n    });\n});\n\nvar app = builder.Build();\n\napp.UseRouting();\napp.UseCors(\"spa\");\napp.UseRateLimiter();\n\napp.MapGet(\"/data\", () => \"OK\").RequireRateLimiting(\"fixed\");\n\napp.Run();"
-    },
-    {
-      "title": { "ka": "რეკომენდებული რიგი", "en": "Recommended order" },
-      "text": { "ka": "რიგი გავლენას ახდენს უსაფრთხოებაზე, წარმადობასა და ფუნქციონირებაზე. ქვემოთ მოყვანილია ტიპური Razor Pages აპლიკაციის რიგი.", "en": "Order affects security, performance and behaviour. Below is the order of a typical Razor Pages application." },
-      "code": "app.UseExceptionHandler(\"/Error\"); // 1. catch errors\napp.UseHsts();                     // 2. security header\napp.UseHttpsRedirection();         // 3. redirect to HTTPS\napp.UseStaticFiles();              // 4. static files\napp.UseRouting();                  // 5. match the endpoint\napp.UseRateLimiter();              // 6. limit requests\napp.UseCors();                     // 7. cross-origin rules\napp.UseAuthentication();           // 8. who is the user\napp.UseAuthorization();            // 9. what is allowed\napp.MapRazorPages();               // 10. endpoints"
-    },
-    {
-      "title": { "ka": "ხშირი შეცდომები", "en": "Common mistakes" },
       "bullets": {
-        "ka": ["ავტორიზაცია აუთენტიფიკაციამდე — მომხმარებელი ჯერ არ არის ამოცნობილი", "შეცდომების დამმუშავებელი ბოლოს — ადრინდელ გამონაკლისებს ვერ იჭერს", "სტატიკური ფაილები ავტორიზაციამდე საჯაროა — საიდუმლო ფაილები wwwroot-ში არ შეინახოთ", "CORS ავტორიზაციის შემდეგ — წინასწარი (preflight) მოთხოვნა შეიძლება უარყოფილ იქნეს"],
-        "en": ["Authorization before authentication: the user is not identified yet", "Exception handler at the end: it cannot catch earlier exceptions", "Static files served before authorization are public: never keep secrets in wwwroot", "CORS after authorization: the preflight request may be rejected"]
+        "ka": [
+          "რა არის Minimal API",
+          "პარამეტრების წყაროები",
+          "MapGroup და TypedResults",
+          "endpoint ფილტრები",
+          "OpenAPI დოკუმენტი",
+          "Minimal API თუ კონტროლერები"
+        ],
+        "en": [
+          "What a Minimal API is",
+          "Where parameters come from",
+          "MapGroup and TypedResults",
+          "Endpoint filters",
+          "The OpenAPI document",
+          "Minimal APIs or controllers"
+        ]
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "აიღეთ Razor Pages პროექტის Program.cs და თითოეულ middleware-ს მიუწერეთ კომენტარი, რას აკეთებს. შემდეგ დაამატეთ rate limiter (5 მოთხოვნა 10 წამში) და შეამოწმეთ, რომ ზედმეტ მოთხოვნაზე ბრუნდება სტატუსი 429.", "en": "Take the Program.cs of a Razor Pages project and comment each middleware with what it does. Then add a rate limiter (5 requests per 10 seconds) and check that extra requests receive status 429." }
+      "title": {
+        "ka": "რა არის Minimal API",
+        "en": "What a Minimal API is"
+      },
+      "text": {
+        "ka": "endpoint პირდაპირ აკავშირებს მარშრუტს ფუნქციასთან, კონტროლერის კლასის გარეშე.",
+        "en": "An endpoint maps a route directly to a function, without a controller class."
+      },
+      "code": "app.MapGet(\"/api/books/{id:int}\",\n    async (int id, IBookService books, CancellationToken ct) =>\n    {\n        var book = await books.FindAsync(id, ct);\n        return book is null ? Results.NotFound() : Results.Ok(book);\n    });"
+    },
+    {
+      "title": {
+        "ka": "საიდან მოდის პარამეტრები",
+        "en": "Where parameters come from"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "წყარო",
+            "მაგალითი",
+            "ცხადი ატრიბუტი"
+          ],
+          "en": [
+            "Source",
+            "Example",
+            "Explicit attribute"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "მარშრუტი",
+              "int id",
+              "[FromRoute]"
+            ],
+            [
+              "Query string",
+              "int page",
+              "[FromQuery]"
+            ],
+            [
+              "სხეული",
+              "CreateBookRequest request",
+              "[FromBody]"
+            ],
+            [
+              "DI კონტეინერი",
+              "IBookService books",
+              "[FromServices]"
+            ]
+          ],
+          "en": [
+            [
+              "Route",
+              "int id",
+              "[FromRoute]"
+            ],
+            [
+              "Query string",
+              "int page",
+              "[FromQuery]"
+            ],
+            [
+              "Body",
+              "CreateBookRequest request",
+              "[FromBody]"
+            ],
+            [
+              "DI container",
+              "IBookService books",
+              "[FromServices]"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "მარშრუტების ჯგუფები",
+        "en": "Route groups"
+      },
+      "text": {
+        "ka": "MapGroup საერთო პრეფიქსსა და პარამეტრებს აერთიანებს. გაფართოების მეთოდი Program.cs-ს სუფთად ტოვებს.",
+        "en": "MapGroup collects a shared prefix and settings. An extension method keeps Program.cs clean."
+      },
+      "code": "public static class BookEndpoints\n{\n    public static void MapBooks(this IEndpointRouteBuilder app)\n    {\n        var group = app.MapGroup(\"/api/books\").WithTags(\"Books\");\n\n        group.MapGet(\"/\", (IBookService books, CancellationToken ct) =>\n            books.GetAllAsync(ct));\n    }\n}\n\n// Program.cs\napp.MapBooks();"
+    },
+    {
+      "title": {
+        "ka": "TypedResults",
+        "en": "TypedResults"
+      },
+      "text": {
+        "ka": "Results<...> ტიპი ყველა შესაძლო პასუხს აღწერს: კომპილატორი ამოწმებს, OpenAPI კი ავტომატურად აჩვენებს.",
+        "en": "A Results<...> return type lists every possible response: the compiler checks them and OpenAPI shows them."
+      },
+      "code": "public static class GetBook\n{\n    public static async Task<Results<Ok<BookDto>, NotFound>> HandleAsync(\n        int id, IBookService books, CancellationToken ct)\n    {\n        var book = await books.FindAsync(id, ct);\n\n        return book is null\n            ? TypedResults.NotFound()\n            : TypedResults.Ok(book);\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "შექმნა: 201 Created",
+        "en": "Creating: 201 Created"
+      },
+      "text": {
+        "ka": "ახალი რესურსის შექმნისას ვაბრუნებთ 201-ს და Location სათაურს.",
+        "en": "When a resource is created, return 201 with a Location header."
+      },
+      "code": "app.MapPost(\"/api/books\", async (\n    CreateBookRequest request, IBookService books, CancellationToken ct) =>\n{\n    var book = await books.AddAsync(request, ct);\n    return TypedResults.Created($\"/api/books/{book.Id}\", book);\n});"
+    },
+    {
+      "title": {
+        "ka": "endpoint ფილტრი",
+        "en": "Endpoint filters"
+      },
+      "text": {
+        "ka": "ფილტრი endpoint-ის გარშემო სრულდება და არგუმენტებს ხედავს.",
+        "en": "A filter runs around an endpoint and can see its arguments."
+      },
+      "code": "app.MapGroup(\"/api/books\")\n    .AddEndpointFilter(async (context, next) =>\n    {\n        var name = context.HttpContext.GetEndpoint()?.DisplayName;\n        Console.WriteLine($\"Before {name}\");\n\n        var result = await next(context);\n\n        Console.WriteLine($\"After {name}\");\n        return result;\n    })\n    .MapGet(\"/count\", () => 3);"
+    },
+    {
+      "title": {
+        "ka": "OpenAPI",
+        "en": "OpenAPI"
+      },
+      "text": {
+        "ka": "OpenAPI API-ის მანქანურად წასაკითხი აღწერაა. Microsoft.AspNetCore.OpenApi პაკეტი დოკუმენტს აგენერირებს კონტროლერებისა და Minimal API-სთვის. ვიზუალური UI ცალკე ბიბლიოთეკაა.",
+        "en": "OpenAPI is a machine-readable description of an API. The Microsoft.AspNetCore.OpenApi package generates it for controllers and Minimal APIs. A visual UI is a separate library."
+      },
+      "code": "builder.Services.AddOpenApi();\n\nvar app = builder.Build();\n\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi(); // /openapi/v1.json\n}"
+    },
+    {
+      "title": {
+        "ka": "დოკუმენტიდან კლიენტამდე",
+        "en": "From document to client"
+      },
+      "diagram": {
+        "ka": [
+          "endpoint-ები",
+          "OpenAPI დოკუმენტი",
+          "UI ან კოდის გენერატორი",
+          "კლიენტი"
+        ],
+        "en": [
+          "Endpoints",
+          "OpenAPI document",
+          "UI or code generator",
+          "Client"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "აღწერის გაუმჯობესება",
+        "en": "Improving the description"
+      },
+      "code": "app.MapGet(\"/api/ping\", () => \"pong\")\n    .WithName(\"Ping\")\n    .WithSummary(\"Checks that the API is running\")\n    .WithDescription(\"Returns the text pong.\")\n    .WithTags(\"Diagnostics\")\n    .Produces<string>(StatusCodes.Status200OK);"
+    },
+    {
+      "title": {
+        "ka": "Minimal API თუ კონტროლერები",
+        "en": "Minimal APIs or controllers"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "კრიტერიუმი",
+            "Minimal API",
+            "კონტროლერები"
+          ],
+          "en": [
+            "Criterion",
+            "Minimal APIs",
+            "Controllers"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "კოდის მოცულობა",
+              "ნაკლები",
+              "მეტი"
+            ],
+            [
+              "სტრუქტურა",
+              "თავად აწყობთ",
+              "მზა შეთანხმებები"
+            ],
+            [
+              "ფილტრები",
+              "endpoint ფილტრები",
+              "MVC ფილტრები"
+            ],
+            [
+              "კარგია",
+              "პატარა სერვისებისთვის",
+              "დიდი API-სთვის"
+            ]
+          ],
+          "en": [
+            [
+              "Amount of code",
+              "Less",
+              "More"
+            ],
+            [
+              "Structure",
+              "You arrange it",
+              "Ready conventions"
+            ],
+            [
+              "Filters",
+              "Endpoint filters",
+              "MVC filters"
+            ],
+            [
+              "Good for",
+              "Small services",
+              "Large APIs"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "ყველა endpoint-ის ჩაწერა Program.cs-ში",
+          "ბიზნეს ლოგიკა lambda-ს შიგნით",
+          "შიდა მოდელის დაბრუნება DTO-ს ნაცვლად",
+          "CancellationToken-ის იგნორირება",
+          "OpenAPI დოკუმენტის საჯაროდ გახსნა გააზრების გარეშე"
+        ],
+        "en": [
+          "Writing every endpoint in Program.cs",
+          "Business logic inside the lambda",
+          "Returning an internal model instead of a DTO",
+          "Ignoring the CancellationToken",
+          "Exposing the OpenAPI document without thinking about it"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "Minimal API: მარშრუტი და ფუნქცია",
+          "MapGroup აწესრიგებს, TypedResults აღწერს პასუხებს",
+          "ფილტრები საერთო ლოგიკისთვის",
+          "OpenAPI დოკუმენტი კლიენტის კონტრაქტია"
+        ],
+        "en": [
+          "A Minimal API is a route plus a function",
+          "MapGroup organizes, TypedResults describes responses",
+          "Filters hold shared logic",
+          "The OpenAPI document is the contract for clients"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკის API დაწერეთ Minimal API-ით: MapGroup, TypedResults და ვალიდაცია. გახსენით OpenAPI დოკუმენტი და შეამოწმეთ, რომ ყველა სტატუს კოდი აღწერილია.",
+        "en": "Write the library API with Minimal APIs: MapGroup, TypedResults and validation. Open the OpenAPI document and check that every status code is described."
+      }
     }
   ]
 }

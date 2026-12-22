@@ -1,56 +1,287 @@
 {
   "number": 25,
-  "module": 6,
-  "title": { "ka": "რა არის Web API: HTTP და REST", "en": "What a Web API is: HTTP and REST" },
+  "module": 7,
+  "title": {
+    "ka": "ავთენტიფიკაცია და ავტორიზაცია",
+    "en": "Authentication versus authorization"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
-      "bullets": {
-        "ka": ["API და Web API", "HTTP მოთხოვნა და პასუხი", "HTTP მეთოდები", "სტატუს კოდები", "REST-ის პრინციპები", "JSON და პირველი endpoint"],
-        "en": ["API and Web API", "HTTP request and response", "HTTP methods", "Status codes", "REST principles", "JSON and a first endpoint"]
-      }
-    },
-    {
-      "title": { "ka": "რა არის Web API", "en": "What a Web API is" },
-      "text": { "ka": "API არის კონტრაქტი, რომლითაც ერთი პროგრამა მეორეს იყენებს. Web API ამ კონტრაქტს HTTP-ით გთავაზობთ და ჩვეულებრივ HTML-ის ნაცვლად მონაცემებს (JSON) აბრუნებს.", "en": "An API is a contract through which one program uses another. A Web API offers that contract over HTTP and usually returns data (JSON) instead of HTML." },
-      "bullets": {
-        "ka": ["ერთი სერვერი ემსახურება ვებს, მობილურსა და სხვა სერვისებს", "კლიენტი და სერვერი დამოუკიდებლად ვითარდება"],
-        "en": ["One server serves web, mobile and other services", "Client and server evolve independently"]
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
       },
-      "code": "Web app    \\\nMobile app  --HTTP/JSON-->  Web API  -->  Database\nService    /"
-    },
-    {
-      "title": { "ka": "HTTP მოთხოვნა და პასუხი", "en": "HTTP request and response" },
-      "text": { "ka": "მოთხოვნა შედგება მეთოდის, მისამართის, სათაურებისა (headers) და არასავალდებულო ტანისგან (body). პასუხს აქვს სტატუს კოდი, სათაურები და ტანი.", "en": "A request has a method, an address, headers and an optional body. A response has a status code, headers and a body." },
-      "code": "GET /api/courses/1 HTTP/1.1\nHost: localhost:5001\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{ \"id\": 1, \"title\": \"C# Basics\", \"credits\": 5 }"
-    },
-    {
-      "title": { "ka": "HTTP მეთოდები", "en": "HTTP methods" },
       "bullets": {
-        "ka": ["GET: წაკითხვა, უსაფრთხო და იდემპოტენტური", "POST: შექმნა, არ არის იდემპოტენტური", "PUT: რესურსის სრული ჩანაცვლება, იდემპოტენტური", "PATCH: ნაწილობრივი ცვლილება", "DELETE: წაშლა, იდემპოტენტური", "იდემპოტენტური ნიშნავს: გამეორება სერვერის მდგომარეობას დამატებით არ ცვლის"],
-        "en": ["GET: read, safe and idempotent", "POST: create, not idempotent", "PUT: replace the whole resource, idempotent", "PATCH: partial change", "DELETE: remove, idempotent", "Idempotent means repeating the request causes no further change on the server"]
+        "ka": [
+          "ორი განსხვავებული კითხვა",
+          "Claim, identity, principal",
+          "ავთენტიფიკაციის სქემები",
+          "Middleware-ის რიგითობა",
+          "401 და 403",
+          "[Authorize] და fallback პოლიტიკა"
+        ],
+        "en": [
+          "Two different questions",
+          "Claim, identity, principal",
+          "Authentication schemes",
+          "Middleware order",
+          "401 and 403",
+          "[Authorize] and the fallback policy"
+        ]
       }
     },
     {
-      "title": { "ka": "სტატუს კოდები", "en": "Status codes" },
-      "bullets": {
-        "ka": ["2xx წარმატება: 200 OK, 201 Created, 204 No Content", "3xx გადამისამართება: 301, 304 Not Modified", "4xx კლიენტის შეცდომა: 400, 401, 403, 404, 409", "5xx სერვერის შეცდომა: 500, 503"],
-        "en": ["2xx success: 200 OK, 201 Created, 204 No Content", "3xx redirection: 301, 304 Not Modified", "4xx client error: 400, 401, 403, 404, 409", "5xx server error: 500, 503"]
+      "title": {
+        "ka": "ორი კითხვა",
+        "en": "Two questions"
+      },
+      "text": {
+        "ka": "ავთენტიფიკაცია ადგენს, ვინ აგზავნის მოთხოვნას. ავტორიზაცია წყვეტს, აქვს თუ არა ამ მომხმარებელს კონკრეტული მოქმედების უფლება.",
+        "en": "Authentication establishes who is sending the request. Authorization decides whether that user may perform a particular action."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "",
+            "ავთენტიფიკაცია",
+            "ავტორიზაცია"
+          ],
+          "en": [
+            "",
+            "Authentication",
+            "Authorization"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "კითხვა",
+              "ვინ ხარ?",
+              "რისი უფლება გაქვს?"
+            ],
+            [
+              "საფუძველი",
+              "პაროლი, ტოკენი, სერტიფიკატი",
+              "როლი, claim, პოლიტიკა"
+            ],
+            [
+              "უარის კოდი",
+              "401",
+              "403"
+            ]
+          ],
+          "en": [
+            [
+              "Question",
+              "Who are you?",
+              "What may you do?"
+            ],
+            [
+              "Based on",
+              "Password, token, certificate",
+              "Role, claim, policy"
+            ],
+            [
+              "Failure code",
+              "401",
+              "403"
+            ]
+          ]
+        }
       }
     },
     {
-      "title": { "ka": "REST-ის პრინციპები", "en": "REST principles" },
-      "text": { "ka": "REST არქიტექტურული სტილია და არა პროტოკოლი. მისი მთავარი იდეებია: რესურსები მისამართებით, ერთგვაროვანი ინტერფეისი, მდგომარეობის არშენახვა (stateless) და ქეშირებადობა. მისამართში არსებითი სახელი წერია, მოქმედებას კი მეთოდი გამოხატავს.", "en": "REST is an architectural style, not a protocol. Its main ideas are resources identified by addresses, a uniform interface, statelessness and cacheability. The address uses nouns, while the method expresses the action." },
-      "code": "GET    /api/courses                 // list\nGET    /api/courses/7               // one item\nPOST   /api/courses                 // create\nPUT    /api/courses/7               // replace\nDELETE /api/courses/7               // delete\nGET    /api/courses/7/students      // related items\n\n// Avoid verbs in addresses: /api/getCourses"
+      "title": {
+        "ka": "მოთხოვნის გზა",
+        "en": "The path of a request"
+      },
+      "text": {
+        "ka": "ჯერ დგინდება ვინაობა, შემდეგ მოწმდება უფლება და მხოლოდ ამის შემდეგ სრულდება action.",
+        "en": "First the identity is established, then the permission is checked, and only then does the action run."
+      },
+      "diagram": {
+        "ka": [
+          "მოთხოვნა",
+          "ავთენტიფიკაცია",
+          "ავტორიზაცია",
+          "Action"
+        ],
+        "en": [
+          "Request",
+          "Authentication",
+          "Authorization",
+          "Action"
+        ]
+      }
     },
     {
-      "title": { "ka": "JSON და პირველი endpoint", "en": "JSON and a first endpoint" },
-      "text": { "ka": "ASP.NET Core ობიექტებს ავტომატურად გარდაქმნის JSON-ად, თვისებების სახელებს კი camelCase ფორმატში წერს.", "en": "ASP.NET Core serializes objects to JSON automatically and writes property names in camelCase." },
-      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\n// Returns: {\"id\":1,\"title\":\"C# Basics\"}\napp.MapGet(\"/api/courses/sample\", () => new { Id = 1, Title = \"C# Basics\" });\n\napp.Run();"
+      "title": {
+        "ka": "Claim, identity, principal",
+        "en": "Claim, identity, principal"
+      },
+      "text": {
+        "ka": "Claim არის განცხადება მომხმარებლის შესახებ. Claim-ების ნაკრები ქმნის identity-ს, ხოლო HttpContext.User არის ClaimsPrincipal.",
+        "en": "A claim is a statement about the user. A set of claims forms an identity, and HttpContext.User is a ClaimsPrincipal."
+      },
+      "code": "using System.Security.Claims;\n\nvar claims = new List<Claim>\n{\n    new(\"sub\", \"42\"),\n    new(\"name\", \"demo-user\"),\n    new(\"role\", \"Editor\")\n};\n\nvar identity = new ClaimsIdentity(\n    claims, authenticationType: \"Bearer\",\n    nameType: \"name\", roleType: \"role\");\n\nvar user = new ClaimsPrincipal(identity);\n// user.Identity!.IsAuthenticated == true\n// user.IsInRole(\"Editor\")        == true"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "დაგეგმეთ ბიბლიოთეკის REST API წიგნებისა და ავტორებისთვის: ჩამოწერეთ მისამართები, მეთოდები და თითოეულის შესაძლო სტატუს კოდები.", "en": "Design a library REST API for books and authors: list the addresses, the methods and the possible status codes of each." }
+      "title": {
+        "ka": "ავთენტიფიკაციის სქემა",
+        "en": "Authentication scheme"
+      },
+      "text": {
+        "ka": "სქემა არის სახელი და handler, რომელიც იცის, როგორ წაიკითხოს რწმუნებათა მონაცემები მოთხოვნიდან. Web API-ში ხშირად ეს არის Bearer ტოკენი (ან API key, სერტიფიკატი), ხოლო ბრაუზერის საიტებზე cookie.",
+        "en": "A scheme is a name plus a handler that knows how to read credentials from a request. Web APIs often use a Bearer token (or an API key or certificate), while browser sites use cookies."
+      },
+      "code": "using Microsoft.AspNetCore.Authentication.JwtBearer;\n\nbuilder.Services\n    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n    .AddJwtBearer(); // token rules are configured in lecture 28\n\nbuilder.Services.AddAuthorization();"
+    },
+    {
+      "title": {
+        "ka": "Middleware-ის რიგითობა",
+        "en": "Middleware order"
+      },
+      "text": {
+        "ka": "UseAuthentication ავსებს HttpContext.User-ს, UseAuthorization კი ამ მომხმარებელს ამოწმებს. ამიტომ რიგითობა მნიშვნელოვანია.",
+        "en": "UseAuthentication fills HttpContext.User and UseAuthorization checks that user. That is why the order matters."
+      },
+      "code": "var app = builder.Build();\n\napp.UseHttpsRedirection();\napp.UseCors();            // only if browsers call the API\napp.UseAuthentication();  // who is it?\napp.UseAuthorization();   // is it allowed?\napp.MapControllers();\n\napp.Run();"
+    },
+    {
+      "title": {
+        "ka": "401 თუ 403",
+        "en": "401 or 403"
+      },
+      "text": {
+        "ka": "401-ის სახელი Unauthorized-ია, მაგრამ აზრით ნიშნავს „არ ხართ ავთენტიფიცირებული“. 403 ნიშნავს, რომ ვინაობა ცნობილია, მაგრამ უფლება არ არის.",
+        "en": "401 is named Unauthorized but really means “not authenticated”. 403 means the identity is known but permission is missing."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "სიტუაცია",
+            "კოდი",
+            "კლიენტის ქმედება"
+          ],
+          "en": [
+            "Situation",
+            "Code",
+            "Client action"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ტოკენი არ არის",
+              "401",
+              "შედით სისტემაში"
+            ],
+            [
+              "ტოკენს ვადა გაუვიდა",
+              "401",
+              "აიღეთ ახალი ტოკენი"
+            ],
+            [
+              "როლი არ შეესაბამება",
+              "403",
+              "განმეორება არ უშველის"
+            ]
+          ],
+          "en": [
+            [
+              "No token",
+              "401",
+              "Sign in"
+            ],
+            [
+              "Token expired",
+              "401",
+              "Get a new token"
+            ],
+            [
+              "Wrong role",
+              "403",
+              "Retrying will not help"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "[Authorize] და [AllowAnonymous]",
+        "en": "[Authorize] and [AllowAnonymous]"
+      },
+      "text": {
+        "ka": "[Authorize] კონტროლერზე ყველა action-ს იცავს. [AllowAnonymous] ამ დაცვას ხსნის და ყოველთვის უპირატესია.",
+        "en": "[Authorize] on a controller protects every action. [AllowAnonymous] lifts that protection and always wins."
+      },
+      "code": "using Microsoft.AspNetCore.Authorization;\nusing Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"api/books\")]\n[Authorize]\npublic class BooksController : ControllerBase\n{\n    [HttpGet]\n    [AllowAnonymous]\n    public IActionResult GetAll() => Ok();\n\n    [HttpPost]\n    public IActionResult Create() => Ok(); // needs a signed-in user\n}"
+    },
+    {
+      "title": {
+        "ka": "Fallback პოლიტიკა: დახურული საწყისად",
+        "en": "Fallback policy: closed by default"
+      },
+      "text": {
+        "ka": "Fallback პოლიტიკა მოქმედებს ყველა endpoint-ზე, რომელსაც საკუთარი ავტორიზაციის წესი არ აქვს. ახალი action შემთხვევით ღია არ დარჩება.",
+        "en": "The fallback policy applies to every endpoint that has no authorization rule of its own, so a new action is not left open by accident."
+      },
+      "code": "using Microsoft.AspNetCore.Authorization;\n\nbuilder.Services.AddAuthorizationBuilder()\n    .SetFallbackPolicy(new AuthorizationPolicyBuilder()\n        .RequireAuthenticatedUser()\n        .Build());\n\n// Public endpoints must now say so explicitly:\n// [AllowAnonymous] or .AllowAnonymous()"
+    },
+    {
+      "title": {
+        "ka": "გავრცელებული შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "UseAuthorization წერია UseAuthentication-ის წინ",
+          "დაცვა მხოლოდ კლიენტის ინტერფეისშია (ღილაკის დამალვა)",
+          "მომხმარებლის ID მოთხოვნის სხეულიდან ან query-დან აიღება",
+          "[Authorize] ავიწყდებათ ახალ კონტროლერზე",
+          "403-ის ნაცვლად ყველგან 401 ბრუნდება"
+        ],
+        "en": [
+          "UseAuthorization is placed before UseAuthentication",
+          "Protection exists only in the client UI (a hidden button)",
+          "The user ID is taken from the request body or query string",
+          "[Authorize] is forgotten on a new controller",
+          "401 is returned everywhere instead of 403"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "ავთენტიფიკაცია: ვინ; ავტორიზაცია: რისი უფლება",
+          "მომხმარებელი claim-ების ნაკრებია",
+          "ჯერ UseAuthentication, შემდეგ UseAuthorization",
+          "401: უცნობი; 403: აკრძალული",
+          "API საწყისად დახურული უნდა იყოს"
+        ],
+        "en": [
+          "Authentication: who; authorization: what is allowed",
+          "The user is a set of claims",
+          "UseAuthentication first, then UseAuthorization",
+          "401: unknown; 403: forbidden",
+          "An API should be closed by default"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "აიღეთ თქვენი API და შეადგინეთ ცხრილი: ყოველი endpoint, ვის შეუძლია მისი გამოძახება (ანონიმი, მომხმარებელი, ადმინისტრატორი) და რა კოდი დაბრუნდება უარის შემთხვევაში.",
+        "en": "Take your API and make a table: every endpoint, who may call it (anonymous, user, administrator) and which status code a refused request gets."
+      }
     }
   ]
 }

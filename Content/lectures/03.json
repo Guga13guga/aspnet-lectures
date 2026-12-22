@@ -1,56 +1,289 @@
 {
   "number": 3,
   "module": 2,
-  "title": { "ka": "Inversion of Control", "en": "Inversion of Control" },
+  "title": {
+    "ka": "Inversion of Control",
+    "en": "Inversion of Control"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["მჭიდრო კავშირის პრობლემა", "რა არის Inversion of Control", "IoC-ის განხორციელების გზები", "მაგალითები და დავალება"],
-        "en": ["The problem of tight coupling", "What Inversion of Control is", "Ways to implement IoC", "Examples and an exercise"]
+        "ka": [
+          "მჭიდრო კავშირის პრობლემა",
+          "რა არის Inversion of Control და რატომ გვჭირდება",
+          "Factory, Template Method, მოვლენები",
+          "ინტერფეისი და ინექცია"
+        ],
+        "en": [
+          "The problem of tight coupling",
+          "What Inversion of Control is and why we need it",
+          "Factory, Template Method, events",
+          "Interface and injection"
+        ]
       }
     },
     {
-      "title": { "ka": "პრობლემა: მჭიდრო კავშირი", "en": "The problem: tight coupling" },
-      "text": { "ka": "OrderService თავად ქმნის EmailSender-ს. SMS-ზე გადასასვლელად ან ტესტში ნამდვილი წერილის გაგზავნის ასარიდებლად თავად OrderService უნდა შევცვალოთ.", "en": "OrderService creates EmailSender itself. To switch to SMS, or to avoid sending a real email in a test, we have to change OrderService." },
-      "code": "public class EmailSender\n{\n    public void Send(string message) => Console.WriteLine($\"Email: {message}\");\n}\n\npublic class OrderService\n{\n    // Tight coupling: the class chooses and creates its dependency\n    private readonly EmailSender _sender = new();\n\n    public void PlaceOrder() => _sender.Send(\"Order placed\");\n}"
+      "title": {
+        "ka": "პრობლემა: მჭიდრო კავშირი",
+        "en": "The problem: tight coupling"
+      },
+      "text": {
+        "ka": "OrderService თავად ირჩევს და ქმნის EmailSender-ს.",
+        "en": "OrderService chooses and creates EmailSender itself."
+      },
+      "code": "public class EmailSender\n{\n    public void Send(string message) =>\n        Console.WriteLine($\"Email: {message}\");\n}\n\npublic class OrderService\n{\n    // Tight coupling: the class creates its own dependency\n    private readonly EmailSender _sender = new();\n\n    public void PlaceOrder() => _sender.Send(\"Order placed\");\n}"
     },
     {
-      "title": { "ka": "რა არის Inversion of Control", "en": "What Inversion of Control is" },
-      "text": { "ka": "IoC არის პრინციპი: კლასი აღარ წყვეტს, რომელი ობიექტები შეიქმნას ან როდის გამოიძახონ მისი კოდი. ეს კონტროლი გარეთ გადადის. ხშირად მას ჰოლივუდის პრინციპით ხსნიან: „ნუ დაგვირეკავთ, ჩვენ თვითონ დაგირეკავთ“.", "en": "IoC is a principle: a class no longer decides which objects to create or when its code is called. That control moves outside. It is often summed up as the Hollywood principle: do not call us, we will call you." }
-    },
-    {
-      "title": { "ka": "IoC-ის მიზნები", "en": "Goals of IoC" },
+      "title": {
+        "ka": "რატომ არის ეს ცუდი",
+        "en": "Why this hurts"
+      },
       "bullets": {
-        "ka": ["კლასებს შორის კავშირის შესუსტება", "იმპლემენტაციის შეცვლა მომხმარებელი კლასის შეუცვლელად", "ტესტირების გამარტივება", "თითოეული კლასი თავის საქმეზეა კონცენტრირებული"],
-        "en": ["Loosen the coupling between classes", "Replace an implementation without changing the class that uses it", "Make testing easier", "Each class concentrates on its own job"]
+        "ka": [
+          "SMS-ზე გადასასვლელად OrderService-ის კოდი უნდა შევცვალოთ",
+          "ტესტი ნამდვილ წერილს გააგზავნის",
+          "EmailSender-ს რომ პარამეტრები დაემატოს, ყველა შემქმნელი კლასი შესაცვლელია",
+          "ორი საქმე ერთ კლასშია: შეკვეთის დამუშავება და ობიექტების აწყობა"
+        ],
+        "en": [
+          "Switching to SMS means editing OrderService",
+          "A test would send a real email",
+          "If EmailSender gains constructor parameters, every class that creates it must change",
+          "Two jobs in one class: handling orders and building objects"
+        ]
       }
     },
     {
-      "title": { "ka": "IoC-ის განხორციელების გზები", "en": "Ways to implement IoC" },
+      "title": {
+        "ka": "რა არის Inversion of Control",
+        "en": "What Inversion of Control is"
+      },
+      "text": {
+        "ka": "IoC არის პრინციპი: კლასი აღარ წყვეტს, რომელი ობიექტები შეიქმნას ან როდის გამოიძახონ მისი კოდი. ეს კონტროლი გარეთ გადადის. მას ჰოლივუდის პრინციპითაც ხსნიან: „ნუ დაგვირეკავთ, ჩვენ თვითონ დაგირეკავთ“.",
+        "en": "IoC is a principle: a class no longer decides which objects to create or when its code is called. That control moves outside. It is also called the Hollywood principle: do not call us, we will call you."
+      },
       "bullets": {
-        "ka": ["Dependency Injection: დამოკიდებულება გარედან მიეწოდება", "Factory: ობიექტის შექმნა ცალკე კლასს ევალება", "Service Locator: კლასი თავად ითხოვს ობიექტს საერთო საცავიდან (ხშირად ანტიშაბლონად მიიჩნევა)", "Template Method: საბაზო კლასი იძახებს მემკვიდრის მეთოდებს", "მოვლენები და callback-ები"],
-        "en": ["Dependency Injection: the dependency is supplied from outside", "Factory: a separate class is responsible for creating the object", "Service Locator: the class asks a shared registry for the object (often considered an anti-pattern)", "Template Method: a base class calls methods of the derived class", "Events and callbacks"]
+        "ka": [
+          "სუსტი კავშირი კლასებს შორის",
+          "იმპლემენტაციის შეცვლა კლიენტი კლასის შეუცვლელად",
+          "მარტივი ტესტირება"
+        ],
+        "en": [
+          "Loose coupling between classes",
+          "Replacing an implementation without changing its client",
+          "Easy testing"
+        ]
       }
     },
     {
-      "title": { "ka": "მაგალითი: Template Method", "en": "Example: Template Method" },
-      "text": { "ka": "საერთო ალგორითმს საბაზო კლასი მართავს და თვითონ იძახებს მემკვიდრის კოდს.", "en": "The base class drives the common algorithm and calls the code of the derived class itself." },
-      "code": "public abstract class Report\n{\n    // The base class controls the flow\n    public void Print()\n    {\n        Console.WriteLine(\"=== Report ===\");\n        Console.WriteLine(Body());\n    }\n\n    protected abstract string Body();\n}\n\npublic class SalesReport : Report\n{\n    protected override string Body() => \"Sales: 100\";\n}\n\n// Program.cs\nnew SalesReport().Print();"
+      "title": {
+        "ka": "IoC-ის განხორციელების გზები",
+        "en": "Ways to implement IoC"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "გზა",
+            "რა კონტროლი გადადის გარეთ",
+            "გამოყენება"
+          ],
+          "en": [
+            "Approach",
+            "Which control moves outside",
+            "Typical use"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Dependency Injection",
+              "დამოკიდებულების მიწოდება",
+              "სერვისები"
+            ],
+            [
+              "Factory",
+              "ობიექტის შექმნა",
+              "შექმნა პირობის მიხედვით"
+            ],
+            [
+              "Template Method",
+              "ალგორითმის მართვა",
+              "საერთო ნაბიჯები"
+            ],
+            [
+              "მოვლენები",
+              "გამოძახების მომენტი",
+              "შეტყობინებები"
+            ],
+            [
+              "Service Locator",
+              "ობიექტის ძებნა",
+              "ხშირად ანტიშაბლონია"
+            ]
+          ],
+          "en": [
+            [
+              "Dependency Injection",
+              "Supplying dependencies",
+              "Services"
+            ],
+            [
+              "Factory",
+              "Creating objects",
+              "Creation by condition"
+            ],
+            [
+              "Template Method",
+              "Driving the algorithm",
+              "Shared steps"
+            ],
+            [
+              "Events",
+              "The moment of the call",
+              "Notifications"
+            ],
+            [
+              "Service Locator",
+              "Looking up objects",
+              "Often an anti-pattern"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "გამოსავალი: ინტერფეისი და ინექცია", "en": "The solution: an interface and injection" },
-      "text": { "ka": "OrderService მხოლოდ ინტერფეისს იცნობს, კონკრეტულ კლასს კი გარეთ ვირჩევთ.", "en": "OrderService knows only the interface, and the concrete class is chosen outside." },
-      "code": "public interface IMessageSender\n{\n    void Send(string message);\n}\n\npublic class EmailSender : IMessageSender\n{\n    public void Send(string message) => Console.WriteLine($\"Email: {message}\");\n}\n\npublic class SmsSender : IMessageSender\n{\n    public void Send(string message) => Console.WriteLine($\"SMS: {message}\");\n}\n\npublic class OrderService(IMessageSender sender)\n{\n    public void PlaceOrder() => sender.Send(\"Order placed\");\n}\n\n// Program.cs: the caller decides which implementation to use\nvar service = new OrderService(new SmsSender());\nservice.PlaceOrder();"
+      "title": {
+        "ka": "მაგალითი: Factory",
+        "en": "Example: Factory"
+      },
+      "text": {
+        "ka": "შექმნის გადაწყვეტილება ერთ ადგილას გროვდება, დანარჩენი კოდი მხოლოდ ინტერფეისს იცნობს.",
+        "en": "The creation decision lives in one place, and the rest of the code knows only the interface."
+      },
+      "code": "public interface IMessageSender\n{\n    void Send(string message);\n}\n\npublic class SmsSender : IMessageSender\n{\n    public void Send(string message) =>\n        Console.WriteLine($\"SMS: {message}\");\n}\n\npublic static class SenderFactory\n{\n    public static IMessageSender Create(string channel) => channel switch\n    {\n        \"sms\" => new SmsSender(),\n        _ => throw new ArgumentException($\"Unknown channel: {channel}\")\n    };\n}"
     },
     {
-      "title": { "ka": "IoC ფრეიმვორქებში", "en": "IoC in frameworks" },
-      "text": { "ka": "ASP.NET Core-შიც კონტროლი ფრეიმვორქს ეკუთვნის: ის იღებს HTTP მოთხოვნას და საჭირო დროს იძახებს ჩვენს კოდს. ბიბლიოთეკას ჩვენ ვიძახებთ, ფრეიმვორქი კი ჩვენ გვიძახებს.", "en": "In ASP.NET Core the framework is in control too: it receives the HTTP request and calls our code when needed. We call a library, but a framework calls us." },
+      "title": {
+        "ka": "მაგალითი: Template Method",
+        "en": "Example: Template Method"
+      },
+      "text": {
+        "ka": "ნაბიჯების რიგს საბაზო კლასი მართავს და თვითონ იძახებს მემკვიდრის კოდს.",
+        "en": "The base class controls the order of steps and calls the derived code itself."
+      },
+      "code": "public abstract class Report\n{\n    // The base class controls the flow\n    public void Print()\n    {\n        Console.WriteLine(\"=== Report ===\");\n        Console.WriteLine(Body());\n    }\n\n    protected abstract string Body();\n}\n\npublic class SalesReport : Report\n{\n    protected override string Body() => \"Sales: 100\";\n}"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მოვლენები",
+        "en": "Example: events"
+      },
+      "text": {
+        "ka": "Order-მა არ იცის, ვინ უსმენს. ახალი რეაქციის დასამატებლად მისი შეცვლა საჭირო არ არის.",
+        "en": "Order does not know who is listening. Adding a new reaction does not require changing it."
+      },
+      "code": "var order = new Order();\n\n// Subscribers decide what happens after payment\norder.Paid += () => Console.WriteLine(\"Send receipt\");\norder.Paid += () => Console.WriteLine(\"Notify warehouse\");\n\norder.Pay();\n\npublic class Order\n{\n    public event Action? Paid;\n\n    public void Pay() => Paid?.Invoke();\n}"
+    },
+    {
+      "title": {
+        "ka": "გამოსავალი: ინტერფეისი",
+        "en": "The solution: an interface"
+      },
+      "text": {
+        "ka": "ვთანხმდებით, რა უნდა შეეძლოს გამგზავნს, და არა იმაზე, როგორ აკეთებს ამას.",
+        "en": "We agree on what a sender must be able to do, not on how it does it."
+      },
+      "code": "public interface IMessageSender\n{\n    void Send(string message);\n}\n\npublic class EmailSender : IMessageSender\n{\n    public void Send(string message) =>\n        Console.WriteLine($\"Email: {message}\");\n}\n\npublic class SmsSender : IMessageSender\n{\n    public void Send(string message) =>\n        Console.WriteLine($\"SMS: {message}\");\n}"
+    },
+    {
+      "title": {
+        "ka": "გამოსავალი: ინექცია",
+        "en": "The solution: injection"
+      },
+      "text": {
+        "ka": "OrderService მხოლოდ ინტერფეისს იცნობს, კონკრეტულ კლასს კი გამომძახებელი ირჩევს.",
+        "en": "OrderService knows only the interface, and the caller chooses the concrete class."
+      },
+      "code": "// The caller decides which implementation to use\nvar service = new OrderService(new SmsSender());\nservice.PlaceOrder();\n\npublic class OrderService(IMessageSender sender)\n{\n    public void PlaceOrder() => sender.Send(\"Order placed\");\n}"
+    },
+    {
+      "title": {
+        "ka": "IoC ფრეიმვორქებში",
+        "en": "IoC in frameworks"
+      },
+      "text": {
+        "ka": "ASP.NET Core-შიც კონტროლი ფრეიმვორქს ეკუთვნის. ბიბლიოთეკას ჩვენ ვიძახებთ, ფრეიმვორქი კი ჩვენ გვიძახებს.",
+        "en": "In ASP.NET Core the framework is in control. We call a library, but a framework calls us."
+      },
+      "diagram": {
+        "ka": [
+          "HTTP მოთხოვნა",
+          "ASP.NET Core",
+          "ჩვენი კოდი",
+          "პასუხი"
+        ],
+        "en": [
+          "HTTP request",
+          "ASP.NET Core",
+          "Our code",
+          "Response"
+        ]
+      },
       "code": "// The framework decides when this handler runs\napp.MapGet(\"/time\", () => DateTime.Now.ToString(\"T\"));"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "დაწერეთ კლასი InvoiceService, რომელიც ფაილში წერს ჩანაწერს. გამოყავით ინტერფეისი ILogger, შექმენით ორი იმპლემენტაცია (კონსოლი და ფაილი) და გადაეცით სასურველი InvoiceService-ს კონსტრუქტორით.", "en": "Write an InvoiceService class that writes a record to a file. Extract an ILogger interface, create two implementations (console and file) and pass the chosen one to InvoiceService through its constructor." }
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "IoC და DI კონტეინერის გაიგივება: IoC პრინციპია და კონტეინერის გარეშეც მუშაობს",
+          "ინტერფეისის დამატება, მაგრამ new-ს კლასის შიგნით დატოვება",
+          "Service Locator: დამოკიდებულებები იმალება და შეცდომა გაშვებისას ჩნდება",
+          "აბსტრაქციის შექმნა იქ, სადაც არაფერი იცვლება"
+        ],
+        "en": [
+          "Treating IoC and a DI container as the same: IoC is a principle and works without a container",
+          "Adding an interface but still calling new inside the class",
+          "Service Locator: dependencies are hidden and errors appear at run time",
+          "Creating abstractions where nothing ever changes"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "მჭიდრო კავშირი ართულებს შეცვლასა და ტესტირებას",
+          "IoC-ში კონტროლი კლასიდან გარეთ გადადის",
+          "DI IoC-ის ერთ-ერთი განხორციელებაა",
+          "კლასი დამოკიდებული უნდა იყოს აბსტრაქციაზე"
+        ],
+        "en": [
+          "Tight coupling makes change and testing hard",
+          "With IoC, control moves out of the class",
+          "DI is one implementation of IoC",
+          "A class should depend on an abstraction"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "საბოლოო დავალება",
+        "en": "Final exercise"
+      },
+      "text": {
+        "ka": "დაწერეთ InvoiceService, რომელიც ინვოისის ჩანაწერს ინახავს. გამოყავით ინტერფეისი IRecordWriter, შექმენით ორი იმპლემენტაცია (კონსოლი და ფაილი) და სასურველი გადაეცით კონსტრუქტორით. ბოლოს დაამატეთ მესამე, მეხსიერებაში ჩამწერი, InvoiceService-ის შეუცვლელად.",
+        "en": "Write an InvoiceService that saves an invoice record. Extract an IRecordWriter interface, create two implementations (console and file) and pass the chosen one through the constructor. Then add a third, in-memory one without changing InvoiceService."
+      }
     }
   ]
 }

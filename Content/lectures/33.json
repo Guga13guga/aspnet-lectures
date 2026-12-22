@@ -1,57 +1,292 @@
 {
   "number": 33,
-  "module": 7,
-  "title": { "ka": "Middleware კლასები და Dependency Injection", "en": "Middleware classes and Dependency Injection" },
+  "module": 8,
+  "title": {
+    "ka": "Rate limiting, output caching და logging",
+    "en": "Rate limiting, output caching and logging"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["რატომ გვჭირდება კლასი", "შეთანხმებაზე (convention) დაფუძნებული middleware", "გაფართოების მეთოდი", "DI და სერვისების სიცოცხლის ხანგრძლივობა", "IMiddleware ინტერფეისი", "პარამეტრების გადაცემა"],
-        "en": ["Why we need a class", "Convention-based middleware", "The extension method", "DI and service lifetimes", "The IMiddleware interface", "Passing parameters"]
+        "ka": [
+          "Rate limiting: ალგორითმები",
+          "ლიმიტი კლიენტის მიხედვით",
+          "Output caching და ქეშის გასუფთავება",
+          "ILogger და დონეები",
+          "სტრუქტურირებული ჟურნალი"
+        ],
+        "en": [
+          "Rate limiting algorithms",
+          "A limit per client",
+          "Output caching and eviction",
+          "ILogger and log levels",
+          "Structured logging"
+        ]
       }
     },
     {
-      "title": { "ka": "რატომ კლასი", "en": "Why a class" },
-      "bullets": {
-        "ka": ["Program.cs რჩება მოკლე და წაკითხვადი", "ლოგიკის ხელახლა გამოყენება შესაძლებელია", "კომპონენტის ტესტირება უფრო მარტივია", "დამოკიდებულებები DI-დან მოდის"],
-        "en": ["Program.cs stays short and readable", "The logic can be reused", "The component is easier to test", "Dependencies come from DI"]
+      "title": {
+        "ka": "რატომ ვზღუდავთ",
+        "en": "Why limit requests"
+      },
+      "text": {
+        "ka": "ერთმა კლიენტმა არ უნდა დაიკავოს მთელი სერვერი. Rate limiter იცავს რესურსებს და ამცირებს პაროლის გამოცნობის მცდელობებს.",
+        "en": "One client must not take over the server. A rate limiter protects resources and slows down password guessing."
+      },
+      "diagram": {
+        "ka": [
+          "მოთხოვნა",
+          "ლიმიტის შემოწმება",
+          "Endpoint ან 429"
+        ],
+        "en": [
+          "Request",
+          "Limit check",
+          "Endpoint or 429"
+        ]
       }
     },
     {
-      "title": { "ka": "შეთანხმებაზე დაფუძნებული კლასი", "en": "Convention-based class" },
-      "text": { "ka": "საჭიროა: საჯარო კონსტრუქტორი RequestDelegate პარამეტრით და საჯარო მეთოდი Invoke ან InvokeAsync, რომლის პირველი პარამეტრია HttpContext და რომელიც აბრუნებს Task-ს.", "en": "It needs a public constructor with a RequestDelegate parameter and a public Invoke or InvokeAsync method whose first parameter is HttpContext and which returns a Task." },
-      "code": "public class CultureMiddleware(RequestDelegate next)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var lang = context.Request.Query[\"lang\"].ToString();\n\n        // Allow only known values\n        context.Items[\"Lang\"] = lang == \"en\" ? \"en\" : \"ka\";\n\n        await next(context);\n    }\n}"
-    },
-    {
-      "title": { "ka": "რეგისტრაცია და გაფართოების მეთოდი", "en": "Registration and the extension method" },
-      "text": { "ka": "კლასი კონვეიერს UseMiddleware<T>-ით ემატება. მიღებულია გაფართოების მეთოდის შექმნა Use პრეფიქსით.", "en": "The class is added to the pipeline with UseMiddleware<T>. By convention, you expose it through an extension method with the Use prefix." },
-      "code": "public static class CultureMiddlewareExtensions\n{\n    public static IApplicationBuilder UseCulture(this IApplicationBuilder app) =>\n        app.UseMiddleware<CultureMiddleware>();\n}\n\n// Program.cs\napp.UseCulture();"
-    },
-    {
-      "title": { "ka": "DI და სიცოცხლის ხანგრძლივობა", "en": "DI and lifetimes" },
-      "text": { "ka": "შეთანხმებაზე დაფუძნებული middleware აპლიკაციის გაშვებისას ერთხელ იქმნება, ამიტომ კონსტრუქტორში მხოლოდ singleton სერვისები შეიძლება მივიღოთ. Scoped სერვისები (მაგალითად, DbContext) InvokeAsync-ის პარამეტრებად მიიღება.", "en": "Convention-based middleware is created once, when the application starts, so its constructor should take only singleton services. Scoped services (such as a DbContext) are received as InvokeAsync parameters." },
-      "code": "public class AuditMiddleware(RequestDelegate next, ILogger<AuditMiddleware> logger)\n{\n    // IAuditService is scoped: inject it here, not in the constructor\n    public async Task InvokeAsync(HttpContext context, IAuditService audit)\n    {\n        await next(context);\n\n        await audit.SaveAsync(context.Request.Path, context.RequestAborted);\n        logger.LogInformation(\"Audited {Path}\", context.Request.Path);\n    }\n}\n\npublic interface IAuditService\n{\n    Task SaveAsync(string path, CancellationToken cancellationToken);\n}"
-    },
-    {
-      "title": { "ka": "IMiddleware", "en": "IMiddleware" },
-      "text": { "ka": "IMiddleware-ის რეალიზაცია DI კონტეინერში უნდა დარეგისტრირდეს და მოთხოვნისას კონტეინერიდან მიიღება. ამიტომ scoped ან transient რეგისტრაციისას შეიძლება scoped სერვისების კონსტრუქტორში მიღება. ასევე გვაქვს ტიპის მკაცრი კონტრაქტი.", "en": "An IMiddleware implementation must be registered in the DI container and is resolved from it for each request. So with a scoped or transient registration it can take scoped services in its constructor. You also get a strongly typed contract." },
-      "code": "public class AuditFactoryMiddleware(IAuditService audit) : IMiddleware\n{\n    public async Task InvokeAsync(HttpContext context, RequestDelegate next)\n    {\n        await next(context);\n        await audit.SaveAsync(context.Request.Path, context.RequestAborted);\n    }\n}\n\n// Program.cs\nbuilder.Services.AddScoped<IAuditService, AuditService>();\nbuilder.Services.AddScoped<AuditFactoryMiddleware>();\n\nvar app = builder.Build();\napp.UseMiddleware<AuditFactoryMiddleware>();"
-    },
-    {
-      "title": { "ka": "პარამეტრების გადაცემა", "en": "Passing parameters" },
-      "text": { "ka": "შეთანხმებაზე დაფუძნებულ კლასს დამატებითი არგუმენტები UseMiddleware-დან გადაეცემა. IMiddleware-ს ეს არ უჭერს მხარს; იქ გამოიყენეთ Options პატერნი.", "en": "A convention-based class can receive extra arguments from UseMiddleware. IMiddleware does not support this; use the Options pattern there." },
-      "code": "public class HeaderMiddleware(RequestDelegate next, string name, string value)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        context.Response.Headers[name] = value;\n        await next(context);\n    }\n}\n\n// Program.cs\napp.UseMiddleware<HeaderMiddleware>(\"X-Course\", \"ASP.NET\");"
-    },
-    {
-      "title": { "ka": "ნაკადების უსაფრთხოება", "en": "Thread safety" },
-      "bullets": {
-        "ka": ["ერთი ეგზემპლარი ერთდროულად ბევრ მოთხოვნას ემსახურება", "მოთხოვნის მონაცემები კლასის ველებში არ შეინახოთ", "მოთხოვნის ფარგლებში გამოიყენეთ context.Items", "საერთო მთვლელებისთვის გამოიყენეთ Interlocked ან ConcurrentDictionary"],
-        "en": ["One instance serves many requests at the same time", "Never store request data in fields of the class", "Use context.Items for per-request data", "For shared counters use Interlocked or ConcurrentDictionary"]
+      "title": {
+        "ka": "ალგორითმები",
+        "en": "Algorithms"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ალგორითმი",
+            "როგორ მუშაობს"
+          ],
+          "en": [
+            "Algorithm",
+            "How it works"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Fixed window",
+              "N მოთხოვნა ფიქსირებულ ინტერვალში"
+            ],
+            [
+              "Sliding window",
+              "ინტერვალი სეგმენტებად იწევს"
+            ],
+            [
+              "Token bucket",
+              "ჟეტონები თანდათან ივსება"
+            ],
+            [
+              "Concurrency",
+              "ერთდროული მოთხოვნების ზღვარი"
+            ]
+          ],
+          "en": [
+            [
+              "Fixed window",
+              "N requests per fixed interval"
+            ],
+            [
+              "Sliding window",
+              "The window moves in segments"
+            ],
+            [
+              "Token bucket",
+              "Tokens refill over time"
+            ],
+            [
+              "Concurrency",
+              "Caps requests running at once"
+            ]
+          ]
+        }
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "დაწერეთ RequestCounterMiddleware, რომელიც ითვლის მოთხოვნებს ნაკადებისთვის უსაფრთხოდ (Interlocked) და რიცხვს პასუხის სათაურში წერს. დაამატეთ გაფართოების მეთოდი UseRequestCounter. ახსენით, რატომ არ შეიძლება DbContext-ის კონსტრუქტორში მიღება.", "en": "Write a RequestCounterMiddleware that counts requests in a thread-safe way (Interlocked) and puts the number in a response header. Add a UseRequestCounter extension method. Explain why a DbContext must not be injected into its constructor." }
+      "title": {
+        "ka": "ლიმიტი კლიენტის მიხედვით",
+        "en": "A limit per client"
+      },
+      "text": {
+        "ka": "ნაგულისხმევი სტატუსია 503, ამიტომ მივუთითოთ 429. proxy-ს უკან კლიენტის IP-სთვის ForwardedHeaders უნდა იყოს გამართული.",
+        "en": "The default rejection status is 503, so set 429. Behind a proxy, configure ForwardedHeaders to see the client IP."
+      },
+      "code": "builder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;\n    options.AddPolicy(\"per-ip\", context =>\n        RateLimitPartition.GetFixedWindowLimiter(\n            context.Connection.RemoteIpAddress?.ToString() ?? \"unknown\",\n            _ => new FixedWindowRateLimiterOptions\n            {\n                PermitLimit = 10,\n                Window = TimeSpan.FromSeconds(10)\n            }));\n});"
+    },
+    {
+      "title": {
+        "ka": "ლიმიტის გამოყენება",
+        "en": "Applying the limit"
+      },
+      "text": {
+        "ka": "კონტროლერზე იგივე კეთდება [EnableRateLimiting(\"per-ip\")] ატრიბუტით.",
+        "en": "On a controller use the [EnableRateLimiting(\"per-ip\")] attribute."
+      },
+      "code": "app.UseRouting();\napp.UseRateLimiter(); // after routing\n\napp.MapGet(\"/api/books\", () => new[] { \"C#\" })\n    .RequireRateLimiting(\"per-ip\");"
+    },
+    {
+      "title": {
+        "ka": "Output caching",
+        "en": "Output caching"
+      },
+      "text": {
+        "ka": "სერვერი ინახავს მზა პასუხს და განმეორებით მოთხოვნაზე endpoint-ს აღარ ასრულებს.",
+        "en": "The server stores the finished response and does not run the endpoint again for a repeated request."
+      },
+      "code": "builder.Services.AddOutputCache();\n\nvar app = builder.Build();\n\napp.UseOutputCache(); // after UseCors\n\napp.MapGet(\"/api/time\", () => DateTime.UtcNow)\n    .CacheOutput(policy => policy.Expire(TimeSpan.FromSeconds(30)));"
+    },
+    {
+      "title": {
+        "ka": "ქეშის გასუფთავება",
+        "en": "Evicting the cache"
+      },
+      "text": {
+        "ka": "tag-ით დაჯგუფებული ჩანაწერები მონაცემების შეცვლისას იშლება. ნაგულისხმევად ქეშირდება მხოლოდ GET და HEAD, სტატუსი 200, ავთენტიფიკაციის გარეშე.",
+        "en": "Entries grouped by a tag are removed when data changes. By default only unauthenticated GET and HEAD responses with status 200 are cached."
+      },
+      "code": "app.MapGet(\"/api/books\", () => new[] { \"C#\" })\n    .CacheOutput(policy => policy.Tag(\"books\"));\n\napp.MapPost(\"/api/books\", async (\n    IOutputCacheStore cache, CancellationToken ct) =>\n{\n    // ... save the book here\n    await cache.EvictByTagAsync(\"books\", ct);\n    return Results.Created();\n});"
+    },
+    {
+      "title": {
+        "ka": "Logging და დონეები",
+        "en": "Logging and levels"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "დონე",
+            "როდის"
+          ],
+          "en": [
+            "Level",
+            "When"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Debug",
+              "დეტალები დეველოპმენტისთვის"
+            ],
+            [
+              "Information",
+              "ჩვეულებრივი მოვლენები"
+            ],
+            [
+              "Warning",
+              "რაღაც უჩვეულო, მაგრამ აპი მუშაობს"
+            ],
+            [
+              "Error",
+              "ოპერაცია ვერ შესრულდა"
+            ],
+            [
+              "Critical",
+              "აპლიკაცია ვეღარ მუშაობს"
+            ]
+          ],
+          "en": [
+            [
+              "Debug",
+              "Details for development"
+            ],
+            [
+              "Information",
+              "Normal events"
+            ],
+            [
+              "Warning",
+              "Unusual, but the app works"
+            ],
+            [
+              "Error",
+              "An operation failed"
+            ],
+            [
+              "Critical",
+              "The application cannot work"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სტრუქტურირებული ჟურნალი",
+        "en": "Structured logging"
+      },
+      "text": {
+        "ka": "სახელიანი ადგილები ცალკე ველებად ინახება და მათი ძებნა შეიძლება. სტრიქონის ინტერპოლაცია ამ ველებს კარგავს.",
+        "en": "Named placeholders are stored as separate searchable fields. String interpolation loses them."
+      },
+      "code": "public class LoanService(ILogger<LoanService> logger)\n{\n    public void Lend(int bookId, int memberId)\n    {\n        logger.LogInformation(\n            \"Book {BookId} lent to member {MemberId}\", bookId, memberId);\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "დონეების კონფიგურაცია",
+        "en": "Configuring levels"
+      },
+      "text": {
+        "ka": "appsettings.json განსაზღვრავს, რომელი კატეგორია რომელი დონიდან ჩაიწეროს.",
+        "en": "appsettings.json sets the minimum level for each category."
+      },
+      "code": "{\n  \"Logging\": {\n    \"LogLevel\": {\n      \"Default\": \"Information\",\n      \"Microsoft.AspNetCore\": \"Warning\"\n    }\n  }\n}"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "ერთი საერთო ლიმიტი ყველა კლიენტისთვის",
+          "პერსონალური პასუხის ქეშირება",
+          "ქეშის გაუსუფთავებლობა მონაცემების შეცვლისას",
+          "პაროლის ან ტოკენის ჩაწერა ჟურნალში",
+          "ყველაფრის Error დონით ჩაწერა"
+        ],
+        "en": [
+          "One shared limit for all clients",
+          "Caching a personalized response",
+          "Not evicting the cache when data changes",
+          "Writing a password or token to the log",
+          "Logging everything as Error"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "Rate limiter აბრუნებს 429-ს ლიმიტის გადაცილებისას",
+          "Output caching ამცირებს განმეორებით სამუშაოს",
+          "ჟურნალი იწერება სახელიანი ადგილებით",
+          "მეხსიერების ქეში და ლიმიტი თითო სერვერზე ცალკეა"
+        ],
+        "en": [
+          "The rate limiter returns 429 over the limit",
+          "Output caching removes repeated work",
+          "Log with named placeholders",
+          "In-memory cache and limits are separate on each server"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "წიგნების API-ს დაუმატეთ ლიმიტი 5 მოთხოვნა 10 წამში, სიის ქეშირება tag-ით და დამატებისას ქეშის გასუფთავება. ჟურნალში ჩაწერეთ დამატებული წიგნის Id.",
+        "en": "Give the books API a limit of 5 requests per 10 seconds, cache the list with a tag and evict it on add. Log the Id of the added book."
+      }
     }
   ]
 }

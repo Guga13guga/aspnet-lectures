@@ -57,3 +57,25 @@ pre { overflow-x: auto; padding: 16px; border-radius: 10px; background: var(--co
     .lab { grid-template-columns: 1fr; }
     .slide { padding: 20px 16px; }
 }
+.stage { background: var(--bg); }
+.progress { height: 4px; border-radius: 4px; background: var(--line); }
+.progress span { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width .25s; }
+.slide { animation: slide-in .25s ease-out; }
+@keyframes slide-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .slide { animation: none; } .progress span { transition: none; } }
+.slide h2 { padding-bottom: 8px; border-bottom: 3px solid var(--accent-soft); }
+.title-slide { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(135deg, var(--accent-soft), var(--card) 70%); }
+.title-slide h2 { border: 0; font-size: 2em; }
+.diagram { display: flex; flex-wrap: wrap; gap: 12px 34px; margin: 20px 0; padding: 0; list-style: none; }
+.diagram li { position: relative; flex: 1 1 130px; display: flex; align-items: center; justify-content: center; padding: 14px; border: 2px solid var(--accent); border-radius: 12px; background: var(--accent-soft); text-align: center; font-weight: 600; }
+.diagram li:not(:last-child)::after { content: "→"; position: absolute; right: -27px; color: var(--accent); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--accent-soft); }
+.tok-comment { color: #8b9aab; } .tok-string { color: #a5d6a7; } .tok-keyword { color: #7cc4ff; } .tok-type { color: #4ee0c4; } .tok-number { color: #f4b26a; }
+.stage:fullscreen { display: flex; flex-direction: column; gap: 12px; padding: 16px 4vw; font-size: clamp(18px, 1.55vw, 30px); }
+.stage:fullscreen .deck { flex: 1; min-height: 0; display: flex; }
+.stage:fullscreen .slide { flex: 1; margin: 0; overflow: auto; }
+.stage:fullscreen pre { font-size: .85em; }
+.stage:fullscreen #all { display: none; }

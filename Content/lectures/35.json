@@ -1,57 +1,354 @@
 {
   "number": 35,
-  "module": 8,
-  "title": { "ka": "საკურსო პროექტი: მოთხოვნები, დაგეგმვა და არქიტექტურა", "en": "Course project: requirements, planning and architecture" },
+  "module": 9,
+  "title": {
+    "ka": "საკურსო პროექტი: მოთხოვნები და არქიტექტურა",
+    "en": "Course project: requirements and architecture"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["პროექტის მიზანი და თემის არჩევა", "ფუნქციური და ტექნიკური მოთხოვნები", "დაგეგმვა", "არქიტექტურა და საქაღალდეები", "მონაცემთა მოდელი", "სერვისების ფენა"],
-        "en": ["Project goal and choosing a topic", "Functional and technical requirements", "Planning", "Architecture and folders", "Data model", "Service layer"]
+        "ka": [
+          "მიზანი და თემა",
+          "ფუნქციური და ტექნიკური მოთხოვნები",
+          "API-ის კონტრაქტი",
+          "არქიტექტურა და საქაღალდეები",
+          "DTO-ები, ვალიდაცია, საცავი",
+          "უსაფრთხოება და დაგეგმვა"
+        ],
+        "en": [
+          "Goal and topic",
+          "Functional and technical requirements",
+          "The API contract",
+          "Architecture and folders",
+          "DTOs, validation, storage",
+          "Security and planning"
+        ]
       }
     },
     {
-      "title": { "ka": "მიზანი და თემა", "en": "Goal and topic" },
-      "text": { "ka": "პროექტი აჩვენებს, რომ კურსის მასალას ერთ მომუშავე აპლიკაციაში იყენებთ. აირჩიეთ პატარა, მაგრამ დასრულებადი თემა. მაგალითები: ბიბლიოთეკა, დავალებების მენეჯერი, კურსებზე რეგისტრაცია, პროდუქციის კატალოგი. გამოიყენეთ მხოლოდ გამოგონილი მონაცემები.", "en": "The project shows that you can apply the course material in one working application. Choose a topic that is small but can be finished. Examples: a library, a task manager, course registration, a product catalogue. Use made-up data only." }
-    },
-    {
-      "title": { "ka": "ფუნქციური მოთხოვნები", "en": "Functional requirements" },
+      "title": {
+        "ka": "მიზანი და თემა",
+        "en": "Goal and topic"
+      },
+      "text": {
+        "ka": "ააგეთ პატარა, მაგრამ დასრულებული Web API, რომელიც კურსის მასალას აერთიანებს. ინტერფეისი საჭირო არ არის: API-ს OpenAPI-ით, .http ფაილით და ტესტებით ვაჩვენებთ.",
+        "en": "Build a small but finished Web API that brings the course material together. No user interface is needed: the API is shown with OpenAPI, an .http file and tests."
+      },
       "bullets": {
-        "ka": ["მინიმუმ სამი ერთმანეთთან დაკავშირებული ერთეული (entity)", "დამატება, ნახვა, რედაქტირება, წაშლა (CRUD)", "ფილტრაცია, დალაგება და გვერდებად დაყოფა", "შეყვანილი მონაცემების ვალიდაცია", "გასაგები შეცდომის გვერდები"],
-        "en": ["At least three related entities", "Create, read, update, delete (CRUD)", "Filtering, sorting and paging", "Validation of input data", "Clear error pages"]
+        "ka": [
+          "ბიბლიოთეკა",
+          "დავალებების მენეჯერი",
+          "კურსებზე რეგისტრაცია",
+          "მხოლოდ გამოგონილი მონაცემები"
+        ],
+        "en": [
+          "Library",
+          "Task manager",
+          "Course registration",
+          "Made-up data only"
+        ]
       }
     },
     {
-      "title": { "ka": "ტექნიკური მოთხოვნები", "en": "Technical requirements" },
+      "title": {
+        "ka": "ფუნქციური მოთხოვნები",
+        "en": "Functional requirements"
+      },
       "bullets": {
-        "ka": [".NET 11 და ASP.NET Core", "Razor Pages ან MVC ინტერფეისისთვის", "მინიმუმ ერთი Web API რესურსი", "Entity Framework Core", "Dependency Injection", "მინიმუმ ერთი საკუთარი middleware", "async/await ყველა I/O ოპერაციაში"],
-        "en": [".NET 11 and ASP.NET Core", "Razor Pages or MVC for the user interface", "At least one Web API resource", "Entity Framework Core", "Dependency Injection", "At least one custom middleware", "async/await for all I/O operations"]
+        "ka": [
+          "მინიმუმ სამი დაკავშირებული რესურსი",
+          "CRUD ოპერაციები სწორი HTTP მეთოდებით",
+          "ფილტრაცია, დალაგება და გვერდებად დაყოფა",
+          "რეგისტრაცია და შესვლა",
+          "მინიმუმ ორი როლი და მფლობელობის ერთი წესი"
+        ],
+        "en": [
+          "At least three related resources",
+          "CRUD operations with the right HTTP methods",
+          "Filtering, sorting and paging",
+          "Registration and sign-in",
+          "At least two roles and one ownership rule"
+        ]
       }
     },
     {
-      "title": { "ka": "დაგეგმვა", "en": "Planning" },
-      "bullets": {
-        "ka": ["ჩამოწერეთ მომხმარებლის სცენარები", "გამოყავით აუცილებელი და სასურველი ფუნქციები", "დაყავით სამუშაო მცირე ამოცანებად", "ჯერ ააწყეთ ერთი ფუნქცია თავიდან ბოლომდე", "გამოიყენეთ Git და აკეთეთ მცირე commit-ები"],
-        "en": ["Write down user scenarios", "Separate must-have from nice-to-have features", "Split the work into small tasks", "First build one feature end to end", "Use Git and make small commits"]
+      "title": {
+        "ka": "ტექნიკური მოთხოვნები",
+        "en": "Technical requirements"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "სფერო",
+            "მოთხოვნა"
+          ],
+          "en": [
+            "Area",
+            "Requirement"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "პლატფორმა",
+              ".NET 11, ASP.NET Core Web API"
+            ],
+            [
+              "კონტრაქტი",
+              "DTO-ები, ვალიდაცია, ProblemDetails"
+            ],
+            [
+              "უსაფრთხოება",
+              "JWT, პაროლის ჰეში, პოლიტიკები"
+            ],
+            [
+              "საცავი",
+              "მეხსიერებაში, ინტერფეისის უკან"
+            ],
+            [
+              "ხარისხი",
+              "DI, middleware, async/await, ტესტები"
+            ]
+          ],
+          "en": [
+            [
+              "Platform",
+              ".NET 11, ASP.NET Core Web API"
+            ],
+            [
+              "Contract",
+              "DTOs, validation, ProblemDetails"
+            ],
+            [
+              "Security",
+              "JWT, password hashing, policies"
+            ],
+            [
+              "Storage",
+              "In memory, behind an interface"
+            ],
+            [
+              "Quality",
+              "DI, middleware, async/await, tests"
+            ]
+          ]
+        }
       }
     },
     {
-      "title": { "ka": "არქიტექტურა", "en": "Architecture" },
-      "text": { "ka": "პატარა პროექტისთვის საკმარისია ერთი ვებ პროექტი მკაფიო საქაღალდეებით. გვერდები და კონტროლერები იძახებს სერვისებს, სერვისები კი DbContext-თან მუშაობს. ზედმეტი ფენები და აბსტრაქციები არ დაამატოთ.", "en": "For a small project, one web project with clear folders is enough. Pages and controllers call services, and services work with the DbContext. Do not add layers and abstractions you do not need." },
-      "code": "LibraryApp/\n  Pages/        // UI (Razor Pages)\n  Controllers/  // Web API\n  Services/     // business logic\n  Data/         // DbContext, migrations\n  Models/       // entities and view models\n  Middleware/   // custom middleware\n  Program.cs    // DI and pipeline"
+      "title": {
+        "ka": "API-ის კონტრაქტი",
+        "en": "The API contract"
+      },
+      "text": {
+        "ka": "კოდის წერამდე ჩამოწერეთ endpoint-ები, წვდომის წესი და პასუხის კოდები.",
+        "en": "Before writing code, list the endpoints, who may call them and the status codes."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მოთხოვნა",
+            "წვდომა",
+            "პასუხი"
+          ],
+          "en": [
+            "Request",
+            "Access",
+            "Response"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "GET /api/books",
+              "ყველა",
+              "200"
+            ],
+            [
+              "GET /api/books/{id}",
+              "ყველა",
+              "200, 404"
+            ],
+            [
+              "POST /api/books",
+              "Editor",
+              "201, 400, 401, 403"
+            ],
+            [
+              "DELETE /api/books/{id}",
+              "Admin",
+              "204, 401, 403, 404"
+            ]
+          ],
+          "en": [
+            [
+              "GET /api/books",
+              "Anyone",
+              "200"
+            ],
+            [
+              "GET /api/books/{id}",
+              "Anyone",
+              "200, 404"
+            ],
+            [
+              "POST /api/books",
+              "Editor",
+              "201, 400, 401, 403"
+            ],
+            [
+              "DELETE /api/books/{id}",
+              "Admin",
+              "204, 401, 403, 404"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "მონაცემთა მოდელი", "en": "Data model" },
-      "code": "using Microsoft.EntityFrameworkCore;\n\npublic class Author\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Book> Books { get; set; } = [];\n}\n\npublic class Book\n{\n    public int Id { get; set; }\n    public required string Title { get; set; }\n    public int AuthorId { get; set; }\n    public Author? Author { get; set; }\n}\n\npublic class Loan\n{\n    public int Id { get; set; }\n    public int BookId { get; set; }\n    public Book? Book { get; set; }\n    public DateOnly TakenOn { get; set; }\n    public DateOnly? ReturnedOn { get; set; }\n}\n\npublic class LibraryDbContext(DbContextOptions<LibraryDbContext> options)\n    : DbContext(options)\n{\n    public DbSet<Author> Authors => Set<Author>();\n    public DbSet<Book> Books => Set<Book>();\n    public DbSet<Loan> Loans => Set<Loan>();\n}"
+      "title": {
+        "ka": "არქიტექტურა",
+        "en": "Architecture"
+      },
+      "text": {
+        "ka": "ერთი API პროექტი მკაფიო საქაღალდეებით და ცალკე ტესტების პროექტი საკმარისია. კონტროლერი თხელია, ბიზნეს ლოგიკა სერვისშია, მონაცემები კი store-ში.",
+        "en": "One API project with clear folders plus a test project is enough. Controllers stay thin, business logic lives in services and data in the store."
+      },
+      "diagram": {
+        "ka": [
+          "კონტროლერი",
+          "სერვისი",
+          "Store ინტერფეისი",
+          "მეხსიერება"
+        ],
+        "en": [
+          "Controller",
+          "Service",
+          "Store interface",
+          "Memory"
+        ]
+      }
     },
     {
-      "title": { "ka": "სერვისების ფენა", "en": "Service layer" },
-      "text": { "ka": "ფილტრაცია და გვერდებად დაყოფა მონაცემთა ბაზაში სრულდება, ხოლო წასაკითხად მხოლოდ საჭირო ველები იტვირთება.", "en": "Filtering and paging run in the database, and only the fields needed for reading are loaded." },
-      "code": "public class BookListItem\n{\n    public required string Title { get; init; }\n    public required string Author { get; init; }\n}\n\npublic class BookService(LibraryDbContext db)\n{\n    public async Task<List<BookListItem>> SearchAsync(\n        string? text, int page, CancellationToken cancellationToken)\n    {\n        const int pageSize = 10;\n        var query = db.Books.AsNoTracking();\n\n        if (!string.IsNullOrWhiteSpace(text))\n            query = query.Where(b => b.Title.Contains(text));\n\n        return await query\n            .OrderBy(b => b.Title)\n            .ThenBy(b => b.Id)\n            .Skip((Math.Max(page, 1) - 1) * pageSize)\n            .Take(pageSize)\n            .Select(b => new BookListItem { Title = b.Title, Author = b.Author!.Name })\n            .ToListAsync(cancellationToken);\n    }\n}"
+      "title": {
+        "ka": "საქაღალდეები",
+        "en": "Folder structure"
+      },
+      "code": "Library.Api/\n  Controllers/    // HTTP: routes, status codes\n  Contracts/      // request and response DTOs\n  Services/       // business rules\n  Storage/        // store interfaces, in-memory classes\n  Auth/           // tokens, policies, handlers\n  Middleware/     // custom middleware\n  Program.cs      // DI and pipeline\nLibrary.Tests/    // unit and integration tests"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "მოამზადეთ პროექტის ერთგვერდიანი აღწერა: თემა, მომხმარებლის 5 სცენარი, ერთეულები და მათ შორის კავშირები, გვერდების სია და API მისამართები. წარადგინეთ ლექტორთან დასამტკიცებლად.", "en": "Prepare a one-page project description: topic, 5 user scenarios, entities and their relationships, the list of pages and API routes. Submit it to the lecturer for approval." }
+      "title": {
+        "ka": "DTO და ვალიდაცია",
+        "en": "DTOs and validation"
+      },
+      "text": {
+        "ka": "კლიენტი ხედავს მხოლოდ DTO-ებს. Id-ს და მფლობელს სერვერი განსაზღვრავს, ამიტომ მოთხოვნის DTO-ში ისინი არ არის.",
+        "en": "Clients see only DTOs. The server decides the Id and the owner, so the request DTO does not contain them."
+      },
+      "code": "public class CreateBookRequest\n{\n    [Required, StringLength(200)]\n    public required string Title { get; init; }\n\n    [Required, StringLength(100)]\n    public required string Author { get; init; }\n\n    [Range(1450, 2100)]\n    public int Year { get; init; }\n}\n\npublic class BookResponse\n{\n    public required int Id { get; init; }\n    public required string Title { get; init; }\n    public required string Author { get; init; }\n    public required int Year { get; init; }\n}"
+    },
+    {
+      "title": {
+        "ka": "საცავი მეხსიერებაში",
+        "en": "In-memory storage"
+      },
+      "text": {
+        "ka": "ინტერფეისი იძლევა რეალიზაციის შეცვლას და ტესტირებას. Singleton საცავი პარალელური მოთხოვნებისთვის უსაფრთხო უნდა იყოს. გადატვირთვისას მონაცემები იკარგება.",
+        "en": "The interface lets you swap the implementation and test it. A singleton store must be safe for parallel requests. Data is lost on restart."
+      },
+      "code": "public class InMemoryBookStore : IBookStore\n{\n    private readonly ConcurrentDictionary<int, Book> _books = new();\n    private int _lastId;\n\n    public Task<Book> AddAsync(Book book, CancellationToken ct)\n    {\n        book.Id = Interlocked.Increment(ref _lastId);\n        _books[book.Id] = book;\n        return Task.FromResult(book);\n    }\n\n    public Task<IReadOnlyList<Book>> GetAllAsync(CancellationToken ct) =>\n        Task.FromResult<IReadOnlyList<Book>>(_books.Values.ToList());\n}"
+    },
+    {
+      "title": {
+        "ka": "სერვისი: ძებნა და გვერდები",
+        "en": "Service: search and paging"
+      },
+      "text": {
+        "ka": "გვერდის ზომა სერვერზე შეზღუდეთ, რომ ერთმა მოთხოვნამ ყველაფერი არ წამოიღოს.",
+        "en": "Limit the page size on the server so that one request cannot fetch everything."
+      },
+      "code": "public class BookService(IBookStore store)\n{\n    public async Task<List<Book>> SearchAsync(\n        string? text, int page, int size, CancellationToken ct)\n    {\n        page = Math.Clamp(page, 1, 10_000);\n        size = Math.Clamp(size, 1, 50);\n        var books = await store.GetAllAsync(ct);\n\n        return books\n            .Where(b => string.IsNullOrWhiteSpace(text)\n                || b.Title.Contains(text,\n                       StringComparison.OrdinalIgnoreCase))\n            .OrderBy(b => b.Title).ThenBy(b => b.Id)\n            .Skip((page - 1) * size).Take(size)\n            .ToList();\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "სამუშაოს დაგეგმვა",
+        "en": "Planning the work"
+      },
+      "bullets": {
+        "ka": [
+          "ჯერ ერთი რესურსი თავიდან ბოლომდე",
+          "შემდეგ ვალიდაცია და შეცდომები",
+          "შემდეგ ავთენტიფიკაცია და ავტორიზაცია",
+          "ტესტები ფუნქციასთან ერთად და არა ბოლოს",
+          "Git, მცირე commit-ები, საიდუმლოების გარეშე"
+        ],
+        "en": [
+          "First one resource end to end",
+          "Then validation and errors",
+          "Then authentication and authorization",
+          "Write tests with each feature, not at the end",
+          "Git, small commits, no secrets"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "გავრცელებული შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "ძალიან დიდი თემა",
+          "კონტროლერები entity-ებს პირდაპირ იღებს და აბრუნებს",
+          "უსაფრთხოება ბოლო დღისთვის არის გადადებული",
+          "საცავში ჩვეულებრივი List პარალელური მოთხოვნებისთვის",
+          "ზედმეტი ფენები და აბსტრაქციები"
+        ],
+        "en": [
+          "A topic that is far too large",
+          "Controllers accept and return entities directly",
+          "Security is left for the last day",
+          "A plain List in a store used by parallel requests",
+          "Layers and abstractions nobody needs"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "პატარა და დასრულებული სჯობს დიდ და ნახევრად გაკეთებულს",
+          "ჯერ კონტრაქტი, შემდეგ კოდი",
+          "თხელი კონტროლერი, ლოგიკა სერვისში",
+          "DTO-ები და ვალიდაცია საზღვარზე",
+          "საცავი ინტერფეისის უკან"
+        ],
+        "en": [
+          "Small and finished beats large and half done",
+          "Contract first, then code",
+          "Thin controllers, logic in services",
+          "DTOs and validation at the boundary",
+          "Storage behind an interface"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "მოამზადეთ პროექტის ერთგვერდიანი აღწერა: თემა, მომხმარებლის 5 სცენარი, რესურსები და კავშირები, endpoint-ების ცხრილი როლებით და სტატუს კოდებით. წარადგინეთ ლექტორთან დასამტკიცებლად.",
+        "en": "Prepare a one-page project description: topic, 5 user scenarios, resources and their relationships, and a table of endpoints with roles and status codes. Submit it to the lecturer for approval."
+      }
     }
   ]
 }

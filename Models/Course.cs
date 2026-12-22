@@ -48,4 +48,16 @@ public class Slide
     public Localized<List<string>>? Bullets { get; init; }
 
     public string? Code { get; init; }
+
+    /// <summary>Steps of a flow, drawn as boxes connected by arrows.</summary>
+    public Localized<List<string>>? Diagram { get; init; }
+
+    public SlideTable? Table { get; init; }
+}
+
+public class SlideTable
+{
+    public required Localized<List<string>> Headers { get; init; }
+
+    public required Localized<List<List<string>>> Rows { get; init; }
 }

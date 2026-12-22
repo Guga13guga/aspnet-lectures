@@ -1,54 +1,305 @@
 {
   "number": 21,
-  "module": 5,
-  "title": { "ka": "მონაცემთა ბაზის შექმნა და მიგრაციები", "en": "Creating a database and migrations" },
+  "module": 6,
+  "title": {
+    "ka": "რა არის Middleware",
+    "en": "What middleware is"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
-      "bullets": {
-        "ka": ["Code First მიდგომა", "dotnet-ef ინსტრუმენტი", "პირველი მიგრაცია", "მოდელის ცვლილება და ახალი მიგრაცია", "საწყისი მონაცემები", "მიგრაციები რეალურ გარემოში"],
-        "en": ["The Code First approach", "The dotnet-ef tool", "The first migration", "Changing the model and adding a migration", "Seed data", "Migrations in real environments"]
-      }
-    },
-    {
-      "title": { "ka": "Code First", "en": "Code First" },
-      "text": { "ka": "Code First მიდგომაში ჯერ C# კლასებს წერთ, შემდეგ კი EF Core მათგან ბაზის სქემას ქმნის. მიგრაცია სქემის ცვლილების ვერსიაა, რომელიც კოდთან ერთად ინახება.", "en": "With Code First you write the C# classes first and EF Core builds the database schema from them. A migration is a versioned schema change stored together with the code." },
-      "bullets": {
-        "ka": ["Up მეთოდი ცვლილებას ასრულებს", "Down მეთოდი ცვლილებას აბრუნებს", "__EFMigrationsHistory ცხრილი ინახავს შესრულებულ მიგრაციებს"],
-        "en": ["The Up method applies the change", "The Down method reverts it", "The __EFMigrationsHistory table records the applied migrations"]
-      }
-    },
-    {
-      "title": { "ka": "ინსტრუმენტის დაყენება", "en": "Installing the tool" },
-      "text": { "ka": "მიგრაციები dotnet-ef ინსტრუმენტით იმართება. პროექტს ასევე სჭირდება Microsoft.EntityFrameworkCore.Design პაკეტი.", "en": "Migrations are managed with the dotnet-ef tool. The project also needs the Microsoft.EntityFrameworkCore.Design package." },
-      "code": "// Install the tool once\ndotnet tool install --global dotnet-ef\n\n// Check the version\ndotnet ef --version"
-    },
-    {
-      "title": { "ka": "პირველი მიგრაცია", "en": "The first migration" },
-      "text": { "ka": "პირველი ბრძანება ქმნის Migrations საქაღალდეს, მეორე კი ქმნის ბაზას და ცხრილებს.", "en": "The first command creates the Migrations folder; the second one creates the database and its tables." },
-      "code": "// Generate migration code from the model\ndotnet ef migrations add InitialCreate\n\n// Apply pending migrations to the database\ndotnet ef database update\n\n// List all migrations\ndotnet ef migrations list"
-    },
-    {
-      "title": { "ka": "მოდელის ცვლილება", "en": "Changing the model" },
-      "text": { "ka": "ახალი თვისების დამატების შემდეგ ახალი მიგრაცია იქმნება. გენერირებული კოდი ყოველთვის გადაამოწმეთ: მაგალითად, სვეტის გადარქმევა შეიძლება წაშლად და დამატებად აღიქვას და მონაცემები დაიკარგოს.", "en": "After adding a property you create a new migration. Always review the generated code: for example, a renamed column may be treated as drop and add, which loses data." },
-      "code": "public class Course\n{\n    public int Id { get; set; }\n    public required string Title { get; set; }\n    public int Credits { get; set; }\n\n    // New optional column\n    public string? Description { get; set; }\n\n    public List<Student> Students { get; set; } = [];\n}\n\n// Terminal\ndotnet ef migrations add AddCourseDescription\ndotnet ef database update"
-    },
-    {
-      "title": { "ka": "საწყისი მონაცემები", "en": "Seed data" },
-      "text": { "ka": "HasData მეთოდით საწყისი ჩანაწერები მოდელის ნაწილი ხდება და მიგრაციაში ხვდება. ასეთ შემთხვევაში გასაღები ხელით უნდა მიუთითოთ.", "en": "With HasData the initial rows become part of the model and go into a migration. In that case you must specify the key values yourself." },
-      "code": "protected override void OnModelCreating(ModelBuilder modelBuilder)\n{\n    modelBuilder.Entity<Course>().HasData(\n        new Course { Id = 1, Title = \"C# Basics\", Credits = 5 },\n        new Course { Id = 2, Title = \"ASP.NET Core\", Credits = 6 });\n}"
-    },
-    {
-      "title": { "ka": "მიგრაციები რეალურ გარემოში", "en": "Migrations in real environments" },
-      "bullets": {
-        "ka": ["საწარმოო ბაზისთვის შექმენით SQL სკრიპტი და გადაამოწმეთ ის", "აპლიკაციის გაშვებისას MigrateAsync-ის გამოძახება რამდენიმე ეგზემპლარის შემთხვევაში სარისკოა", "remove ბრძანება შლის ბოლო, ჯერ შეუსრულებელ მიგრაციას", "წაშლამდე გააკეთეთ სარეზერვო ასლი"],
-        "en": ["For a production database generate a SQL script and review it", "Calling MigrateAsync at application startup is risky with several instances", "The remove command deletes the last migration that has not been applied", "Back up before destructive changes"]
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
       },
-      "code": "// Produce a SQL script for review\ndotnet ef migrations script --output migrate.sql\n\n// Remove the last unapplied migration\ndotnet ef migrations remove\n\n// Roll the database back to an earlier migration\ndotnet ef database update InitialCreate"
+      "bullets": {
+        "ka": [
+          "რა არის Middleware",
+          "მოთხოვნის კონვეიერი",
+          "მოთხოვნისა და პასუხის გზა",
+          "კონვეიერის შეწყვეტა",
+          "HttpContext და RequestDelegate",
+          "პასუხის დაწყების წესი"
+        ],
+        "en": [
+          "What middleware is",
+          "The request pipeline",
+          "The path of a request and a response",
+          "Short-circuiting",
+          "HttpContext and RequestDelegate",
+          "The rule of a started response"
+        ]
+      }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "ბიბლიოთეკის პროექტში შექმენით InitialCreate მიგრაცია და ბაზა. შემდეგ Book-ს დაამატეთ PublishedYear, შექმენით მეორე მიგრაცია, დაამატეთ ორი საწყისი ავტორი და დაათვალიერეთ გენერირებული SQL სკრიპტი.", "en": "In the library project create the InitialCreate migration and the database. Then add PublishedYear to Book, create a second migration, seed two authors and inspect the generated SQL script." }
+      "title": {
+        "ka": "რა არის Middleware",
+        "en": "What middleware is"
+      },
+      "text": {
+        "ka": "Middleware არის კომპონენტი, რომელიც კონვეიერში დგას და HTTP მოთხოვნასა და პასუხს ამუშავებს. ის წყვეტს, გადასცეს თუ არა მოთხოვნა შემდეგს, და შეუძლია იმუშაოს შემდეგის გამოძახებამდეც და მის შემდეგაც.",
+        "en": "Middleware is a component in the pipeline that handles HTTP requests and responses. It decides whether to pass the request on, and can work both before and after calling the next one."
+      }
+    },
+    {
+      "title": {
+        "ka": "მოთხოვნის კონვეიერი",
+        "en": "The request pipeline"
+      },
+      "text": {
+        "ka": "მოთხოვნა კომპონენტებს რეგისტრაციის რიგით გადის.",
+        "en": "The request passes through the components in registration order."
+      },
+      "diagram": {
+        "ka": [
+          "მოთხოვნა",
+          "Logging",
+          "Authentication",
+          "Authorization",
+          "Endpoint"
+        ],
+        "en": [
+          "Request",
+          "Logging",
+          "Authentication",
+          "Authorization",
+          "Endpoint"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "პასუხი უკან ბრუნდება",
+        "en": "The response travels back"
+      },
+      "text": {
+        "ka": "პასუხი იმავე კომპონენტებს საპირისპირო რიგით გადის.",
+        "en": "The response passes the same components in reverse order."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "კომპონენტი",
+            "მოთხოვნის გზაზე",
+            "პასუხის გზაზე"
+          ],
+          "en": [
+            "Component",
+            "On the way in",
+            "On the way out"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Logging",
+              "იწყებს დროის ათვლას",
+              "წერს სტატუსსა და დროს"
+            ],
+            [
+              "Authentication",
+              "ადგენს, ვინ არის",
+              "არაფერს"
+            ],
+            [
+              "Authorization",
+              "ამოწმებს უფლებას",
+              "არაფერს"
+            ]
+          ],
+          "en": [
+            [
+              "Logging",
+              "Starts a timer",
+              "Logs status and duration"
+            ],
+            [
+              "Authentication",
+              "Finds out who it is",
+              "Nothing"
+            ],
+            [
+              "Authorization",
+              "Checks the permission",
+              "Nothing"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "პირველი მაგალითი: რიგი",
+        "en": "First example: the order"
+      },
+      "text": {
+        "ka": "await next(context)-მდე კოდი მოთხოვნის გზაზე სრულდება, მის შემდეგ კი პასუხის გზაზე.",
+        "en": "Code before await next(context) runs on the way in, code after it on the way out."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    Console.WriteLine(\"1\"); // outer, before\n    await next(context);\n    Console.WriteLine(\"4\"); // outer, after\n});\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"2\"); // inner, before\n    await next(context);\n    Console.WriteLine(\"3\"); // inner, after\n});\n\napp.MapGet(\"/\", () => \"Hello\");"
+    },
+    {
+      "title": {
+        "ka": "რა გამოჩნდება კონსოლში",
+        "en": "What the console shows"
+      },
+      "text": {
+        "ka": "GET / მოთხოვნაზე რიცხვები ამ რიგით დაიბეჭდება. Endpoint სრულდება 2-სა და 3-ს შორის.",
+        "en": "For GET / the numbers are printed in this order. The endpoint runs between 2 and 3."
+      },
+      "code": "1\n2\n3\n4"
+    },
+    {
+      "title": {
+        "ka": "კონვეიერის შეწყვეტა",
+        "en": "Short-circuiting"
+      },
+      "text": {
+        "ka": "თუ კომპონენტი next-ს არ გამოიძახებს, შემდეგი კომპონენტები აღარ სრულდება.",
+        "en": "If a component does not call next, the later components never run."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    if (!context.Request.Headers.ContainsKey(\"X-Demo-Client\"))\n    {\n        context.Response.StatusCode = StatusCodes.Status400BadRequest;\n        await context.Response.WriteAsync(\"X-Demo-Client is required\");\n        return; // short-circuit: next is not called\n    }\n\n    await next(context);\n});"
+    },
+    {
+      "title": {
+        "ka": "HttpContext",
+        "en": "HttpContext"
+      },
+      "text": {
+        "ka": "HttpContext აღწერს ერთ მოთხოვნასა და მის პასუხს.",
+        "en": "HttpContext describes one request and its response."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "თვისება",
+            "რას შეიცავს"
+          ],
+          "en": [
+            "Property",
+            "What it holds"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Request",
+              "მეთოდი, მისამართი, სათაურები, სხეული"
+            ],
+            [
+              "Response",
+              "სტატუსი, სათაურები, სხეული"
+            ],
+            [
+              "User",
+              "მიმდინარე მომხმარებელი"
+            ],
+            [
+              "Items",
+              "მონაცემები ერთი მოთხოვნის ფარგლებში"
+            ],
+            [
+              "RequestAborted",
+              "კლიენტის გათიშვის ნიშანი"
+            ]
+          ],
+          "en": [
+            [
+              "Request",
+              "Method, path, headers, body"
+            ],
+            [
+              "Response",
+              "Status, headers, body"
+            ],
+            [
+              "User",
+              "The current user"
+            ],
+            [
+              "Items",
+              "Data scoped to one request"
+            ],
+            [
+              "RequestAborted",
+              "Signals that the client disconnected"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "RequestDelegate",
+        "en": "RequestDelegate"
+      },
+      "text": {
+        "ka": "კონვეიერი RequestDelegate ფუნქციების ჯაჭვია: თითოეული იღებს HttpContext-ს და აბრუნებს Task-ს. next სწორედ ასეთი ფუნქციაა.",
+        "en": "The pipeline is a chain of RequestDelegate functions: each takes an HttpContext and returns a Task. next is exactly such a function."
+      },
+      "code": "// Declared by ASP.NET Core\npublic delegate Task RequestDelegate(HttpContext context);"
+    },
+    {
+      "title": {
+        "ka": "მნიშვნელოვანი წესი: პასუხი დაიწყო",
+        "en": "Important rule: the response has started"
+      },
+      "text": {
+        "ka": "როცა პასუხის გაგზავნა დაიწყო, სტატუსისა და სათაურების შეცვლა აღარ შეიძლება. სათაურის დასამატებლად გამოიყენეთ OnStarting.",
+        "en": "Once the response has started, the status and headers cannot be changed. Use OnStarting to add a header."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    context.Response.OnStarting(() =>\n    {\n        context.Response.Headers[\"X-Course\"] = \"ASP.NET\";\n        return Task.CompletedTask;\n    });\n\n    await next(context);\n});"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "next-ის გამოძახება await-ის გარეშე",
+          "სათაურის შეცვლა next-ის შემდეგ, როცა პასუხი უკვე გაიგზავნა",
+          "next-ის გამოძახება პასუხის ჩაწერის შემდეგ",
+          "ნაკადის დაბლოკვა .Result ან .Wait() გამოძახებით",
+          "კომპონენტების შემთხვევითი რიგი"
+        ],
+        "en": [
+          "Calling next without await",
+          "Changing a header after next, when the response was already sent",
+          "Calling next after writing the response",
+          "Blocking a thread with .Result or .Wait()",
+          "Registering components in a random order"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "Middleware კონვეიერის ერთი რგოლია",
+          "მოთხოვნა მიდის რიგით, პასუხი ბრუნდება უკუღმა",
+          "next-ის გამოუძახებლობა წყვეტს კონვეიერს",
+          "HttpContext აღწერს მოთხოვნასა და პასუხს"
+        ],
+        "en": [
+          "Middleware is one link of the pipeline",
+          "The request goes in order, the response returns in reverse",
+          "Not calling next short-circuits the pipeline",
+          "HttpContext describes the request and the response"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "შექმენით სამი ინლაინ middleware. თითოეული წერს შეტყობინებას next-მდე და მის შემდეგ. ჯერ ივარაუდეთ რიგი, შემდეგ შეამოწმეთ. ბოლოს მეორე კომპონენტში ამოიღეთ next და ახსენით შედეგი.",
+        "en": "Create three inline middleware components that each write a message before and after next. Predict the order, then verify it. Finally remove next from the second one and explain the result."
+      }
     }
   ]
 }

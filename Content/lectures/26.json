@@ -1,54 +1,292 @@
 {
   "number": 26,
-  "module": 6,
-  "title": { "ka": "Web API-ის მიზნები და დიზაინი", "en": "Goals and design of a Web API" },
+  "module": 7,
+  "title": {
+    "ka": "პაროლების უსაფრთხო შენახვა",
+    "en": "Storing passwords safely"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["კარგი API-ის მიზნები", "რესურსები და მისამართები", "სტატუს კოდების სწორი არჩევა", "DTO", "შეცდომების ერთიანი ფორმატი", "ვერსიები და უსაფრთხოება"],
-        "en": ["Goals of a good API", "Resources and addresses", "Choosing the right status codes", "DTOs", "A consistent error format", "Versioning and security"]
+        "ka": [
+          "რატომ არა ღია ტექსტი",
+          "ჰეშირება, დაშიფვრა, კოდირება",
+          "Salt და ნელი ალგორითმები",
+          "PasswordHasher",
+          "რეგისტრაცია და შესვლა",
+          "პაროლის წესები და შეტევებისგან დაცვა"
+        ],
+        "en": [
+          "Why never plain text",
+          "Hashing, encryption, encoding",
+          "Salt and slow algorithms",
+          "PasswordHasher",
+          "Registration and sign-in",
+          "Password rules and protection from attacks"
+        ]
       }
     },
     {
-      "title": { "ka": "კარგი API-ის მიზნები", "en": "Goals of a good API" },
+      "title": {
+        "ka": "რატომ არა ღია ტექსტი",
+        "en": "Why never plain text"
+      },
+      "text": {
+        "ka": "მონაცემები შეიძლება გაჟონოს: სარეზერვო ასლით, ლოგით ან თანამშრომლის წვდომით. ადამიანები ერთსა და იმავე პაროლს ბევრგან იყენებენ, ამიტომ ზიანი ერთ სისტემას სცდება.",
+        "en": "Data can leak through a backup, a log or insider access. People reuse passwords, so the damage does not stop at one system."
+      },
       "bullets": {
-        "ka": ["პროგნოზირებადობა: ერთნაირი წესები ყველგან", "სტაბილურობა: ცვლილება არ ტეხს არსებულ კლიენტებს", "უსაფრთხოება: ავტორიზაცია და შემოსული მონაცემების შემოწმება", "წარმადობა: გვერდებად დაყოფა და მხოლოდ საჭირო მონაცემები", "დოკუმენტირება: OpenAPI აღწერა"],
-        "en": ["Predictability: the same rules everywhere", "Stability: changes do not break existing clients", "Security: authorization and input validation", "Performance: paging and only the needed data", "Documentation: an OpenAPI description"]
+        "ka": [
+          "პაროლი არ ინახება ღია ტექსტად",
+          "პაროლი არ იწერება ლოგში",
+          "პაროლი არ ბრუნდება API-ის პასუხში",
+          "პაროლი იგზავნება მხოლოდ HTTPS-ით"
+        ],
+        "en": [
+          "Never store a password in plain text",
+          "Never write a password to a log",
+          "Never return a password from the API",
+          "Send passwords over HTTPS only"
+        ]
       }
     },
     {
-      "title": { "ka": "რესურსები და მისამართები", "en": "Resources and addresses" },
-      "text": { "ka": "გამოიყენეთ მრავლობითი არსებითი სახელები. ფილტრაცია, სორტირება და გვერდები query პარამეტრებით გადაეცემა.", "en": "Use plural nouns. Filtering, sorting and paging are passed as query parameters." },
-      "code": "GET /api/courses?search=net&sort=title&page=2&pageSize=10\n\n{\n  \"items\": [ { \"id\": 2, \"title\": \"ASP.NET Core\" } ],\n  \"page\": 2,\n  \"pageSize\": 10,\n  \"total\": 11\n}"
-    },
-    {
-      "title": { "ka": "სტატუს კოდების არჩევა", "en": "Choosing status codes" },
-      "bullets": {
-        "ka": ["200 OK: წარმატებული წაკითხვა ან ცვლილება პასუხის ტანით", "201 Created: შექმნა, Location სათაურით", "204 No Content: წარმატება პასუხის ტანის გარეშე", "400 Bad Request: არასწორი მონაცემები", "401 Unauthorized: ვინაობა დაუდასტურებელია; 403 Forbidden: უფლება არ აქვს", "404 Not Found: რესურსი არ არსებობს", "409 Conflict: მდგომარეობის კონფლიქტი, მაგალითად დუბლიკატი"],
-        "en": ["200 OK: successful read or change with a body", "201 Created: something was created, with a Location header", "204 No Content: success without a body", "400 Bad Request: invalid input", "401 Unauthorized: not authenticated; 403 Forbidden: not allowed", "404 Not Found: the resource does not exist", "409 Conflict: a state conflict, such as a duplicate"]
+      "title": {
+        "ka": "ჰეშირება, დაშიფვრა, კოდირება",
+        "en": "Hashing, encryption, encoding"
+      },
+      "text": {
+        "ka": "პაროლისთვის საჭიროა ცალმხრივი ჰეში: სერვერს საწყისი პაროლის აღდგენა არ სჭირდება.",
+        "en": "Passwords need a one-way hash: the server never has to recover the original password."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მეთოდი",
+            "შებრუნებადია?",
+            "პაროლისთვის"
+          ],
+          "en": [
+            "Method",
+            "Reversible?",
+            "For passwords"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "კოდირება (Base64)",
+              "დიახ, ყველასთვის",
+              "არა"
+            ],
+            [
+              "დაშიფვრა (AES)",
+              "დიახ, გასაღებით",
+              "არა"
+            ],
+            [
+              "სწრაფი ჰეში (SHA-256)",
+              "არა",
+              "არა: ძალიან სწრაფია"
+            ],
+            [
+              "პაროლის ჰეში (PBKDF2, Argon2id)",
+              "არა",
+              "დიახ"
+            ]
+          ],
+          "en": [
+            [
+              "Encoding (Base64)",
+              "Yes, by anyone",
+              "No"
+            ],
+            [
+              "Encryption (AES)",
+              "Yes, with the key",
+              "No"
+            ],
+            [
+              "Fast hash (SHA-256)",
+              "No",
+              "No: far too fast"
+            ],
+            [
+              "Password hash (PBKDF2, Argon2id)",
+              "No",
+              "Yes"
+            ]
+          ]
+        }
       }
     },
     {
-      "title": { "ka": "DTO", "en": "DTOs" },
-      "text": { "ka": "DTO (Data Transfer Object) აღწერს, რას იღებს და აბრუნებს API. ენტიტის პირდაპირ დაბრუნება ავლენს შიდა ველებს, ქმნის ციკლურ კავშირებს და უშვებს over-posting-ს.", "en": "A DTO (Data Transfer Object) describes what the API accepts and returns. Exposing entities directly leaks internal fields, creates reference cycles and allows over-posting." },
-      "code": "// Response\npublic class CourseDto\n{\n    public int Id { get; init; }\n    public required string Title { get; init; }\n    public int Credits { get; init; }\n}\n\n// Request: no Id, the server assigns it\npublic class CreateCourseRequest\n{\n    public required string Title { get; init; }\n    public int Credits { get; init; }\n}"
-    },
-    {
-      "title": { "ka": "შეცდომების ფორმატი", "en": "Error format" },
-      "text": { "ka": "ProblemDetails (RFC 9457) შეცდომის სტანდარტული JSON ფორმატია. პასუხში არ გამოაჩინოთ stack trace ან ბაზის დეტალები.", "en": "ProblemDetails (RFC 9457) is a standard JSON format for errors. Never expose a stack trace or database details in a response." },
-      "code": "// Program.cs\nbuilder.Services.AddProblemDetails();\n\nvar app = builder.Build();\napp.UseExceptionHandler();\napp.UseStatusCodePages();\n\n// Sample response\n{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\n  \"title\": \"Not Found\",\n  \"status\": 404\n}"
-    },
-    {
-      "title": { "ka": "ვერსიები და უსაფრთხოება", "en": "Versioning and security" },
+      "title": {
+        "ka": "Salt და ნელი ალგორითმი",
+        "en": "Salt and a slow algorithm"
+      },
       "bullets": {
-        "ka": ["ველის დამატება ჩვეულებრივ თავსებადია; წაშლა ან გადარქმევა არა", "შეუთავსებელი ცვლილებისთვის შექმენით ახალი ვერსია, მაგალითად /api/v2/courses", "გამოიყენეთ მხოლოდ HTTPS", "ავთენტიფიკაცია პასუხობს კითხვას „ვინ ხარ“, ავტორიზაცია კი „რა შეგიძლია“", "საიდუმლოებები კოდში არ ჩაწეროთ"],
-        "en": ["Adding a field is usually compatible; removing or renaming one is not", "For breaking changes publish a new version, for example /api/v2/courses", "Use HTTPS only", "Authentication answers \"who are you\", authorization answers \"what may you do\"", "Never write secrets into the code"]
+        "ka": [
+          "Salt: შემთხვევითი მნიშვნელობა, ყოველ პაროლზე ცალკე",
+          "ერთნაირ პაროლებს განსხვავებული ჰეში აქვს",
+          "წინასწარ გამოთვლილი ცხრილები გამოუსადეგარია",
+          "იტერაციების რაოდენობა გადარჩევას აძვირებს",
+          "Salt საიდუმლო არ არის და ჰეშთან ერთად ინახება"
+        ],
+        "en": [
+          "Salt: a random value, different for every password",
+          "Equal passwords get different hashes",
+          "Precomputed tables become useless",
+          "The iteration count makes guessing expensive",
+          "The salt is not secret and is stored with the hash"
+        ]
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "ბიბლიოთეკის API-სთვის განსაზღვრეთ BookDto, CreateBookRequest და UpdateBookRequest კლასები და თითოეული endpoint-ისთვის აღწერეთ წარმატებისა და შეცდომის სტატუს კოდები.", "en": "For the library API define BookDto, CreateBookRequest and UpdateBookRequest classes and describe the success and error status codes of every endpoint." }
+      "title": {
+        "ka": "PasswordHasher<TUser>",
+        "en": "PasswordHasher<TUser>"
+      },
+      "text": {
+        "ka": "ASP.NET Core-ს მოყვება მზა ჰეშერი: PBKDF2, შემთხვევითი salt და ვერსიის ნიშანი ერთ სტრიქონში. საკუთარი ალგორითმი არ დაწეროთ.",
+        "en": "ASP.NET Core ships a ready hasher: PBKDF2, a random salt and a format marker in one string. Do not write your own algorithm."
+      },
+      "code": "using Microsoft.AspNetCore.Identity;\n\npublic class User\n{\n    public required Guid Id { get; init; }\n    public required string UserName { get; init; }\n    public string PasswordHash { get; set; } = \"\";\n    public string Role { get; set; } = \"User\";\n}\n\n// Program.cs\nbuilder.Services.AddSingleton<IPasswordHasher<User>,\n    PasswordHasher<User>>();"
+    },
+    {
+      "title": {
+        "ka": "მომხმარებლები მეხსიერებაში",
+        "en": "Users kept in memory"
+      },
+      "text": {
+        "ka": "კურსის მაგალითში მონაცემთა ბაზა არ გვაქვს. ConcurrentDictionary უსაფრთხოა პარალელური მოთხოვნებისთვის; TryAdd ერთსა და იმავე სახელს ორჯერ არ დაამატებს.",
+        "en": "The course example has no database. ConcurrentDictionary is safe for parallel requests, and TryAdd will not add the same name twice."
+      },
+      "code": "using System.Collections.Concurrent;\n\npublic class UserStore\n{\n    private readonly ConcurrentDictionary<string, User> _users =\n        new(StringComparer.OrdinalIgnoreCase);\n\n    public bool TryAdd(User user) => _users.TryAdd(user.UserName, user);\n\n    public User? Find(string userName) =>\n        _users.GetValueOrDefault(userName);\n}\n\n// Program.cs\nbuilder.Services.AddSingleton<UserStore>();"
+    },
+    {
+      "title": {
+        "ka": "რეგისტრაცია",
+        "en": "Registration"
+      },
+      "code": "public class RegisterRequest\n{\n    [Required, StringLength(50, MinimumLength = 3)]\n    public required string UserName { get; init; }\n\n    [Required, StringLength(128, MinimumLength = 15)]\n    public required string Password { get; init; }\n}\n\n[AllowAnonymous, HttpPost(\"register\")]\npublic IActionResult Register(RegisterRequest request)\n{\n    var user = new User\n    {\n        Id = Guid.NewGuid(), UserName = request.UserName\n    };\n    user.PasswordHash = hasher.HashPassword(user, request.Password);\n\n    return users.TryAdd(user) ? Created() : Conflict();\n}"
+    },
+    {
+      "title": {
+        "ka": "პაროლის შემოწმება",
+        "en": "Verifying a password"
+      },
+      "text": {
+        "ka": "ჰეშები სტრიქონებად არ შეადაროთ: salt-ის გამო ყოველი ჰეში განსხვავებულია. გამოიყენეთ VerifyHashedPassword.",
+        "en": "Do not compare hashes as strings: because of the salt every hash is different. Use VerifyHashedPassword."
+      },
+      "code": "public User? Check(string userName, string password)\n{\n    var user = users.Find(userName);\n    if (user is null) return null;\n\n    var result = hasher.VerifyHashedPassword(\n        user, user.PasswordHash, password);\n\n    if (result == PasswordVerificationResult.Failed) return null;\n\n    if (result == PasswordVerificationResult.SuccessRehashNeeded)\n        user.PasswordHash = hasher.HashPassword(user, password);\n\n    return user;\n}"
+    },
+    {
+      "title": {
+        "ka": "შესვლის ნაკადი",
+        "en": "Sign-in flow"
+      },
+      "text": {
+        "ka": "უცნობ სახელსა და არასწორ პაროლზე პასუხი ერთნაირი უნდა იყოს, რომ არ გამჟღავნდეს, რომელი ანგარიში არსებობს. რეალურ სისტემაში პასუხის დროც გაათანაბრეთ.",
+        "en": "Answer an unknown name and a wrong password the same way, so that you do not reveal which accounts exist. In a real system, even out the response time as well."
+      },
+      "diagram": {
+        "ka": [
+          "სახელი და პაროლი",
+          "მომხმარებლის ძებნა",
+          "ჰეშის შემოწმება",
+          "ტოკენი ან 401"
+        ],
+        "en": [
+          "Name and password",
+          "Find the user",
+          "Verify the hash",
+          "Token or 401"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "პაროლის წესები და დაცვა",
+        "en": "Password rules and protection"
+      },
+      "bullets": {
+        "ka": [
+          "სიგრძე უფრო მნიშვნელოვანია, ვიდრე სავალდებულო სიმბოლოები",
+          "NIST: მინიმუმ 15 სიმბოლო, თუ პაროლი ერთადერთი ფაქტორია",
+          "უარყავით გაჟონილი და ხშირი პაროლები",
+          "პერიოდული იძულებითი შეცვლა არ არის საჭირო",
+          "შესვლის endpoint-ზე rate limiting და, სადაც შესაძლებელია, MFA",
+          "რეალურ პროექტში: ASP.NET Core Identity ან გარე identity provider"
+        ],
+        "en": [
+          "Length matters more than mandatory symbols",
+          "NIST: at least 15 characters if the password is the only factor",
+          "Reject breached and common passwords",
+          "No forced periodic password changes",
+          "Rate limit the sign-in endpoint and use MFA where possible",
+          "In real projects: ASP.NET Core Identity or an external identity provider"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "გავრცელებული შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "MD5 ან SHA-256 პაროლის ჰეშად",
+          "ერთი საერთო salt ყველა მომხმარებლისთვის",
+          "მოთხოვნის სხეული პაროლით ლოგში ხვდება",
+          "User ობიექტი ჰეშთან ერთად ბრუნდება პასუხში",
+          "„ასეთი მომხმარებელი არ არსებობს“ შესვლისას"
+        ],
+        "en": [
+          "MD5 or SHA-256 used as a password hash",
+          "One shared salt for all users",
+          "A request body with a password ends up in the log",
+          "The User object, hash included, is returned in a response",
+          "“No such user” shown at sign-in"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "შეინახეთ მხოლოდ salt-იანი, ნელი ჰეში",
+          "PasswordHasher-ს salt და ფორმატი თავად მოაქვს",
+          "შემოწმება: VerifyHashedPassword",
+          "ერთნაირი პასუხი წარუმატებელ შესვლაზე",
+          "rate limiting და MFA ამცირებს გატეხვის რისკს"
+        ],
+        "en": [
+          "Store only a salted, slow hash",
+          "PasswordHasher handles the salt and format itself",
+          "Verify with VerifyHashedPassword",
+          "One answer for every failed sign-in",
+          "Rate limiting and MFA reduce the risk of takeover"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "შექმენით AuthController რეგისტრაციის endpoint-ით და მეხსიერებაში მომხმარებლების საცავით. გამოიყენეთ გამოგონილი მონაცემები. ორი მომხმარებელი ერთი პაროლით დაარეგისტრირეთ და დებაგერში შეადარეთ ჰეშები.",
+        "en": "Build an AuthController with a registration endpoint and an in-memory user store. Use made-up data. Register two users with the same password and compare their hashes in the debugger."
+      }
     }
   ]
 }

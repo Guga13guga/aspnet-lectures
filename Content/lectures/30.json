@@ -1,60 +1,321 @@
 {
   "number": 30,
   "module": 7,
-  "title": { "ka": "რა არის Middleware და მოთხოვნის კონვეიერი", "en": "What middleware is and the request pipeline" },
+  "title": {
+    "ka": "პოლიტიკები და რესურსზე დაფუძნებული ავტორიზაცია",
+    "en": "Policies and resource-based authorization"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["რა არის Middleware", "მოთხოვნის კონვეიერი (request pipeline)", "მოთხოვნისა და პასუხის გზა", "კონვეიერის შეწყვეტა (short-circuit)", "HttpContext და RequestDelegate"],
-        "en": ["What middleware is", "The request pipeline", "The path of a request and a response", "Short-circuiting the pipeline", "HttpContext and RequestDelegate"]
+        "ka": [
+          "პოლიტიკის აგებულება",
+          "Requirement და handler",
+          "რატომ არ კმარა ატრიბუტი",
+          "IAuthorizationService",
+          "სიების ფილტრაცია",
+          "403 თუ 404"
+        ],
+        "en": [
+          "How a policy is built",
+          "Requirement and handler",
+          "Why an attribute is not enough",
+          "IAuthorizationService",
+          "Filtering lists",
+          "403 or 404"
+        ]
       }
     },
     {
-      "title": { "ka": "რა არის Middleware", "en": "What middleware is" },
-      "text": { "ka": "Middleware არის კოდის კომპონენტი, რომელიც აპლიკაციის კონვეიერში დგას და HTTP მოთხოვნასა და პასუხს ამუშავებს. თითოეული კომპონენტი წყვეტს, გადასცეს თუ არა მოთხოვნა შემდეგს, და შეუძლია სამუშაო შეასრულოს შემდეგი კომპონენტის გამოძახებამდეც და მის შემდეგაც.", "en": "Middleware is a software component in the application pipeline that handles HTTP requests and responses. Each component decides whether to pass the request to the next one, and can do work both before and after calling it." }
-    },
-    {
-      "title": { "ka": "მოთხოვნის კონვეიერი", "en": "The request pipeline" },
-      "bullets": {
-        "ka": ["კომპონენტები ერთმანეთის მიყოლებით, ჯაჭვად სრულდება", "მოთხოვნა გადის კომპონენტებს რეგისტრაციის რიგით", "პასუხი ბრუნდება საპირისპირო რიგით", "რიგს განსაზღვრავს კოდის თანმიმდევრობა Program.cs-ში"],
-        "en": ["Components run one after another, as a chain", "The request passes through them in registration order", "The response travels back in reverse order", "The order of the code in Program.cs defines the order"]
+      "title": {
+        "ka": "პოლიტიკის აგებულება",
+        "en": "How a policy is built"
       },
-      "code": "Request  -->  [ Logging ] --> [ Auth ] --> [ Endpoint ]\nResponse <--  [ Logging ] <-- [ Auth ] <-- [ Endpoint ]"
-    },
-    {
-      "title": { "ka": "პირველი მაგალითი: რიგი", "en": "First example: the order" },
-      "text": { "ka": "კოდი await next(context)-მდე სრულდება მოთხოვნის გზაზე, ხოლო მის შემდეგ — პასუხის გზაზე. კონსოლში გამოჩნდება: 1, 2, Endpoint, 3, 4.", "en": "Code before await next(context) runs on the way in; code after it runs on the way out. The console shows: 1, 2, Endpoint, 3, 4." },
-      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"1\"); // before: outer component\n    await next(context);\n    Console.WriteLine(\"4\"); // after: outer component\n});\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"2\"); // before: inner component\n    await next(context);\n    Console.WriteLine(\"3\"); // after: inner component\n});\n\napp.MapGet(\"/\", () =>\n{\n    Console.WriteLine(\"Endpoint\");\n    return \"Hello\";\n});\n\napp.Run(); // starts the application"
-    },
-    {
-      "title": { "ka": "კონვეიერის შეწყვეტა", "en": "Short-circuiting" },
-      "text": { "ka": "თუ კომპონენტი next-ს არ გამოიძახებს, მოთხოვნა შემდეგ კომპონენტებამდე აღარ მიდის. ასე მუშაობს, მაგალითად, ავტორიზაციის შემოწმება.", "en": "If a component does not call next, the request never reaches the later components. This is how an authorization check works, for example." },
-      "code": "app.Use(async (context, next) =>\n{\n    if (!context.Request.Headers.ContainsKey(\"X-Demo-Key\"))\n    {\n        context.Response.StatusCode = StatusCodes.Status400BadRequest;\n        await context.Response.WriteAsync(\"Header X-Demo-Key is required\");\n        return; // short-circuit: next is not called\n    }\n\n    await next(context);\n});"
-    },
-    {
-      "title": { "ka": "HttpContext და RequestDelegate", "en": "HttpContext and RequestDelegate" },
-      "bullets": {
-        "ka": ["HttpContext აღწერს ერთ HTTP მოთხოვნასა და პასუხს", "context.Request: მეთოდი, მისამართი, სათაურები, სხეული", "context.Response: სტატუსის კოდი, სათაურები, სხეული", "context.User: მომხმარებელი", "RequestDelegate არის ფუნქცია, რომელიც იღებს HttpContext-ს და აბრუნებს Task-ს"],
-        "en": ["HttpContext describes one HTTP request and its response", "context.Request: method, path, headers, body", "context.Response: status code, headers, body", "context.User: the current user", "RequestDelegate is a function that takes an HttpContext and returns a Task"]
+      "text": {
+        "ka": "პოლიტიკა შედგება მოთხოვნებისგან (requirements). ყველა მოთხოვნა უნდა დაკმაყოფილდეს; ერთი მოთხოვნისთვის კი საკმარისია ერთი handler-ის წარმატება.",
+        "en": "A policy is made of requirements. All requirements must be met, while for one requirement a single successful handler is enough."
       },
-      "code": "public delegate Task RequestDelegate(HttpContext context);"
-    },
-    {
-      "title": { "ka": "მნიშვნელოვანი წესი: პასუხის დაწყება", "en": "Important rule: the response has started" },
-      "text": { "ka": "როცა პასუხის გაგზავნა კლიენტისთვის უკვე დაწყებულია, სტატუსის კოდისა და სათაურების შეცვლა აღარ შეიძლება — ეს გამონაკლისს გამოიწვევს. შეამოწმეთ context.Response.HasStarted.", "en": "Once the response has started being sent to the client, the status code and headers can no longer be changed; trying to do so throws an exception. Check context.Response.HasStarted." },
-      "code": "await next(context);\n\nif (!context.Response.HasStarted)\n{\n    context.Response.Headers[\"X-Course\"] = \"ASP.NET\";\n}"
-    },
-    {
-      "title": { "ka": "რისთვის გამოიყენება", "en": "What it is used for" },
-      "bullets": {
-        "ka": ["შეცდომების დამუშავება", "ჟურნალირება (logging)", "აუთენტიფიკაცია და ავტორიზაცია", "სტატიკური ფაილების გაცემა", "მარშრუტიზაცია, CORS, მოთხოვნების შეზღუდვა"],
-        "en": ["Error handling", "Logging", "Authentication and authorization", "Serving static files", "Routing, CORS, rate limiting"]
+      "diagram": {
+        "ka": [
+          "პოლიტიკა",
+          "Requirement",
+          "Handler",
+          "დაშვება ან უარი"
+        ],
+        "en": [
+          "Policy",
+          "Requirement",
+          "Handler",
+          "Allow or deny"
+        ]
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შექმენით აპლიკაცია სამი ინლაინ middleware-ით. თითოეული კონსოლში წერს შეტყობინებას next-ის გამოძახებამდე და შემდეგ. ჯერ ივარაუდეთ გამოტანის რიგი, შემდეგ შეამოწმეთ. ბოლოს მეორე კომპონენტში ამოიღეთ next-ის გამოძახება და ახსენით შედეგი.", "en": "Create an application with three inline middleware components, each writing a message before and after calling next. Predict the output order first, then verify it. Finally, remove the next call from the second component and explain the result." }
+      "title": {
+        "ka": "ჩაშენებული წესები",
+        "en": "Built-in rules"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მეთოდი",
+            "მოთხოვნა"
+          ],
+          "en": [
+            "Method",
+            "Requires"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "RequireAuthenticatedUser",
+              "შესული მომხმარებელი"
+            ],
+            [
+              "RequireRole",
+              "ჩამოთვლილი როლებიდან ერთი"
+            ],
+            [
+              "RequireClaim",
+              "claim (და საჭიროებისას მნიშვნელობა)"
+            ],
+            [
+              "RequireAssertion",
+              "საკუთარი ლოგიკური პირობა"
+            ],
+            [
+              "AddRequirements",
+              "საკუთარი requirement"
+            ]
+          ],
+          "en": [
+            [
+              "RequireAuthenticatedUser",
+              "A signed-in user"
+            ],
+            [
+              "RequireRole",
+              "One of the listed roles"
+            ],
+            [
+              "RequireClaim",
+              "A claim, optionally with a value"
+            ],
+            [
+              "RequireAssertion",
+              "Your own boolean condition"
+            ],
+            [
+              "AddRequirements",
+              "Your own requirement"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "საკუთარი requirement",
+        "en": "A custom requirement"
+      },
+      "text": {
+        "ka": "Requirement მხოლოდ მონაცემებს აღწერს, handler კი იღებს გადაწყვეტილებას. აქ წესია: დოკუმენტს ცვლის მფლობელი ან ადმინისტრატორი.",
+        "en": "The requirement only carries data and the handler makes the decision. The rule here: a note is changed by its owner or by an administrator."
+      },
+      "code": "public class Note\n{\n    public required int Id { get; init; }\n    public required Guid OwnerId { get; init; }\n    public required string Text { get; set; }\n}\n\npublic class OwnerRequirement : IAuthorizationRequirement\n{\n}"
+    },
+    {
+      "title": {
+        "ka": "Authorization handler",
+        "en": "The authorization handler"
+      },
+      "code": "public class NoteOwnerHandler\n    : AuthorizationHandler<OwnerRequirement, Note>\n{\n    protected override Task HandleRequirementAsync(\n        AuthorizationHandlerContext context,\n        OwnerRequirement requirement,\n        Note note)\n    {\n        var userId = context.User.FindFirstValue(\"sub\");\n\n        if (userId == note.OwnerId.ToString()\n            || context.User.IsInRole(\"Admin\"))\n        {\n            context.Succeed(requirement);\n        }\n\n        return Task.CompletedTask;\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "რეგისტრაცია",
+        "en": "Registration"
+      },
+      "text": {
+        "ka": "Handler DI-ში რეგისტრირდება. Singleton მხოლოდ მაშინ, თუ ის scoped სერვისებს არ იყენებს.",
+        "en": "The handler is registered in DI. Use singleton only if it does not depend on scoped services."
+      },
+      "code": "builder.Services.AddSingleton<IAuthorizationHandler,\n    NoteOwnerHandler>();\nbuilder.Services.AddSingleton<NoteStore>();\n\nbuilder.Services.AddAuthorizationBuilder()\n    .AddPolicy(\"NoteOwner\", policy => policy\n        .RequireAuthenticatedUser()\n        .AddRequirements(new OwnerRequirement()));"
+    },
+    {
+      "title": {
+        "ka": "რატომ არ კმარა ატრიბუტი",
+        "en": "Why an attribute is not enough"
+      },
+      "text": {
+        "ka": "[Authorize] action-ის შესრულებამდე მუშაობს და ჯერ არ იცის, ვისია ჩანაწერი. ამიტომ ჯერ რესურსს ვტვირთავთ, შემდეგ ვამოწმებთ.",
+        "en": "[Authorize] runs before the action and does not yet know who owns the record. So we load the resource first and check it afterwards."
+      },
+      "diagram": {
+        "ka": [
+          "[Authorize]",
+          "რესურსის ჩატვირთვა",
+          "AuthorizeAsync",
+          "ცვლილება"
+        ],
+        "en": [
+          "[Authorize]",
+          "Load resource",
+          "AuthorizeAsync",
+          "Change it"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "IAuthorizationService",
+        "en": "IAuthorizationService"
+      },
+      "code": "[ApiController, Route(\"api/notes\"), Authorize]\npublic class NotesController(\n    NoteStore notes, IAuthorizationService authorization)\n    : ControllerBase\n{\n    [HttpPut(\"{id:int}\")]\n    public async Task<IActionResult> Update(\n        int id, UpdateNoteRequest request)\n    {\n        var note = notes.Find(id);\n        if (note is null) return NotFound();\n\n        var result = await authorization.AuthorizeAsync(\n            User, note, \"NoteOwner\");\n        if (!result.Succeeded) return NotFound(); // hide existence\n\n        note.Text = request.Text;\n        return NoContent();\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "403 თუ 404",
+        "en": "403 or 404"
+      },
+      "text": {
+        "ka": "ორივე პასუხი სწორი შეიძლება იყოს. აირჩიეთ ერთი წესი და მთელ API-ში დაიცავით.",
+        "en": "Both answers can be correct. Pick one rule and apply it across the whole API."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "პასუხი",
+            "როდის",
+            "შედეგი"
+          ],
+          "en": [
+            "Answer",
+            "When",
+            "Effect"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "403 Forbid()",
+              "რესურსის არსებობა საიდუმლო არ არის",
+              "კლიენტი ხედავს, რომ უფლება არ აქვს"
+            ],
+            [
+              "404 NotFound()",
+              "რესურსი პირადია",
+              "სხვისი ID-ები არ მჟღავნდება"
+            ]
+          ],
+          "en": [
+            [
+              "403 Forbid()",
+              "Existence is not a secret",
+              "Client sees it lacks permission"
+            ],
+            [
+              "404 NotFound()",
+              "The resource is private",
+              "Others' IDs are not revealed"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "სიები და ძებნა",
+        "en": "Lists and search"
+      },
+      "text": {
+        "ka": "ერთი ჩანაწერის შემოწმება სიას არ იცავს. სია სერვერზე მომხმარებლის მიხედვით უნდა გაიფილტროს.",
+        "en": "Checking single records does not protect a list. The list must be filtered by user on the server."
+      },
+      "code": "[HttpGet]\npublic ActionResult<List<NoteDto>> GetMine()\n{\n    var userId = User.FindFirstValue(\"sub\");\n\n    return notes.All()\n        .Where(n => n.OwnerId.ToString() == userId)\n        .Select(n => new NoteDto { Id = n.Id, Text = n.Text })\n        .ToList();\n}"
+    },
+    {
+      "title": {
+        "ka": "OWASP: ობიექტის დონის ავტორიზაცია",
+        "en": "OWASP: object-level authorization"
+      },
+      "text": {
+        "ka": "სხვისი ჩანაწერის წაკითხვა ID-ის შეცვლით (BOLA / IDOR) OWASP API Security Top 10-ის პირველი რისკია.",
+        "en": "Reading someone else's record by changing the ID (BOLA / IDOR) is risk number one in the OWASP API Security Top 10."
+      },
+      "bullets": {
+        "ka": [
+          "შეამოწმეთ წაკითხვაც, ცვლილებაც და წაშლაც",
+          "შემთხვევითი ID (Guid) ავტორიზაციას არ ცვლის",
+          "OwnerId აიღეთ ტოკენიდან, არა DTO-დან",
+          "დაწერეთ ტესტი: მომხმარებელი A ვერ ცვლის B-ს ჩანაწერს"
+        ],
+        "en": [
+          "Check reads, updates and deletes",
+          "Random IDs (Guid) do not replace authorization",
+          "Take OwnerId from the token, not from a DTO",
+          "Write a test: user A cannot change user B's record"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "გავრცელებული შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "handler რეგისტრირებული არ არის DI-ში",
+          "context.Fail() ჩვეულებრივ უარისთვის: ის სხვა handler-ებსაც გადაფარავს",
+          "AuthorizeAsync-ის შედეგი არ მოწმდება",
+          "შემოწმება ცვლილების შემდეგ სრულდება",
+          "სია ყველას ჩანაწერებს აბრუნებს"
+        ],
+        "en": [
+          "The handler is not registered in DI",
+          "context.Fail() for an ordinary miss: it vetoes other handlers too",
+          "The result of AuthorizeAsync is ignored",
+          "The check runs after the change",
+          "A list returns everyone's records"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "პოლიტიკა = სახელი და requirements",
+          "handler იღებს გადაწყვეტილებას",
+          "მფლობელობის წესი: ჯერ ჩატვირთვა, მერე AuthorizeAsync",
+          "სიები გაფილტრეთ",
+          "403-სა და 404-ს შორის არჩევანი თანმიმდევრული უნდა იყოს"
+        ],
+        "en": [
+          "A policy is a name plus requirements",
+          "A handler makes the decision",
+          "Ownership rule: load first, then AuthorizeAsync",
+          "Filter lists",
+          "Choose between 403 and 404 consistently"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "დაამატეთ Notes API მეხსიერებაში. მომხმარებელი ხედავს და ცვლის მხოლოდ საკუთარ ჩანაწერებს, ადმინისტრატორი ყველას. ორი სატესტო მომხმარებლით შეამოწმეთ, რომ სხვისი ID-ით წვდომა შეუძლებელია.",
+        "en": "Add an in-memory Notes API. A user sees and changes only their own notes and an administrator all of them. With two test users, verify that another user's ID gives no access."
+      }
     }
   ]
 }

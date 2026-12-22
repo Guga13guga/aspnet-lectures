@@ -1,53 +1,293 @@
 {
   "number": 23,
-  "module": 5,
-  "title": { "ka": "ფილტრაცია, სორტირება და გვერდებად დაყოფა", "en": "Filtering, sorting and paging" },
+  "module": 6,
+  "title": {
+    "ka": "საკუთარი Middleware",
+    "en": "Custom middleware"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
-      "bullets": {
-        "ka": ["IQueryable და გადადებული შესრულება", "ფილტრაცია", "სორტირება", "გვერდებად დაყოფა", "პროექცია", "ყველაფრის გაერთიანება"],
-        "en": ["IQueryable and deferred execution", "Filtering", "Sorting", "Paging", "Projection", "Putting it all together"]
-      }
-    },
-    {
-      "title": { "ka": "IQueryable და გადადებული შესრულება", "en": "IQueryable and deferred execution" },
-      "text": { "ka": "IQueryable მოთხოვნის აღწერაა. SQL მხოლოდ მაშინ სრულდება, როცა შედეგს ითხოვთ: ToListAsync, CountAsync, FirstOrDefaultAsync. ადრე გამოძახებული ToList მთელ ცხრილს მეხსიერებაში ტვირთავს.", "en": "An IQueryable is a description of a query. SQL runs only when you ask for a result: ToListAsync, CountAsync, FirstOrDefaultAsync. Calling ToList too early loads the whole table into memory." },
-      "code": "// Nothing is sent to the database yet\nIQueryable<Course> query = db.Courses.AsNoTracking();\nquery = query.Where(c => c.Credits >= 5);\n\n// SQL is executed here\nList<Course> courses = await query.ToListAsync(ct);"
-    },
-    {
-      "title": { "ka": "ფილტრაცია", "en": "Filtering" },
-      "text": { "ka": "პირობები საჭიროებისამებრ ემატება. EF Core მნიშვნელობებს SQL პარამეტრებად გადასცემს, რაც SQL ინექციისგან იცავს. ასოების რეგისტრის გათვალისწინება ბაზაზეა დამოკიდებული.", "en": "Conditions are added only when needed. EF Core passes values as SQL parameters, which protects against SQL injection. Case sensitivity depends on the database." },
-      "code": "if (!string.IsNullOrWhiteSpace(search))\n{\n    query = query.Where(c => c.Title.Contains(search));\n}\n\nif (minCredits is not null)\n{\n    query = query.Where(c => c.Credits >= minCredits);\n}"
-    },
-    {
-      "title": { "ka": "სორტირება", "en": "Sorting" },
-      "text": { "ka": "მომხმარებლის მიერ არჩეული სორტირება შეზღუდეთ წინასწარ განსაზღვრული ვარიანტებით. ThenBy მეორად წესს ამატებს.", "en": "Limit the user's sort choice to predefined options. ThenBy adds a secondary rule." },
-      "code": "IOrderedQueryable<Course> ordered = sort switch\n{\n    \"title_desc\" => query.OrderByDescending(c => c.Title),\n    \"credits\" => query.OrderBy(c => c.Credits),\n    \"credits_desc\" => query.OrderByDescending(c => c.Credits),\n    _ => query.OrderBy(c => c.Title)\n};\n\n// A unique tie-breaker keeps the order stable\nquery = ordered.ThenBy(c => c.Id);"
-    },
-    {
-      "title": { "ka": "გვერდებად დაყოფა", "en": "Paging" },
-      "bullets": {
-        "ka": ["Skip გამოტოვებს წინა გვერდების ჩანაწერებს, Take იღებს ერთ გვერდს", "გვერდებად დაყოფამდე აუცილებელია სტაბილური სორტირება", "გვერდის ზომას ზედა ზღვარი დაუწესეთ", "დიდ ცხრილებში გასაღებზე დაფუძნებული (keyset) დაყოფა უფრო სწრაფია"],
-        "en": ["Skip passes over earlier pages, Take reads one page", "A stable sort order is required before paging", "Put an upper limit on the page size", "For large tables keyset paging is faster"]
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
       },
-      "code": "page = Math.Max(page, 1);\npageSize = Math.Clamp(pageSize, 1, 50);\n\nint total = await query.CountAsync(ct);\n\nvar items = await query\n    .Skip((page - 1) * pageSize)\n    .Take(pageSize)\n    .ToListAsync(ct);\n\n// Keyset paging (ordered by Id)\nvar next = await db.Courses\n    .Where(c => c.Id > lastId)\n    .OrderBy(c => c.Id)\n    .Take(pageSize)\n    .ToListAsync(ct);"
-    },
-    {
-      "title": { "ka": "პროექცია", "en": "Projection" },
-      "text": { "ka": "Select-ით ბაზიდან მხოლოდ საჭირო სვეტები მოდის. დაკავშირებული ჩანაწერების რაოდენობა იმავე მოთხოვნაში ითვლება, ამიტომ N+1 პრობლემა არ ჩნდება.", "en": "Select reads only the columns you need. A count of related rows is computed in the same query, so there is no N+1 problem." },
-      "code": "public class CourseListItem\n{\n    public int Id { get; init; }\n    public required string Title { get; init; }\n    public int StudentCount { get; init; }\n}\n\nvar list = await query\n    .Select(c => new CourseListItem\n    {\n        Id = c.Id,\n        Title = c.Title,\n        StudentCount = c.Students.Count\n    })\n    .ToListAsync(ct);"
-    },
-    {
-      "title": { "ka": "თანმიმდევრობა", "en": "The order of steps" },
       "bullets": {
-        "ka": ["1. საწყისი IQueryable", "2. ფილტრაცია (Where)", "3. საერთო რაოდენობის დათვლა (CountAsync)", "4. სორტირება (OrderBy, ThenBy)", "5. გვერდის აღება (Skip, Take)", "6. პროექცია (Select) და შესრულება"],
-        "en": ["1. Start with an IQueryable", "2. Filter (Where)", "3. Count the total (CountAsync)", "4. Sort (OrderBy, ThenBy)", "5. Take the page (Skip, Take)", "6. Project (Select) and execute"]
+        "ka": [
+          "ინლაინ: Use, Run, Map",
+          "UseWhen: განშტოება პირობით",
+          "კლასი და გაფართოების მეთოდი",
+          "DI და სიცოცხლის ხანგრძლივობა",
+          "IMiddleware",
+          "ნაკადების უსაფრთხოება"
+        ],
+        "en": [
+          "Inline: Use, Run, Map",
+          "UseWhen: conditional branches",
+          "A class and an extension method",
+          "DI and lifetimes",
+          "IMiddleware",
+          "Thread safety"
+        ]
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "დაწერეთ წიგნების ძებნის მეთოდი: ფილტრი სათაურითა და გამოცემის წლით, სორტირება სათაურით ან წლით და გვერდებად დაყოფა (მაქსიმუმ 20 ჩანაწერი). დააბრუნეთ ჩანაწერები და საერთო რაოდენობა.", "en": "Write a book search method: filter by title and publication year, sort by title or year and page the result (20 items at most). Return the items and the total count." }
+      "title": {
+        "ka": "ოთხი ინსტრუმენტი",
+        "en": "Four tools"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მეთოდი",
+            "რას აკეთებს",
+            "ბრუნდება?"
+          ],
+          "en": [
+            "Method",
+            "What it does",
+            "Rejoins?"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Use",
+              "კომპონენტი, რომელიც იძახებს შემდეგს",
+              "დიახ"
+            ],
+            [
+              "Run",
+              "ბოლო (ტერმინალური) კომპონენტი",
+              "არა"
+            ],
+            [
+              "Map",
+              "განშტოება მისამართის მიხედვით",
+              "არა"
+            ],
+            [
+              "UseWhen",
+              "განშტოება პირობის მიხედვით",
+              "დიახ"
+            ]
+          ],
+          "en": [
+            [
+              "Use",
+              "A component that calls the next one",
+              "Yes"
+            ],
+            [
+              "Run",
+              "The last (terminal) component",
+              "No"
+            ],
+            [
+              "Map",
+              "A branch chosen by path",
+              "No"
+            ],
+            [
+              "UseWhen",
+              "A branch chosen by a condition",
+              "Yes"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "Use და Run",
+        "en": "Use and Run"
+      },
+      "text": {
+        "ka": "Run-ს next არ აქვს. არ აგერიოთ app.Run()-ში, რომელიც აპლიკაციას უშვებს.",
+        "en": "Run has no next. Do not confuse it with app.Run(), which starts the application."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    await next(context);\n    Console.WriteLine($\"{context.Request.Path} -> \"\n        + context.Response.StatusCode);\n});\n\napp.Run(async context =>   // terminal middleware\n{\n    await context.Response.WriteAsync(\"End of the pipeline\");\n});\n\napp.Run();                 // starts the web server"
+    },
+    {
+      "title": {
+        "ka": "Map და UseWhen",
+        "en": "Map and UseWhen"
+      },
+      "text": {
+        "ka": "Map ცალკე განშტოებას ქმნის. UseWhen-ის განშტოება ძირითად კონვეიერს უბრუნდება.",
+        "en": "Map creates a separate branch. A UseWhen branch rejoins the main pipeline."
+      },
+      "code": "app.Map(\"/status\", branch => branch.Run(async context =>\n    await context.Response.WriteAsync(\"OK\")));\n\napp.UseWhen(\n    context => context.Request.Path.StartsWithSegments(\"/api\"),\n    branch => branch.Use(async (context, next) =>\n    {\n        context.Response.Headers[\"X-Api\"] = \"true\";\n        await next(context);\n    }));"
+    },
+    {
+      "title": {
+        "ka": "რატომ კლასი",
+        "en": "Why a class"
+      },
+      "bullets": {
+        "ka": [
+          "Program.cs რჩება მოკლე და წაკითხვადი",
+          "ლოგიკა ხელახლა გამოიყენება",
+          "ტესტირება უფრო მარტივია",
+          "დამოკიდებულებები DI-დან მოდის"
+        ],
+        "en": [
+          "Program.cs stays short and readable",
+          "The logic can be reused",
+          "Testing is easier",
+          "Dependencies come from DI"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეთანხმებაზე დაფუძნებული კლასი",
+        "en": "A convention-based class"
+      },
+      "text": {
+        "ka": "საჭიროა კონსტრუქტორი RequestDelegate პარამეტრით და მეთოდი InvokeAsync, რომლის პირველი პარამეტრია HttpContext.",
+        "en": "It needs a constructor taking a RequestDelegate and an InvokeAsync method whose first parameter is HttpContext."
+      },
+      "code": "public class LanguageMiddleware(RequestDelegate next)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var lang = context.Request.Query[\"lang\"].ToString();\n\n        // Allow known values only\n        context.Items[\"Lang\"] = lang == \"en\" ? \"en\" : \"ka\";\n\n        await next(context);\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "გაფართოების მეთოდი",
+        "en": "The extension method"
+      },
+      "text": {
+        "ka": "მიღებულია Use პრეფიქსის მქონე გაფართოების მეთოდის შექმნა.",
+        "en": "By convention you expose the class through an extension method with the Use prefix."
+      },
+      "code": "public static class LanguageMiddlewareExtensions\n{\n    public static IApplicationBuilder UseLanguage(\n        this IApplicationBuilder app) =>\n        app.UseMiddleware<LanguageMiddleware>();\n}\n\n// Program.cs\napp.UseLanguage();"
+    },
+    {
+      "title": {
+        "ka": "DI და სიცოცხლის ხანგრძლივობა",
+        "en": "DI and lifetimes"
+      },
+      "text": {
+        "ka": "კლასი ერთხელ იქმნება, ამიტომ კონსტრუქტორში მხოლოდ singleton სერვისები მიიღეთ. scoped სერვისი InvokeAsync-ის პარამეტრია.",
+        "en": "The class is created once, so its constructor takes singletons only. A scoped service is an InvokeAsync parameter."
+      },
+      "code": "public class AuditMiddleware(\n    RequestDelegate next, ILogger<AuditMiddleware> logger)\n{\n    // IAuditService is scoped: inject it here\n    public async Task InvokeAsync(HttpContext context, IAuditService audit)\n    {\n        await next(context);\n\n        await audit.SaveAsync(\n            context.Request.Path, context.RequestAborted);\n        logger.LogInformation(\"Audited {Path}\", context.Request.Path);\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "IMiddleware",
+        "en": "IMiddleware"
+      },
+      "text": {
+        "ka": "IMiddleware-ის კლასი DI-ში რეგისტრირდება და თითოეული მოთხოვნისას კონტეინერიდან მიიღება, ამიტომ scoped სერვისი კონსტრუქტორშივე შეიძლება.",
+        "en": "An IMiddleware class is registered in DI and resolved for each request, so it can take scoped services in its constructor."
+      },
+      "code": "public class AuditByFactory(IAuditService audit) : IMiddleware\n{\n    public async Task InvokeAsync(\n        HttpContext context, RequestDelegate next)\n    {\n        await next(context);\n        await audit.SaveAsync(\n            context.Request.Path, context.RequestAborted);\n    }\n}\n\n// Program.cs\nbuilder.Services.AddScoped<IAuditService, AuditService>();\nbuilder.Services.AddScoped<AuditByFactory>();\nvar app = builder.Build();\napp.UseMiddleware<AuditByFactory>();"
+    },
+    {
+      "title": {
+        "ka": "რომელი ავირჩიოთ",
+        "en": "Which one to choose"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "თვისება",
+            "შეთანხმებით",
+            "IMiddleware"
+          ],
+          "en": [
+            "Aspect",
+            "By convention",
+            "IMiddleware"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ეგზემპლარი",
+              "ერთი",
+              "DI რეგისტრაციის მიხედვით"
+            ],
+            [
+              "Scoped სერვისი",
+              "InvokeAsync-ში",
+              "კონსტრუქტორში"
+            ],
+            [
+              "DI-ში რეგისტრაცია",
+              "არ სჭირდება",
+              "აუცილებელია"
+            ],
+            [
+              "არგუმენტები UseMiddleware-დან",
+              "დიახ",
+              "არა"
+            ]
+          ],
+          "en": [
+            [
+              "Instance",
+              "One",
+              "Follows the DI lifetime"
+            ],
+            [
+              "Scoped service",
+              "In InvokeAsync",
+              "In the constructor"
+            ],
+            [
+              "Registration in DI",
+              "Not needed",
+              "Required"
+            ],
+            [
+              "Arguments from UseMiddleware",
+              "Yes",
+              "No"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაკადების უსაფრთხოება",
+        "en": "Thread safety"
+      },
+      "text": {
+        "ka": "ერთი ეგზემპლარი ბევრ მოთხოვნას ერთდროულად ემსახურება: მოთხოვნის მონაცემები ველებში არ შეინახოთ.",
+        "en": "One instance serves many requests at once: never keep request data in fields."
+      },
+      "code": "public class RequestCounterMiddleware(RequestDelegate next)\n{\n    private long _count;\n\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var number = Interlocked.Increment(ref _count);\n        context.Response.Headers[\"X-Request-Number\"] = number.ToString();\n\n        await next(context);\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "scoped სერვისის მიღება კონსტრუქტორში",
+          "მომხმარებლის მონაცემების შენახვა კლასის ველში",
+          "IMiddleware-ის DI-ში რეგისტრაციის დავიწყება",
+          "ბიზნეს ლოგიკის ჩაწერა middleware-ში"
+        ],
+        "en": [
+          "Taking a scoped service in the constructor",
+          "Keeping user data in a field of the class",
+          "Forgetting to register an IMiddleware in DI",
+          "Putting business logic into middleware"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "დაწერეთ HeaderMiddleware, რომელიც სათაურის სახელსა და მნიშვნელობას UseMiddleware-დან იღებს, და გაფართოების მეთოდი UseHeader. ახსენით, რატომ არ შეიძლება scoped სერვისის კონსტრუქტორში მიღება.",
+        "en": "Write a HeaderMiddleware that receives a header name and value from UseMiddleware, plus a UseHeader extension method. Explain why a scoped service must not go into its constructor."
+      }
     }
   ]
 }

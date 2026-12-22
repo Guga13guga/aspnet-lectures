@@ -1,51 +1,277 @@
 {
   "number": 16,
   "module": 4,
-  "title": { "ka": "View-ები", "en": "Views" },
+  "title": {
+    "ka": "ხელით მაპინგი",
+    "en": "Manual mapping"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["View-ს პოვნის წესები", "ტიპიზირებული View", "ViewData, ViewBag, TempData", "Layout და _ViewStart", "Partial view", "View component"],
-        "en": ["How views are found", "Strongly typed views", "ViewData, ViewBag, TempData", "Layout and _ViewStart", "Partial views", "View components"]
+        "ka": [
+          "რა არის მაპინგი",
+          "სად დავწეროთ",
+          "მოდელი პასუხად, request მოდელად",
+          "განახლება და ნაწილობრივი ცვლილება",
+          "ჩადგმული და გამოთვლილი ველები",
+          "ტესტირება"
+        ],
+        "en": [
+          "What mapping is",
+          "Where to put it",
+          "Model to response, request to model",
+          "Update and partial update",
+          "Nested and computed fields",
+          "Testing"
+        ]
       }
     },
     {
-      "title": { "ka": "View-ს პოვნის წესები", "en": "How views are found" },
-      "text": { "ka": "return View() ეძებს action-ის სახელის ფაილს ჯერ კონტროლერის საქაღალდეში, შემდეგ Views/Shared-ში.", "en": "return View() looks for a file named after the action, first in the controller's folder and then in Views/Shared." },
-      "code": "// StudentsController.Index()\nreturn View();               // Views/Students/Index.cshtml\n                             // then Views/Shared/Index.cshtml\nreturn View(\"List\");         // Views/Students/List.cshtml\nreturn View(\"List\", model);  // with a model"
-    },
-    {
-      "title": { "ka": "ტიპიზირებული View", "en": "Strongly typed views" },
-      "text": { "ka": "@model დირექტივა განსაზღვრავს View-ს მოდელის ტიპს: ვიღებთ IntelliSense-სა და შეცდომების შემოწმებას კომპილაციისას.", "en": "The @model directive declares the model type of a view, giving IntelliSense and compile-time error checking." },
-      "code": "@model IReadOnlyList<Student>\n@{\n    ViewData[\"Title\"] = \"Students\";\n}\n\n<table class=\"table\">\n    @foreach (var student in Model)\n    {\n        <tr>\n            <td>@student.FullName</td>\n            <td>@student.Score</td>\n            <td><a asp-action=\"Details\" asp-route-id=\"@student.Id\">Details</a></td>\n        </tr>\n    }\n</table>"
-    },
-    {
-      "title": { "ka": "ViewData, ViewBag, TempData", "en": "ViewData, ViewBag, TempData" },
-      "bullets": {
-        "ka": ["ViewData — ლექსიკონი, ცოცხლობს მიმდინარე მოთხოვნაში", "ViewBag — დინამიკური გარსი იმავე მონაცემებზე", "TempData — ინახება მის წაკითხვამდე, ხშირად redirect-ის შემდეგ შეტყობინებისთვის", "ძირითადი მონაცემები გადაეცით მოდელით"],
-        "en": ["ViewData: a dictionary that lives for the current request", "ViewBag: a dynamic wrapper over the same data", "TempData: kept until it is read, often used for a message after a redirect", "Pass the main data through the model"]
+      "title": {
+        "ka": "რა არის მაპინგი",
+        "en": "What mapping is"
       },
-      "code": "// Controller\nViewData[\"Title\"] = \"Students\";\nViewBag.Count = 25;\nTempData[\"Message\"] = \"Student saved\";\nreturn RedirectToAction(nameof(Index));  // only TempData survives\n\n@* View *@\n@if (TempData[\"Message\"] is string message)\n{\n    <div class=\"alert alert-success\">@message</div>\n}"
+      "text": {
+        "ka": "მაპინგი ერთი ობიექტის მონაცემების მეორეში გადატანაა API-ს საზღვარზე, ორივე მიმართულებით.",
+        "en": "Mapping moves data from one object into another at the API boundary, in both directions."
+      },
+      "diagram": {
+        "ka": [
+          "Request DTO",
+          "მოდელი",
+          "სერვისი",
+          "Response DTO"
+        ],
+        "en": [
+          "Request DTO",
+          "Model",
+          "Service",
+          "Response DTO"
+        ]
+      }
     },
     {
-      "title": { "ka": "Layout, _ViewStart, _ViewImports", "en": "Layout, _ViewStart, _ViewImports" },
-      "text": { "ka": "_ViewStart ირჩევს საერთო Layout-ს, _ViewImports კი ყველა View-სთვის ამატებს using-ებსა და Tag Helper-ებს.", "en": "_ViewStart selects the common layout and _ViewImports adds usings and Tag Helpers for all views." },
-      "code": "@* Views/_ViewStart.cshtml *@\n@{\n    Layout = \"_Layout\";\n}\n\n@* Views/Shared/_Layout.cshtml *@\n<title>@ViewData[\"Title\"] - MyApp</title>\n<main class=\"container\">\n    @RenderBody()\n</main>\n@await RenderSectionAsync(\"Scripts\", required: false)"
+      "title": {
+        "ka": "სად დავწეროთ",
+        "en": "Where to put it"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ვარიანტი",
+            "პლუსი",
+            "მინუსი"
+          ],
+          "en": [
+            "Option",
+            "Pro",
+            "Con"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "პირდაპირ action-ში",
+              "სწრაფია",
+              "მეორდება"
+            ],
+            [
+              "Extension მეთოდი",
+              "ერთ ადგილას, მარტივად იკითხება",
+              "DI სერვისებს ვერ იღებს"
+            ],
+            [
+              "Static From მეთოდი DTO-ში",
+              "DTO-სთან ახლოსაა",
+              "DTO მოდელზე დამოკიდებული ხდება"
+            ],
+            [
+              "Mapper სერვისი",
+              "DI-ს იყენებს",
+              "მეტი კოდი"
+            ]
+          ],
+          "en": [
+            [
+              "Inline in the action",
+              "Quick",
+              "Gets repeated"
+            ],
+            [
+              "Extension method",
+              "One place, easy to read",
+              "Cannot receive DI services"
+            ],
+            [
+              "Static From on the DTO",
+              "Close to the DTO",
+              "DTO depends on the model"
+            ],
+            [
+              "Mapper service",
+              "Can use DI",
+              "More code"
+            ]
+          ]
+        }
+      }
     },
     {
-      "title": { "ka": "Partial view", "en": "Partial views" },
-      "text": { "ka": "Partial view ამცირებს გამეორებას: ერთი და იგივე ბლოკი რამდენიმე View-ში გამოიყენება.", "en": "Partial views reduce repetition: the same block is used in several views." },
-      "code": "@* Views/Shared/_StudentCard.cshtml *@\n@model Student\n<div class=\"card card-body\">\n    <h5>@Model.FullName</h5>\n</div>\n\n@* Any view *@\n<partial name=\"_StudentCard\" model=\"student\" />"
+      "title": {
+        "ka": "Extension მეთოდი",
+        "en": "An extension method"
+      },
+      "text": {
+        "ka": "ერთი მეთოდი აღწერს გარდაქმნას, მეორე კი სიისთვის იმავეს იყენებს.",
+        "en": "One method describes the conversion and another reuses it for lists."
+      },
+      "code": "public static class BookMappings\n{\n    public static BookResponse ToResponse(this Book book) => new()\n    {\n        Id = book.Id,\n        Title = book.Title,\n        Price = book.Price,\n        AuthorName = book.Author.Name\n    };\n\n    public static List<BookResponse> ToResponses(\n        this IEnumerable<Book> books) =>\n        books.Select(ToResponse).ToList();\n}"
     },
     {
-      "title": { "ka": "View component", "en": "View components" },
-      "text": { "ka": "View component არის partial view-ს მსგავსი ბლოკი საკუთარი ლოგიკითა და DI-ის მხარდაჭერით — მაგალითად, კალათის ან მენიუს ასაგებად.", "en": "A view component is like a partial view with its own logic and dependency injection support, for example for a cart or a menu." },
-      "code": "public class TopStudentsViewComponent(IStudentService students) : ViewComponent\n{\n    public async Task<IViewComponentResult> InvokeAsync(int count)\n    {\n        var all = await students.GetAllAsync();\n        return View(all.OrderByDescending(s => s.Score).Take(count).ToList());\n    }\n}\n\n@* Views/Shared/Components/TopStudents/Default.cshtml renders the list *@\n@await Component.InvokeAsync(\"TopStudents\", new { count = 3 })"
+      "title": {
+        "ka": "გამოყენება კონტროლერში",
+        "en": "Use in the controller"
+      },
+      "text": {
+        "ka": "action მოკლე და გასაგები რჩება.",
+        "en": "The action stays short and readable."
+      },
+      "code": "[HttpGet]\npublic async Task<ActionResult<List<BookResponse>>> GetAll(\n    CancellationToken ct)\n{\n    var items = await books.GetAllAsync(ct);\n    return items.ToResponses();\n}"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შექმენით სტუდენტების სიისა და დეტალების View-ები. ბარათი გაიტანეთ partial view-ში, შენახვის შეტყობინება აჩვენეთ TempData-თი და დაამატეთ საუკეთესო სტუდენტების view component.", "en": "Create list and details views for students. Move the card into a partial view, show a saved message with TempData and add a view component for the top students." }
+      "title": {
+        "ka": "Request-დან მოდელში",
+        "en": "From request to model"
+      },
+      "text": {
+        "ka": "იდენტიფიკატორსა და მფლობელს სერვერი განსაზღვრავს და არა კლიენტი.",
+        "en": "The server, not the client, decides the identifier and the owner."
+      },
+      "code": "public static Book ToBook(\n    this CreateBookRequest request, int id, Author author) => new()\n{\n    Id = id,                     // assigned by the server\n    Title = request.Title.Trim(),\n    Price = request.Price,\n    Author = author              // looked up by the service\n};"
+    },
+    {
+      "title": {
+        "ka": "არსებულის განახლება",
+        "en": "Updating an existing object"
+      },
+      "text": {
+        "ka": "ახალი ობიექტის შექმნის ნაცვლად არსებულს ვცვლით, რომ დაცული ველები არ დაიკარგოს.",
+        "en": "We change the existing object instead of creating a new one, so protected fields survive."
+      },
+      "code": "public static void Apply(this Book book, CreateBookRequest request)\n{\n    // Change only what the client is allowed to change\n    book.Title = request.Title.Trim();\n    book.Price = request.Price;\n    // Id and Author stay as they are\n}"
+    },
+    {
+      "title": {
+        "ka": "ნაწილობრივი განახლება (PATCH)",
+        "en": "Partial update (PATCH)"
+      },
+      "text": {
+        "ka": "DTO-ს ველები nullable-ია. ეს მარტივი მიდგომა ვერ განასხვავებს გამოტოვებულ ველს null-ის მითითებისგან.",
+        "en": "The DTO fields are nullable. This simple approach cannot tell an omitted field from an explicit null."
+      },
+      "code": "public static void ApplyPatch(this Book book, PatchBookRequest patch)\n{\n    // null means \"the client did not send it\"\n    if (patch.Title is not null)\n        book.Title = patch.Title.Trim();\n\n    if (patch.Price is { } price)\n        book.Price = price;\n}"
+    },
+    {
+      "title": {
+        "ka": "ჩადგმული და გამოთვლილი ველები",
+        "en": "Nested and computed fields"
+      },
+      "text": {
+        "ka": "ჩადგმულ ობიექტსაც თავისი DTO სჭირდება. გამოთვლილი ველი მაპინგის დროს ივსება.",
+        "en": "A nested object needs its own DTO. A computed field is filled during mapping."
+      },
+      "code": "public class AuthorResponse\n{\n    public required int Id { get; init; }\n    public required string Name { get; init; }\n}\n\npublic class BookDetailsResponse\n{\n    public required string Title { get; init; }\n    public required AuthorResponse Author { get; init; }\n    public required string Tags { get; init; }\n\n    public static BookDetailsResponse From(Book book) => new()\n    {\n        Title = book.Title,\n        Author = new() { Id = book.Author.Id, Name = book.Author.Name },\n        Tags = string.Join(\", \", book.Tags)   // computed field\n    };\n}"
+    },
+    {
+      "title": {
+        "ka": "მაპინგის ტესტი",
+        "en": "Testing a mapping"
+      },
+      "text": {
+        "ka": "ხელით დაწერილი მაპინგი ჩვეულებრივი მეთოდია და სერვერის გარეშე იტესტება (xUnit).",
+        "en": "A hand-written mapping is an ordinary method and needs no server to test (xUnit)."
+      },
+      "code": "[Fact]\npublic void ToResponse_copies_fields_and_author_name()\n{\n    var book = new Book\n    {\n        Id = 7,\n        Title = \"Clean Code\",\n        Price = 40m,\n        Author = new Author { Id = 1, Name = \"R. Martin\" }\n    };\n\n    var response = book.ToResponse();\n\n    Assert.Equal(7, response.Id);\n    Assert.Equal(\"Clean Code\", response.Title);\n    Assert.Equal(\"R. Martin\", response.AuthorName);\n}"
+    },
+    {
+      "title": {
+        "ka": "რას გვაძლევს ხელით მაპინგი",
+        "en": "What manual mapping gives you"
+      },
+      "bullets": {
+        "ka": [
+          "კომპილატორი იჭერს გადარქმეულ და წაშლილ თვისებებს",
+          "required თვისება გამოტოვებას კომპილაციის შეცდომად აქცევს",
+          "Debugger-ით ადვილად გაივლით",
+          "არ სჭირდება ბიბლიოთეკა და ლიცენზია",
+          "ნაკლი: ბევრი ერთნაირი სტრიქონი დიდ პროექტში"
+        ],
+        "en": [
+          "The compiler catches renamed and removed properties",
+          "A required property turns an omission into a compile error",
+          "Easy to step through in a debugger",
+          "No library and no license needed",
+          "Downside: many similar lines in a large project"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "მაპინგის კოპირება რამდენიმე action-ში",
+          "მონაცემების ძებნა ან ქსელის გამოძახება მაპინგში",
+          "ჩადგმული ობიექტის null-ის გაუთვალისწინებლობა",
+          "განახლებისას ახალი ობიექტი, რომელიც ველებს კარგავს",
+          "სიის გადადებული (lazy) მაპინგი, როცა წყარო შემდეგ იცვლება"
+        ],
+        "en": [
+          "Copying mapping code into several actions",
+          "Data lookups or network calls inside a mapping",
+          "Ignoring a null nested object",
+          "Creating a new object on update and losing fields",
+          "Leaving a list mapping lazy while its source changes"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "მაპინგი ერთ ადგილას უნდა იყოს",
+          "Extension მეთოდი კარგი საწყისი არჩევანია",
+          "request-დან მოდელში მხოლოდ დაშვებული ველები გადადის",
+          "PATCH-ში null ნიშნავს „არ შეცვალო“",
+          "მაპინგი ადვილად იტესტება"
+        ],
+        "en": [
+          "Keep each mapping in one place",
+          "An extension method is a good starting choice",
+          "Only allowed fields go from request to model",
+          "In this PATCH null means \"do not change\"",
+          "Mappings are easy to test"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "Employee-სთვის დაწერეთ ToResponse, ToEmployee, Apply და ApplyPatch მეთოდები. დაამატეთ გამოთვლილი ველი YearsInCompany და დაწერეთ ორი ტესტი.",
+        "en": "For Employee write ToResponse, ToEmployee, Apply and ApplyPatch. Add a computed YearsInCompany field and write two tests."
+      }
     }
   ]
 }

@@ -1,61 +1,250 @@
 {
   "number": 4,
   "module": 2,
-  "title": { "ka": "Dependency Injection-ის საფუძვლები", "en": "Dependency Injection basics" },
+  "title": {
+    "ka": "Dependency Injection-ის საფუძვლები",
+    "en": "Dependency Injection basics"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["რა არის დამოკიდებულება", "Dependency Injection და მისი მიზნები", "ინექციის სახეები", "DI კონტეინერი და ტესტირება"],
-        "en": ["What a dependency is", "Dependency Injection and its goals", "Kinds of injection", "The DI container and testing"]
+        "ka": [
+          "რა არის დამოკიდებულება",
+          "Dependency Injection და ინექციის სახეები",
+          "DI კონტეინერი",
+          "ტესტირება და ხშირი შეცდომები"
+        ],
+        "en": [
+          "What a dependency is",
+          "Dependency Injection and its kinds",
+          "The DI container",
+          "Testing and common mistakes"
+        ]
       }
     },
     {
-      "title": { "ka": "რა არის დამოკიდებულება", "en": "What a dependency is" },
-      "text": { "ka": "თუ A კლასს საქმის შესასრულებლად B კლასი სჭირდება, B არის A-ს დამოკიდებულება. მაგალითად, სერვისს სჭირდება მონაცემთა საცავი.", "en": "If class A needs class B to do its job, B is a dependency of A. For example, a service needs a data repository." },
-      "code": "public class ProductService\n{\n    // ProductRepository is a dependency of ProductService\n    private readonly ProductRepository _repository = new();\n}"
+      "title": {
+        "ka": "რა არის დამოკიდებულება",
+        "en": "What a dependency is"
+      },
+      "text": {
+        "ka": "თუ A კლასს საქმის შესასრულებლად B სჭირდება, B არის A-ს დამოკიდებულება. აქ პრობლემაა new: სერვისი ამ კონკრეტულ საცავზეა მიბმული.",
+        "en": "If class A needs class B to do its job, B is a dependency of A. The problem here is new: the service is tied to this particular repository."
+      },
+      "code": "public class ProductRepository\n{\n    public int Count() => 42; // imagine an expensive lookup\n}\n\npublic class ProductService\n{\n    // ProductRepository is a dependency of ProductService\n    private readonly ProductRepository _repository = new();\n\n    public int Count() => _repository.Count();\n}"
     },
     {
-      "title": { "ka": "Dependency Injection", "en": "Dependency Injection" },
-      "text": { "ka": "DI არის IoC-ის განხორციელების ერთ-ერთი გზა: კლასი დამოკიდებულებებს თვითონ არ ქმნის, არამედ გარედან იღებს.", "en": "DI is one way to implement IoC: a class does not create its dependencies but receives them from outside." },
-      "bullets": {
-        "ka": ["სუსტი კავშირი კლასებს შორის", "იმპლემენტაციის მარტივად შეცვლა", "ტესტირებადი კოდი", "დამოკიდებულებები აშკარად ჩანს"],
-        "en": ["Loose coupling between classes", "Easy replacement of implementations", "Testable code", "Dependencies are clearly visible"]
+      "title": {
+        "ka": "Dependency Injection",
+        "en": "Dependency Injection"
+      },
+      "text": {
+        "ka": "DI არის IoC-ის განხორციელების გზა: კლასი დამოკიდებულებას თვითონ არ ქმნის, გარედან იღებს. ობიექტები ერთ ადგილას, აპლიკაციის დასაწყისში იკვრება (composition root).",
+        "en": "DI is a way to implement IoC: a class does not create its dependency but receives it from outside. Objects are wired in one place at application startup (the composition root)."
+      },
+      "diagram": {
+        "ka": [
+          "Composition root",
+          "ქმნის საცავს",
+          "გადასცემს სერვისს",
+          "სერვისი იყენებს"
+        ],
+        "en": [
+          "Composition root",
+          "Creates repository",
+          "Passes to service",
+          "Service uses it"
+        ]
       }
     },
     {
-      "title": { "ka": "კონსტრუქტორით ინექცია", "en": "Constructor injection" },
-      "text": { "ka": "ყველაზე გავრცელებული და რეკომენდებული გზა: ობიექტი ვერ შეიქმნება სავალდებულო დამოკიდებულების გარეშე.", "en": "The most common and recommended way: the object cannot be created without its required dependency." },
+      "title": {
+        "ka": "კონსტრუქტორით ინექცია",
+        "en": "Constructor injection"
+      },
+      "text": {
+        "ka": "რეკომენდებული გზა: ობიექტი სავალდებულო დამოკიდებულების გარეშე ვერ შეიქმნება, readonly ველი კი ვეღარ შეიცვლება.",
+        "en": "The recommended way: the object cannot be created without its required dependency, and a readonly field cannot be replaced later."
+      },
       "code": "public interface IProductRepository\n{\n    IReadOnlyList<string> GetNames();\n}\n\npublic class ProductService\n{\n    private readonly IProductRepository _repository;\n\n    public ProductService(IProductRepository repository)\n    {\n        _repository = repository;\n    }\n\n    public int Count() => _repository.GetNames().Count;\n}"
     },
     {
-      "title": { "ka": "თვისებით და მეთოდით ინექცია", "en": "Property and method injection" },
-      "bullets": {
-        "ka": ["თვისებით: არასავალდებულო დამოკიდებულებისთვის, რომელსაც ნაგულისხმევი მნიშვნელობა აქვს", "მეთოდით: როცა დამოკიდებულება მხოლოდ ერთ ოპერაციას სჭირდება"],
-        "en": ["Property: for an optional dependency that has a default", "Method: when only one operation needs the dependency"]
+      "title": {
+        "ka": "თვისებით ინექცია",
+        "en": "Property injection"
       },
-      "code": "public interface ILog\n{\n    void Write(string text);\n}\n\npublic class NullLog : ILog\n{\n    public void Write(string text) { }\n}\n\npublic class ImportService\n{\n    // Property injection: optional, with a default\n    public ILog Log { get; set; } = new NullLog();\n\n    // Method injection: needed only by this call\n    public void Import(TextReader reader) => Log.Write(reader.ReadToEnd());\n}"
+      "text": {
+        "ka": "გამოდგება არასავალდებულო დამოკიდებულებისთვის. ნაგულისხმევი მნიშვნელობა გვიცავს null-ისგან.",
+        "en": "Suits an optional dependency. A default value protects us from null."
+      },
+      "code": "public interface ILog\n{\n    void Write(string text);\n}\n\npublic class NullLog : ILog\n{\n    public void Write(string text) { } // does nothing on purpose\n}\n\npublic class ImportService\n{\n    // Optional: callers may replace the default\n    public ILog Log { get; set; } = new NullLog();\n\n    public void Import() => Log.Write(\"Import finished\");\n}"
     },
     {
-      "title": { "ka": "DI კონტეინერი", "en": "The DI container" },
-      "text": { "ka": "კონტეინერში ვწერთ, რომელ ინტერფეისს რომელი კლასი შეესაბამება. შემდეგ ის თვითონ ქმნის ობიექტებს მთელი დამოკიდებულებების ჯაჭვით.", "en": "We tell the container which class implements which interface. It then creates objects together with the whole chain of their dependencies." },
-      "code": "// NuGet package: Microsoft.Extensions.DependencyInjection\nusing Microsoft.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection();\nservices.AddSingleton<IProductRepository, InMemoryProductRepository>();\nservices.AddTransient<ProductService>();\n\nusing var provider = services.BuildServiceProvider();\nvar productService = provider.GetRequiredService<ProductService>();\nConsole.WriteLine(productService.Count());\n\npublic class InMemoryProductRepository : IProductRepository\n{\n    public IReadOnlyList<string> GetNames() => [\"Laptop\", \"Phone\"];\n}"
+      "title": {
+        "ka": "მეთოდით ინექცია",
+        "en": "Method injection"
+      },
+      "text": {
+        "ka": "გამოდგება, როცა დამოკიდებულება მხოლოდ ერთ ოპერაციას სჭირდება ან ყოველ გამოძახებაზე განსხვავებულია.",
+        "en": "Suits a dependency that only one operation needs, or that differs from call to call."
+      },
+      "code": "public class ExportService\n{\n    // The writer is chosen separately for every call\n    public async Task ExportAsync(TextWriter writer)\n    {\n        await writer.WriteLineAsync(\"Id;Name\");\n        await writer.WriteLineAsync(\"1;Laptop\");\n    }\n}"
     },
     {
-      "title": { "ka": "DI და ტესტირება", "en": "DI and testing" },
-      "text": { "ka": "ტესტში ნამდვილი საცავის ნაცვლად ყალბ იმპლემენტაციას გადავცემთ და ბაზა საერთოდ არ გვჭირდება.", "en": "In a test we pass a fake implementation instead of the real repository, so no database is needed at all." },
-      "code": "public class FakeProductRepository : IProductRepository\n{\n    public IReadOnlyList<string> GetNames() => [\"A\", \"B\", \"C\"];\n}\n\n// In the test method\nvar service = new ProductService(new FakeProductRepository());\nConsole.WriteLine(service.Count() == 3); // True"
-    },
-    {
-      "title": { "ka": "ხშირი შეცდომები", "en": "Common mistakes" },
-      "bullets": {
-        "ka": ["კონტეინერის კლასებში გადაცემა და მისგან ობიექტების ამოღება (Service Locator)", "ძალიან ბევრი პარამეტრი კონსტრუქტორში: კლასი ზედმეტ საქმეს აკეთებს", "ინტერფეისის შექმნა იქ, სადაც შეცვლა ან ტესტში ჩანაცვლება არ დაგჭირდებათ"],
-        "en": ["Passing the container into classes and pulling objects from it (Service Locator)", "Too many constructor parameters: the class is doing too much", "Adding an interface where you will never need to replace or fake the class"]
+      "title": {
+        "ka": "რომელი ინექცია ავირჩიოთ",
+        "en": "Which injection to choose"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "სახე",
+            "როდის",
+            "რისკი"
+          ],
+          "en": [
+            "Kind",
+            "When",
+            "Risk"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "კონსტრუქტორით",
+              "სავალდებულო დამოკიდებულება",
+              "გრძელი პარამეტრების სია"
+            ],
+            [
+              "თვისებით",
+              "არასავალდებულო დამოკიდებულება",
+              "შეიძლება დაგვავიწყდეს მიცემა"
+            ],
+            [
+              "მეთოდით",
+              "ერთი ოპერაცია",
+              "გამომძახებელს ევალება მიწოდება"
+            ]
+          ],
+          "en": [
+            [
+              "Constructor",
+              "Required dependency",
+              "A long parameter list"
+            ],
+            [
+              "Property",
+              "Optional dependency",
+              "Easy to forget to set it"
+            ],
+            [
+              "Method",
+              "A single operation",
+              "Every caller must supply it"
+            ]
+          ]
+        }
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შექმენით კონსოლის აპლიკაცია: ინტერფეისი IClock, კლასები SystemClock და FixedClock და GreetingService, რომელიც დროის მიხედვით ესალმება. დააკავშირეთ ისინი ServiceCollection-ით და FixedClock-ით შეამოწმეთ დილის მისალმება.", "en": "Create a console application: an IClock interface, SystemClock and FixedClock classes, and a GreetingService that greets according to the time of day. Wire them with ServiceCollection and use FixedClock to check the morning greeting." }
+      "title": {
+        "ka": "DI კონტეინერი",
+        "en": "The DI container"
+      },
+      "text": {
+        "ka": "კონტეინერს ვეუბნებით, რომელ ინტერფეისს რომელი კლასი შეესაბამება, ობიექტებს კი ის აწყობს. ASP.NET Core-ში ის უკვე ჩაშენებულია, კონსოლში პაკეტს ვამატებთ.",
+        "en": "We tell the container which class implements which interface, and it builds the objects. ASP.NET Core has it built in; a console app needs the package."
+      },
+      "code": "// Package: Microsoft.Extensions.DependencyInjection\nusing Microsoft.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection();\nservices.AddSingleton<IProductRepository, InMemoryProductRepository>();\nservices.AddTransient<ProductService>();\n\nusing var provider = services.BuildServiceProvider();\nvar productService = provider.GetRequiredService<ProductService>();\nConsole.WriteLine(productService.Count()); // 2\n\npublic class InMemoryProductRepository : IProductRepository\n{\n    public IReadOnlyList<string> GetNames() => [\"Laptop\", \"Phone\"];\n}"
+    },
+    {
+      "title": {
+        "ka": "როგორ აწყობს კონტეინერი ობიექტს",
+        "en": "How the container builds an object"
+      },
+      "text": {
+        "ka": "კონტეინერი კითხულობს კონსტრუქტორის პარამეტრებს და ჯერ მათ ქმნის. თუ რომელიმე რეგისტრირებული არ არის, გამონაკლისს აგდებს.",
+        "en": "The container reads the constructor parameters and creates those first. If one of them is not registered, it throws an exception."
+      },
+      "diagram": {
+        "ka": [
+          "სერვისის მოთხოვნა",
+          "კონსტრუქტორის წაკითხვა",
+          "საცავის შექმნა",
+          "სერვისის შექმნა"
+        ],
+        "en": [
+          "Ask for service",
+          "Read constructor",
+          "Create repository",
+          "Create service"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "DI და ტესტირება",
+        "en": "DI and testing"
+      },
+      "text": {
+        "ka": "ტესტში ნამდვილი საცავის ნაცვლად ყალბს გადავცემთ: გარე რესურსი არ გვჭირდება, შედეგი კი ყოველთვის ერთნაირია.",
+        "en": "In a test we pass a fake instead of the real repository: no external resource is needed and the result is always the same."
+      },
+      "code": "// Test code: no container needed\nvar service = new ProductService(new FakeProductRepository());\n\nConsole.WriteLine(service.Count() == 3); // True\n\npublic class FakeProductRepository : IProductRepository\n{\n    public IReadOnlyList<string> GetNames() => [\"A\", \"B\", \"C\"];\n}"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "კონტეინერის კლასში გადაცემა და მისგან ობიექტების ამოღება (Service Locator)",
+          "ძალიან ბევრი პარამეტრი კონსტრუქტორში: კლასი ზედმეტ საქმეს აკეთებს",
+          "კონკრეტული კლასის მიღება ინტერფეისის ნაცვლად იქ, სადაც ჩანაცვლება გვჭირდება",
+          "რეგისტრაციის დავიწყება: შეცდომა მხოლოდ გაშვებისას გამოჩნდება"
+        ],
+        "en": [
+          "Passing the container into a class and pulling objects from it (Service Locator)",
+          "Too many constructor parameters: the class is doing too much",
+          "Asking for a concrete class where we need to replace it",
+          "Forgetting a registration: the error appears only at run time"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "დამოკიდებულება არის ის, რაც კლასს საქმისთვის სჭირდება",
+          "ნაგულისხმევად კონსტრუქტორით ინექცია ავირჩიოთ",
+          "კონტეინერი ობიექტების ჯაჭვს თვითონ აწყობს",
+          "DI ტესტში ჩანაცვლებას ამარტივებს"
+        ],
+        "en": [
+          "A dependency is what a class needs to do its job",
+          "Prefer constructor injection by default",
+          "The container builds the chain of objects itself",
+          "DI makes replacement in tests easy"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "საბოლოო დავალება",
+        "en": "Final exercise"
+      },
+      "text": {
+        "ka": "კონსოლის აპლიკაციაში შექმენით ინტერფეისი IClock, კლასები SystemClock და FixedClock და GreetingService, რომელიც დროის მიხედვით ესალმება. დააკავშირეთ ისინი ServiceCollection-ით და FixedClock-ით შეამოწმეთ დილის, შუადღისა და საღამოს მისალმება.",
+        "en": "In a console application create an IClock interface, SystemClock and FixedClock classes, and a GreetingService that greets by the time of day. Wire them with ServiceCollection and use FixedClock to check the morning, afternoon and evening greetings."
+      }
     }
   ]
 }

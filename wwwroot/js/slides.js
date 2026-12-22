@@ -4,6 +4,8 @@
     const counter = document.getElementById('counter');
     const prev = document.getElementById('prev');
     const next = document.getElementById('next');
+    const stage = document.getElementById('stage');
+    const progress = document.getElementById('progress');
     let index = 0;
     let showAll = false;
 
@@ -12,6 +14,7 @@
         counter.textContent = `${index + 1} / ${slides.length}`;
         prev.disabled = showAll || index === 0;
         next.disabled = showAll || index === slides.length - 1;
+        progress.style.width = `${(index + 1) / slides.length * 100}%`;
     }
 
     function move(step) {
@@ -26,10 +29,29 @@
         showAll = !showAll;
         render();
     });
+    function togglePresentation() {
+        if (document.fullscreenElement) {
+            document.exitFullscreen();
+            return;
+        }
+        showAll = false;
+        render();
+        stage.requestFullscreen();
+    }
+
+    document.getElementById('present').addEventListener('click', togglePresentation);
     document.addEventListener('keydown', event => {
-        if (event.key === 'ArrowLeft') move(-1);
-        if (event.key === 'ArrowRight') move(1);
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
+        // Space on a focused button must keep activating that button.
+        const space = event.key === ' ' && event.target.tagName !== 'BUTTON';
+        // PageUp / PageDown are what presentation clickers send.
+        if (event.key === 'ArrowLeft' || event.key === 'PageUp') move(-1);
+        else if (event.key === 'ArrowRight' || event.key === 'PageDown' || space) move(1);
+        else if (event.key.toLowerCase() === 'f') togglePresentation();
+        else return;
+        if (!showAll) event.preventDefault();
     });
+    deck.querySelectorAll('pre code').forEach(highlightCSharp);
 
     localStorage.setItem('lastLecture', deck.dataset.number);
     render();

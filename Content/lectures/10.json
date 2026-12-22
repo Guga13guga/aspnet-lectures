@@ -1,51 +1,281 @@
 {
   "number": 10,
   "module": 3,
-  "title": { "ka": "Razor სინტაქსი", "en": "Razor syntax" },
+  "title": {
+    "ka": "კონტროლერები და action-ები",
+    "en": "Controllers and actions"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["@ სიმბოლო და გამოსახულებები", "კოდის ბლოკები", "პირობები და ციკლები", "HTML კოდირება და უსაფრთხოება", "Layout, სექციები და partial view"],
-        "en": ["The @ symbol and expressions", "Code blocks", "Conditions and loops", "HTML encoding and security", "Layout, sections and partial views"]
+        "ka": [
+          "კონტროლერი და action",
+          "პროექტის გამართვა",
+          "ControllerBase და [ApiController]",
+          "სერვისის ფენა",
+          "GET, POST, PUT, DELETE",
+          "დაბრუნების ტიპები და async"
+        ],
+        "en": [
+          "Controllers and actions",
+          "Project setup",
+          "ControllerBase and [ApiController]",
+          "The service layer",
+          "GET, POST, PUT, DELETE",
+          "Return types and async"
+        ]
       }
     },
     {
-      "title": { "ka": "გამოსახულებები", "en": "Expressions" },
-      "text": { "ka": "Razor აერთიანებს HTML-სა და C#-ს. @ სიმბოლო იწყებს C# კოდს; რთული გამოსახულებისთვის გამოიყენება ფრჩხილები, ხოლო @@ ბეჭდავს თავად @ სიმბოლოს.", "en": "Razor mixes HTML and C#. The @ symbol starts C# code; use parentheses for complex expressions, and @@ prints a literal @." },
-      "code": "<p>Today: @DateTime.Now.ToShortDateString()</p>\n<p>Total: @(price * quantity)</p>\n<p>Follow us: @@dotnet</p>\n@* This is a Razor comment, not sent to the browser *@"
-    },
-    {
-      "title": { "ka": "კოდის ბლოკები", "en": "Code blocks" },
-      "text": { "ka": "@{ } ბლოკში შეგიძლიათ ცვლადების გამოცხადება და ლოკალური ფუნქციების გამოყენება. ბლოკის შედეგი ავტომატურად არ იბეჭდება.", "en": "Inside a @{ } block you can declare variables and use local functions. A block prints nothing by itself." },
-      "code": "@{\n    var price = 25.50m;\n    var quantity = 3;\n    var total = price * quantity;\n\n    string Format(decimal value) => value.ToString(\"0.00\");\n}\n\n<p>Total: @Format(total)</p>"
-    },
-    {
-      "title": { "ka": "პირობები და ციკლები", "en": "Conditions and loops" },
-      "bullets": {
-        "ka": ["@if / else if / else", "@switch", "@for, @foreach, @while", "@: ან <text> ტექსტისთვის, რომელსაც HTML ტეგი არ აქვს"],
-        "en": ["@if / else if / else", "@switch", "@for, @foreach, @while", "@: or <text> for text that has no HTML tag around it"]
+      "title": {
+        "ka": "რას აკეთებს კონტროლერი",
+        "en": "What a controller does"
       },
-      "code": "@if (Model.Products.Count == 0)\n{\n    <p>No products.</p>\n}\nelse\n{\n    <ul>\n    @foreach (var product in Model.Products)\n    {\n        <li>\n            @product.Name\n            @if (product.IsNew)\n            {\n                @: (new)\n            }\n        </li>\n    }\n    </ul>\n}"
+      "text": {
+        "ka": "კონტროლერი არის კლასი, რომლის საჯარო მეთოდები (action) HTTP მოთხოვნებს პასუხობს. ის HTTP-ს თარგმნის სერვისის გამოძახებად და შედეგს პასუხად აქცევს.",
+        "en": "A controller is a class whose public methods (actions) answer HTTP requests. It translates HTTP into a service call and turns the result into a response."
+      },
+      "diagram": {
+        "ka": [
+          "მოთხოვნა",
+          "მარშრუტიზაცია",
+          "Action",
+          "სერვისი",
+          "პასუხი"
+        ],
+        "en": [
+          "Request",
+          "Routing",
+          "Action",
+          "Service",
+          "Response"
+        ]
+      }
     },
     {
-      "title": { "ka": "HTML კოდირება და უსაფრთხოება", "en": "HTML encoding and security" },
-      "text": { "ka": "Razor გამოსახულებებს ავტომატურად HTML-კოდირებს, რაც იცავს XSS შეტევისგან. Html.Raw ამ დაცვას თიშავს, ამიტომ არ გამოიყენოთ ის მომხმარებლის მიერ შეყვანილ მონაცემებზე.", "en": "Razor HTML-encodes expressions automatically, which protects against XSS. Html.Raw turns that protection off, so never use it on user input." },
-      "code": "@{\n    var input = \"<script>alert('x')</script>\";\n}\n\n<p>@input</p>            @* safe: shown as text *@\n<p>@Html.Raw(input)</p>  @* dangerous: the script runs *@"
+      "title": {
+        "ka": "პროექტის გამართვა",
+        "en": "Project setup"
+      },
+      "text": {
+        "ka": "ბრძანება dotnet new webapi --use-controllers ქმნის კონტროლერებიან Web API პროექტს. AddControllers არეგისტრირებს სერვისებს, MapControllers კი მარშრუტებს.",
+        "en": "The command dotnet new webapi --use-controllers creates a controller-based Web API. AddControllers registers the services and MapControllers maps the routes."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddControllers();\n// Singleton: the in-memory data must live as long as the app\nbuilder.Services.AddSingleton<ICourseService, CourseService>();\n\nvar app = builder.Build();\n\napp.UseHttpsRedirection();\napp.MapControllers();\napp.Run();"
     },
     {
-      "title": { "ka": "Layout და სექციები", "en": "Layout and sections" },
-      "text": { "ka": "Layout განსაზღვრავს გვერდების საერთო ჩარჩოს. სექცია საშუალებას აძლევს გვერდს, შიგთავსი Layout-ის კონკრეტულ ადგილას ჩასვას.", "en": "A layout defines the common frame of the pages. A section lets a page put content into a specific place in the layout." },
-      "code": "@* _Layout.cshtml *@\n<body>\n    <main>@RenderBody()</main>\n    @await RenderSectionAsync(\"Scripts\", required: false)\n</body>\n\n@* A page *@\n@section Scripts {\n    <script src=\"~/js/products.js\"></script>\n}"
+      "title": {
+        "ka": "ControllerBase და [ApiController]",
+        "en": "ControllerBase and [ApiController]"
+      },
+      "bullets": {
+        "ka": [
+          "ControllerBase: HTTP-ის დამხმარე მეთოდები, მაგალითად Ok და NotFound",
+          "[ApiController]: არასწორ მოდელზე ავტომატური 400",
+          "პარამეტრების წყაროს ავტომატური განსაზღვრა",
+          "ატრიბუტებით მარშრუტიზაცია სავალდებულოა",
+          "სერვისი კონსტრუქტორით შემოდის (primary constructor)"
+        ],
+        "en": [
+          "ControllerBase: HTTP helpers such as Ok and NotFound",
+          "[ApiController]: automatic 400 for an invalid model",
+          "Parameter sources are inferred",
+          "Attribute routing is required",
+          "The service arrives through a primary constructor"
+        ]
+      },
+      "code": "[ApiController]\n[Route(\"api/[controller]\")] // api/courses\npublic class CoursesController(ICourseService service) : ControllerBase\n{"
     },
     {
-      "title": { "ka": "Partial view", "en": "Partial views" },
-      "text": { "ka": "Partial view არის მარკაპის მრავალჯერ გამოსაყენებელი ნაწილი. მას ჩვეულებრივ Pages/Shared საქაღალდეში ათავსებენ და საკუთარი მოდელის მიღება შეუძლია.", "en": "A partial view is a reusable piece of markup. It usually lives in Pages/Shared and can receive its own model." },
-      "code": "@* Pages/Shared/_ProductCard.cshtml *@\n@model Product\n<div>\n    <h3>@Model.Name</h3>\n    <p>@Model.Price.ToString(\"0.00\")</p>\n</div>\n\n@* A page *@\n@foreach (var product in Model.Products)\n{\n    <partial name=\"_ProductCard\" model=\"product\" />\n}"
+      "title": {
+        "ka": "სერვისის კონტრაქტი",
+        "en": "The service contract"
+      },
+      "text": {
+        "ka": "კონტროლერი ინტერფეისზეა დამოკიდებული და არა კონკრეტულ კლასზე. ასე ტესტირება და იმპლემენტაციის შეცვლა მარტივია.",
+        "en": "The controller depends on an interface, not on a concrete class. Testing and replacing the implementation become easy."
+      },
+      "code": "public interface ICourseService\n{\n    Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct);\n    Task<Course?> FindAsync(int id, CancellationToken ct);\n    Task<Course> AddAsync(CourseInput input, CancellationToken ct);\n    Task<bool> UpdateAsync(\n        int id, CourseInput input, CancellationToken ct);\n    Task<bool> DeleteAsync(int id, CancellationToken ct);\n}"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "PageModel-ში შექმენით სტუდენტების სია (სახელი და ქულა). გვერდზე გამოიტანეთ ცხრილი foreach ციკლით, 51-ზე ნაკლები ქულა გამოყავით წითლად და ცხრილის მწკრივი გაიტანეთ partial view-ში.", "en": "Create a list of students (name and score) in a PageModel. Show it as a table with a foreach loop, highlight scores below 51 in red and move the table row into a partial view." }
+      "title": {
+        "ka": "მეხსიერებაში მომუშავე სერვისი",
+        "en": "An in-memory service"
+      },
+      "text": {
+        "ka": "Singleton სერვისს პარალელური მოთხოვნები ერთდროულად იყენებს, ამიტომ საჭიროა thread-safe კოლექცია. აპლიკაციის გადატვირთვისას მონაცემები იკარგება.",
+        "en": "Parallel requests share a singleton service, so it needs a thread-safe collection. The data is lost when the application restarts."
+      },
+      "code": "public class CourseService : ICourseService\n{\n    private readonly ConcurrentDictionary<int, Course> _items = new();\n    private int _lastId;\n\n    public Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct) =>\n        Task.FromResult<IReadOnlyList<Course>>(\n            _items.Values.OrderBy(c => c.Id).ToList());\n\n    public Task<Course> AddAsync(CourseInput input, CancellationToken ct)\n    {\n        var id = Interlocked.Increment(ref _lastId); // thread-safe counter\n        var course = new Course\n            { Id = id, Title = input.Title, Credits = input.Credits };\n        _items[id] = course;\n        return Task.FromResult(course);\n    }\n    // FindAsync, UpdateAsync and DeleteAsync follow the same idea"
+    },
+    {
+      "title": {
+        "ka": "GET action-ები",
+        "en": "GET actions"
+      },
+      "text": {
+        "ka": "თუ ობიექტი ვერ მოიძებნა, ვაბრუნებთ 404-ს. წარმატებისას ობიექტი JSON-ად და 200 კოდით ბრუნდება.",
+        "en": "When the object is not found we return 404. On success the object is returned as JSON with code 200."
+      },
+      "code": "[HttpGet]\npublic async Task<ActionResult<IReadOnlyList<Course>>> GetAll(\n    CancellationToken ct)\n{\n    return Ok(await service.GetAllAsync(ct));\n}\n\n[HttpGet(\"{id:int}\")]\npublic async Task<ActionResult<Course>> GetById(\n    int id, CancellationToken ct)\n{\n    var course = await service.FindAsync(id, ct);\n    return course is null ? NotFound() : course;\n}"
+    },
+    {
+      "title": {
+        "ka": "POST: შექმნა",
+        "en": "POST: create"
+      },
+      "text": {
+        "ka": "CreatedAtAction აბრუნებს 201-ს და Location სათაურში ახალი რესურსის მისამართს. action-ის სახელს Async სუფიქსი ნუ დაურთოთ: MVC ნაგულისხმევად მას აშორებს და ბმულის აგება ჩავარდება.",
+        "en": "CreatedAtAction returns 201 and puts the new address into the Location header. Do not add an Async suffix to action names: MVC strips it by default and link building then fails."
+      },
+      "code": "[HttpPost]\npublic async Task<ActionResult<Course>> Create(\n    CourseInput input, CancellationToken ct)\n{\n    var course = await service.AddAsync(input, ct);\n\n    // 201 + Location: /api/courses/{id}\n    return CreatedAtAction(\n        nameof(GetById), new { id = course.Id }, course);\n}"
+    },
+    {
+      "title": {
+        "ka": "PUT და DELETE",
+        "en": "PUT and DELETE"
+      },
+      "text": {
+        "ka": "წარმატებისას ტანი საჭირო არ არის, ამიტომ ვაბრუნებთ 204 No Content-ს.",
+        "en": "No body is needed on success, so we return 204 No Content."
+      },
+      "code": "[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, CourseInput input, CancellationToken ct)\n{\n    var updated = await service.UpdateAsync(id, input, ct);\n    return updated ? NoContent() : NotFound();\n}\n\n[HttpDelete(\"{id:int}\")]\npublic async Task<IActionResult> Delete(int id, CancellationToken ct)\n{\n    var deleted = await service.DeleteAsync(id, ct);\n    return deleted ? NoContent() : NotFound();\n}"
+    },
+    {
+      "title": {
+        "ka": "დაბრუნების ტიპები",
+        "en": "Return types"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ტიპი",
+            "როდის გამოვიყენოთ",
+            "OpenAPI"
+          ],
+          "en": [
+            "Type",
+            "When to use it",
+            "OpenAPI"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "T",
+              "ყოველთვის ერთი წარმატებული შედეგი",
+              "ტიპი ჩანს"
+            ],
+            [
+              "ActionResult<T>",
+              "მონაცემი ან სტატუს კოდი",
+              "ტიპი ჩანს"
+            ],
+            [
+              "IActionResult",
+              "სხვადასხვა შედეგი ტანის გარეშე",
+              "ატრიბუტით უნდა აღიწეროს"
+            ]
+          ],
+          "en": [
+            [
+              "T",
+              "Always one successful result",
+              "Type is known"
+            ],
+            [
+              "ActionResult<T>",
+              "Data or a status code",
+              "Type is known"
+            ],
+            [
+              "IActionResult",
+              "Different results, often no body",
+              "Describe with an attribute"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "async და CancellationToken",
+        "en": "async and CancellationToken"
+      },
+      "bullets": {
+        "ka": [
+          "I/O ოპერაციებისთვის გამოიყენეთ async და await ბოლომდე",
+          "არ გამოიყენოთ .Result და .Wait()",
+          "CancellationToken პარამეტრს ASP.NET Core თავად გადასცემს",
+          "კლიენტის გათიშვისას ტოკენი უქმდება",
+          "ტოკენი გადაეცით ქვემოთ, სერვისის მეთოდებს"
+        ],
+        "en": [
+          "Use async and await all the way for I/O work",
+          "Never use .Result or .Wait()",
+          "ASP.NET Core supplies the CancellationToken parameter",
+          "The token is cancelled when the client disconnects",
+          "Pass the token down to service methods"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "ბიზნეს ლოგიკა კონტროლერში",
+          "მონაცემები კონტროლერის ველში: ის ყოველ მოთხოვნაზე ახლად იქმნება",
+          "Scoped სერვისი in-memory მონაცემებისთვის: მონაცემები იკარგება",
+          "არარსებულ ობიექტზე 200 და null",
+          "გამოტოვებული MapControllers: ყველა მისამართი 404-ს აბრუნებს"
+        ],
+        "en": [
+          "Business logic inside the controller",
+          "Data in a controller field: a new controller is created per request",
+          "A scoped service for in-memory data: the data disappears",
+          "200 with null for a missing object",
+          "A forgotten MapControllers: every address returns 404"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "კონტროლერი თხელია, ლოგიკა სერვისშია",
+          "[ApiController] ამატებს API-სთვის საჭირო ქცევას",
+          "ActionResult<T> აბრუნებს მონაცემს ან სტატუს კოდს",
+          "POST: 201, PUT და DELETE: 204, ვერ მოიძებნა: 404",
+          "async კოდი და CancellationToken ყველა ფენაში"
+        ],
+        "en": [
+          "The controller is thin, logic lives in a service",
+          "[ApiController] adds API-specific behaviour",
+          "ActionResult<T> returns data or a status code",
+          "POST: 201, PUT and DELETE: 204, missing: 404",
+          "Async code and CancellationToken through every layer"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "შექმენით BooksController ხუთი action-ით და IBookService ინტერფეისით. სერვისი მეხსიერებაში მომუშავე thread-safe კოლექციით დაწერეთ და ყველა სტატუს კოდი .http ფაილით შეამოწმეთ.",
+        "en": "Create a BooksController with five actions and an IBookService interface. Implement the service with a thread-safe in-memory collection and check every status code with an .http file."
+      }
     }
   ]
 }

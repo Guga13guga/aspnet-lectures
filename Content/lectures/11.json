@@ -1,54 +1,331 @@
 {
   "number": 11,
   "module": 3,
-  "title": { "ka": "Tag Helpers", "en": "Tag Helpers" },
+  "title": {
+    "ka": "მარშრუტიზაცია (Routing)",
+    "en": "Routing"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["რა არის Tag Helper", "ბმულები", "ფორმები და ველები", "ვალიდაცია", "სხვა ჩაშენებული Tag Helper-ები", "საკუთარი Tag Helper-ის შექმნა"],
-        "en": ["What a Tag Helper is", "Links", "Forms and inputs", "Validation", "Other built-in Tag Helpers", "Writing your own Tag Helper"]
+        "ka": [
+          "რა არის მარშრუტიზაცია",
+          "ატრიბუტებით მარშრუტიზაცია",
+          "პარამეტრები და შეზღუდვები",
+          "მარშრუტების პრიორიტეტი",
+          "ჩადგმული რესურსები",
+          "ბმულების გენერაცია"
+        ],
+        "en": [
+          "What routing is",
+          "Attribute routing",
+          "Parameters and constraints",
+          "Route precedence",
+          "Nested resources",
+          "Generating links"
+        ]
       }
     },
     {
-      "title": { "ka": "რა არის Tag Helper", "en": "What is a Tag Helper" },
-      "text": { "ka": "Tag Helper არის C# კლასი, რომელიც სერვერზე ცვლის ან ავსებს HTML ელემენტს. მარკაპი ჩვეულებრივ HTML-ს ჰგავს, ბრაუზერი კი იღებს მზა HTML-ს. ჩართვა ხდება _ViewImports.cshtml ფაილში.", "en": "A Tag Helper is a C# class that changes or completes an HTML element on the server. The markup looks like ordinary HTML and the browser receives the final HTML. They are enabled in _ViewImports.cshtml." },
-      "code": "@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers"
-    },
-    {
-      "title": { "ka": "ბმულები: Anchor Tag Helper", "en": "Links: the Anchor Tag Helper" },
-      "text": { "ka": "asp-page და asp-route-* ატრიბუტები მისამართს მარშრუტის მიხედვით აგებს, ამიტომ URL-ის ხელით წერა საჭირო არ არის.", "en": "The asp-page and asp-route-* attributes build the URL from routing, so you do not write URLs by hand." },
-      "code": "<a asp-page=\"/Products/Details\" asp-route-id=\"5\">Details</a>\n\n<!-- Rendered HTML, if the page declares @page \"{id:int}\" -->\n<a href=\"/Products/Details/5\">Details</a>"
-    },
-    {
-      "title": { "ka": "ფორმები და ველები", "en": "Forms and inputs" },
-      "bullets": {
-        "ka": ["asp-for აგენერირებს id, name, type და value ატრიბუტებს", "asp-items ავსებს select სიას", "asp-page-handler ირჩევს handler მეთოდს", "POST ფორმას ავტომატურად ემატება antiforgery token"],
-        "en": ["asp-for generates the id, name, type and value attributes", "asp-items fills a select list", "asp-page-handler chooses the handler method", "POST forms get an antiforgery token automatically"]
+      "title": {
+        "ka": "რა არის მარშრუტიზაცია",
+        "en": "What routing is"
       },
-      "code": "<form method=\"post\">\n    <label asp-for=\"Input.Name\"></label>\n    <input asp-for=\"Input.Name\" />\n\n    <label asp-for=\"Input.CategoryId\"></label>\n    <select asp-for=\"Input.CategoryId\" asp-items=\"Model.Categories\"></select>\n\n    <button type=\"submit\">Save</button>\n    <button type=\"submit\" asp-page-handler=\"Draft\">Save draft</button>\n</form>"
-    },
-    {
-      "title": { "ka": "ვალიდაციის Tag Helper-ები", "en": "Validation Tag Helpers" },
-      "text": { "ka": "მოდელზე მითითებული Data Annotations წესები გამოიყენება როგორც სერვერზე, ისე კლიენტზე (jQuery unobtrusive validation სკრიპტების ჩართვისას). სერვერზე ModelState.IsValid-ის შემოწმება ყოველთვის აუცილებელია.", "en": "Data Annotations rules on the model are applied on the server and also in the browser when the jQuery unobtrusive validation scripts are included. Checking ModelState.IsValid on the server is always required." },
-      "code": "public class ProductInput\n{\n    [Required, StringLength(50)]\n    public string Name { get; set; } = \"\";\n\n    public int CategoryId { get; set; }\n}\n\n<div asp-validation-summary=\"ModelOnly\"></div>\n<input asp-for=\"Input.Name\" />\n<span asp-validation-for=\"Input.Name\"></span>\n\n@section Scripts {\n    <partial name=\"_ValidationScriptsPartial\" />\n}"
-    },
-    {
-      "title": { "ka": "სხვა ჩაშენებული Tag Helper-ები", "en": "Other built-in Tag Helpers" },
-      "bullets": {
-        "ka": ["environment — შიგთავსი მხოლოდ კონკრეტულ გარემოში", "asp-append-version — ფაილის ვერსია ქეშის განსაახლებლად", "partial — partial view-ის ჩასმა", "cache — მარკაპის ნაწილის ქეშირება"],
-        "en": ["environment: content only in a given environment", "asp-append-version: a file version to refresh the browser cache", "partial: inserts a partial view", "cache: caches a part of the markup"]
+      "text": {
+        "ka": "მარშრუტიზაცია შემოსულ მოთხოვნას მეთოდისა და მისამართის მიხედვით უსაბამებს endpoint-ს. API-ში endpoint ჩვეულებრივ კონტროლერის action-ია.",
+        "en": "Routing matches an incoming request to an endpoint by its method and address. In an API the endpoint is usually a controller action."
       },
-      "code": "<environment include=\"Development\">\n    <p>Development mode</p>\n</environment>\n\n<img src=\"~/images/logo.png\" asp-append-version=\"true\" />\n\n<cache expires-after=\"TimeSpan.FromMinutes(5)\">\n    <p>Generated at @DateTime.Now</p>\n</cache>"
+      "diagram": {
+        "ka": [
+          "GET /api/products/5",
+          "შაბლონების შედარება",
+          "action-ის არჩევა",
+          "action-ის შესრულება"
+        ],
+        "en": [
+          "GET /api/products/5",
+          "Match templates",
+          "Select the action",
+          "Run the action"
+        ]
+      }
     },
     {
-      "title": { "ka": "საკუთარი Tag Helper", "en": "A custom Tag Helper" },
-      "text": { "ka": "კლასი მემკვიდრეობს TagHelper-ისგან. სახელი EmailTagHelper შეესაბამება <email> ელემენტს. საკუთარი assembly ცალკე უნდა დარეგისტრირდეს @addTagHelper-ით.", "en": "The class derives from TagHelper. The name EmailTagHelper matches the <email> element. Your own assembly must be registered with its own @addTagHelper line." },
-      "code": "using Microsoft.AspNetCore.Razor.TagHelpers;\n\npublic class EmailTagHelper : TagHelper\n{\n    public string To { get; set; } = \"\";\n\n    public override void Process(TagHelperContext context, TagHelperOutput output)\n    {\n        output.TagName = \"a\";   // replace <email> with <a>\n        output.TagMode = TagMode.StartTagAndEndTag;\n        output.Attributes.SetAttribute(\"href\", $\"mailto:{To}\");\n        output.Content.SetContent(To);\n    }\n}\n\n@* _ViewImports.cshtml *@\n@addTagHelper *, MyApp\n\n@* Usage *@\n<email to=\"info@example.com\"></email>"
+      "title": {
+        "ka": "ატრიბუტებით მარშრუტიზაცია",
+        "en": "Attribute routing"
+      },
+      "text": {
+        "ka": "კონტროლერის [Route] საერთო პრეფიქსს განსაზღვრავს, მეთოდის ატრიბუტი კი HTTP მეთოდსა და დანარჩენ გზას.",
+        "en": "[Route] on the controller sets the common prefix; the method attribute gives the HTTP method and the rest of the path."
+      },
+      "code": "[ApiController]\n[Route(\"api/[controller]\")]        // [controller] -> products\npublic class ProductsController : ControllerBase\n{\n    [HttpGet]                      // GET  api/products\n    public IActionResult GetAll() => Ok();\n\n    [HttpGet(\"{id:int}\")]          // GET  api/products/5\n    public IActionResult GetById(int id) => Ok(id);\n\n    [HttpPost]                     // POST api/products\n    public IActionResult Create() => Ok();\n\n    [HttpPost(\"{id:int}/archive\")] // POST api/products/5/archive\n    public IActionResult Archive(int id) => NoContent();\n}"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "შექმენით პროდუქტის დამატების ფორმა Tag Helper-ებით (სახელი, ფასი, კატეგორია) ვალიდაციით. შემდეგ დაწერეთ PriceTagHelper, რომელიც ფასს ვალუტის ნიშნით გამოიტანს.", "en": "Build an add-product form with Tag Helpers (name, price, category) including validation. Then write a PriceTagHelper that shows a price with a currency sign." }
+      "title": {
+        "ka": "მარშრუტის პარამეტრები",
+        "en": "Route parameters"
+      },
+      "text": {
+        "ka": "ფიგურულ ფრჩხილებში ჩასმული სეგმენტი პარამეტრია და იმავე სახელის არგუმენტს გადაეცემა.",
+        "en": "A segment in braces is a parameter and is passed to the argument with the same name."
+      },
+      "code": "// Required segment\n[HttpGet(\"users/{userName}\")]\npublic IActionResult GetUser(string userName) => Ok(userName);\n\n// Optional segment: the parameter must be nullable\n[HttpGet(\"reports/{year:int?}\")]\npublic IActionResult GetReport(int? year) => Ok(year);\n\n// Default value inside the template\n[HttpGet(\"news/{language=en}\")]\npublic IActionResult GetNews(string language) => Ok(language);\n\n// Catch-all: also matches slashes, e.g. docs/a/b/c.txt\n[HttpGet(\"docs/{**path}\")]\npublic IActionResult GetDocument(string path) => Ok(path);"
+    },
+    {
+      "title": {
+        "ka": "შეზღუდვები (constraints)",
+        "en": "Constraints"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შეზღუდვა",
+            "მაგალითი",
+            "რას ემთხვევა"
+          ],
+          "en": [
+            "Constraint",
+            "Example",
+            "What it matches"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "int, long, bool",
+              "{id:int}",
+              "შესაბამისი ტიპის მნიშვნელობას"
+            ],
+            [
+              "guid",
+              "{key:guid}",
+              "GUID-ს"
+            ],
+            [
+              "datetime",
+              "{date:datetime}",
+              "თარიღს (invariant კულტურით)"
+            ],
+            [
+              "min, max, range",
+              "{age:range(18,99)}",
+              "რიცხვს დიაპაზონში"
+            ],
+            [
+              "minlength, alpha",
+              "{name:alpha:minlength(2)}",
+              "მხოლოდ ასოებს, მინიმუმ ორს"
+            ]
+          ],
+          "en": [
+            [
+              "int, long, bool",
+              "{id:int}",
+              "A value of that type"
+            ],
+            [
+              "guid",
+              "{key:guid}",
+              "A GUID"
+            ],
+            [
+              "datetime",
+              "{date:datetime}",
+              "A date (invariant culture)"
+            ],
+            [
+              "min, max, range",
+              "{age:range(18,99)}",
+              "A number within a range"
+            ],
+            [
+              "minlength, alpha",
+              "{name:alpha:minlength(2)}",
+              "Letters only, at least two"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "შეზღუდვა არ არის ვალიდაცია",
+        "en": "A constraint is not validation"
+      },
+      "text": {
+        "ka": "შეზღუდვა მხოლოდ მარშრუტის არჩევაში გვეხმარება. შეუსაბამო მნიშვნელობა 404-ს იწვევს და კლიენტი მიზეზს ვერ იგებს.",
+        "en": "A constraint only helps to choose a route. A value that does not match gives 404 and the client never learns why."
+      },
+      "code": "[HttpGet(\"orders/{id:int:min(1)}\")]\npublic IActionResult ById(int id) => Ok(id);\n\n[HttpGet(\"orders/{code:regex(^ORD-\\\\d{{4}}$)}\")]\npublic IActionResult ByCode(string code) => Ok(code);\n\n// GET orders/0 -> 404 (no route matched), not 400\n// For a helpful 400 response, validate the value instead:\n[HttpGet(\"pages/{number:int}\")]\npublic IActionResult Page(int number) =>\n    number < 1\n        ? Problem(\"Page number starts at 1\", statusCode: 400)\n        : Ok(number);"
+    },
+    {
+      "title": {
+        "ka": "მარშრუტების პრიორიტეტი",
+        "en": "Route precedence"
+      },
+      "text": {
+        "ka": "ატრიბუტებით მარშრუტიზაციისას მეთოდების თანმიმდევრობას მნიშვნელობა არ აქვს: უფრო კონკრეტული შაბლონი იმარჯვებს.",
+        "en": "With attribute routing the order of methods does not matter: the more specific template wins."
+      },
+      "code": "[HttpGet(\"latest\")]          // literal: the most specific\npublic IActionResult Latest() => Ok();\n\n[HttpGet(\"{id:int}\")]        // constrained parameter\npublic IActionResult ById(int id) => Ok(id);\n\n[HttpGet(\"{slug}\")]          // any text: the least specific\npublic IActionResult BySlug(string slug) => Ok(slug);\n\n// Two equally specific templates, such as {name} and {slug},\n// cause AmbiguousMatchException when a request arrives"
+    },
+    {
+      "title": {
+        "ka": "ჩადგმული რესურსები",
+        "en": "Nested resources"
+      },
+      "text": {
+        "ka": "ჩადგმული მისამართი აჩვენებს კუთვნილებას. ერთ დონეზე ღრმად ნუ წახვალთ და სერვისში შეამოწმეთ, რომ სტუდენტი მართლა ამ კურსს ეკუთვნის.",
+        "en": "A nested address shows ownership. Avoid going deeper than one level and check in the service that the student really belongs to that course."
+      },
+      "code": "[ApiController]\n[Route(\"api/courses/{courseId:int}/students\")]\npublic class CourseStudentsController : ControllerBase\n{\n    [HttpGet]                        // api/courses/3/students\n    public IActionResult GetAll(int courseId) => Ok(courseId);\n\n    [HttpGet(\"{studentId:int}\")]     // api/courses/3/students/8\n    public IActionResult Get(int courseId, int studentId) =>\n        Ok(new { courseId, studentId });\n\n    [HttpGet(\"/api/students/count\")] // leading \"/\" ignores the prefix\n    public IActionResult Count() => Ok(0);\n}"
+    },
+    {
+      "title": {
+        "ka": "Route თუ query",
+        "en": "Route or query"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "საკითხი",
+            "Route პარამეტრი",
+            "Query პარამეტრი"
+          ],
+          "en": [
+            "Question",
+            "Route parameter",
+            "Query parameter"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "რას აღწერს",
+              "რომელი რესურსია",
+              "როგორ ვნახოთ სია"
+            ],
+            [
+              "სავალდებულოა",
+              "ჩვეულებრივ დიახ",
+              "ჩვეულებრივ არა"
+            ],
+            [
+              "მაგალითი",
+              "/api/courses/7",
+              "/api/courses?page=2"
+            ],
+            [
+              "გამოყენება",
+              "იდენტიფიკატორი",
+              "ფილტრი, სორტირება, გვერდები"
+            ]
+          ],
+          "en": [
+            [
+              "What it describes",
+              "Which resource",
+              "How to view a list"
+            ],
+            [
+              "Required",
+              "Usually yes",
+              "Usually no"
+            ],
+            [
+              "Example",
+              "/api/courses/7",
+              "/api/courses?page=2"
+            ],
+            [
+              "Typical use",
+              "An identifier",
+              "Filtering, sorting, paging"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "ბმულების გენერაცია",
+        "en": "Generating links"
+      },
+      "text": {
+        "ka": "მისამართს ხელით ნუ ააწყობთ: სახელიანი მარშრუტიდან აგებული ბმული შაბლონის შეცვლისას არ ფუჭდება.",
+        "en": "Do not build addresses by hand: a link built from a named route survives template changes."
+      },
+      "code": "[HttpGet(\"{id:int}\", Name = \"GetOrder\")]\npublic IActionResult Get(int id) => Ok(id);\n\n[HttpPost]\npublic IActionResult Create() =>\n    CreatedAtRoute(\"GetOrder\", new { id = 42 }, value: null);\n\n[HttpGet(\"{id:int}/links\")]\npublic IActionResult Links(int id) => Ok(new\n{\n    self = Url.Link(\"GetOrder\", new { id }),       // absolute\n    path = links.GetPathByName(\"GetOrder\", new { id })\n});"
+    },
+    {
+      "title": {
+        "ka": "გლობალური პარამეტრები",
+        "en": "Global settings"
+      },
+      "text": {
+        "ka": "მარშრუტების შედარება რეგისტრს არ განასხვავებს. LowercaseUrls მხოლოდ გენერირებულ ბმულებზე მოქმედებს.",
+        "en": "Route matching ignores letter case. LowercaseUrls only affects generated links."
+      },
+      "code": "builder.Services.AddRouting(options =>\n{\n    options.LowercaseUrls = true;          // generated links\n    options.LowercaseQueryStrings = false; // keep values as is\n});\nbuilder.Services.AddControllers();\n\nvar app = builder.Build();\napp.MapControllers(); // matching ignores letter case"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "ორი action ერთი და იგივე მეთოდითა და შაბლონით",
+          "არასავალდებულო პარამეტრი non-nullable ტიპით",
+          "404-ის ძებნა კოდში, როცა შეზღუდვა არ დაემთხვა",
+          "ბმულების სტრიქონების შეერთებით აწყობა",
+          "კლასის სახელის გადარქმევა, რომელიც [controller]-ით საჯარო მისამართს ცვლის"
+        ],
+        "en": [
+          "Two actions with the same method and template",
+          "An optional parameter with a non-nullable type",
+          "Debugging the code for a 404 caused by a constraint",
+          "Building links by concatenating strings",
+          "Renaming a class that changes the public address through [controller]"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "მარშრუტი = HTTP მეთოდი + შაბლონი",
+          "[Route] პრეფიქსია, [HttpGet] და სხვები კი მეთოდზეა",
+          "შეზღუდვა ირჩევს მარშრუტს, მაგრამ ვერ ანაცვლებს ვალიდაციას",
+          "კონკრეტული შაბლონი ზოგადზე მაღლა დგას",
+          "ბმულები მარშრუტის სახელიდან ააგეთ"
+        ],
+        "en": [
+          "A route is an HTTP method plus a template",
+          "[Route] is the prefix; [HttpGet] and others go on methods",
+          "A constraint selects a route but does not replace validation",
+          "A specific template ranks above a general one",
+          "Build links from route names"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკის API-ში დაამატეთ /api/authors/{authorId}/books და /api/books/latest. შეზღუდეთ id მთელ რიცხვად, შექმენით სახელიანი მარშრუტი და POST-ის პასუხში Location მისგან ააგეთ.",
+        "en": "In the library API add /api/authors/{authorId}/books and /api/books/latest. Constrain ids to integers, create a named route and build the Location of the POST response from it."
+      }
     }
   ]
 }

@@ -1,54 +1,320 @@
 {
   "number": 6,
   "module": 2,
-  "title": { "ka": "DI ფრეიმვორქი Autofac", "en": "The Autofac DI framework" },
+  "title": {
+    "ka": "DI ფრეიმვორქი Autofac",
+    "en": "The Autofac DI framework"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["რატომ Autofac", "ძირითადი რეგისტრაცია და resolve", "სიცოცხლის ციკლები", "მოდულები, assembly-ის სკანირება და ASP.NET Core"],
-        "en": ["Why Autofac", "Basic registration and resolving", "Lifetimes", "Modules, assembly scanning and ASP.NET Core"]
+        "ka": [
+          "რატომ Autofac",
+          "რეგისტრაცია, resolve და სიცოცხლის ციკლები",
+          "მოდულები, სკანირება და ASP.NET Core",
+          "დეკორატორები და თვისებით ინექცია"
+        ],
+        "en": [
+          "Why Autofac",
+          "Registration, resolving and lifetimes",
+          "Modules, scanning and ASP.NET Core",
+          "Decorators and property injection"
+        ]
       }
     },
     {
-      "title": { "ka": "რატომ Autofac", "en": "Why Autofac" },
-      "text": { "ka": "Autofac პოპულარული IoC კონტეინერია. ჩაშენებული კონტეინერი უმეტეს პროექტს ჰყოფნის; Autofac მაშინ გამოგადგებათ, როცა დამატებითი შესაძლებლობები გჭირდებათ.", "en": "Autofac is a popular IoC container. The built-in container is enough for most projects; Autofac is useful when you need extra features." },
-      "bullets": {
-        "ka": ["მოდულები", "assembly-ის ავტომატური სკანირება", "თვისებით ინექცია", "დეკორატორები და interception-ის გაფართოება"],
-        "en": ["Modules", "Automatic assembly scanning", "Property injection", "Decorators and an interception extension"]
+      "title": {
+        "ka": "რატომ Autofac",
+        "en": "Why Autofac"
+      },
+      "text": {
+        "ka": "ჩაშენებული კონტეინერი უმეტეს პროექტს ჰყოფნის. Autofac მაშინ ღირს, როცა რეგისტრაციის წესები რთულდება.",
+        "en": "The built-in container is enough for most projects. Autofac pays off when registration rules become complex."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შესაძლებლობა",
+            "ჩაშენებული",
+            "Autofac"
+          ],
+          "en": [
+            "Feature",
+            "Built-in",
+            "Autofac"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "კონსტრუქტორით ინექცია",
+              "კი",
+              "კი"
+            ],
+            [
+              "მოდულები",
+              "არა (extension მეთოდი)",
+              "კი"
+            ],
+            [
+              "assembly-ის სკანირება",
+              "არა",
+              "კი"
+            ],
+            [
+              "თვისებით ინექცია",
+              "არა",
+              "კი"
+            ],
+            [
+              "დეკორატორები",
+              "ხელით",
+              "კი"
+            ]
+          ],
+          "en": [
+            [
+              "Constructor injection",
+              "Yes",
+              "Yes"
+            ],
+            [
+              "Modules",
+              "No (extension method)",
+              "Yes"
+            ],
+            [
+              "Assembly scanning",
+              "No",
+              "Yes"
+            ],
+            [
+              "Property injection",
+              "No",
+              "Yes"
+            ],
+            [
+              "Decorators",
+              "By hand",
+              "Yes"
+            ]
+          ]
+        }
       }
     },
     {
-      "title": { "ka": "რეგისტრაცია და resolve", "en": "Registering and resolving" },
-      "text": { "ka": "ჯერ ContainerBuilder-ში ვარეგისტრირებთ კომპონენტებს, შემდეგ ვაგებთ კონტეინერს და ობიექტებს lifetime scope-იდან ვიღებთ.", "en": "First we register components in a ContainerBuilder, then build the container and take objects from a lifetime scope." },
+      "title": {
+        "ka": "მუშაობის ნაბიჯები",
+        "en": "The working steps"
+      },
+      "text": {
+        "ka": "ჯერ აღვწერთ კომპონენტებს, შემდეგ ვაგებთ კონტეინერს და ობიექტებს lifetime scope-იდან ვიღებთ. აგებულ კონტეინერში რეგისტრაცია აღარ იცვლება.",
+        "en": "First we describe the components, then build the container and take objects from a lifetime scope. A built container is not reconfigured."
+      },
+      "diagram": {
+        "ka": [
+          "ContainerBuilder",
+          "რეგისტრაცია",
+          "Build",
+          "Lifetime scope",
+          "Resolve"
+        ],
+        "en": [
+          "ContainerBuilder",
+          "Register",
+          "Build",
+          "Lifetime scope",
+          "Resolve"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "რეგისტრაცია და resolve",
+        "en": "Registering and resolving"
+      },
+      "text": {
+        "ka": "As უთითებს, რომელი ტიპით მოვითხოვთ კომპონენტს. AsSelf ნიშნავს: თავისივე კლასით.",
+        "en": "As states which type we will ask for. AsSelf means: by its own class."
+      },
       "code": "// NuGet package: Autofac\nusing Autofac;\n\nvar builder = new ContainerBuilder();\nbuilder.RegisterType<EmailSender>().As<IMessageSender>();\nbuilder.RegisterType<OrderService>().AsSelf();\n\nusing var container = builder.Build();\nusing var scope = container.BeginLifetimeScope();\n\nvar service = scope.Resolve<OrderService>();\nservice.PlaceOrder();"
     },
     {
-      "title": { "ka": "სიცოცხლის ციკლები", "en": "Lifetimes" },
-      "bullets": {
-        "ka": ["InstancePerDependency: Transient-ის შესატყვისი, ნაგულისხმევი", "InstancePerLifetimeScope: Scoped-ის შესატყვისი", "SingleInstance: Singleton-ის შესატყვისი"],
-        "en": ["InstancePerDependency: like Transient, the default", "InstancePerLifetimeScope: like Scoped", "SingleInstance: like Singleton"]
+      "title": {
+        "ka": "სიცოცხლის ციკლები",
+        "en": "Lifetimes"
       },
-      "code": "builder.RegisterType<EmailSender>()\n       .As<IMessageSender>()\n       .InstancePerDependency();\n\nbuilder.RegisterType<OrderRepository>()\n       .As<IOrderRepository>()\n       .InstancePerLifetimeScope();\n\nbuilder.RegisterType<MemoryCacheStore>()\n       .AsSelf()\n       .SingleInstance();"
+      "table": {
+        "headers": {
+          "ka": [
+            "Autofac",
+            "ჩაშენებულში",
+            "ქცევა"
+          ],
+          "en": [
+            "Autofac",
+            "Built-in equivalent",
+            "Behaviour"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "InstancePerDependency",
+              "Transient",
+              "ყოველ ჯერზე ახალი (ნაგულისხმევი)"
+            ],
+            [
+              "InstancePerLifetimeScope",
+              "Scoped",
+              "ერთი თითო scope-ზე"
+            ],
+            [
+              "SingleInstance",
+              "Singleton",
+              "ერთი მთელ კონტეინერზე"
+            ]
+          ],
+          "en": [
+            [
+              "InstancePerDependency",
+              "Transient",
+              "New every time (the default)"
+            ],
+            [
+              "InstancePerLifetimeScope",
+              "Scoped",
+              "One per scope"
+            ],
+            [
+              "SingleInstance",
+              "Singleton",
+              "One per container"
+            ]
+          ]
+        }
+      },
+      "code": "builder.RegisterType<EmailSender>()\n       .As<IMessageSender>()\n       .InstancePerDependency();\n\nbuilder.RegisterType<OrderRepository>()\n       .As<IOrderRepository>()\n       .InstancePerLifetimeScope();\n\nbuilder.RegisterType<MemoryCacheStore>()\n       .SingleInstance();"
     },
     {
-      "title": { "ka": "მოდულები", "en": "Modules" },
-      "text": { "ka": "მოდული ერთმანეთთან დაკავშირებულ რეგისტრაციებს ერთ კლასში აერთიანებს.", "en": "A module gathers related registrations into one class." },
-      "code": "public class NotificationModule : Module\n{\n    protected override void Load(ContainerBuilder builder)\n    {\n        builder.RegisterType<EmailSender>().As<IMessageSender>();\n        builder.RegisterType<OrderService>().AsSelf();\n    }\n}\n\n// Usage\nbuilder.RegisterModule<NotificationModule>();"
+      "title": {
+        "ka": "Scope და რესურსები",
+        "en": "Scopes and resources"
+      },
+      "text": {
+        "ka": "scope-ის დახურვისას Autofac ათავისუფლებს მასში შექმნილ IDisposable ობიექტებს. ამიტომ ობიექტებს კონტეინერიდან პირდაპირ კი არა, scope-იდან ვიღებთ.",
+        "en": "When a scope ends, Autofac disposes the IDisposable objects created in it. That is why we resolve from a scope, not from the root container."
+      },
+      "code": "var builder = new ContainerBuilder();\nbuilder.RegisterType<Connection>().InstancePerLifetimeScope();\n\nusing var container = builder.Build();\n\nusing (var scope = container.BeginLifetimeScope())\n{\n    scope.Resolve<Connection>();\n} // prints \"Connection closed\" here\n\npublic class Connection : IDisposable\n{\n    public void Dispose() => Console.WriteLine(\"Connection closed\");\n}"
     },
     {
-      "title": { "ka": "Assembly-ის სკანირება", "en": "Assembly scanning" },
-      "text": { "ka": "ასობით კლასის სათითაოდ რეგისტრაციის ნაცვლად წესს ვწერთ. ფრთხილად: შეიძლება ზედმეტი კლასიც დარეგისტრირდეს.", "en": "Instead of registering hundreds of classes one by one, we write a rule. Be careful: unwanted classes can be registered too." },
+      "title": {
+        "ka": "მოდულები",
+        "en": "Modules"
+      },
+      "text": {
+        "ka": "მოდული დაკავშირებულ რეგისტრაციებს ერთ კლასში აერთიანებს: მთელი ფუნქციონალი ერთი ხაზით ირთვება.",
+        "en": "A module gathers related registrations into one class, so a whole feature is switched on with one line."
+      },
+      "code": "using Autofac;\n\npublic class NotificationModule : Module\n{\n    protected override void Load(ContainerBuilder builder)\n    {\n        builder.RegisterType<EmailSender>().As<IMessageSender>();\n        builder.RegisterType<OrderService>().AsSelf();\n    }\n}\n\n// Usage\nbuilder.RegisterModule<NotificationModule>();"
+    },
+    {
+      "title": {
+        "ka": "Assembly-ის სკანირება",
+        "en": "Assembly scanning"
+      },
+      "text": {
+        "ka": "ასობით კლასის სათითაოდ რეგისტრაციის ნაცვლად წესს ვწერთ. ფრთხილად: წესმა შეიძლება ზედმეტი კლასიც დაარეგისტრიროს.",
+        "en": "Instead of registering hundreds of classes one by one, we write a rule. Be careful: the rule may pick up unwanted classes."
+      },
       "code": "// Register every class whose name ends with \"Service\"\nbuilder.RegisterAssemblyTypes(typeof(Program).Assembly)\n       .Where(t => t.Name.EndsWith(\"Service\"))\n       .AsImplementedInterfaces()\n       .InstancePerLifetimeScope();"
     },
     {
-      "title": { "ka": "Autofac ASP.NET Core-ში", "en": "Autofac in ASP.NET Core" },
-      "text": { "ka": "ვამატებთ პაკეტს Autofac.Extensions.DependencyInjection და ჩაშენებულ კონტეინერს Autofac-ით ვცვლით. builder.Services-ში გაკეთებული რეგისტრაციებიც შენარჩუნდება.", "en": "Add the Autofac.Extensions.DependencyInjection package and replace the built-in container with Autofac. Registrations made in builder.Services are kept." },
-      "code": "using Autofac;\nusing Autofac.Extensions.DependencyInjection;\n\nvar builder = WebApplication.CreateBuilder(args);\n\nbuilder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());\nbuilder.Host.ConfigureContainer<ContainerBuilder>(container =>\n{\n    container.RegisterModule<NotificationModule>();\n});\n\nbuilder.Services.AddRazorPages();\n\nvar app = builder.Build();\napp.MapRazorPages();\napp.Run();"
+      "title": {
+        "ka": "Autofac ASP.NET Core-ში",
+        "en": "Autofac in ASP.NET Core"
+      },
+      "text": {
+        "ka": "ვამატებთ პაკეტს Autofac.Extensions.DependencyInjection და ვცვლით კონტეინერს. builder.Services-ის რეგისტრაციები შენარჩუნდება.",
+        "en": "Add the Autofac.Extensions.DependencyInjection package and replace the container. Registrations in builder.Services are kept."
+      },
+      "code": "using Autofac;\nusing Autofac.Extensions.DependencyInjection;\n\nvar builder = WebApplication.CreateBuilder(args);\n\nbuilder.Host.UseServiceProviderFactory(\n    new AutofacServiceProviderFactory());\nbuilder.Host.ConfigureContainer<ContainerBuilder>(container =>\n    container.RegisterModule<NotificationModule>());\n\nbuilder.Services.AddControllers();\n\nvar app = builder.Build();\napp.MapControllers();\napp.Run();"
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "აიღეთ ASP.NET Core პროექტი, ჩართეთ Autofac, გადაიტანეთ საკუთარი სერვისების რეგისტრაცია მოდულში და შეამოწმეთ, რომ აპლიკაცია ძველებურად მუშაობს.", "en": "Take an ASP.NET Core project, plug in Autofac, move the registrations of your own services into a module and check that the application still works as before." }
+      "title": {
+        "ka": "დეკორატორი",
+        "en": "Decorators"
+      },
+      "text": {
+        "ka": "დეკორატორი არსებულ სერვისს ახალ ქცევას (მაგალითად ლოგირებას) უმატებს მისი კოდის შეუცვლელად.",
+        "en": "A decorator adds behaviour, such as logging, to an existing service without changing its code."
+      },
+      "code": "builder.RegisterType<EmailSender>().As<IMessageSender>();\nbuilder.RegisterDecorator<LoggingSender, IMessageSender>();\n\npublic class LoggingSender(IMessageSender inner) : IMessageSender\n{\n    public void Send(string message)\n    {\n        Console.WriteLine(\"Sending...\");\n        inner.Send(message);\n        Console.WriteLine(\"Sent\");\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "თვისებით ინექცია",
+        "en": "Property injection"
+      },
+      "text": {
+        "ka": "PropertiesAutowired ავსებს საჯარო თვისებებს, რომელთა ტიპიც რეგისტრირებულია. გამოიყენეთ იშვიათად: დამოკიდებულება ნაკლებად ჩანს.",
+        "en": "PropertiesAutowired fills public properties whose types are registered. Use it rarely: the dependency is less visible."
+      },
+      "code": "builder.RegisterType<ConsoleAudit>().As<IAudit>();\nbuilder.RegisterType<PaymentService>().PropertiesAutowired();\n\npublic interface IAudit { void Write(string text); }\n\npublic class ConsoleAudit : IAudit\n{\n    public void Write(string text) => Console.WriteLine(text);\n}\n\npublic class PaymentService\n{\n    public IAudit? Audit { get; set; }\n\n    public void Pay() => Audit?.Write(\"Payment done\");\n}"
+    },
+    {
+      "title": {
+        "ka": "ხშირი შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "ობიექტების პირდაპირ root კონტეინერიდან აღება: disposable ობიექტები აპლიკაციის ბოლომდე რჩება",
+          "კონტეინერის გადაცემა კლასებში (Service Locator)",
+          "ზედმეტად ფართო სკანირების წესი",
+          "AutofacServiceProviderFactory-ის დავიწყება: ConfigureContainer<ContainerBuilder> არ იმუშავებს"
+        ],
+        "en": [
+          "Resolving straight from the root container: disposable objects live until the application ends",
+          "Passing the container into classes (Service Locator)",
+          "A scanning rule that is too broad",
+          "Forgetting AutofacServiceProviderFactory: ConfigureContainer<ContainerBuilder> will not work"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "ContainerBuilder აღწერს, კონტეინერი ქმნის",
+          "ციკლები ჩაშენებულის ანალოგიურია",
+          "მოდულები და სკანირება რეგისტრაციას აწესრიგებს",
+          "Autofac მაშინ დაამატეთ, როცა მისი შესაძლებლობები მართლა გჭირდებათ"
+        ],
+        "en": [
+          "ContainerBuilder describes, the container creates",
+          "Lifetimes mirror the built-in ones",
+          "Modules and scanning keep registration tidy",
+          "Add Autofac only when you really need its features"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "საბოლოო დავალება",
+        "en": "Final exercise"
+      },
+      "text": {
+        "ka": "აიღეთ Web API პროექტი, ჩართეთ Autofac და საკუთარი სერვისების რეგისტრაცია მოდულში გადაიტანეთ. შემდეგ დაამატეთ ერთ სერვისს ლოგირების დეკორატორი და შეამოწმეთ, რომ ძველი კოდი არ შეგიცვლიათ.",
+        "en": "Take a Web API project, plug in Autofac and move the registrations of your own services into a module. Then add a logging decorator to one service and check that you did not change the old code."
+      }
     }
   ]
 }

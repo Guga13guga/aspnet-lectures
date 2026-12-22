@@ -23,8 +23,9 @@ public static class UiText
         ["PreviousLecture"] = ("წინა ლექცია", "Previous lecture"),
         ["NextLecture"] = ("შემდეგი ლექცია", "Next lecture"),
         ["ShowAll"] = ("ყველა სლაიდი", "All slides"),
-        ["KeyboardHint"] = ("გამოიყენეთ ← → კლავიშები", "Use the ← → keys"),
-        ["Duration"] = ("36 სალექციო ერთეული · 8 მოდული", "36 lecture units · 8 modules"),
+        ["KeyboardHint"] = ("← → ან Space — სლაიდები, F — პრეზენტაცია, Esc — გასვლა", "← → or Space: slides, F: present, Esc: exit"),
+        ["Present"] = ("პრეზენტაცია", "Present"),
+        ["Duration"] = ("36 სალექციო ერთეული · 9 მოდული", "36 lecture units · 9 modules"),
         ["LabBadge"] = ("ინტერაქტიული ლაბორატორია", "Interactive lab"),
         ["LabLead"] = (
             "ააწყე ASP.NET Core-ის request pipeline ბარათებით. ნახე ნაბიჯ-ნაბიჯ, რა გზას გადის მოთხოვნა და რა C# კოდი გამოდის.",

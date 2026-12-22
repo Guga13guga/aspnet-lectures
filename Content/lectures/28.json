@@ -1,50 +1,313 @@
 {
   "number": 28,
-  "module": 6,
-  "title": { "ka": "Minimal API, ვალიდაცია და OpenAPI", "en": "Minimal APIs, validation and OpenAPI" },
+  "module": 7,
+  "title": {
+    "ka": "JWT ტოკენის შემოწმება",
+    "en": "Validating JWT tokens"
+  },
   "slides": [
     {
-      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "title": {
+        "ka": "ლექციის გეგმა",
+        "en": "Lecture plan"
+      },
       "bullets": {
-        "ka": ["რა არის Minimal API", "მარშრუტების ჯგუფები", "TypedResults", "ვალიდაცია", "OpenAPI დოკუმენტი", "Minimal API თუ კონტროლერები"],
-        "en": ["What a Minimal API is", "Route groups", "TypedResults", "Validation", "The OpenAPI document", "Minimal APIs or controllers"]
+        "ka": [
+          "რას ამოწმებს სერვერი",
+          "AddJwtBearer კონფიგურაცია",
+          "claim-ების სახელები",
+          "მიმდინარე მომხმარებელი",
+          "შეცდომები და დიაგნოსტიკა",
+          "შემოწმება OpenAPI-დან და .http ფაილიდან"
+        ],
+        "en": [
+          "What the server checks",
+          "Configuring AddJwtBearer",
+          "Claim names",
+          "The current user",
+          "Errors and diagnostics",
+          "Trying it with OpenAPI and an .http file"
+        ]
       }
     },
     {
-      "title": { "ka": "რა არის Minimal API", "en": "What a Minimal API is" },
-      "text": { "ka": "Minimal API endpoint-ებს პირდაპირ მარშრუტსა და ფუნქციას აკავშირებს, კონტროლერის კლასის გარეშე. პარამეტრები მარშრუტიდან, query-დან, body-დან და DI-დან მიიღება.", "en": "A Minimal API maps a route directly to a function, without a controller class. Parameters come from the route, the query, the body and DI." },
-      "code": "app.MapGet(\"/api/courses/{id:int}\",\n    async (int id, SchoolContext db, CancellationToken ct) =>\n        await db.Courses.FindAsync([id], ct) is Course course\n            ? Results.Ok(course)\n            : Results.NotFound());"
-    },
-    {
-      "title": { "ka": "მარშრუტების ჯგუფები", "en": "Route groups" },
-      "text": { "ka": "MapGroup საერთო პრეფიქსსა და პარამეტრებს აერთიანებს. endpoint-ები გაფართოების მეთოდში გაიტანეთ, რომ Program.cs სუფთა დარჩეს.", "en": "MapGroup collects a shared prefix and settings. Move endpoints into an extension method so that Program.cs stays clean." },
-      "code": "public static class CourseEndpoints\n{\n    public static IEndpointRouteBuilder MapCourseEndpoints(\n        this IEndpointRouteBuilder app)\n    {\n        var group = app.MapGroup(\"/api/courses\").WithTags(\"Courses\");\n\n        group.MapGet(\"/\", GetAllAsync);\n        group.MapGet(\"/{id:int}\", GetByIdAsync);\n        group.MapPost(\"/\", CreateAsync);\n\n        return app;\n    }\n\n    // Handler methods go here\n}\n\n// Program.cs\napp.MapCourseEndpoints();"
-    },
-    {
-      "title": { "ka": "TypedResults", "en": "TypedResults" },
-      "text": { "ka": "TypedResults და Results<...> ტიპი აღწერს ყველა შესაძლო პასუხს. კომპილატორი ამოწმებს მათ, OpenAPI კი ავტომატურად აჩვენებს.", "en": "TypedResults with a Results<...> return type describes every possible response. The compiler checks them and OpenAPI shows them automatically." },
-      "code": "static async Task<Results<Ok<CourseDto>, NotFound>> GetByIdAsync(\n    int id, SchoolContext db, CancellationToken ct)\n{\n    var course = await db.Courses\n        .Where(c => c.Id == id)\n        .Select(c => new CourseDto\n        {\n            Id = c.Id,\n            Title = c.Title,\n            Credits = c.Credits\n        })\n        .FirstOrDefaultAsync(ct);\n\n    return course is null ? TypedResults.NotFound() : TypedResults.Ok(course);\n}"
-    },
-    {
-      "title": { "ka": "ვალიდაცია", "en": "Validation" },
-      "text": { "ka": ".NET 10-იდან Minimal API-ს ჩაშენებული ვალიდაცია აქვს. AddValidation-ის შემდეგ მონაცემთა ანოტაციები მოწმდება და შეცდომისას ბრუნდება 400.", "en": "Since .NET 10 Minimal APIs have built-in validation. After AddValidation the data annotations are checked and an error produces a 400 response." },
-      "code": "builder.Services.AddValidation();\n\npublic class CreateCourseRequest\n{\n    [Required, StringLength(100, MinimumLength = 3)]\n    public required string Title { get; init; }\n\n    [Range(1, 30)]\n    public int Credits { get; init; }\n}"
-    },
-    {
-      "title": { "ka": "OpenAPI", "en": "OpenAPI" },
-      "text": { "ka": "OpenAPI API-ის მანქანურად წასაკითხი აღწერაა. Microsoft.AspNetCore.OpenApi პაკეტი დოკუმენტს აგენერირებს. ინტერაქტიული ინტერფეისისთვის ცალკე ბიბლიოთეკაა საჭირო, მაგალითად Swagger UI ან Scalar.", "en": "OpenAPI is a machine-readable description of an API. The Microsoft.AspNetCore.OpenApi package generates the document. An interactive UI needs a separate library, such as Swagger UI or Scalar." },
-      "code": "builder.Services.AddOpenApi();\n\nvar app = builder.Build();\n\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi(); // /openapi/v1.json\n}\n\napp.MapGet(\"/api/ping\", () => \"pong\")\n    .WithName(\"Ping\")\n    .WithSummary(\"Checks that the API is running\");"
-    },
-    {
-      "title": { "ka": "Minimal API თუ კონტროლერები", "en": "Minimal APIs or controllers" },
-      "bullets": {
-        "ka": ["Minimal API: ნაკლები კოდი, სწრაფი გაშვება, კარგია პატარა სერვისებისთვის", "კონტროლერები: მკაფიო სტრუქტურა და MVC ფილტრები, მოსახერხებელია დიდ პროექტებში", "ორივე იყენებს ერთსა და იმავე DI-ს, middleware-სა და ავტორიზაციას", "აირჩიეთ პროექტის არსებული სტილი და დაიცავით ის"],
-        "en": ["Minimal APIs: less code, quick startup, good for small services", "Controllers: clear structure and MVC filters, convenient for large projects", "Both use the same DI, middleware and authorization", "Follow the existing style of the project"]
+      "title": {
+        "ka": "რას ამოწმებს სერვერი",
+        "en": "What the server checks"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შემოწმება",
+            "კითხვა"
+          ],
+          "en": [
+            "Check",
+            "Question"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ხელმოწერა",
+              "ნამდვილად სანდო გასაღებით არის შექმნილი?"
+            ],
+            [
+              "iss",
+              "ვენდობით გამცემს?"
+            ],
+            [
+              "aud",
+              "ჩვენი API-სთვისაა?"
+            ],
+            [
+              "exp / nbf",
+              "ახლა მოქმედებს?"
+            ],
+            [
+              "ალგორითმი",
+              "დაშვებული ალგორითმია?"
+            ]
+          ],
+          "en": [
+            [
+              "Signature",
+              "Was it created with a trusted key?"
+            ],
+            [
+              "iss",
+              "Do we trust the issuer?"
+            ],
+            [
+              "aud",
+              "Is it meant for our API?"
+            ],
+            [
+              "exp / nbf",
+              "Is it valid right now?"
+            ],
+            [
+              "Algorithm",
+              "Is the algorithm allowed?"
+            ]
+          ]
+        }
       }
     },
     {
-      "title": { "ka": "დავალება", "en": "Exercise" },
-      "text": { "ka": "ბიბლიოთეკის API გადაწერეთ Minimal API-ით: გამოიყენეთ MapGroup, TypedResults და ვალიდაცია. გახსენით OpenAPI დოკუმენტი და შეამოწმეთ, რომ ყველა სტატუს კოდი აღწერილია.", "en": "Rewrite the library API with Minimal APIs: use MapGroup, TypedResults and validation. Open the OpenAPI document and check that every status code is described." }
+      "title": {
+        "ka": "შემოწმების ნაკადი",
+        "en": "Validation flow"
+      },
+      "text": {
+        "ka": "JwtBearer handler კითხულობს Authorization: Bearer თავსართს. წარმატებისას claim-ები ხვდება HttpContext.User-ში.",
+        "en": "The JwtBearer handler reads the Authorization: Bearer header. On success the claims appear in HttpContext.User."
+      },
+      "diagram": {
+        "ka": [
+          "Bearer თავსართი",
+          "ხელმოწერა",
+          "iss, aud, exp",
+          "HttpContext.User"
+        ],
+        "en": [
+          "Bearer header",
+          "Signature",
+          "iss, aud, exp",
+          "HttpContext.User"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "AddJwtBearer",
+        "en": "AddJwtBearer"
+      },
+      "text": {
+        "ka": "პაკეტი: Microsoft.AspNetCore.Authentication.JwtBearer. პარამეტრები იმავე JwtOptions-იდან მოდის, რომელითაც ტოკენს ვქმნით.",
+        "en": "Package: Microsoft.AspNetCore.Authentication.JwtBearer. The settings come from the same JwtOptions used to create the token."
+      },
+      "code": "builder.Services\n    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n    .AddJwtBearer();\n\nbuilder.Services.AddOptions<JwtBearerOptions>(\n        JwtBearerDefaults.AuthenticationScheme)\n    .Configure<IOptions<JwtOptions>>((bearer, options) =>\n    {\n        var jwt = options.Value;\n        bearer.MapInboundClaims = false;\n        bearer.TokenValidationParameters = JwtRules.Create(jwt);\n    });"
+    },
+    {
+      "title": {
+        "ka": "შემოწმების წესები",
+        "en": "Validation rules"
+      },
+      "text": {
+        "ka": "ნაგულისხმევი ClockSkew 5 წუთია: ამდენ ხანს ვადაგასული ტოკენი ჯერ კიდევ მიიღება. ჩვენ 30 წამამდე ვამცირებთ.",
+        "en": "The default ClockSkew is 5 minutes, so an expired token is still accepted for that long. We reduce it to 30 seconds."
+      },
+      "code": "public static class JwtRules\n{\n    public static TokenValidationParameters Create(JwtOptions jwt) =>\n        new()\n        {\n            ValidIssuer = jwt.Issuer,\n            ValidAudience = jwt.Audience,\n            IssuerSigningKey = new SymmetricSecurityKey(\n                Encoding.UTF8.GetBytes(jwt.Key)),\n            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],\n            ClockSkew = TimeSpan.FromSeconds(30),\n            NameClaimType = \"name\",\n            RoleClaimType = \"role\"\n        };\n}"
+    },
+    {
+      "title": {
+        "ka": "claim-ების სახელები",
+        "en": "Claim names"
+      },
+      "text": {
+        "ka": "ნაგულისხმევად handler ზოგ მოკლე სახელს (sub, role) გრძელ .NET URI-ად გარდაქმნის. MapInboundClaims = false სახელებს უცვლელად ტოვებს.",
+        "en": "By default the handler renames some short claims (sub, role) to long .NET URIs. MapInboundClaims = false keeps the names unchanged."
+      },
+      "bullets": {
+        "ka": [
+          "NameClaimType განსაზღვრავს User.Identity.Name-ს",
+          "RoleClaimType განსაზღვრავს User.IsInRole-ს",
+          "გამცემი და მიმღები ერთსა და იმავე სახელებს უნდა იყენებდეს"
+        ],
+        "en": [
+          "NameClaimType decides User.Identity.Name",
+          "RoleClaimType decides User.IsInRole",
+          "Issuer and validator must use the same names"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ასიმეტრიული გასაღები და identity provider",
+        "en": "Asymmetric keys and an identity provider"
+      },
+      "text": {
+        "ka": "გარე გამცემის შემთხვევაში API-ს საიდუმლო გასაღები არ აქვს: საჯარო გასაღებებს Authority-ის მეტამონაცემებიდან იღებს.",
+        "en": "With an external issuer the API holds no secret key: it downloads the public keys from the Authority metadata."
+      },
+      "code": "builder.Services\n    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n    .AddJwtBearer(options =>\n    {\n        // Both values come from configuration\n        options.Authority = builder.Configuration[\"Auth:Authority\"];\n        options.Audience = builder.Configuration[\"Auth:Audience\"];\n        options.MapInboundClaims = false;\n    });"
+    },
+    {
+      "title": {
+        "ka": "მიმდინარე მომხმარებელი",
+        "en": "The current user"
+      },
+      "text": {
+        "ka": "მომხმარებლის ID ტოკენიდან აიღეთ და არა მოთხოვნის პარამეტრიდან: ტოკენი ხელმოწერილია, პარამეტრს კი კლიენტი თავად წერს.",
+        "en": "Take the user ID from the token, not from a request parameter: the token is signed, while a parameter is whatever the client typed."
+      },
+      "code": "[ApiController]\n[Route(\"api/me\")]\n[Authorize]\npublic class MeController : ControllerBase\n{\n    [HttpGet]\n    public IActionResult Get() => Ok(new\n    {\n        Id = User.FindFirstValue(\"sub\"),\n        Name = User.Identity?.Name,\n        Roles = User.FindAll(\"role\").Select(c => c.Value)\n    });\n}"
+    },
+    {
+      "title": {
+        "ka": "როცა 401 ბრუნდება",
+        "en": "When you get 401"
+      },
+      "text": {
+        "ka": "მიზეზს პასუხის WWW-Authenticate თავსართში და სერვერის ლოგში ნახავთ.",
+        "en": "Look for the reason in the WWW-Authenticate response header and in the server log."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "სიმპტომი",
+            "სავარაუდო მიზეზი"
+          ],
+          "en": [
+            "Symptom",
+            "Likely cause"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "invalid_token: expired",
+              "ვადა გაუვიდა"
+            ],
+            [
+              "audience / issuer შეცდომა",
+              "გაცემისა და შემოწმების პარამეტრები განსხვავდება"
+            ],
+            [
+              "signature შეცდომა",
+              "სხვა გასაღებია"
+            ],
+            [
+              "დეტალების გარეშე Bearer",
+              "თავსართი არ გაიგზავნა"
+            ]
+          ],
+          "en": [
+            [
+              "invalid_token: expired",
+              "The token has expired"
+            ],
+            [
+              "audience / issuer error",
+              "Issuing and validation settings differ"
+            ],
+            [
+              "signature error",
+              "A different key was used"
+            ],
+            [
+              "Bare Bearer, no details",
+              "The header was not sent"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": ".http ფაილით შემოწმება",
+        "en": "Trying it with an .http file"
+      },
+      "text": {
+        "ka": "Visual Studio და VS Code (REST Client) .http ფაილებს კითხულობს. რეალური ტოკენი ფაილში არ შეინახოთ.",
+        "en": "Visual Studio and VS Code (REST Client) can run .http files. Do not save a real token in the file."
+      },
+      "code": "@host = https://localhost:5001\n@token = paste-a-test-token-here\n\nGET {{host}}/api/me\nAuthorization: Bearer {{token}}"
+    },
+    {
+      "title": {
+        "ka": "გავრცელებული შეცდომები",
+        "en": "Common mistakes"
+      },
+      "bullets": {
+        "ka": [
+          "ValidateIssuer, ValidateAudience ან ValidateLifetime = false",
+          "ტოკენის მხოლოდ გაშიფვრა ხელმოწერის შემოწმების გარეშე",
+          "claim-ის სახელები გამცემსა და შემოწმებას შორის არ ემთხვევა",
+          "UseAuthentication არასწორ ადგილას",
+          "IncludeErrorDetails და PII ლოგირება დაუფიქრებლად ჩართული"
+        ],
+        "en": [
+          "ValidateIssuer, ValidateAudience or ValidateLifetime set to false",
+          "Only decoding the token, without checking the signature",
+          "Claim names differ between issuing and validation",
+          "UseAuthentication in the wrong place",
+          "Error details and PII logging switched on without thought"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "შეჯამება",
+        "en": "Recap"
+      },
+      "bullets": {
+        "ka": [
+          "მოწმდება ხელმოწერა, iss, aud და ვადა",
+          "წესები ერთი პარამეტრებიდან მოდის",
+          "MapInboundClaims = false და მკაფიო claim სახელები",
+          "მომხმარებელი იკითხება User-იდან",
+          "401-ის მიზეზი ჩანს თავსართსა და ლოგში"
+        ],
+        "en": [
+          "Signature, iss, aud and lifetime are checked",
+          "Rules come from a single set of options",
+          "MapInboundClaims = false and explicit claim names",
+          "The user is read from User",
+          "The header and the log explain a 401"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "დავალება",
+        "en": "Exercise"
+      },
+      "text": {
+        "ka": "დაამატეთ GET /api/me. შეამოწმეთ ოთხი შემთხვევა: ტოკენის გარეშე, სწორი ტოკენით, შეცვლილი ტოკენით და ვადაგასული ტოკენით. ჩაიწერეთ სტატუს კოდი და WWW-Authenticate.",
+        "en": "Add GET /api/me. Test four cases: no token, a valid token, a tampered token and an expired token. Note the status code and WWW-Authenticate for each."
+      }
     }
   ]
 }
