@@ -1,0 +1,52 @@
+{
+  "number": 14,
+  "module": 4,
+  "title": { "ka": "ASP.NET Core MVC-ის მიმოხილვა", "en": "Overview of ASP.NET Core MVC" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["MVC შაბლონი", "მოთხოვნის დამუშავების გზა", "პროექტის სტრუქტურა", "Program.cs-ის კონფიგურაცია", "პირველი კონტროლერი და View", "MVC თუ Razor Pages"],
+        "en": ["The MVC pattern", "The path of a request", "Project structure", "Configuration in Program.cs", "The first controller and view", "MVC or Razor Pages"]
+      }
+    },
+    {
+      "title": { "ka": "MVC შაბლონი", "en": "The MVC pattern" },
+      "bullets": {
+        "ka": ["Model — მონაცემები და ბიზნეს წესები", "View — მომხმარებლის ინტერფეისი", "Controller — იღებს მოთხოვნას, იყენებს მოდელს და ირჩევს View-ს", "პასუხისმგებლობების გაყოფა ამარტივებს ტესტირებასა და მხარდაჭერას"],
+        "en": ["Model: data and business rules", "View: the user interface", "Controller: receives the request, uses the model and chooses the view", "Separating responsibilities makes testing and maintenance easier"]
+      }
+    },
+    {
+      "title": { "ka": "მოთხოვნის გზა", "en": "The path of a request" },
+      "text": { "ka": "მოთხოვნა გადის middleware-ს, მარშრუტიზაცია ირჩევს კონტროლერსა და action-ს, model binding ავსებს პარამეტრებს, action აბრუნებს შედეგს და View აგენერირებს HTML-ს.", "en": "The request passes through middleware, routing picks the controller and action, model binding fills the parameters, the action returns a result and the view produces HTML." },
+      "code": "Request -> Middleware -> Routing -> Controller action\n                                        |\n                                      Model\n                                        |\nResponse <---------- HTML <----------- View"
+    },
+    {
+      "title": { "ka": "პროექტის სტრუქტურა", "en": "Project structure" },
+      "text": { "ka": "MVC შაბლონი იყენებს შეთანხმებებს: კლასის სახელი სრულდება Controller სუფიქსით, View-ები კი კონტროლერის სახელის საქაღალდეში თავსდება.", "en": "The MVC template relies on conventions: class names end with the Controller suffix and views live in a folder named after the controller." },
+      "code": "# dotnet new mvc -o MyApp\nMyApp/\n  Controllers/HomeController.cs\n  Models/\n  Views/\n    Home/Index.cshtml\n    Shared/_Layout.cshtml\n    _ViewImports.cshtml\n    _ViewStart.cshtml\n  wwwroot/\n  Program.cs"
+    },
+    {
+      "title": { "ka": "Program.cs", "en": "Program.cs" },
+      "text": { "ka": "AddControllersWithViews არეგისტრირებს MVC სერვისებს, MapControllerRoute კი განსაზღვრავს ნაგულისხმევ მარშრუტს.", "en": "AddControllersWithViews registers the MVC services and MapControllerRoute defines the default route." },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllersWithViews();\n\nvar app = builder.Build();\n\napp.UseHttpsRedirection();\napp.UseRouting();\napp.UseAuthorization();\n\napp.MapStaticAssets();\napp.MapControllerRoute(\n        name: \"default\",\n        pattern: \"{controller=Home}/{action=Index}/{id?}\")\n   .WithStaticAssets();\n\napp.Run();"
+    },
+    {
+      "title": { "ka": "პირველი კონტროლერი და View", "en": "The first controller and view" },
+      "text": { "ka": "URL /Greeting/Hello გამოიძახებს GreetingController-ის Hello action-ს, რომელიც აჩვენებს Views/Greeting/Hello.cshtml ფაილს.", "en": "The URL /Greeting/Hello calls the Hello action of GreetingController, which renders Views/Greeting/Hello.cshtml." },
+      "code": "// Controllers/GreetingController.cs\nusing Microsoft.AspNetCore.Mvc;\n\npublic class GreetingController : Controller\n{\n    public IActionResult Hello()\n    {\n        ViewData[\"Name\"] = \"student\";\n        return View();\n    }\n}\n\n@* Views/Greeting/Hello.cshtml *@\n<h1>Hello, @ViewData[\"Name\"]!</h1>"
+    },
+    {
+      "title": { "ka": "MVC თუ Razor Pages", "en": "MVC or Razor Pages" },
+      "bullets": {
+        "ka": ["Razor Pages — გვერდზე ორიენტირებული, მარტივი CRUD და ფორმები", "MVC — ბევრი action, საერთო ლოგიკა კონტროლერში, დიდი აპლიკაციები", "ორივე იყენებს Razor-ს, Tag Helper-ებს, model binding-სა და ვალიდაციას", "ორივე შეიძლება ერთ პროექტში"],
+        "en": ["Razor Pages: page-focused, simple CRUD and forms", "MVC: many actions, shared logic in controllers, larger applications", "Both use Razor, Tag Helpers, model binding and validation", "Both can live in one project"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით MVC პროექტი, დაამატეთ CoursesController, რომელსაც აქვს Index და About action-ები შესაბამისი View-ებით, და ჩასვით მათი ბმულები Layout-ში.", "en": "Create an MVC project, add a CoursesController with Index and About actions and their views, and link to them from the layout." }
+    }
+  ]
+}

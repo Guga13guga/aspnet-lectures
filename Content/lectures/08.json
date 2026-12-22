@@ -1,0 +1,58 @@
+{
+  "number": 8,
+  "module": 2,
+  "title": { "ka": "MVC არქიტექტურა: Model, View, Controller", "en": "MVC architecture: Model, View, Controller" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["რა არის MVC", "Model, View, Controller", "მოთხოვნის გზა და მარშრუტიზაცია", "DI MVC აპლიკაციაში"],
+        "en": ["What MVC is", "Model, View, Controller", "The path of a request and routing", "DI in an MVC application"]
+      }
+    },
+    {
+      "title": { "ka": "რა არის MVC", "en": "What MVC is" },
+      "text": { "ka": "MVC არქიტექტურული შაბლონია, რომელიც აპლიკაციას სამ ნაწილად ყოფს, რომ თითოეულს თავისი პასუხისმგებლობა ჰქონდეს.", "en": "MVC is an architectural pattern that splits an application into three parts, so that each has its own responsibility." },
+      "bullets": {
+        "ka": ["Model: მონაცემები და ბიზნეს წესები", "View: მონაცემების ჩვენება", "Controller: იღებს მოთხოვნას, მუშაობს Model-თან და ირჩევს View-ს"],
+        "en": ["Model: data and business rules", "View: displays the data", "Controller: receives the request, works with the Model and picks a View"]
+      }
+    },
+    {
+      "title": { "ka": "მოთხოვნის გზა", "en": "The path of a request" },
+      "text": { "ka": "მარშრუტიზაცია მისამართის მიხედვით პოულობს კონტროლერსა და მის მეთოდს (action).", "en": "Routing uses the address to find the controller and its method (the action)." },
+      "code": "// GET /Products/Details/5\n//   Routing    -> ProductsController.Details(5)\n//   Controller -> gets data (Model)\n//   View       -> Views/Products/Details.cshtml\n//   Response   -> HTML\n\nbuilder.Services.AddControllersWithViews();\n\napp.MapControllerRoute(\n    name: \"default\",\n    pattern: \"{controller=Home}/{action=Index}/{id?}\");"
+    },
+    {
+      "title": { "ka": "Model", "en": "Model" },
+      "text": { "ka": "Model აღწერს მონაცემებს. ვალიდაციის წესები ატრიბუტებით შეიძლება დაიწეროს.", "en": "The Model describes the data. Validation rules can be written as attributes." },
+      "code": "using System.ComponentModel.DataAnnotations;\n\npublic class Product\n{\n    public int Id { get; set; }\n\n    [Required, StringLength(100)]\n    public string Name { get; set; } = \"\";\n\n    [Range(0, 100000)]\n    public decimal Price { get; set; }\n}"
+    },
+    {
+      "title": { "ka": "Controller", "en": "Controller" },
+      "text": { "ka": "Controller თხელი უნდა იყოს: ბიზნეს ლოგიკა და მონაცემებთან მუშაობა სერვისებში გადის, რომლებსაც DI-ით ვიღებთ.", "en": "A Controller should stay thin: business logic and data access belong in services, which we receive through DI." },
+      "code": "using Microsoft.AspNetCore.Mvc;\n\npublic class ProductsController(IProductCatalog catalog) : Controller\n{\n    public IActionResult Index() => View(catalog.GetAll());\n\n    public IActionResult Details(int id)\n    {\n        var product = catalog.Find(id);\n        return product is null ? NotFound() : View(product);\n    }\n}\n\npublic interface IProductCatalog\n{\n    IReadOnlyList<Product> GetAll();\n    Product? Find(int id);\n    void Add(Product product);\n}\n\n// Program.cs\nbuilder.Services.AddSingleton<IProductCatalog, InMemoryProductCatalog>();"
+    },
+    {
+      "title": { "ka": "View", "en": "View" },
+      "text": { "ka": "View არის Razor ფაილი, რომელიც მხოლოდ მიღებულ მოდელს აჩვენებს.", "en": "A View is a Razor file that only displays the model it receives." },
+      "code": "@* Views/Products/Index.cshtml *@\n@model IReadOnlyList<Product>\n\n<h1>Products</h1>\n<ul>\n@foreach (var product in Model)\n{\n    <li>\n        <a asp-action=\"Details\" asp-route-id=\"@product.Id\">@product.Name</a>\n        - @product.Price.ToString(\"N2\")\n    </li>\n}\n</ul>"
+    },
+    {
+      "title": { "ka": "ფორმა და ვალიდაცია", "en": "Forms and validation" },
+      "text": { "ka": "GET action ფორმას აჩვენებს, POST action კი მონაცემებს ამოწმებს და ინახავს. შენახვის შემდეგ გადამისამართება ფორმის განმეორებით გაგზავნას თავიდან გვაცილებს.", "en": "The GET action shows the form and the POST action validates and saves the data. Redirecting after saving prevents the form from being submitted twice on refresh." },
+      "code": "[HttpGet]\npublic IActionResult Create() => View();\n\n[HttpPost]\n[ValidateAntiForgeryToken]\npublic IActionResult Create(Product product)\n{\n    if (!ModelState.IsValid)\n    {\n        return View(product);\n    }\n\n    catalog.Add(product);\n    return RedirectToAction(nameof(Index));\n}"
+    },
+    {
+      "title": { "ka": "MVC თუ Razor Pages", "en": "MVC or Razor Pages" },
+      "bullets": {
+        "ka": ["Razor Pages: გვერდი და მისი ლოგიკა ერთად; კარგია ფორმებზე აგებული საიტებისთვის", "MVC: კონტროლერი რამდენიმე View-ს მართავს; კარგია დიდი აპლიკაციებისთვის", "ორივე Razor-ს იყენებს და ერთ პროექტშიც შეიძლება თანაარსებობდეს"],
+        "en": ["Razor Pages: a page and its logic together; good for form-based sites", "MVC: one controller serves several views; good for large applications", "Both use Razor and can live in the same project"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით MVC პროექტი წიგნების სიისთვის: მოდელი Book, სერვისი IBookCatalog (მონაცემები მეხსიერებაში), BooksController და View-ები სიის ჩვენებისა და წიგნის დამატებისთვის.", "en": "Create an MVC project for a list of books: a Book model, an IBookCatalog service (data kept in memory), a BooksController and views for showing the list and adding a book." }
+    }
+  ]
+}

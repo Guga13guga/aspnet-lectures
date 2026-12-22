@@ -1,0 +1,57 @@
+{
+  "number": 9,
+  "module": 3,
+  "title": { "ka": "Razor Pages-ის სტრუქტურა", "en": "Razor Pages structure" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["რა არის Razor Pages", "პროექტის სტრუქტურა", "Program.cs-ის კონფიგურაცია", "PageModel და handler მეთოდები", "საერთო ფაილები: Layout, _ViewImports, _ViewStart"],
+        "en": ["What Razor Pages is", "Project structure", "Configuration in Program.cs", "PageModel and handler methods", "Shared files: Layout, _ViewImports, _ViewStart"]
+      }
+    },
+    {
+      "title": { "ka": "რა არის Razor Pages", "en": "What is Razor Pages" },
+      "text": { "ka": "Razor Pages არის გვერდზე ორიენტირებული მოდელი ASP.NET Core-ში: თითოეულ გვერდს აქვს საკუთარი მარკაპი (.cshtml) და ლოგიკის კლასი (.cshtml.cs). ის კარგად ერგება ფორმებსა და CRUD გვერდებს.", "en": "Razor Pages is the page-focused model in ASP.NET Core: every page has its own markup (.cshtml) and logic class (.cshtml.cs). It suits forms and CRUD screens well." },
+      "code": "# Create and run a Razor Pages project\ndotnet new webapp -o MyApp\ncd MyApp\ndotnet run"
+    },
+    {
+      "title": { "ka": "პროექტის სტრუქტურა", "en": "Project structure" },
+      "bullets": {
+        "ka": ["Pages — გვერდები და მათი კლასები", "Pages/Shared — საერთო Layout და partial-ები", "wwwroot — სტატიკური ფაილები: CSS, JS, სურათები", "appsettings.json — კონფიგურაცია", "Program.cs — აპლიკაციის გაშვების წერტილი"],
+        "en": ["Pages: the pages and their classes", "Pages/Shared: the common layout and partials", "wwwroot: static files such as CSS, JS and images", "appsettings.json: configuration", "Program.cs: the application entry point"]
+      },
+      "code": "MyApp/\n  Pages/\n    Shared/_Layout.cshtml\n    _ViewImports.cshtml\n    _ViewStart.cshtml\n    Index.cshtml\n    Index.cshtml.cs\n  wwwroot/\n  appsettings.json\n  Program.cs"
+    },
+    {
+      "title": { "ka": "Program.cs", "en": "Program.cs" },
+      "text": { "ka": "ჯერ სერვისები რეგისტრირდება DI კონტეინერში, შემდეგ კი იწყობა middleware pipeline და endpoint-ები.", "en": "Services are registered in the DI container first, then the middleware pipeline and endpoints are set up." },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRazorPages();   // register services\n\nvar app = builder.Build();\n\nif (!app.Environment.IsDevelopment())\n{\n    app.UseExceptionHandler(\"/Error\");\n    app.UseHsts();\n}\n\napp.UseHttpsRedirection();\napp.UseRouting();\napp.UseAuthorization();\n\napp.MapStaticAssets();              // optimized static files\napp.MapRazorPages().WithStaticAssets();\n\napp.Run();"
+    },
+    {
+      "title": { "ka": "გვერდი და PageModel", "en": "Page and PageModel" },
+      "text": { "ka": "@page დირექტივა ფაილს Razor Page-ად აქცევს და ის ფაილის პირველი დირექტივა უნდა იყოს. @model აკავშირებს გვერდს PageModel კლასთან.", "en": "The @page directive turns a file into a Razor Page and must be its first directive. @model connects the page to its PageModel class." },
+      "code": "@* Pages/Hello.cshtml *@\n@page\n@model HelloModel\n<h1>@Model.Message</h1>\n\n// Pages/Hello.cshtml.cs\nusing Microsoft.AspNetCore.Mvc.RazorPages;\n\nnamespace MyApp.Pages;\n\npublic class HelloModel : PageModel\n{\n    public string Message { get; private set; } = \"\";\n\n    public void OnGet() => Message = \"Hello, Razor Pages!\";\n}"
+    },
+    {
+      "title": { "ka": "Handler მეთოდები და Model Binding", "en": "Handler methods and model binding" },
+      "bullets": {
+        "ka": ["OnGet / OnGetAsync პასუხობს GET მოთხოვნას", "OnPost / OnPostAsync პასუხობს POST მოთხოვნას", "[BindProperty] ფორმის მონაცემებს თვისებაში წერს", "შენახვის შემდეგ გააკეთეთ redirect (Post-Redirect-Get)"],
+        "en": ["OnGet / OnGetAsync answers GET requests", "OnPost / OnPostAsync answers POST requests", "[BindProperty] writes form data into a property", "Redirect after saving (Post-Redirect-Get)"]
+      },
+      "code": "public class ContactModel : PageModel\n{\n    [BindProperty]\n    public string Name { get; set; } = \"\";\n\n    public void OnGet() { }\n\n    public IActionResult OnPost()\n    {\n        if (!ModelState.IsValid)\n            return Page();               // show the form again\n\n        return RedirectToPage(\"Index\");  // Post-Redirect-Get\n    }\n}"
+    },
+    {
+      "title": { "ka": "საერთო ფაილები", "en": "Shared files" },
+      "bullets": {
+        "ka": ["_Layout.cshtml — საერთო ჩარჩო; @RenderBody() აჩვენებს გვერდის შიგთავსს", "_ViewStart.cshtml — ყოველ გვერდამდე სრულდება და ირჩევს Layout-ს", "_ViewImports.cshtml — საერთო using-ები და Tag Helper-ები", "ქვედა ხაზით დაწყებული ფაილები ცალკე გვერდებად არ გამოიყენება"],
+        "en": ["_Layout.cshtml: the common frame; @RenderBody() shows the page content", "_ViewStart.cshtml: runs before every page and selects the layout", "_ViewImports.cshtml: shared usings and Tag Helpers", "Files starting with an underscore are not used as standalone pages"]
+      },
+      "code": "@* Pages/_ViewStart.cshtml *@\n@{\n    Layout = \"_Layout\";\n}\n\n@* Pages/_ViewImports.cshtml *@\n@using MyApp\n@namespace MyApp.Pages\n@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით Razor Pages პროექტი და დაამატეთ About გვერდი, რომლის PageModel-ი აწვდის თქვენს სახელსა და მიმდინარე თარიღს. დაამატეთ გვერდის ბმული Layout-ის მენიუში.", "en": "Create a Razor Pages project and add an About page whose PageModel supplies your name and the current date. Add a link to the page in the layout menu." }
+    }
+  ]
+}

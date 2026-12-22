@@ -1,0 +1,52 @@
+{
+  "number": 27,
+  "module": 6,
+  "title": { "ka": "სერვისების შექმნა კონტროლერებით", "en": "Building services with controllers" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["პროექტის შექმნა", "ControllerBase და ApiController", "მარშრუტები და პარამეტრების მიბმა", "სერვისის ფენა", "GET და POST", "PUT და DELETE"],
+        "en": ["Creating the project", "ControllerBase and ApiController", "Routes and parameter binding", "The service layer", "GET and POST", "PUT and DELETE"]
+      }
+    },
+    {
+      "title": { "ka": "პროექტის შექმნა", "en": "Creating the project" },
+      "text": { "ka": "webapi შაბლონი ნაგულისხმევად minimal API-ს ქმნის. კონტროლერებისთვის დაამატეთ --use-controllers.", "en": "The webapi template creates a minimal API by default. Add --use-controllers for controllers." },
+      "code": "dotnet new webapi --use-controllers -o CourseApi\n\n// Program.cs\nbuilder.Services.AddControllers();\nbuilder.Services.AddScoped<ICourseService, CourseService>();\n\nvar app = builder.Build();\napp.UseHttpsRedirection();\napp.UseAuthorization();\napp.MapControllers();\napp.Run();"
+    },
+    {
+      "title": { "ka": "ControllerBase და ApiController", "en": "ControllerBase and ApiController" },
+      "text": { "ka": "API კონტროლერი ControllerBase-ისგან მემკვიდრეობს, რადგან View-ები არ სჭირდება.", "en": "An API controller derives from ControllerBase because it needs no views." },
+      "bullets": {
+        "ka": ["[ApiController] არასწორი მოდელისთვის ავტომატურად აბრუნებს 400-ს", "რთული ტიპი body-დან მიიბმება, მარტივი კი მარშრუტიდან ან query-დან", "ატრიბუტებით მარშრუტიზაცია სავალდებულოა"],
+        "en": ["[ApiController] returns 400 automatically for an invalid model", "Complex types bind from the body, simple types from the route or query", "Attribute routing is required"]
+      },
+      "code": "[ApiController]\n[Route(\"api/[controller]\")] // api/courses\npublic class CoursesController(ICourseService service) : ControllerBase\n{\n}"
+    },
+    {
+      "title": { "ka": "სერვისის ფენა", "en": "The service layer" },
+      "text": { "ka": "კონტროლერი HTTP-ს ემსახურება, ბიზნეს ლოგიკა და მონაცემებთან მუშაობა კი სერვისშია. ასე კოდი უფრო ადვილად იტესტება.", "en": "The controller deals with HTTP, while business logic and data access live in a service. This makes the code easier to test." },
+      "code": "public interface ICourseService\n{\n    Task<List<CourseDto>> GetAllAsync(CancellationToken ct);\n    Task<CourseDto?> GetAsync(int id, CancellationToken ct);\n    Task<CourseDto> CreateAsync(CreateCourseRequest request, CancellationToken ct);\n    Task<bool> UpdateAsync(int id, CreateCourseRequest request, CancellationToken ct);\n    Task<bool> DeleteAsync(int id, CancellationToken ct);\n}"
+    },
+    {
+      "title": { "ka": "GET", "en": "GET" },
+      "text": { "ka": "ActionResult<T> საშუალებას იძლევა დავაბრუნოთ მონაცემი ან სტატუს კოდი.", "en": "ActionResult<T> lets an action return either data or a status code." },
+      "code": "[HttpGet]\npublic async Task<ActionResult<List<CourseDto>>> GetAll(CancellationToken ct)\n{\n    return await service.GetAllAsync(ct);\n}\n\n[HttpGet(\"{id:int}\")]\npublic async Task<ActionResult<CourseDto>> GetById(int id, CancellationToken ct)\n{\n    var course = await service.GetAsync(id, ct);\n    return course is null ? NotFound() : course;\n}"
+    },
+    {
+      "title": { "ka": "POST", "en": "POST" },
+      "text": { "ka": "CreatedAtAction აბრუნებს 201 კოდს და Location სათაურში ახალი რესურსის მისამართს. მოქმედების სახელში Async სუფიქსს ნუ დაწერთ: MVC მას ნაგულისხმევად აშორებს.", "en": "CreatedAtAction returns 201 and puts the address of the new resource into the Location header. Do not add an Async suffix to action names: MVC removes it by default." },
+      "code": "[HttpPost]\npublic async Task<ActionResult<CourseDto>> Create(\n    CreateCourseRequest request, CancellationToken ct)\n{\n    var created = await service.CreateAsync(request, ct);\n\n    return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);\n}"
+    },
+    {
+      "title": { "ka": "PUT და DELETE", "en": "PUT and DELETE" },
+      "text": { "ka": "წარმატებისას პასუხის ტანი არ არის საჭირო, ამიტომ ვაბრუნებთ 204-ს. ადმინისტრაციული მოქმედებები [Authorize] ატრიბუტით დაიცავით (ამისთვის ავთენტიფიკაცია უნდა იყოს კონფიგურირებული).", "en": "No body is needed on success, so we return 204. Protect administrative actions with [Authorize] (authentication must be configured for it)." },
+      "code": "[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, CreateCourseRequest request, CancellationToken ct)\n{\n    var updated = await service.UpdateAsync(id, request, ct);\n    return updated ? NoContent() : NotFound();\n}\n\n[HttpDelete(\"{id:int}\")]\npublic async Task<IActionResult> Delete(int id, CancellationToken ct)\n{\n    var deleted = await service.DeleteAsync(id, ct);\n    return deleted ? NoContent() : NotFound();\n}"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით BooksController ხუთი მოქმედებით და IBookService ინტერფეისით. სერვისი EF Core-ით დაწერეთ და ყველა სტატუს კოდი .http ფაილით შეამოწმეთ.", "en": "Create a BooksController with five actions and an IBookService interface. Implement the service with EF Core and check every status code with an .http file." }
+    }
+  ]
+}

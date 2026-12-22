@@ -1,0 +1,60 @@
+{
+  "number": 31,
+  "module": 7,
+  "title": { "ka": "ჩაშენებული Middleware და მათი რიგი", "en": "Built-in application middleware and ordering" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["ჩაშენებული კომპონენტების მიმოხილვა", "შეცდომები და HTTPS", "სტატიკური ფაილები და მარშრუტიზაცია", "CORS, აუთენტიფიკაცია, ავტორიზაცია", "მოთხოვნების შეზღუდვა და სწორი რიგი"],
+        "en": ["Overview of built-in components", "Errors and HTTPS", "Static files and routing", "CORS, authentication, authorization", "Rate limiting and the correct order"]
+      }
+    },
+    {
+      "title": { "ka": "ძირითადი ჩაშენებული Middleware", "en": "Main built-in middleware" },
+      "bullets": {
+        "ka": ["UseExceptionHandler — გამონაკლისების დამუშავება", "UseHsts და UseHttpsRedirection — უსაფრთხო კავშირი", "UseStaticFiles — სტატიკური ფაილები", "UseRouting — ბოლო წერტილის (endpoint) შერჩევა", "UseCors, UseAuthentication, UseAuthorization — წვდომა", "UseRateLimiter — მოთხოვნების რაოდენობის შეზღუდვა"],
+        "en": ["UseExceptionHandler: exception handling", "UseHsts and UseHttpsRedirection: secure connection", "UseStaticFiles: static files", "UseRouting: selects the endpoint", "UseCors, UseAuthentication, UseAuthorization: access control", "UseRateLimiter: limits the number of requests"]
+      }
+    },
+    {
+      "title": { "ka": "შეცდომები და HTTPS", "en": "Errors and HTTPS" },
+      "text": { "ka": "შეცდომების დამმუშავებელი კონვეიერის დასაწყისში უნდა იდგეს, რომ შემდგომი კომპონენტების გამონაკლისები დაიჭიროს. Development გარემოში WebApplication დეტალურ შეცდომის გვერდს ავტომატურად რთავს; მომხმარებელს წარმოების გარემოში შიდა დეტალები არ უნდა ვაჩვენოთ.", "en": "The exception handler belongs at the start of the pipeline so it can catch exceptions from later components. In Development, WebApplication adds the developer exception page automatically; users in production must never see internal details." },
+      "code": "if (!app.Environment.IsDevelopment())\n{\n    app.UseExceptionHandler(\"/Error\"); // friendly error page\n    app.UseHsts();                     // tells browsers to use HTTPS only\n}\n\napp.UseHttpsRedirection();"
+    },
+    {
+      "title": { "ka": "სტატიკური ფაილები", "en": "Static files" },
+      "text": { "ka": "UseStaticFiles გასცემს wwwroot საქაღალდის ფაილებს. MapStaticAssets (.NET 9-დან) ბოლო წერტილებზე დაფუძნებული ალტერნატივაა აგებისას ცნობილი ფაილებისთვის: კუმშვითა და ქეშირების სათაურებით.", "en": "UseStaticFiles serves files from the wwwroot folder. MapStaticAssets (since .NET 9) is an endpoint-based alternative for files known at build time, with compression and caching headers." },
+      "code": "app.UseStaticFiles();   // middleware\n\napp.MapStaticAssets();  // endpoints, optimized for build-time assets"
+    },
+    {
+      "title": { "ka": "აუთენტიფიკაცია და ავტორიზაცია", "en": "Authentication and authorization" },
+      "bullets": {
+        "ka": ["აუთენტიფიკაცია პასუხობს კითხვას: ვინ ხარ?", "ავტორიზაცია პასუხობს კითხვას: რისი უფლება გაქვს?", "აუთენტიფიკაცია ყოველთვის ავტორიზაციამდე უნდა იდგეს", "ორივე მარშრუტიზაციის შემდეგ და endpoint-ის შესრულებამდე"],
+        "en": ["Authentication answers: who are you?", "Authorization answers: what are you allowed to do?", "Authentication must always come before authorization", "Both come after routing and before the endpoint runs"]
+      },
+      "code": "app.UseRouting();\napp.UseAuthentication();\napp.UseAuthorization();"
+    },
+    {
+      "title": { "ka": "CORS და მოთხოვნების შეზღუდვა", "en": "CORS and rate limiting" },
+      "text": { "ka": "CORS განსაზღვრავს, რომელი სხვა წარმომავლობის (origin) ვებ გვერდებს შეუძლიათ ბრაუზერიდან API-ის გამოძახება. Rate limiter იცავს სერვერს ზედმეტი მოთხოვნებისგან.", "en": "CORS defines which other origins' web pages may call your API from a browser. The rate limiter protects the server from too many requests." },
+      "code": "using Microsoft.AspNetCore.RateLimiting;\n\nvar builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddCors(options =>\n    options.AddPolicy(\"spa\", policy =>\n        policy.WithOrigins(\"https://app.example.com\")\n              .AllowAnyHeader()\n              .AllowAnyMethod()));\n\nbuilder.Services.AddRateLimiter(options =>\n{\n    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;\n    options.AddFixedWindowLimiter(\"fixed\", limiter =>\n    {\n        limiter.PermitLimit = 10;                  // 10 requests\n        limiter.Window = TimeSpan.FromSeconds(10); // per 10 seconds\n    });\n});\n\nvar app = builder.Build();\n\napp.UseRouting();\napp.UseCors(\"spa\");\napp.UseRateLimiter();\n\napp.MapGet(\"/data\", () => \"OK\").RequireRateLimiting(\"fixed\");\n\napp.Run();"
+    },
+    {
+      "title": { "ka": "რეკომენდებული რიგი", "en": "Recommended order" },
+      "text": { "ka": "რიგი გავლენას ახდენს უსაფრთხოებაზე, წარმადობასა და ფუნქციონირებაზე. ქვემოთ მოყვანილია ტიპური Razor Pages აპლიკაციის რიგი.", "en": "Order affects security, performance and behaviour. Below is the order of a typical Razor Pages application." },
+      "code": "app.UseExceptionHandler(\"/Error\"); // 1. catch errors\napp.UseHsts();                     // 2. security header\napp.UseHttpsRedirection();         // 3. redirect to HTTPS\napp.UseStaticFiles();              // 4. static files\napp.UseRouting();                  // 5. match the endpoint\napp.UseRateLimiter();              // 6. limit requests\napp.UseCors();                     // 7. cross-origin rules\napp.UseAuthentication();           // 8. who is the user\napp.UseAuthorization();            // 9. what is allowed\napp.MapRazorPages();               // 10. endpoints"
+    },
+    {
+      "title": { "ka": "ხშირი შეცდომები", "en": "Common mistakes" },
+      "bullets": {
+        "ka": ["ავტორიზაცია აუთენტიფიკაციამდე — მომხმარებელი ჯერ არ არის ამოცნობილი", "შეცდომების დამმუშავებელი ბოლოს — ადრინდელ გამონაკლისებს ვერ იჭერს", "სტატიკური ფაილები ავტორიზაციამდე საჯაროა — საიდუმლო ფაილები wwwroot-ში არ შეინახოთ", "CORS ავტორიზაციის შემდეგ — წინასწარი (preflight) მოთხოვნა შეიძლება უარყოფილ იქნეს"],
+        "en": ["Authorization before authentication: the user is not identified yet", "Exception handler at the end: it cannot catch earlier exceptions", "Static files served before authorization are public: never keep secrets in wwwroot", "CORS after authorization: the preflight request may be rejected"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "აიღეთ Razor Pages პროექტის Program.cs და თითოეულ middleware-ს მიუწერეთ კომენტარი, რას აკეთებს. შემდეგ დაამატეთ rate limiter (5 მოთხოვნა 10 წამში) და შეამოწმეთ, რომ ზედმეტ მოთხოვნაზე ბრუნდება სტატუსი 429.", "en": "Take the Program.cs of a Razor Pages project and comment each middleware with what it does. Then add a rate limiter (5 requests per 10 seconds) and check that extra requests receive status 429." }
+    }
+  ]
+}

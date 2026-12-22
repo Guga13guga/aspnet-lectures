@@ -1,0 +1,57 @@
+{
+  "number": 33,
+  "module": 7,
+  "title": { "ka": "Middleware კლასები და Dependency Injection", "en": "Middleware classes and Dependency Injection" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["რატომ გვჭირდება კლასი", "შეთანხმებაზე (convention) დაფუძნებული middleware", "გაფართოების მეთოდი", "DI და სერვისების სიცოცხლის ხანგრძლივობა", "IMiddleware ინტერფეისი", "პარამეტრების გადაცემა"],
+        "en": ["Why we need a class", "Convention-based middleware", "The extension method", "DI and service lifetimes", "The IMiddleware interface", "Passing parameters"]
+      }
+    },
+    {
+      "title": { "ka": "რატომ კლასი", "en": "Why a class" },
+      "bullets": {
+        "ka": ["Program.cs რჩება მოკლე და წაკითხვადი", "ლოგიკის ხელახლა გამოყენება შესაძლებელია", "კომპონენტის ტესტირება უფრო მარტივია", "დამოკიდებულებები DI-დან მოდის"],
+        "en": ["Program.cs stays short and readable", "The logic can be reused", "The component is easier to test", "Dependencies come from DI"]
+      }
+    },
+    {
+      "title": { "ka": "შეთანხმებაზე დაფუძნებული კლასი", "en": "Convention-based class" },
+      "text": { "ka": "საჭიროა: საჯარო კონსტრუქტორი RequestDelegate პარამეტრით და საჯარო მეთოდი Invoke ან InvokeAsync, რომლის პირველი პარამეტრია HttpContext და რომელიც აბრუნებს Task-ს.", "en": "It needs a public constructor with a RequestDelegate parameter and a public Invoke or InvokeAsync method whose first parameter is HttpContext and which returns a Task." },
+      "code": "public class CultureMiddleware(RequestDelegate next)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        var lang = context.Request.Query[\"lang\"].ToString();\n\n        // Allow only known values\n        context.Items[\"Lang\"] = lang == \"en\" ? \"en\" : \"ka\";\n\n        await next(context);\n    }\n}"
+    },
+    {
+      "title": { "ka": "რეგისტრაცია და გაფართოების მეთოდი", "en": "Registration and the extension method" },
+      "text": { "ka": "კლასი კონვეიერს UseMiddleware<T>-ით ემატება. მიღებულია გაფართოების მეთოდის შექმნა Use პრეფიქსით.", "en": "The class is added to the pipeline with UseMiddleware<T>. By convention, you expose it through an extension method with the Use prefix." },
+      "code": "public static class CultureMiddlewareExtensions\n{\n    public static IApplicationBuilder UseCulture(this IApplicationBuilder app) =>\n        app.UseMiddleware<CultureMiddleware>();\n}\n\n// Program.cs\napp.UseCulture();"
+    },
+    {
+      "title": { "ka": "DI და სიცოცხლის ხანგრძლივობა", "en": "DI and lifetimes" },
+      "text": { "ka": "შეთანხმებაზე დაფუძნებული middleware აპლიკაციის გაშვებისას ერთხელ იქმნება, ამიტომ კონსტრუქტორში მხოლოდ singleton სერვისები შეიძლება მივიღოთ. Scoped სერვისები (მაგალითად, DbContext) InvokeAsync-ის პარამეტრებად მიიღება.", "en": "Convention-based middleware is created once, when the application starts, so its constructor should take only singleton services. Scoped services (such as a DbContext) are received as InvokeAsync parameters." },
+      "code": "public class AuditMiddleware(RequestDelegate next, ILogger<AuditMiddleware> logger)\n{\n    // IAuditService is scoped: inject it here, not in the constructor\n    public async Task InvokeAsync(HttpContext context, IAuditService audit)\n    {\n        await next(context);\n\n        await audit.SaveAsync(context.Request.Path, context.RequestAborted);\n        logger.LogInformation(\"Audited {Path}\", context.Request.Path);\n    }\n}\n\npublic interface IAuditService\n{\n    Task SaveAsync(string path, CancellationToken cancellationToken);\n}"
+    },
+    {
+      "title": { "ka": "IMiddleware", "en": "IMiddleware" },
+      "text": { "ka": "IMiddleware-ის რეალიზაცია DI კონტეინერში უნდა დარეგისტრირდეს და მოთხოვნისას კონტეინერიდან მიიღება. ამიტომ scoped ან transient რეგისტრაციისას შეიძლება scoped სერვისების კონსტრუქტორში მიღება. ასევე გვაქვს ტიპის მკაცრი კონტრაქტი.", "en": "An IMiddleware implementation must be registered in the DI container and is resolved from it for each request. So with a scoped or transient registration it can take scoped services in its constructor. You also get a strongly typed contract." },
+      "code": "public class AuditFactoryMiddleware(IAuditService audit) : IMiddleware\n{\n    public async Task InvokeAsync(HttpContext context, RequestDelegate next)\n    {\n        await next(context);\n        await audit.SaveAsync(context.Request.Path, context.RequestAborted);\n    }\n}\n\n// Program.cs\nbuilder.Services.AddScoped<IAuditService, AuditService>();\nbuilder.Services.AddScoped<AuditFactoryMiddleware>();\n\nvar app = builder.Build();\napp.UseMiddleware<AuditFactoryMiddleware>();"
+    },
+    {
+      "title": { "ka": "პარამეტრების გადაცემა", "en": "Passing parameters" },
+      "text": { "ka": "შეთანხმებაზე დაფუძნებულ კლასს დამატებითი არგუმენტები UseMiddleware-დან გადაეცემა. IMiddleware-ს ეს არ უჭერს მხარს; იქ გამოიყენეთ Options პატერნი.", "en": "A convention-based class can receive extra arguments from UseMiddleware. IMiddleware does not support this; use the Options pattern there." },
+      "code": "public class HeaderMiddleware(RequestDelegate next, string name, string value)\n{\n    public async Task InvokeAsync(HttpContext context)\n    {\n        context.Response.Headers[name] = value;\n        await next(context);\n    }\n}\n\n// Program.cs\napp.UseMiddleware<HeaderMiddleware>(\"X-Course\", \"ASP.NET\");"
+    },
+    {
+      "title": { "ka": "ნაკადების უსაფრთხოება", "en": "Thread safety" },
+      "bullets": {
+        "ka": ["ერთი ეგზემპლარი ერთდროულად ბევრ მოთხოვნას ემსახურება", "მოთხოვნის მონაცემები კლასის ველებში არ შეინახოთ", "მოთხოვნის ფარგლებში გამოიყენეთ context.Items", "საერთო მთვლელებისთვის გამოიყენეთ Interlocked ან ConcurrentDictionary"],
+        "en": ["One instance serves many requests at the same time", "Never store request data in fields of the class", "Use context.Items for per-request data", "For shared counters use Interlocked or ConcurrentDictionary"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "დაწერეთ RequestCounterMiddleware, რომელიც ითვლის მოთხოვნებს ნაკადებისთვის უსაფრთხოდ (Interlocked) და რიცხვს პასუხის სათაურში წერს. დაამატეთ გაფართოების მეთოდი UseRequestCounter. ახსენით, რატომ არ შეიძლება DbContext-ის კონსტრუქტორში მიღება.", "en": "Write a RequestCounterMiddleware that counts requests in a thread-safe way (Interlocked) and puts the number in a response header. Add a UseRequestCounter extension method. Explain why a DbContext must not be injected into its constructor." }
+    }
+  ]
+}

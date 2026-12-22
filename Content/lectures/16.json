@@ -1,0 +1,51 @@
+{
+  "number": 16,
+  "module": 4,
+  "title": { "ka": "View-ები", "en": "Views" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["View-ს პოვნის წესები", "ტიპიზირებული View", "ViewData, ViewBag, TempData", "Layout და _ViewStart", "Partial view", "View component"],
+        "en": ["How views are found", "Strongly typed views", "ViewData, ViewBag, TempData", "Layout and _ViewStart", "Partial views", "View components"]
+      }
+    },
+    {
+      "title": { "ka": "View-ს პოვნის წესები", "en": "How views are found" },
+      "text": { "ka": "return View() ეძებს action-ის სახელის ფაილს ჯერ კონტროლერის საქაღალდეში, შემდეგ Views/Shared-ში.", "en": "return View() looks for a file named after the action, first in the controller's folder and then in Views/Shared." },
+      "code": "// StudentsController.Index()\nreturn View();               // Views/Students/Index.cshtml\n                             // then Views/Shared/Index.cshtml\nreturn View(\"List\");         // Views/Students/List.cshtml\nreturn View(\"List\", model);  // with a model"
+    },
+    {
+      "title": { "ka": "ტიპიზირებული View", "en": "Strongly typed views" },
+      "text": { "ka": "@model დირექტივა განსაზღვრავს View-ს მოდელის ტიპს: ვიღებთ IntelliSense-სა და შეცდომების შემოწმებას კომპილაციისას.", "en": "The @model directive declares the model type of a view, giving IntelliSense and compile-time error checking." },
+      "code": "@model IReadOnlyList<Student>\n@{\n    ViewData[\"Title\"] = \"Students\";\n}\n\n<table class=\"table\">\n    @foreach (var student in Model)\n    {\n        <tr>\n            <td>@student.FullName</td>\n            <td>@student.Score</td>\n            <td><a asp-action=\"Details\" asp-route-id=\"@student.Id\">Details</a></td>\n        </tr>\n    }\n</table>"
+    },
+    {
+      "title": { "ka": "ViewData, ViewBag, TempData", "en": "ViewData, ViewBag, TempData" },
+      "bullets": {
+        "ka": ["ViewData — ლექსიკონი, ცოცხლობს მიმდინარე მოთხოვნაში", "ViewBag — დინამიკური გარსი იმავე მონაცემებზე", "TempData — ინახება მის წაკითხვამდე, ხშირად redirect-ის შემდეგ შეტყობინებისთვის", "ძირითადი მონაცემები გადაეცით მოდელით"],
+        "en": ["ViewData: a dictionary that lives for the current request", "ViewBag: a dynamic wrapper over the same data", "TempData: kept until it is read, often used for a message after a redirect", "Pass the main data through the model"]
+      },
+      "code": "// Controller\nViewData[\"Title\"] = \"Students\";\nViewBag.Count = 25;\nTempData[\"Message\"] = \"Student saved\";\nreturn RedirectToAction(nameof(Index));  // only TempData survives\n\n@* View *@\n@if (TempData[\"Message\"] is string message)\n{\n    <div class=\"alert alert-success\">@message</div>\n}"
+    },
+    {
+      "title": { "ka": "Layout, _ViewStart, _ViewImports", "en": "Layout, _ViewStart, _ViewImports" },
+      "text": { "ka": "_ViewStart ირჩევს საერთო Layout-ს, _ViewImports კი ყველა View-სთვის ამატებს using-ებსა და Tag Helper-ებს.", "en": "_ViewStart selects the common layout and _ViewImports adds usings and Tag Helpers for all views." },
+      "code": "@* Views/_ViewStart.cshtml *@\n@{\n    Layout = \"_Layout\";\n}\n\n@* Views/Shared/_Layout.cshtml *@\n<title>@ViewData[\"Title\"] - MyApp</title>\n<main class=\"container\">\n    @RenderBody()\n</main>\n@await RenderSectionAsync(\"Scripts\", required: false)"
+    },
+    {
+      "title": { "ka": "Partial view", "en": "Partial views" },
+      "text": { "ka": "Partial view ამცირებს გამეორებას: ერთი და იგივე ბლოკი რამდენიმე View-ში გამოიყენება.", "en": "Partial views reduce repetition: the same block is used in several views." },
+      "code": "@* Views/Shared/_StudentCard.cshtml *@\n@model Student\n<div class=\"card card-body\">\n    <h5>@Model.FullName</h5>\n</div>\n\n@* Any view *@\n<partial name=\"_StudentCard\" model=\"student\" />"
+    },
+    {
+      "title": { "ka": "View component", "en": "View components" },
+      "text": { "ka": "View component არის partial view-ს მსგავსი ბლოკი საკუთარი ლოგიკითა და DI-ის მხარდაჭერით — მაგალითად, კალათის ან მენიუს ასაგებად.", "en": "A view component is like a partial view with its own logic and dependency injection support, for example for a cart or a menu." },
+      "code": "public class TopStudentsViewComponent(IStudentService students) : ViewComponent\n{\n    public async Task<IViewComponentResult> InvokeAsync(int count)\n    {\n        var all = await students.GetAllAsync();\n        return View(all.OrderByDescending(s => s.Score).Take(count).ToList());\n    }\n}\n\n@* Views/Shared/Components/TopStudents/Default.cshtml renders the list *@\n@await Component.InvokeAsync(\"TopStudents\", new { count = 3 })"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით სტუდენტების სიისა და დეტალების View-ები. ბარათი გაიტანეთ partial view-ში, შენახვის შეტყობინება აჩვენეთ TempData-თი და დაამატეთ საუკეთესო სტუდენტების view component.", "en": "Create list and details views for students. Move the card into a partial view, show a saved message with TempData and add a view component for the top students." }
+    }
+  ]
+}

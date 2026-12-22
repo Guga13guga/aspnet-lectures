@@ -1,0 +1,60 @@
+@page "/{lang:regex(^(ka|en)$)}/flowlab"
+@model FlowlabModel
+@{
+    var en = Model.Lang == "en";
+    ViewData["Title"] = "Flowlab";
+}
+
+<h1>Flow<span class="accent">lab</span></h1>
+<p class="muted">
+    @(en ? "Add cards to the pipeline, order them, then press Run. This is a simulation: nothing is sent to a server."
+         : "დაამატე ბარათები pipeline-ში, დაალაგე და დააჭირე „გაშვებას“. ეს სიმულაციაა: სერვერზე არაფერი იგზავნება.")
+</p>
+
+<div class="lab" id="lab" data-lang="@Model.Lang">
+    <aside>
+        <section class="card presets">
+            <h2>@(en ? "Examples" : "მაგალითები")</h2>
+            <div id="presets"></div>
+        </section>
+        <section class="card palette">
+            <h2>@(en ? "Cards" : "ბარათები")</h2>
+            <div id="palette"></div>
+        </section>
+    </aside>
+
+    <div>
+        <section class="card">
+            <h2>Request</h2>
+            <label>@(en ? "Scenario" : "სცენარი")
+                <select id="scenario">
+                    <option value="ok">GET /products — @(en ? "with a valid token" : "სწორი ტოკენით")</option>
+                    <option value="anonymous">GET /products — @(en ? "without a token" : "ტოკენის გარეშე")</option>
+                    <option value="error">GET /products — @(en ? "the data source throws" : "მონაცემთა წყარო შეცდომას აგდებს")</option>
+                    <option value="missing">GET /unknown — @(en ? "no such route" : "ასეთი route არ არსებობს")</option>
+                </select>
+            </label>
+        </section>
+        <section class="card">
+            <h2>Pipeline</h2>
+            <ol class="flow" id="flow"></ol>
+            <button type="button" class="button primary" id="run">▶ @(en ? "Run" : "გაშვება")</button>
+            <button type="button" class="button" id="clear">@(en ? "Clear" : "გასუფთავება")</button>
+        </section>
+        <section class="card" id="result" hidden>
+            <h2>@(en ? "What happened" : "რა მოხდა")</h2>
+            <ol class="trace" id="trace"></ol>
+            <h2>Response</h2>
+            <pre><code id="response"></code></pre>
+        </section>
+        <section class="card">
+            <h2>Program.cs</h2>
+            <pre><code id="code"></code></pre>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/flowlab-engine.js" asp-append-version="true"></script>
+    <script src="~/js/flowlab.js" asp-append-version="true"></script>
+}

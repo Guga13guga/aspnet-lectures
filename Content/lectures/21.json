@@ -1,0 +1,54 @@
+{
+  "number": 21,
+  "module": 5,
+  "title": { "ka": "მონაცემთა ბაზის შექმნა და მიგრაციები", "en": "Creating a database and migrations" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["Code First მიდგომა", "dotnet-ef ინსტრუმენტი", "პირველი მიგრაცია", "მოდელის ცვლილება და ახალი მიგრაცია", "საწყისი მონაცემები", "მიგრაციები რეალურ გარემოში"],
+        "en": ["The Code First approach", "The dotnet-ef tool", "The first migration", "Changing the model and adding a migration", "Seed data", "Migrations in real environments"]
+      }
+    },
+    {
+      "title": { "ka": "Code First", "en": "Code First" },
+      "text": { "ka": "Code First მიდგომაში ჯერ C# კლასებს წერთ, შემდეგ კი EF Core მათგან ბაზის სქემას ქმნის. მიგრაცია სქემის ცვლილების ვერსიაა, რომელიც კოდთან ერთად ინახება.", "en": "With Code First you write the C# classes first and EF Core builds the database schema from them. A migration is a versioned schema change stored together with the code." },
+      "bullets": {
+        "ka": ["Up მეთოდი ცვლილებას ასრულებს", "Down მეთოდი ცვლილებას აბრუნებს", "__EFMigrationsHistory ცხრილი ინახავს შესრულებულ მიგრაციებს"],
+        "en": ["The Up method applies the change", "The Down method reverts it", "The __EFMigrationsHistory table records the applied migrations"]
+      }
+    },
+    {
+      "title": { "ka": "ინსტრუმენტის დაყენება", "en": "Installing the tool" },
+      "text": { "ka": "მიგრაციები dotnet-ef ინსტრუმენტით იმართება. პროექტს ასევე სჭირდება Microsoft.EntityFrameworkCore.Design პაკეტი.", "en": "Migrations are managed with the dotnet-ef tool. The project also needs the Microsoft.EntityFrameworkCore.Design package." },
+      "code": "// Install the tool once\ndotnet tool install --global dotnet-ef\n\n// Check the version\ndotnet ef --version"
+    },
+    {
+      "title": { "ka": "პირველი მიგრაცია", "en": "The first migration" },
+      "text": { "ka": "პირველი ბრძანება ქმნის Migrations საქაღალდეს, მეორე კი ქმნის ბაზას და ცხრილებს.", "en": "The first command creates the Migrations folder; the second one creates the database and its tables." },
+      "code": "// Generate migration code from the model\ndotnet ef migrations add InitialCreate\n\n// Apply pending migrations to the database\ndotnet ef database update\n\n// List all migrations\ndotnet ef migrations list"
+    },
+    {
+      "title": { "ka": "მოდელის ცვლილება", "en": "Changing the model" },
+      "text": { "ka": "ახალი თვისების დამატების შემდეგ ახალი მიგრაცია იქმნება. გენერირებული კოდი ყოველთვის გადაამოწმეთ: მაგალითად, სვეტის გადარქმევა შეიძლება წაშლად და დამატებად აღიქვას და მონაცემები დაიკარგოს.", "en": "After adding a property you create a new migration. Always review the generated code: for example, a renamed column may be treated as drop and add, which loses data." },
+      "code": "public class Course\n{\n    public int Id { get; set; }\n    public required string Title { get; set; }\n    public int Credits { get; set; }\n\n    // New optional column\n    public string? Description { get; set; }\n\n    public List<Student> Students { get; set; } = [];\n}\n\n// Terminal\ndotnet ef migrations add AddCourseDescription\ndotnet ef database update"
+    },
+    {
+      "title": { "ka": "საწყისი მონაცემები", "en": "Seed data" },
+      "text": { "ka": "HasData მეთოდით საწყისი ჩანაწერები მოდელის ნაწილი ხდება და მიგრაციაში ხვდება. ასეთ შემთხვევაში გასაღები ხელით უნდა მიუთითოთ.", "en": "With HasData the initial rows become part of the model and go into a migration. In that case you must specify the key values yourself." },
+      "code": "protected override void OnModelCreating(ModelBuilder modelBuilder)\n{\n    modelBuilder.Entity<Course>().HasData(\n        new Course { Id = 1, Title = \"C# Basics\", Credits = 5 },\n        new Course { Id = 2, Title = \"ASP.NET Core\", Credits = 6 });\n}"
+    },
+    {
+      "title": { "ka": "მიგრაციები რეალურ გარემოში", "en": "Migrations in real environments" },
+      "bullets": {
+        "ka": ["საწარმოო ბაზისთვის შექმენით SQL სკრიპტი და გადაამოწმეთ ის", "აპლიკაციის გაშვებისას MigrateAsync-ის გამოძახება რამდენიმე ეგზემპლარის შემთხვევაში სარისკოა", "remove ბრძანება შლის ბოლო, ჯერ შეუსრულებელ მიგრაციას", "წაშლამდე გააკეთეთ სარეზერვო ასლი"],
+        "en": ["For a production database generate a SQL script and review it", "Calling MigrateAsync at application startup is risky with several instances", "The remove command deletes the last migration that has not been applied", "Back up before destructive changes"]
+      },
+      "code": "// Produce a SQL script for review\ndotnet ef migrations script --output migrate.sql\n\n// Remove the last unapplied migration\ndotnet ef migrations remove\n\n// Roll the database back to an earlier migration\ndotnet ef database update InitialCreate"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "ბიბლიოთეკის პროექტში შექმენით InitialCreate მიგრაცია და ბაზა. შემდეგ Book-ს დაამატეთ PublishedYear, შექმენით მეორე მიგრაცია, დაამატეთ ორი საწყისი ავტორი და დაათვალიერეთ გენერირებული SQL სკრიპტი.", "en": "In the library project create the InitialCreate migration and the database. Then add PublishedYear to Book, create a second migration, seed two authors and inspect the generated SQL script." }
+    }
+  ]
+}

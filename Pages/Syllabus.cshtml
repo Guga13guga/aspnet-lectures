@@ -1,0 +1,23 @@
+@page "/{lang:regex(^(ka|en)$)}/syllabus"
+@model SyllabusModel
+@{
+    var lang = Model.Lang;
+    ViewData["Title"] = Model.T("Syllabus");
+}
+
+<h1>@Model.T("Syllabus")</h1>
+<p class="muted">@Model.T("Duration")</p>
+
+@foreach (var module in Model.Catalog.Course.Modules)
+{
+    <section class="card">
+        <h2>@Model.T("Module") @module.Number · @module.Title.Get(lang)</h2>
+        <p class="muted">@module.LectureCount @Model.T("Lectures")</p>
+        <ul>
+            @foreach (var topic in module.Topics.Get(lang))
+            {
+                <li>@topic</li>
+            }
+        </ul>
+    </section>
+}

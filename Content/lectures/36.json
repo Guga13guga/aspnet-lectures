@@ -1,0 +1,56 @@
+{
+  "number": 36,
+  "module": 8,
+  "title": { "ka": "საკურსო პროექტი: განხორციელება, წარდგენა და შეფასება", "en": "Course project: implementation, presentation and assessment" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["განხორციელების საკონტროლო სია", "Program.cs-ის აწყობა", "ტესტირება და უსაფრთხოება", "წარდგენა", "შეფასების შემოთავაზებული კრიტერიუმები"],
+        "en": ["Implementation checklist", "Assembling Program.cs", "Testing and security", "Presentation", "Suggested assessment criteria"]
+      }
+    },
+    {
+      "title": { "ka": "საკონტროლო სია: განხორციელება", "en": "Checklist: implementation" },
+      "bullets": {
+        "ka": ["მოდელები, DbContext და მიგრაციები", "სერვისები რეგისტრირებულია DI-ში", "CRUD გვერდები და ვალიდაცია", "Web API სწორი სტატუსის კოდებით", "ფილტრაცია, დალაგება, გვერდებად დაყოფა", "საკუთარი middleware და შეცდომების დამუშავება"],
+        "en": ["Models, DbContext and migrations", "Services registered in DI", "CRUD pages and validation", "Web API with correct status codes", "Filtering, sorting, paging", "Custom middleware and error handling"]
+      }
+    },
+    {
+      "title": { "ka": "Program.cs-ის ჩონჩხი", "en": "Program.cs skeleton" },
+      "code": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddRazorPages();\nbuilder.Services.AddControllers();\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddDbContext<LibraryDbContext>(options =>\n    options.UseSqlite(builder.Configuration.GetConnectionString(\"Library\")));\nbuilder.Services.AddScoped<BookService>();\n\nvar app = builder.Build();\n\nif (!app.Environment.IsDevelopment())\n{\n    app.UseExceptionHandler(\"/Error\");\n    app.UseHsts();\n}\n\napp.UseHttpsRedirection();\napp.UseMiddleware<RequestTimingMiddleware>();\napp.UseRouting();\napp.UseAuthorization();\n\napp.MapStaticAssets();\napp.MapRazorPages().WithStaticAssets();\napp.MapControllers();\n\napp.Run();"
+    },
+    {
+      "title": { "ka": "ტესტირება", "en": "Testing" },
+      "text": { "ka": "ხელით შეამოწმეთ ყველა სცენარი, მათ შორის არასწორი მონაცემები და არარსებული ჩანაწერები. სასურველია რამდენიმე ავტომატური ტესტი (მაგალითად, xUnit და Microsoft.AspNetCore.Mvc.Testing).", "en": "Check every scenario by hand, including invalid data and missing records. A few automated tests are welcome (for example xUnit with Microsoft.AspNetCore.Mvc.Testing)." },
+      "code": "using System.Net;\nusing Microsoft.AspNetCore.Mvc.Testing;\nusing Xunit;\n\npublic class BookApiTests(WebApplicationFactory<Program> factory)\n    : IClassFixture<WebApplicationFactory<Program>>\n{\n    [Fact]\n    public async Task Unknown_book_returns_404()\n    {\n        var client = factory.CreateClient();\n\n        // Assumes the project has a GET /api/books/{id} action\n        var response = await client.GetAsync(\"/api/books/999999\");\n\n        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);\n    }\n}"
+    },
+    {
+      "title": { "ka": "უსაფრთხოება და ხარისხი", "en": "Security and quality" },
+      "bullets": {
+        "ka": ["პაროლები და გასაღებები კოდში და Git-ში არ შეინახოთ (გამოიყენეთ User Secrets)", "ყოველთვის შეამოწმეთ შეყვანილი მონაცემები სერვერზე", "არ გამოიყენოთ რეალური პერსონალური მონაცემები", "გასაგები სახელები, მცირე მეთოდები, გამეორების გარეშე", ".Result და .Wait() არ გამოიყენოთ"],
+        "en": ["Keep passwords and keys out of code and Git (use User Secrets)", "Always validate input on the server", "Do not use real personal data", "Clear names, small methods, no duplication", "Do not use .Result or .Wait()"]
+      }
+    },
+    {
+      "title": { "ka": "წარდგენა", "en": "Presentation" },
+      "bullets": {
+        "ka": ["ხანგრძლივობა: დაახლოებით 10 წუთი და კითხვები", "აღწერეთ პრობლემა და მომხმარებელი", "აჩვენეთ მომუშავე აპლიკაცია", "ახსენით არქიტექტურა და კოდის ერთი საინტერესო ნაწილი", "თქვით, რა იყო რთული და რას გააუმჯობესებდით", "ჩააბარეთ Git რეპოზიტორია README ფაილით (გაშვების ინსტრუქცია)"],
+        "en": ["Length: about 10 minutes plus questions", "Describe the problem and the user", "Show the working application", "Explain the architecture and one interesting piece of code", "Say what was difficult and what you would improve", "Submit a Git repository with a README (how to run it)"]
+      }
+    },
+    {
+      "title": { "ka": "შეფასების კრიტერიუმები (შემოთავაზება)", "en": "Assessment criteria (suggestion)" },
+      "text": { "ka": "ეს არის შემოთავაზება: ლექტორს შეუძლია შეცვალოს კრიტერიუმები და ქულები. სულ 100 ქულა.", "en": "This is a suggestion: the lecturer may change the criteria and points. Total: 100 points." },
+      "bullets": {
+        "ka": ["ფუნქციონალი და CRUD — 30", "მონაცემებთან მუშაობა (EF Core, ფილტრაცია, გვერდები) — 20", "არქიტექტურა და Dependency Injection — 15", "Web API და middleware — 15", "კოდის ხარისხი და უსაფრთხოება — 10", "წარდგენა და კითხვებზე პასუხი — 10"],
+        "en": ["Functionality and CRUD: 30", "Working with data (EF Core, filtering, paging): 20", "Architecture and Dependency Injection: 15", "Web API and middleware: 15", "Code quality and security: 10", "Presentation and answering questions: 10"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შეაფასეთ საკუთარი პროექტი საკონტროლო სიისა და შემოთავაზებული კრიტერიუმების მიხედვით, გამოასწორეთ აღმოჩენილი ნაკლი და გაიარეთ წარდგენის რეპეტიცია წყვილში.", "en": "Assess your own project against the checklist and the suggested criteria, fix the gaps you find, and rehearse the presentation with a partner." }
+    }
+  ]
+}

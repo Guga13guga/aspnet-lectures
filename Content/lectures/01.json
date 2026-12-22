@@ -1,0 +1,56 @@
+{
+  "number": 1,
+  "module": 1,
+  "title": { "ka": "Microsoft-ის back-end ტექნოლოგიები და ვებ აპლიკაციები", "en": "Microsoft back-end technologies and web applications" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["ASP-დან ASP.NET Core-მდე", "ვებ აპლიკაციის არქიტექტურა", "ვებ აპლიკაციების ტიპები"],
+        "en": ["From ASP to ASP.NET Core", "Web application architecture", "Types of web applications"]
+      }
+    },
+    {
+      "title": { "ka": "Classic ASP", "en": "Classic ASP" },
+      "text": { "ka": "1996 წელს Microsoft-მა წარმოადგინა Active Server Pages: სკრიპტი პირდაპირ HTML-ში იწერებოდა და სერვერზე სრულდებოდა.", "en": "In 1996 Microsoft introduced Active Server Pages: script written inside HTML and executed on the server." },
+      "code": "<% Response.Write(\"Hello \" & Now()) %>"
+    },
+    {
+      "title": { "ka": "ASP.NET Web Forms (2002)", "en": "ASP.NET Web Forms (2002)" },
+      "bullets": {
+        "ka": ["კომპილირებადი ენა: C# ან VB.NET", "ღილაკები და ფორმები სერვერულ კონტროლებად", "ViewState ინახავს მდგომარეობას", "HTML-ზე ნაკლები კონტროლი"],
+        "en": ["Compiled languages: C# or VB.NET", "Buttons and forms as server controls", "ViewState keeps page state", "Little control over the HTML"]
+      }
+    },
+    {
+      "title": { "ka": "ASP.NET MVC (2009)", "en": "ASP.NET MVC (2009)" },
+      "bullets": {
+        "ka": ["პასუხისმგებლობის გაყოფა: Model, View, Controller", "სუფთა HTML და URL-ები", "ტესტირება უფრო მარტივია"],
+        "en": ["Separation of concerns: Model, View, Controller", "Clean HTML and URLs", "Easier to test"]
+      }
+    },
+    {
+      "title": { "ka": "ASP.NET Core (2016)", "en": "ASP.NET Core (2016)" },
+      "text": { "ka": "თავიდან დაწერილი, ღია კოდის და მრავალპლატფორმიანი ფრეიმვორქი: Windows, Linux, macOS.", "en": "A rewrite that is open source and cross-platform: Windows, Linux, macOS." }
+    },
+    {
+      "title": { "ka": "ვებ აპლიკაციის არქიტექტურა", "en": "Web application architecture" },
+      "bullets": {
+        "ka": ["კლიენტი (ბრაუზერი) აგზავნის HTTP მოთხოვნას", "სერვერი ამუშავებს ბიზნეს ლოგიკას", "მონაცემთა ბაზა ინახავს მონაცემებს", "პასუხი ბრუნდება HTML ან JSON ფორმატში"],
+        "en": ["The client (browser) sends an HTTP request", "The server runs the business logic", "A database stores the data", "The response comes back as HTML or JSON"]
+      },
+      "code": "Browser  --HTTP-->  Web server  --SQL-->  Database"
+    },
+    {
+      "title": { "ka": "ვებ აპლიკაციების ტიპები", "en": "Types of web applications" },
+      "bullets": {
+        "ka": ["გვერდზე ორიენტირებული (Razor Pages)", "კომპონენტებზე ორიენტირებული (Blazor)", "Model-View-Controller (MVC)"],
+        "en": ["Page-focused (Razor Pages)", "Component-based (Blazor)", "Model-View-Controller (MVC)"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "აირჩიეთ ერთი ვებ საიტი და აღწერეთ, რა ხდება მისამართის აკრეფიდან გვერდის ჩატვირთვამდე.", "en": "Pick a website and describe what happens between typing its address and seeing the page." }
+    }
+  ]
+}

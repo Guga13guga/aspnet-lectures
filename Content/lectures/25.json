@@ -1,0 +1,56 @@
+{
+  "number": 25,
+  "module": 6,
+  "title": { "ka": "რა არის Web API: HTTP და REST", "en": "What a Web API is: HTTP and REST" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["API და Web API", "HTTP მოთხოვნა და პასუხი", "HTTP მეთოდები", "სტატუს კოდები", "REST-ის პრინციპები", "JSON და პირველი endpoint"],
+        "en": ["API and Web API", "HTTP request and response", "HTTP methods", "Status codes", "REST principles", "JSON and a first endpoint"]
+      }
+    },
+    {
+      "title": { "ka": "რა არის Web API", "en": "What a Web API is" },
+      "text": { "ka": "API არის კონტრაქტი, რომლითაც ერთი პროგრამა მეორეს იყენებს. Web API ამ კონტრაქტს HTTP-ით გთავაზობთ და ჩვეულებრივ HTML-ის ნაცვლად მონაცემებს (JSON) აბრუნებს.", "en": "An API is a contract through which one program uses another. A Web API offers that contract over HTTP and usually returns data (JSON) instead of HTML." },
+      "bullets": {
+        "ka": ["ერთი სერვერი ემსახურება ვებს, მობილურსა და სხვა სერვისებს", "კლიენტი და სერვერი დამოუკიდებლად ვითარდება"],
+        "en": ["One server serves web, mobile and other services", "Client and server evolve independently"]
+      },
+      "code": "Web app    \\\nMobile app  --HTTP/JSON-->  Web API  -->  Database\nService    /"
+    },
+    {
+      "title": { "ka": "HTTP მოთხოვნა და პასუხი", "en": "HTTP request and response" },
+      "text": { "ka": "მოთხოვნა შედგება მეთოდის, მისამართის, სათაურებისა (headers) და არასავალდებულო ტანისგან (body). პასუხს აქვს სტატუს კოდი, სათაურები და ტანი.", "en": "A request has a method, an address, headers and an optional body. A response has a status code, headers and a body." },
+      "code": "GET /api/courses/1 HTTP/1.1\nHost: localhost:5001\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{ \"id\": 1, \"title\": \"C# Basics\", \"credits\": 5 }"
+    },
+    {
+      "title": { "ka": "HTTP მეთოდები", "en": "HTTP methods" },
+      "bullets": {
+        "ka": ["GET: წაკითხვა, უსაფრთხო და იდემპოტენტური", "POST: შექმნა, არ არის იდემპოტენტური", "PUT: რესურსის სრული ჩანაცვლება, იდემპოტენტური", "PATCH: ნაწილობრივი ცვლილება", "DELETE: წაშლა, იდემპოტენტური", "იდემპოტენტური ნიშნავს: გამეორება სერვერის მდგომარეობას დამატებით არ ცვლის"],
+        "en": ["GET: read, safe and idempotent", "POST: create, not idempotent", "PUT: replace the whole resource, idempotent", "PATCH: partial change", "DELETE: remove, idempotent", "Idempotent means repeating the request causes no further change on the server"]
+      }
+    },
+    {
+      "title": { "ka": "სტატუს კოდები", "en": "Status codes" },
+      "bullets": {
+        "ka": ["2xx წარმატება: 200 OK, 201 Created, 204 No Content", "3xx გადამისამართება: 301, 304 Not Modified", "4xx კლიენტის შეცდომა: 400, 401, 403, 404, 409", "5xx სერვერის შეცდომა: 500, 503"],
+        "en": ["2xx success: 200 OK, 201 Created, 204 No Content", "3xx redirection: 301, 304 Not Modified", "4xx client error: 400, 401, 403, 404, 409", "5xx server error: 500, 503"]
+      }
+    },
+    {
+      "title": { "ka": "REST-ის პრინციპები", "en": "REST principles" },
+      "text": { "ka": "REST არქიტექტურული სტილია და არა პროტოკოლი. მისი მთავარი იდეებია: რესურსები მისამართებით, ერთგვაროვანი ინტერფეისი, მდგომარეობის არშენახვა (stateless) და ქეშირებადობა. მისამართში არსებითი სახელი წერია, მოქმედებას კი მეთოდი გამოხატავს.", "en": "REST is an architectural style, not a protocol. Its main ideas are resources identified by addresses, a uniform interface, statelessness and cacheability. The address uses nouns, while the method expresses the action." },
+      "code": "GET    /api/courses                 // list\nGET    /api/courses/7               // one item\nPOST   /api/courses                 // create\nPUT    /api/courses/7               // replace\nDELETE /api/courses/7               // delete\nGET    /api/courses/7/students      // related items\n\n// Avoid verbs in addresses: /api/getCourses"
+    },
+    {
+      "title": { "ka": "JSON და პირველი endpoint", "en": "JSON and a first endpoint" },
+      "text": { "ka": "ASP.NET Core ობიექტებს ავტომატურად გარდაქმნის JSON-ად, თვისებების სახელებს კი camelCase ფორმატში წერს.", "en": "ASP.NET Core serializes objects to JSON automatically and writes property names in camelCase." },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\n// Returns: {\"id\":1,\"title\":\"C# Basics\"}\napp.MapGet(\"/api/courses/sample\", () => new { Id = 1, Title = \"C# Basics\" });\n\napp.Run();"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "დაგეგმეთ ბიბლიოთეკის REST API წიგნებისა და ავტორებისთვის: ჩამოწერეთ მისამართები, მეთოდები და თითოეულის შესაძლო სტატუს კოდები.", "en": "Design a library REST API for books and authors: list the addresses, the methods and the possible status codes of each." }
+    }
+  ]
+}

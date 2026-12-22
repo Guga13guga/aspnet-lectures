@@ -1,0 +1,54 @@
+{
+  "number": 32,
+  "module": 7,
+  "title": { "ka": "საკუთარი ინლაინ Middleware: Use, Run, Map", "en": "Custom inline middleware: Use, Run, Map" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["Use — შუალედური კომპონენტი", "Run — ტერმინალური კომპონენტი", "Map — განშტოება მისამართის მიხედვით", "MapWhen და UseWhen — განშტოება პირობის მიხედვით", "Map და MapGet: განსხვავება"],
+        "en": ["Use: an intermediate component", "Run: a terminal component", "Map: branching by path", "MapWhen and UseWhen: branching by condition", "Map versus MapGet"]
+      }
+    },
+    {
+      "title": { "ka": "app.Use", "en": "app.Use" },
+      "text": { "ka": "Use ამატებს კომპონენტს, რომელსაც შეუძლია შემდეგის გამოძახება next(context)-ით. ყოველთვის გამოიყენეთ await და არ დაბლოკოთ ნაკადი .Result ან .Wait() გამოძახებებით.", "en": "Use adds a component that can call the next one with next(context). Always await it and never block the thread with .Result or .Wait()." },
+      "code": "app.Use(async (context, next) =>\n{\n    var method = context.Request.Method;\n    var path = context.Request.Path;\n\n    await next(context);\n\n    Console.WriteLine($\"{method} {path} -> {context.Response.StatusCode}\");\n});"
+    },
+    {
+      "title": { "ka": "app.Run", "en": "app.Run" },
+      "text": { "ka": "Run ამატებს ტერმინალურ კომპონენტს: მას next პარამეტრი არ აქვს და მის შემდეგ რეგისტრირებული კომპონენტები არ სრულდება. არ აგერიოთ app.Run()-ში, რომელიც აპლიკაციას უშვებს.", "en": "Run adds a terminal component: it has no next parameter, and components registered after it never execute. Do not confuse it with app.Run(), which starts the application." },
+      "code": "app.Run(async context =>   // terminal middleware\n{\n    await context.Response.WriteAsync(\"End of the pipeline\");\n});\n\napp.Run();                 // starts the web server"
+    },
+    {
+      "title": { "ka": "app.Map", "en": "app.Map" },
+      "text": { "ka": "Map ქმნის კონვეიერის ცალკე განშტოებას მოცემული მისამართის პრეფიქსისთვის. განშტოების შიგნით პრეფიქსი Path-იდან PathBase-ში გადადის.", "en": "Map creates a separate branch of the pipeline for a path prefix. Inside the branch, the prefix moves from Path to PathBase." },
+      "code": "app.Map(\"/status\", branch =>\n{\n    branch.Run(async context =>\n    {\n        // For /status/db: PathBase = /status, Path = /db\n        await context.Response.WriteAsync($\"Status page: {context.Request.Path}\");\n    });\n});"
+    },
+    {
+      "title": { "ka": "MapWhen და UseWhen", "en": "MapWhen and UseWhen" },
+      "bullets": {
+        "ka": ["MapWhen — განშტოება ნებისმიერი პირობით; ძირითად კონვეიერს აღარ უბრუნდება", "UseWhen — განშტოება პირობით, რომელიც ბრუნდება ძირითად კონვეიერში, თუ განშტოება არ შეწყდა"],
+        "en": ["MapWhen: branches on any condition and does not return to the main pipeline", "UseWhen: branches on a condition and rejoins the main pipeline unless the branch short-circuits"]
+      },
+      "code": "app.MapWhen(\n    context => context.Request.Query.ContainsKey(\"debug\"),\n    branch => branch.Run(async context =>\n        await context.Response.WriteAsync(\"Debug branch\")));\n\napp.UseWhen(\n    context => context.Request.Path.StartsWithSegments(\"/api\"),\n    branch => branch.Use(async (context, next) =>\n    {\n        context.Response.Headers[\"X-Api\"] = \"true\";\n        await next(context); // continues in the main pipeline\n    }));"
+    },
+    {
+      "title": { "ka": "Map და MapGet", "en": "Map versus MapGet" },
+      "bullets": {
+        "ka": ["app.Map(პრეფიქსი, branch => ...) — middleware განშტოება", "app.MapGet, app.MapPost — endpoint-ები კონკრეტული HTTP მეთოდისთვის", "უმეტეს შემთხვევაში ბიზნეს ლოგიკისთვის endpoint-ები გამოიყენეთ", "middleware — საერთო (cross-cutting) ამოცანებისთვის"],
+        "en": ["app.Map(prefix, branch => ...): a middleware branch", "app.MapGet, app.MapPost: endpoints for a specific HTTP method", "For business logic, prefer endpoints in most cases", "Use middleware for cross-cutting concerns"]
+      },
+      "code": "app.MapGet(\"/hello\", () => \"Hello\"); // endpoint"
+    },
+    {
+      "title": { "ka": "პრაქტიკული მაგალითი: ტექნიკური სამუშაოები", "en": "Practical example: maintenance mode" },
+      "text": { "ka": "კონფიგურაციის პარამეტრით აპლიკაცია დროებით აბრუნებს სტატუსს 503.", "en": "A configuration setting makes the application temporarily return status 503." },
+      "code": "app.Use(async (context, next) =>\n{\n    if (app.Configuration.GetValue<bool>(\"Maintenance\"))\n    {\n        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;\n        await context.Response.WriteAsync(\"The site is under maintenance\");\n        return;\n    }\n\n    await next(context);\n});"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "დაწერეთ: 1) Use კომპონენტი, რომელიც თითოეული მოთხოვნის მისამართს ჟურნალში წერს; 2) Map განშტოება /time, რომელიც აბრუნებს მიმდინარე UTC დროს; 3) UseWhen, რომელიც /api მისამართებს სათაურს უმატებს. შეამოწმეთ, რომელ მოთხოვნაზე რომელი კომპონენტი სრულდება.", "en": "Write: 1) a Use component that logs the path of every request; 2) a Map branch /time that returns the current UTC time; 3) a UseWhen that adds a header for /api paths. Check which components run for which request." }
+    }
+  ]
+}

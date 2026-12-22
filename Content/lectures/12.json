@@ -1,0 +1,54 @@
+{
+  "number": 12,
+  "module": 3,
+  "title": { "ka": "მარშრუტიზაცია Razor Pages-ში", "en": "Routing in Razor Pages" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["რა არის მარშრუტიზაცია", "ფაილის მდებარეობა და URL", "მარშრუტის პარამეტრები", "შეზღუდვები (constraints)", "საკუთარი მარშრუტები", "ბმულების გენერაცია"],
+        "en": ["What routing is", "File location and URL", "Route parameters", "Constraints", "Custom routes", "Generating links"]
+      }
+    },
+    {
+      "title": { "ka": "რა არის მარშრუტიზაცია", "en": "What is routing" },
+      "text": { "ka": "მარშრუტიზაცია არის შემოსული URL-ის შესაბამის endpoint-თან დაკავშირება. Razor Pages-ში მარშრუტები Pages საქაღალდის სტრუქტურიდან იქმნება.", "en": "Routing matches an incoming URL to an endpoint. In Razor Pages the routes come from the structure of the Pages folder." },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRazorPages();\n\nvar app = builder.Build();\napp.MapRazorPages();   // creates an endpoint for every page\napp.Run();"
+    },
+    {
+      "title": { "ka": "ფაილი და URL", "en": "File and URL" },
+      "bullets": {
+        "ka": ["URL შეესაბამება ფაილის გზას Pages საქაღალდეში", "Index.cshtml არის საქაღალდის ნაგულისხმევი გვერდი", "მარშრუტი რეგისტრს არ განასხვავებს"],
+        "en": ["The URL follows the file path inside the Pages folder", "Index.cshtml is the default page of a folder", "Route matching is case-insensitive"]
+      },
+      "code": "Pages/Index.cshtml             ->  /  or  /Index\nPages/About.cshtml             ->  /About\nPages/Products/Index.cshtml    ->  /Products\nPages/Products/Edit.cshtml     ->  /Products/Edit"
+    },
+    {
+      "title": { "ka": "მარშრუტის პარამეტრები", "en": "Route parameters" },
+      "text": { "ka": "პარამეტრი @page დირექტივის შაბლონში მიეთითება და handler მეთოდს არგუმენტად გადაეცემა. ? ნიშანი პარამეტრს არასავალდებულოს ხდის.", "en": "A parameter is declared in the @page template and arrives as an argument of the handler method. A ? makes the parameter optional." },
+      "code": "@* Pages/Products/Details.cshtml *@\n@page \"{id:int}\"\n@model DetailsModel\n\n// Details.cshtml.cs\npublic class DetailsModel : PageModel\n{\n    public int ProductId { get; private set; }\n\n    public void OnGet(int id) => ProductId = id;   // /Products/Details/7\n}"
+    },
+    {
+      "title": { "ka": "შეზღუდვები და Query String", "en": "Constraints and query strings" },
+      "bullets": {
+        "ka": ["{id:int}, {id:guid} — ტიპის შეზღუდვა", "{page:int:min(1)} — მინიმალური მნიშვნელობა", "{name:alpha} — მხოლოდ ასოები a–z", "თუ შეზღუდვა არ სრულდება, მარშრუტი არ ემთხვევა (ჩვეულებრივ 404)", "query string-ის GET-ზე მისაბმელად საჭიროა SupportsGet = true"],
+        "en": ["{id:int}, {id:guid}: type constraints", "{page:int:min(1)}: minimum value", "{name:alpha}: letters a to z only", "If a constraint fails, the route does not match (usually 404)", "Binding a query string on GET needs SupportsGet = true"]
+      },
+      "code": "public class IndexModel : PageModel\n{\n    // /Products?search=phone\n    [BindProperty(SupportsGet = true)]\n    public string? Search { get; set; }\n}"
+    },
+    {
+      "title": { "ka": "საკუთარი მარშრუტები", "en": "Custom routes" },
+      "text": { "ka": "@page-ში / ნიშნით დაწყებული შაბლონი ფაილის გზას ანაცვლებს. დამატებითი მისამართი შეგიძლიათ Conventions-ითაც განსაზღვროთ.", "en": "A template in @page that starts with / replaces the file-based path. You can also add an extra address through conventions." },
+      "code": "@* Override the route completely *@\n@page \"/contact-us\"\n\n// Program.cs: add one more address for an existing page\nbuilder.Services.AddRazorPages(options =>\n{\n    options.Conventions.AddPageRoute(\"/Products/Index\", \"catalog\");\n});"
+    },
+    {
+      "title": { "ka": "ბმულები და გადამისამართება", "en": "Links and redirects" },
+      "text": { "ka": "მისამართები გენერირეთ გვერდის სახელით: მარშრუტის შეცვლისას ბმულები არ გაფუჭდება.", "en": "Generate addresses from the page name: links keep working when a route changes." },
+      "code": "<!-- In markup -->\n<a asp-page=\"/Products/Details\" asp-route-id=\"7\">Open</a>\n\n// In a PageModel\nvar url = Url.Page(\"/Products/Details\", new { id = 7 });\n\nreturn RedirectToPage(\"/Products/Details\", new { id = 7 });"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით Books საქაღალდე Index და Details გვერდებით. Details იღებდეს მთელ რიცხვ id-ს, Index ფილტრავდეს query string-ით, ხოლო დამატებით /library მისამართიც ხსნიდეს წიგნების სიას.", "en": "Create a Books folder with Index and Details pages. Details takes an integer id, Index filters by a query string, and an extra /library address also opens the book list." }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "number": 30,
+  "module": 7,
+  "title": { "ka": "რა არის Middleware და მოთხოვნის კონვეიერი", "en": "What middleware is and the request pipeline" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["რა არის Middleware", "მოთხოვნის კონვეიერი (request pipeline)", "მოთხოვნისა და პასუხის გზა", "კონვეიერის შეწყვეტა (short-circuit)", "HttpContext და RequestDelegate"],
+        "en": ["What middleware is", "The request pipeline", "The path of a request and a response", "Short-circuiting the pipeline", "HttpContext and RequestDelegate"]
+      }
+    },
+    {
+      "title": { "ka": "რა არის Middleware", "en": "What middleware is" },
+      "text": { "ka": "Middleware არის კოდის კომპონენტი, რომელიც აპლიკაციის კონვეიერში დგას და HTTP მოთხოვნასა და პასუხს ამუშავებს. თითოეული კომპონენტი წყვეტს, გადასცეს თუ არა მოთხოვნა შემდეგს, და შეუძლია სამუშაო შეასრულოს შემდეგი კომპონენტის გამოძახებამდეც და მის შემდეგაც.", "en": "Middleware is a software component in the application pipeline that handles HTTP requests and responses. Each component decides whether to pass the request to the next one, and can do work both before and after calling it." }
+    },
+    {
+      "title": { "ka": "მოთხოვნის კონვეიერი", "en": "The request pipeline" },
+      "bullets": {
+        "ka": ["კომპონენტები ერთმანეთის მიყოლებით, ჯაჭვად სრულდება", "მოთხოვნა გადის კომპონენტებს რეგისტრაციის რიგით", "პასუხი ბრუნდება საპირისპირო რიგით", "რიგს განსაზღვრავს კოდის თანმიმდევრობა Program.cs-ში"],
+        "en": ["Components run one after another, as a chain", "The request passes through them in registration order", "The response travels back in reverse order", "The order of the code in Program.cs defines the order"]
+      },
+      "code": "Request  -->  [ Logging ] --> [ Auth ] --> [ Endpoint ]\nResponse <--  [ Logging ] <-- [ Auth ] <-- [ Endpoint ]"
+    },
+    {
+      "title": { "ka": "პირველი მაგალითი: რიგი", "en": "First example: the order" },
+      "text": { "ka": "კოდი await next(context)-მდე სრულდება მოთხოვნის გზაზე, ხოლო მის შემდეგ — პასუხის გზაზე. კონსოლში გამოჩნდება: 1, 2, Endpoint, 3, 4.", "en": "Code before await next(context) runs on the way in; code after it runs on the way out. The console shows: 1, 2, Endpoint, 3, 4." },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"1\"); // before: outer component\n    await next(context);\n    Console.WriteLine(\"4\"); // after: outer component\n});\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"2\"); // before: inner component\n    await next(context);\n    Console.WriteLine(\"3\"); // after: inner component\n});\n\napp.MapGet(\"/\", () =>\n{\n    Console.WriteLine(\"Endpoint\");\n    return \"Hello\";\n});\n\napp.Run(); // starts the application"
+    },
+    {
+      "title": { "ka": "კონვეიერის შეწყვეტა", "en": "Short-circuiting" },
+      "text": { "ka": "თუ კომპონენტი next-ს არ გამოიძახებს, მოთხოვნა შემდეგ კომპონენტებამდე აღარ მიდის. ასე მუშაობს, მაგალითად, ავტორიზაციის შემოწმება.", "en": "If a component does not call next, the request never reaches the later components. This is how an authorization check works, for example." },
+      "code": "app.Use(async (context, next) =>\n{\n    if (!context.Request.Headers.ContainsKey(\"X-Demo-Key\"))\n    {\n        context.Response.StatusCode = StatusCodes.Status400BadRequest;\n        await context.Response.WriteAsync(\"Header X-Demo-Key is required\");\n        return; // short-circuit: next is not called\n    }\n\n    await next(context);\n});"
+    },
+    {
+      "title": { "ka": "HttpContext და RequestDelegate", "en": "HttpContext and RequestDelegate" },
+      "bullets": {
+        "ka": ["HttpContext აღწერს ერთ HTTP მოთხოვნასა და პასუხს", "context.Request: მეთოდი, მისამართი, სათაურები, სხეული", "context.Response: სტატუსის კოდი, სათაურები, სხეული", "context.User: მომხმარებელი", "RequestDelegate არის ფუნქცია, რომელიც იღებს HttpContext-ს და აბრუნებს Task-ს"],
+        "en": ["HttpContext describes one HTTP request and its response", "context.Request: method, path, headers, body", "context.Response: status code, headers, body", "context.User: the current user", "RequestDelegate is a function that takes an HttpContext and returns a Task"]
+      },
+      "code": "public delegate Task RequestDelegate(HttpContext context);"
+    },
+    {
+      "title": { "ka": "მნიშვნელოვანი წესი: პასუხის დაწყება", "en": "Important rule: the response has started" },
+      "text": { "ka": "როცა პასუხის გაგზავნა კლიენტისთვის უკვე დაწყებულია, სტატუსის კოდისა და სათაურების შეცვლა აღარ შეიძლება — ეს გამონაკლისს გამოიწვევს. შეამოწმეთ context.Response.HasStarted.", "en": "Once the response has started being sent to the client, the status code and headers can no longer be changed; trying to do so throws an exception. Check context.Response.HasStarted." },
+      "code": "await next(context);\n\nif (!context.Response.HasStarted)\n{\n    context.Response.Headers[\"X-Course\"] = \"ASP.NET\";\n}"
+    },
+    {
+      "title": { "ka": "რისთვის გამოიყენება", "en": "What it is used for" },
+      "bullets": {
+        "ka": ["შეცდომების დამუშავება", "ჟურნალირება (logging)", "აუთენტიფიკაცია და ავტორიზაცია", "სტატიკური ფაილების გაცემა", "მარშრუტიზაცია, CORS, მოთხოვნების შეზღუდვა"],
+        "en": ["Error handling", "Logging", "Authentication and authorization", "Serving static files", "Routing, CORS, rate limiting"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით აპლიკაცია სამი ინლაინ middleware-ით. თითოეული კონსოლში წერს შეტყობინებას next-ის გამოძახებამდე და შემდეგ. ჯერ ივარაუდეთ გამოტანის რიგი, შემდეგ შეამოწმეთ. ბოლოს მეორე კომპონენტში ამოიღეთ next-ის გამოძახება და ახსენით შედეგი.", "en": "Create an application with three inline middleware components, each writing a message before and after calling next. Predict the output order first, then verify it. Finally, remove the next call from the second component and explain the result." }
+    }
+  ]
+}

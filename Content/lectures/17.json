@@ -1,0 +1,54 @@
+{
+  "number": 17,
+  "module": 4,
+  "title": { "ka": "კონტროლერები", "en": "Controllers" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["კონტროლერი და action", "Dependency Injection კონტროლერში", "Action-ის შედეგები", "HTTP მეთოდების ატრიბუტები", "Post-Redirect-Get", "ასინქრონული action-ები"],
+        "en": ["Controllers and actions", "Dependency injection in controllers", "Action results", "HTTP method attributes", "Post-Redirect-Get", "Asynchronous actions"]
+      }
+    },
+    {
+      "title": { "ka": "კონტროლერი და action", "en": "Controllers and actions" },
+      "text": { "ka": "კონტროლერი არის კლასი, რომლის საჯარო მეთოდები (action) პასუხობს მოთხოვნებს. Controller საბაზო კლასი გვაძლევს View, Redirect, NotFound და სხვა დამხმარე მეთოდებს. [NonAction] მეთოდს action-ებიდან გამორიცხავს.", "en": "A controller is a class whose public methods (actions) answer requests. The Controller base class provides View, Redirect, NotFound and other helpers. [NonAction] excludes a method from the actions." },
+      "code": "public class ProductsController : Controller\n{\n    public IActionResult Index() => View();\n\n    public IActionResult Details(int id) => Content($\"Product {id}\");\n\n    [NonAction]\n    public string Helper() => \"not reachable by URL\";\n}"
+    },
+    {
+      "title": { "ka": "Dependency Injection", "en": "Dependency injection" },
+      "text": { "ka": "სერვისები კონტროლერს კონსტრუქტორით გადაეცემა; C#-ის primary constructor კოდს ამოკლებს. კონტროლერი ყოველი მოთხოვნისთვის ახლად იქმნება.", "en": "Services reach a controller through its constructor; a C# primary constructor keeps the code short. A new controller instance is created for every request." },
+      "code": "public class ProductsController(\n    IProductService products,\n    ILogger<ProductsController> logger) : Controller\n{\n    public async Task<IActionResult> Index()\n    {\n        logger.LogInformation(\"Product list requested\");\n        return View(await products.GetAllAsync());\n    }\n}"
+    },
+    {
+      "title": { "ka": "Action-ის შედეგები", "en": "Action results" },
+      "bullets": {
+        "ka": ["View() — HTML გვერდი", "RedirectToAction() — გადამისამართება", "Json() — JSON პასუხი", "File() — ფაილის ჩამოტვირთვა", "NotFound(), BadRequest() — შეცდომის სტატუს კოდები"],
+        "en": ["View(): an HTML page", "RedirectToAction(): a redirect", "Json(): a JSON response", "File(): a file download", "NotFound(), BadRequest(): error status codes"]
+      },
+      "code": "public async Task<IActionResult> Details(int id)\n{\n    var product = await products.FindAsync(id);\n\n    if (product is null)\n        return NotFound();   // 404\n\n    return View(product);    // 200 + HTML\n}"
+    },
+    {
+      "title": { "ka": "HTTP მეთოდები", "en": "HTTP methods" },
+      "text": { "ka": "[HttpGet] და [HttpPost] განასხვავებს ერთი სახელის action-ებს: GET აჩვენებს ფორმას, POST ამუშავებს მას. POST action დაიცავით [ValidateAntiForgeryToken]-ით.", "en": "[HttpGet] and [HttpPost] separate actions that share a name: GET shows the form and POST processes it. Protect POST actions with [ValidateAntiForgeryToken]." },
+      "code": "[HttpGet]\npublic IActionResult Create() => View(new ProductViewModel());\n\n[HttpPost]\n[ValidateAntiForgeryToken]\npublic async Task<IActionResult> Create(ProductViewModel model)\n{\n    if (!ModelState.IsValid)\n        return View(model);\n\n    await products.AddAsync(model);\n    return RedirectToAction(nameof(Index));\n}"
+    },
+    {
+      "title": { "ka": "Post-Redirect-Get", "en": "Post-Redirect-Get" },
+      "text": { "ka": "წარმატებული POST-ის შემდეგ აბრუნეთ redirect: გვერდის განახლება ფორმას ხელახლა აღარ გააგზავნის. შეტყობინება TempData-თი გადაეცით.", "en": "Return a redirect after a successful POST: refreshing the page will not send the form again. Pass a message with TempData." },
+      "code": "[HttpPost]\n[ValidateAntiForgeryToken]\npublic async Task<IActionResult> Delete(int id)\n{\n    await products.DeleteAsync(id);\n\n    TempData[\"Message\"] = \"Product deleted\";\n    return RedirectToAction(nameof(Index));\n}"
+    },
+    {
+      "title": { "ka": "ასინქრონული action-ები", "en": "Asynchronous actions" },
+      "bullets": {
+        "ka": ["I/O ოპერაციებისთვის (ბაზა, HTTP) გამოიყენეთ async და await", "ნაკადი ლოდინისას თავისუფლდება სხვა მოთხოვნებისთვის", "არ გამოიყენოთ .Result და .Wait()", "CancellationToken აუქმებს სამუშაოს, თუ კლიენტი კავშირს გაწყვეტს"],
+        "en": ["Use async and await for I/O work such as database and HTTP calls", "The thread is free to serve other requests while waiting", "Do not use .Result or .Wait()", "A CancellationToken cancels work when the client disconnects"]
+      },
+      "code": "public async Task<IActionResult> Search(string term, CancellationToken token)\n{\n    var result = await products.SearchAsync(term, token);\n    return View(\"Index\", result);\n}"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით BooksController სრული CRUD action-ებით მეხსიერებაში მყოფ სერვისზე. არარსებულ id-ზე დააბრუნეთ NotFound და ყველა POST-ის შემდეგ გააკეთეთ redirect.", "en": "Create a BooksController with full CRUD actions over an in-memory service. Return NotFound for a missing id and redirect after every successful POST." }
+    }
+  ]
+}

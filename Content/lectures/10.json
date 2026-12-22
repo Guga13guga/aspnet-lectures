@@ -1,0 +1,51 @@
+{
+  "number": 10,
+  "module": 3,
+  "title": { "ka": "Razor სინტაქსი", "en": "Razor syntax" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["@ სიმბოლო და გამოსახულებები", "კოდის ბლოკები", "პირობები და ციკლები", "HTML კოდირება და უსაფრთხოება", "Layout, სექციები და partial view"],
+        "en": ["The @ symbol and expressions", "Code blocks", "Conditions and loops", "HTML encoding and security", "Layout, sections and partial views"]
+      }
+    },
+    {
+      "title": { "ka": "გამოსახულებები", "en": "Expressions" },
+      "text": { "ka": "Razor აერთიანებს HTML-სა და C#-ს. @ სიმბოლო იწყებს C# კოდს; რთული გამოსახულებისთვის გამოიყენება ფრჩხილები, ხოლო @@ ბეჭდავს თავად @ სიმბოლოს.", "en": "Razor mixes HTML and C#. The @ symbol starts C# code; use parentheses for complex expressions, and @@ prints a literal @." },
+      "code": "<p>Today: @DateTime.Now.ToShortDateString()</p>\n<p>Total: @(price * quantity)</p>\n<p>Follow us: @@dotnet</p>\n@* This is a Razor comment, not sent to the browser *@"
+    },
+    {
+      "title": { "ka": "კოდის ბლოკები", "en": "Code blocks" },
+      "text": { "ka": "@{ } ბლოკში შეგიძლიათ ცვლადების გამოცხადება და ლოკალური ფუნქციების გამოყენება. ბლოკის შედეგი ავტომატურად არ იბეჭდება.", "en": "Inside a @{ } block you can declare variables and use local functions. A block prints nothing by itself." },
+      "code": "@{\n    var price = 25.50m;\n    var quantity = 3;\n    var total = price * quantity;\n\n    string Format(decimal value) => value.ToString(\"0.00\");\n}\n\n<p>Total: @Format(total)</p>"
+    },
+    {
+      "title": { "ka": "პირობები და ციკლები", "en": "Conditions and loops" },
+      "bullets": {
+        "ka": ["@if / else if / else", "@switch", "@for, @foreach, @while", "@: ან <text> ტექსტისთვის, რომელსაც HTML ტეგი არ აქვს"],
+        "en": ["@if / else if / else", "@switch", "@for, @foreach, @while", "@: or <text> for text that has no HTML tag around it"]
+      },
+      "code": "@if (Model.Products.Count == 0)\n{\n    <p>No products.</p>\n}\nelse\n{\n    <ul>\n    @foreach (var product in Model.Products)\n    {\n        <li>\n            @product.Name\n            @if (product.IsNew)\n            {\n                @: (new)\n            }\n        </li>\n    }\n    </ul>\n}"
+    },
+    {
+      "title": { "ka": "HTML კოდირება და უსაფრთხოება", "en": "HTML encoding and security" },
+      "text": { "ka": "Razor გამოსახულებებს ავტომატურად HTML-კოდირებს, რაც იცავს XSS შეტევისგან. Html.Raw ამ დაცვას თიშავს, ამიტომ არ გამოიყენოთ ის მომხმარებლის მიერ შეყვანილ მონაცემებზე.", "en": "Razor HTML-encodes expressions automatically, which protects against XSS. Html.Raw turns that protection off, so never use it on user input." },
+      "code": "@{\n    var input = \"<script>alert('x')</script>\";\n}\n\n<p>@input</p>            @* safe: shown as text *@\n<p>@Html.Raw(input)</p>  @* dangerous: the script runs *@"
+    },
+    {
+      "title": { "ka": "Layout და სექციები", "en": "Layout and sections" },
+      "text": { "ka": "Layout განსაზღვრავს გვერდების საერთო ჩარჩოს. სექცია საშუალებას აძლევს გვერდს, შიგთავსი Layout-ის კონკრეტულ ადგილას ჩასვას.", "en": "A layout defines the common frame of the pages. A section lets a page put content into a specific place in the layout." },
+      "code": "@* _Layout.cshtml *@\n<body>\n    <main>@RenderBody()</main>\n    @await RenderSectionAsync(\"Scripts\", required: false)\n</body>\n\n@* A page *@\n@section Scripts {\n    <script src=\"~/js/products.js\"></script>\n}"
+    },
+    {
+      "title": { "ka": "Partial view", "en": "Partial views" },
+      "text": { "ka": "Partial view არის მარკაპის მრავალჯერ გამოსაყენებელი ნაწილი. მას ჩვეულებრივ Pages/Shared საქაღალდეში ათავსებენ და საკუთარი მოდელის მიღება შეუძლია.", "en": "A partial view is a reusable piece of markup. It usually lives in Pages/Shared and can receive its own model." },
+      "code": "@* Pages/Shared/_ProductCard.cshtml *@\n@model Product\n<div>\n    <h3>@Model.Name</h3>\n    <p>@Model.Price.ToString(\"0.00\")</p>\n</div>\n\n@* A page *@\n@foreach (var product in Model.Products)\n{\n    <partial name=\"_ProductCard\" model=\"product\" />\n}"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "PageModel-ში შექმენით სტუდენტების სია (სახელი და ქულა). გვერდზე გამოიტანეთ ცხრილი foreach ციკლით, 51-ზე ნაკლები ქულა გამოყავით წითლად და ცხრილის მწკრივი გაიტანეთ partial view-ში.", "en": "Create a list of students (name and score) in a PageModel. Show it as a table with a foreach loop, highlight scores below 51 in red and move the table row into a partial view." }
+    }
+  ]
+}

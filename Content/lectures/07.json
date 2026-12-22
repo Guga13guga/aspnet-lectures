@@ -1,0 +1,52 @@
+{
+  "number": 7,
+  "module": 2,
+  "title": { "ka": "DI ფრეიმვორქი Ninject", "en": "The Ninject DI framework" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["რა არის Ninject და სად გვხვდება", "Kernel და binding", "scope-ები და მოდულები", "პირობითი binding და შედარება"],
+        "en": ["What Ninject is and where you meet it", "Kernel and bindings", "Scopes and modules", "Conditional bindings and a comparison"]
+      }
+    },
+    {
+      "title": { "ka": "რა არის Ninject", "en": "What Ninject is" },
+      "text": { "ka": "Ninject მსუბუქი DI ფრეიმვორქია გასაგები fluent სინტაქსით. ახალ ASP.NET Core პროექტებში ის იშვიათად გამოიყენება: ჩვეულებრივ ირჩევენ ჩაშენებულ კონტეინერს ან Autofac-ს. მისი ცოდნა ძირითადად არსებული, უფრო ძველი კოდის სამართავად გამოგადგებათ.", "en": "Ninject is a lightweight DI framework with a readable fluent syntax. It is rarely used in new ASP.NET Core projects: people usually choose the built-in container or Autofac. Knowing it helps mainly with maintaining existing, older code." }
+    },
+    {
+      "title": { "ka": "Kernel და binding", "en": "Kernel and bindings" },
+      "text": { "ka": "კონტეინერს Ninject-ში Kernel ჰქვია. Bind...To აკავშირებს ინტერფეისს კლასთან, Get კი ობიექტს აბრუნებს.", "en": "In Ninject the container is called the Kernel. Bind...To connects an interface to a class, and Get returns an object." },
+      "code": "// NuGet package: Ninject\nusing Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<IMessageSender>().To<EmailSender>();\n\n// OrderService is a concrete class, so no binding is needed\nvar service = kernel.Get<OrderService>();\nservice.PlaceOrder();"
+    },
+    {
+      "title": { "ka": "Scope-ები", "en": "Scopes" },
+      "bullets": {
+        "ka": ["InTransientScope: ყოველ ჯერზე ახალი ობიექტი, ნაგულისხმევი", "InSingletonScope: ერთი ობიექტი Kernel-ზე", "InThreadScope: ერთი ობიექტი ნაკადზე (thread)"],
+        "en": ["InTransientScope: a new object every time, the default", "InSingletonScope: one object per Kernel", "InThreadScope: one object per thread"]
+      },
+      "code": "kernel.Bind<IMessageSender>().To<EmailSender>().InTransientScope();\nkernel.Bind<IOrderRepository>().To<OrderRepository>().InSingletonScope();"
+    },
+    {
+      "title": { "ka": "მოდულები", "en": "Modules" },
+      "text": { "ka": "რეგისტრაციები NinjectModule-ის მემკვიდრე კლასში შეგვიძლია დავაჯგუფოთ.", "en": "Bindings can be grouped in a class derived from NinjectModule." },
+      "code": "using Ninject;\nusing Ninject.Modules;\n\npublic class NotificationModule : NinjectModule\n{\n    public override void Load()\n    {\n        Bind<IMessageSender>().To<EmailSender>();\n    }\n}\n\n// Usage\nusing var kernel = new StandardKernel(new NotificationModule());\nkernel.Get<OrderService>().PlaceOrder();"
+    },
+    {
+      "title": { "ka": "სახელიანი და პირობითი binding", "en": "Named and conditional bindings" },
+      "text": { "ka": "ერთ ინტერფეისს რამდენიმე კლასი რომ შეესაბამებოდეს, ვუთითებთ სახელს ან პირობას. ამის გარეშე Get ვერ გადაწყვეტს, რომელი აირჩიოს, და გამონაკლისს აგდებს.", "en": "When several classes implement one interface, we give a name or a condition. Without it Get cannot decide which one to use and throws an exception." },
+      "code": "// Named bindings\nkernel.Bind<IMessageSender>().To<EmailSender>().Named(\"email\");\nkernel.Bind<IMessageSender>().To<SmsSender>().Named(\"sms\");\nvar sms = kernel.Get<IMessageSender>(\"sms\");\n\n// Conditional bindings (use in a separate kernel)\nusing var other = new StandardKernel();\nother.Bind<IMessageSender>().To<EmailSender>();\nother.Bind<IMessageSender>().To<SmsSender>()\n     .WhenInjectedInto<OrderService>();"
+    },
+    {
+      "title": { "ka": "სამი კონტეინერის შედარება", "en": "Comparing the three containers" },
+      "bullets": {
+        "ka": ["ჩაშენებული: AddScoped<I, T>(); დამატებითი პაკეტი არ სჭირდება ASP.NET Core-ში", "Autofac: RegisterType<T>().As<I>(); ბევრი შესაძლებლობა და ოფიციალური ინტეგრაცია ASP.NET Core-თან", "Ninject: Bind<I>().To<T>(); მარტივი სინტაქსი, მაგრამ ASP.NET Core-ში იშვიათია"],
+        "en": ["Built-in: AddScoped<I, T>(); needs no extra package in ASP.NET Core", "Autofac: RegisterType<T>().As<I>(); many features and official ASP.NET Core integration", "Ninject: Bind<I>().To<T>(); simple syntax but rare in ASP.NET Core"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "კონსოლის აპლიკაციაში შექმენით NinjectModule, რომელიც IMessageSender-ს EmailSender-თან აკავშირებს. შემდეგ შეცვალეთ იგი SmsSender-ით და დარწმუნდით, რომ OrderService-ის კოდის შეცვლა არ დაგჭირდათ.", "en": "In a console application create a NinjectModule that binds IMessageSender to EmailSender. Then switch it to SmsSender and confirm that you did not have to change the code of OrderService." }
+    }
+  ]
+}

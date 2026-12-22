@@ -1,0 +1,54 @@
+{
+  "number": 15,
+  "module": 4,
+  "title": { "ka": "მოდელი (Model)", "en": "The Model" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["მოდელის როლი", "დომენის მოდელი და ViewModel", "Model binding", "ვალიდაცია Data Annotations-ით", "საკუთარი ვალიდაციის წესები", "ბიზნეს ლოგიკა სერვისში"],
+        "en": ["The role of the model", "Domain model and view model", "Model binding", "Validation with Data Annotations", "Custom validation rules", "Business logic in a service"]
+      }
+    },
+    {
+      "title": { "ka": "მოდელის როლი", "en": "The role of the model" },
+      "text": { "ka": "მოდელი აღწერს აპლიკაციის მონაცემებსა და წესებს. ის არ უნდა იყოს დამოკიდებული View-ზე ან კონტროლერზე. MVC-ში მოდელი ჩვეულებრივი C# კლასია.", "en": "The model describes the application's data and rules. It should not depend on views or controllers. In MVC a model is an ordinary C# class." },
+      "code": "namespace MyApp.Models;\n\npublic class Student\n{\n    public int Id { get; set; }\n    public required string FullName { get; set; }\n    public DateOnly BirthDate { get; set; }\n    public int Score { get; set; }\n}"
+    },
+    {
+      "title": { "ka": "ViewModel", "en": "View models" },
+      "bullets": {
+        "ka": ["ViewModel შეიცავს მხოლოდ იმას, რაც კონკრეტულ View-ს სჭირდება", "იცავს over-posting-ისგან: მომხმარებელი ვერ შეცვლის ზედმეტ ველებს", "აცალკევებს მონაცემთა ბაზის მოდელს ინტერფეისისგან"],
+        "en": ["A view model contains only what a particular view needs", "It protects against over-posting: users cannot change extra fields", "It separates the database model from the interface"]
+      },
+      "code": "public class StudentCreateViewModel\n{\n    public string FullName { get; set; } = \"\";\n    public DateOnly BirthDate { get; set; }\n    // Id and Score are not here, so a form cannot set them\n}"
+    },
+    {
+      "title": { "ka": "Model binding", "en": "Model binding" },
+      "text": { "ka": "Model binding ავტომატურად ავსებს action-ის პარამეტრებს ფორმის ველების, მარშრუტისა და query string-ის მონაცემებით. წყარო შეგიძლიათ აშკარად მიუთითოთ: [FromForm], [FromRoute], [FromQuery], [FromBody].", "en": "Model binding fills action parameters from form fields, route values and the query string. You can name the source explicitly: [FromForm], [FromRoute], [FromQuery], [FromBody]." },
+      "code": "// POST /Students/Create  (form fields: FullName, BirthDate)\n[HttpPost]\n[ValidateAntiForgeryToken]\npublic IActionResult Create(StudentCreateViewModel model)\n{\n    if (!ModelState.IsValid)\n        return View(model);\n\n    return RedirectToAction(nameof(Index));\n}"
+    },
+    {
+      "title": { "ka": "Data Annotations", "en": "Data Annotations" },
+      "bullets": {
+        "ka": ["[Required] — სავალდებულო ველი", "[StringLength], [Range] — ზომისა და დიაპაზონის შეზღუდვა", "[EmailAddress], [RegularExpression] — ფორმატი", "[Display] — ველის წარწერა; [Compare] — ორი ველის შედარება", "შედეგი ინახება ModelState-ში"],
+        "en": ["[Required]: a mandatory field", "[StringLength], [Range]: length and range limits", "[EmailAddress], [RegularExpression]: format", "[Display]: the field label; [Compare]: compares two fields", "The result is stored in ModelState"]
+      },
+      "code": "using System.ComponentModel.DataAnnotations;\n\npublic class RegisterViewModel\n{\n    [Required, StringLength(50, MinimumLength = 2)]\n    [Display(Name = \"Full name\")]\n    public string FullName { get; set; } = \"\";\n\n    [Required, EmailAddress]\n    public string Email { get; set; } = \"\";\n\n    [Range(16, 99)]\n    public int Age { get; set; }\n}"
+    },
+    {
+      "title": { "ka": "საკუთარი ვალიდაცია", "en": "Custom validation" },
+      "text": { "ka": "როცა ჩაშენებული ატრიბუტები არ კმარა, შექმენით ValidationAttribute-ის მემკვიდრე კლასი ან განახორციელეთ IValidatableObject რამდენიმე ველის ერთად შესამოწმებლად.", "en": "When the built-in attributes are not enough, derive from ValidationAttribute, or implement IValidatableObject to check several fields together." },
+      "code": "public class PeriodViewModel : IValidatableObject\n{\n    public DateOnly Start { get; set; }\n    public DateOnly End { get; set; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext context)\n    {\n        if (End < Start)\n            yield return new ValidationResult(\n                \"End date must not be before start date\", [nameof(End)]);\n    }\n}"
+    },
+    {
+      "title": { "ka": "ბიზნეს ლოგიკა სერვისში", "en": "Business logic in a service" },
+      "text": { "ka": "კონტროლერი მსუბუქი უნდა დარჩეს: ბიზნეს ლოგიკა გაიტანეთ სერვისში და მიიღეთ ის Dependency Injection-ით.", "en": "Keep the controller thin: move business logic into a service and receive it through dependency injection." },
+      "code": "public interface IStudentService\n{\n    Task<IReadOnlyList<Student>> GetAllAsync();\n}\n\n// Program.cs\nbuilder.Services.AddScoped<IStudentService, StudentService>();\n\n// Controller\npublic class StudentsController(IStudentService students) : Controller\n{\n    public async Task<IActionResult> Index() =>\n        View(await students.GetAllAsync());\n}"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით კურსზე რეგისტრაციის ViewModel (სახელი, ელფოსტა, ასაკი, პაროლი და გამეორებული პაროლი) შესაბამისი ვალიდაციით და შეამოწმეთ ModelState POST action-ში.", "en": "Create a course registration view model (name, email, age, password and repeated password) with suitable validation and check ModelState in the POST action." }
+    }
+  ]
+}

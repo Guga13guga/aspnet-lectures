@@ -1,0 +1,54 @@
+{
+  "number": 20,
+  "module": 5,
+  "title": { "ka": "Entity Framework Core-ის შესავალი და DbContext", "en": "Introduction to Entity Framework Core and DbContext" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["რა არის ORM და Entity Framework Core", "NuGet პაკეტები და პროვაიდერები", "ენტიტი კლასები", "DbContext და DbSet", "DbContext-ის რეგისტრაცია DI კონტეინერში", "პირველი მოთხოვნა"],
+        "en": ["What an ORM and Entity Framework Core are", "NuGet packages and providers", "Entity classes", "DbContext and DbSet", "Registering DbContext in the DI container", "The first query"]
+      }
+    },
+    {
+      "title": { "ka": "რა არის ORM", "en": "What an ORM is" },
+      "text": { "ka": "ORM (Object-Relational Mapper) აკავშირებს C# ობიექტებს მონაცემთა ბაზის ცხრილებთან. Entity Framework Core (EF Core) Microsoft-ის ღია კოდის ORM-ია .NET-ისთვის.", "en": "An ORM (Object-Relational Mapper) connects C# objects to database tables. Entity Framework Core (EF Core) is Microsoft's open-source ORM for .NET." },
+      "bullets": {
+        "ka": ["კლასი შეესაბამება ცხრილს", "თვისება შეესაბამება სვეტს", "ობიექტი შეესაბამება სტრიქონს", "LINQ მოთხოვნა ითარგმნება SQL-ად"],
+        "en": ["A class maps to a table", "A property maps to a column", "An object maps to a row", "A LINQ query is translated to SQL"]
+      }
+    },
+    {
+      "title": { "ka": "პაკეტები და პროვაიდერები", "en": "Packages and providers" },
+      "text": { "ka": "EF Core სხვადასხვა ბაზასთან პროვაიდერის საშუალებით მუშაობს: SQL Server, SQLite, PostgreSQL, Oracle და სხვა. კურსში ვიყენებთ SQLite-ს, რადგან მას სერვერი არ სჭირდება.", "en": "EF Core talks to different databases through providers: SQL Server, SQLite, PostgreSQL, Oracle and others. In this course we use SQLite because it needs no server." },
+      "code": "// Database provider\ndotnet add package Microsoft.EntityFrameworkCore.Sqlite\n\n// Design-time support, required for migrations\ndotnet add package Microsoft.EntityFrameworkCore.Design"
+    },
+    {
+      "title": { "ka": "ენტიტი კლასები", "en": "Entity classes" },
+      "text": { "ka": "ენტიტი ჩვეულებრივი კლასია. შეთანხმების მიხედვით, Id ან CourseId სახელის თვისება პირველადი გასაღებია.", "en": "An entity is an ordinary class. By convention, a property named Id or CourseId becomes the primary key." },
+      "code": "public class Course\n{\n    public int Id { get; set; }\n\n    public required string Title { get; set; }\n\n    public int Credits { get; set; }\n\n    // Navigation property: one course has many students\n    public List<Student> Students { get; set; } = [];\n}\n\npublic class Student\n{\n    public int Id { get; set; }\n\n    public required string Name { get; set; }\n\n    // Foreign key and navigation property\n    public int CourseId { get; set; }\n\n    public Course? Course { get; set; }\n}"
+    },
+    {
+      "title": { "ka": "DbContext და DbSet", "en": "DbContext and DbSet" },
+      "text": { "ka": "DbContext წარმოადგენს მონაცემთა ბაზასთან მუშაობის სესიას: ასრულებს მოთხოვნებს, აკვირდება ცვლილებებს და ინახავს მათ. DbSet<T> ერთ ცხრილს შეესაბამება.", "en": "A DbContext represents a session with the database: it runs queries, tracks changes and saves them. A DbSet<T> corresponds to one table." },
+      "code": "using Microsoft.EntityFrameworkCore;\n\npublic class SchoolContext(DbContextOptions<SchoolContext> options)\n    : DbContext(options)\n{\n    public DbSet<Course> Courses => Set<Course>();\n\n    public DbSet<Student> Students => Set<Student>();\n\n    protected override void OnModelCreating(ModelBuilder modelBuilder)\n    {\n        // Fluent API configuration\n        modelBuilder.Entity<Course>()\n            .Property(c => c.Title)\n            .HasMaxLength(100);\n    }\n}"
+    },
+    {
+      "title": { "ka": "რეგისტრაცია DI-ში", "en": "Registration in DI" },
+      "text": { "ka": "AddDbContext აღრიცხავს კონტექსტს Scoped სიცოცხლის ციკლით: ყოველ HTTP მოთხოვნას თავისი ეგზემპლარი აქვს. მისამართი ბაზამდე კონფიგურაციაში ინახება და არა კოდში.", "en": "AddDbContext registers the context with a Scoped lifetime: every HTTP request gets its own instance. The connection string lives in configuration, not in code." },
+      "code": "// Program.cs\nbuilder.Services.AddDbContext<SchoolContext>(options =>\n    options.UseSqlite(builder.Configuration.GetConnectionString(\"School\")));\n\n// appsettings.json (local sample file)\n{\n  \"ConnectionStrings\": {\n    \"School\": \"Data Source=school.db\"\n  }\n}"
+    },
+    {
+      "title": { "ka": "პირველი მოთხოვნა", "en": "The first query" },
+      "bullets": {
+        "ka": ["კონტექსტი კონსტრუქტორით მიიღება", "მონაცემთა ბაზასთან გამოიყენეთ ასინქრონული მეთოდები", "ერთი DbContext ეგზემპლარი პარალელურ ოპერაციებს არ უჭერს მხარს"],
+        "en": ["The context is received through the constructor", "Use asynchronous methods for database access", "One DbContext instance does not support parallel operations"]
+      },
+      "code": "public class CourseService(SchoolContext db)\n{\n    public async Task<List<Course>> GetAllAsync(CancellationToken ct)\n    {\n        return await db.Courses\n            .AsNoTracking() // read-only query\n            .OrderBy(c => c.Title)\n            .ToListAsync(ct);\n    }\n}"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით ბიბლიოთეკის მოდელი: Author და Book ენტიტები (ერთი ავტორი, ბევრი წიგნი). დაწერეთ LibraryContext, დაარეგისტრირეთ ის SQLite-ით და დააწესეთ წიგნის სათაურის მაქსიმალური სიგრძე.", "en": "Model a library: Author and Book entities (one author, many books). Write a LibraryContext, register it with SQLite and set a maximum length for the book title." }
+    }
+  ]
+}

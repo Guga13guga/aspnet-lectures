@@ -1,0 +1,69 @@
+{
+  "title": { "ka": "ASP.NET — სილაბუსი", "en": "ASP.NET — Course Syllabus" },
+  "modules": [
+    {
+      "number": 1, "lectureCount": 2,
+      "title": { "ka": "ASP.NET Core შესავალი", "en": "Introduction to ASP.NET Core" },
+      "topics": {
+        "ka": ["back-end დეველოპმენტის ტექნოლოგიების ისტორია (Microsoft): ASP, Web Forms, MVC, ASP.NET Core", "ვებ აპლიკაციების არქიტექტურა", "ვებ აპლიკაციების ტიპები: გვერდი, კომპონენტი, Model-View-Controller", "ASP.NET Core: მიზნები, დადებითი და უარყოფითი მხარეები, პროექტების ტიპები", "პირველი აპლიკაცია ASP.NET Core Razor Pages-ით"],
+        "en": ["History of Microsoft back-end technologies: ASP, Web Forms, MVC, ASP.NET Core", "Web application architecture", "Types of web applications: page, component, Model-View-Controller", "ASP.NET Core: goals, strengths and weaknesses, project types", "First application with ASP.NET Core Razor Pages"]
+      }
+    },
+    {
+      "number": 2, "lectureCount": 6,
+      "title": { "ka": "Inversion of Control. Dependency Injection", "en": "Inversion of Control. Dependency Injection" },
+      "topics": {
+        "ka": ["Inversion of Control: მიზნები, ამოცანები, მაგალითები", "Dependency Injection: მიზნები, ამოცანები, მაგალითები", "DI ფრეიმვორქები: Autofac, Ninject", "MVC არქიტექტურა: Model, View, Controller"],
+        "en": ["Inversion of Control: goals and examples", "Dependency Injection: goals and examples", "DI frameworks: Autofac, Ninject", "MVC architecture: Model, View, Controller"]
+      }
+    },
+    {
+      "number": 3, "lectureCount": 5,
+      "title": { "ka": "ASP.NET Core Razor Pages", "en": "ASP.NET Core Razor Pages" },
+      "topics": {
+        "ka": ["Razor Pages-ის ანალიზი", "Razor სინტაქსი", "Tag Helpers", "მარშრუტიზაცია (Routing)", "Bootstrap: პოზიციონირება, კომპონენტები, table და form", "აპლიკაციის შექმნის პრაქტიკული მაგალითები"],
+        "en": ["Razor Pages in detail", "Razor syntax", "Tag Helpers", "Routing", "Bootstrap: layout, components, tables and forms", "Practical application examples"]
+      }
+    },
+    {
+      "number": 4, "lectureCount": 6,
+      "title": { "ka": "ASP.NET Core MVC", "en": "ASP.NET Core MVC" },
+      "topics": {
+        "ka": ["ASP.NET Core MVC-ის ანალიზი", "მოდელი (Model)", "View", "კონტროლერი (Controller)", "მარშრუტიზაცია MVC აპლიკაციებში", "HTML Helpers", "ფილტრები"],
+        "en": ["ASP.NET Core MVC in detail", "Model", "View", "Controller", "Routing in MVC applications", "HTML Helpers", "Filters"]
+      }
+    },
+    {
+      "number": 5, "lectureCount": 5,
+      "title": { "ka": "Data Sources–ის გამოყენება ASP.NET Core-ში", "en": "Working with data sources in ASP.NET Core" },
+      "topics": {
+        "ka": ["Entity Framework Core", "მონაცემთა ბაზის შექმნა და დამატება", "ოპერაციები მოდელებთან", "Filtering, Sorting, Paging", "პრაქტიკული მაგალითები"],
+        "en": ["Entity Framework Core", "Creating and adding a database", "Operations on models", "Filtering, sorting, paging", "Practical examples"]
+      }
+    },
+    {
+      "number": 6, "lectureCount": 5,
+      "title": { "ka": "Web API", "en": "Web API" },
+      "topics": {
+        "ka": ["რა არის Web API", "Web API-ის მიზნები და ამოცანები", "სერვისების შექმნა Web API-ით", "პრაქტიკული მაგალითები"],
+        "en": ["What a Web API is", "Goals of a Web API", "Building services with Web API", "Practical examples"]
+      }
+    },
+    {
+      "number": 7, "lectureCount": 5,
+      "title": { "ka": "Middleware", "en": "Middleware" },
+      "topics": {
+        "ka": ["რა არის Middleware", "Application Middleware", "Custom Middleware", "Custom Middleware-ის შექმნის პრაქტიკული მაგალითები"],
+        "en": ["What middleware is", "Application middleware", "Custom middleware", "Practical examples of custom middleware"]
+      }
+    },
+    {
+      "number": 8, "lectureCount": 2,
+      "title": { "ka": "საკურსო პროექტი", "en": "Course project" },
+      "topics": {
+        "ka": ["საკურსო პროექტი"],
+        "en": ["Course project"]
+      }
+    }
+  ]
+}

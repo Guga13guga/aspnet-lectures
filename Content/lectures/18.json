@@ -1,0 +1,53 @@
+{
+  "number": 18,
+  "module": 4,
+  "title": { "ka": "მარშრუტიზაცია და HTML Helpers", "en": "Routing and HTML Helpers" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["ჩვეულებრივი (conventional) მარშრუტიზაცია", "ატრიბუტებით მარშრუტიზაცია", "მისამართების გენერაცია", "HTML Helpers", "საკუთარი HTML Helper", "HTML Helpers და Tag Helpers"],
+        "en": ["Conventional routing", "Attribute routing", "Generating URLs", "HTML Helpers", "A custom HTML Helper", "HTML Helpers versus Tag Helpers"]
+      }
+    },
+    {
+      "title": { "ka": "Conventional routing", "en": "Conventional routing" },
+      "text": { "ka": "მარშრუტის შაბლონი განსაზღვრავს, URL-ის რომელი ნაწილია კონტროლერი, action და პარამეტრი. მარშრუტების რიგს მნიშვნელობა აქვს: კონკრეტული მარშრუტი ზოგადზე ადრე დაამატეთ.", "en": "A route template says which part of the URL is the controller, the action and the parameter. Order matters for conventional routes: add specific routes before general ones." },
+      "code": "app.MapControllerRoute(\n    name: \"blog\",\n    pattern: \"blog/{year:int}\",\n    defaults: new { controller = \"Blog\", action = \"Archive\" });\n\napp.MapControllerRoute(\n    name: \"default\",\n    pattern: \"{controller=Home}/{action=Index}/{id?}\");\n\n// /blog/2026          -> BlogController.Archive(2026)\n// /Products/Details/5 -> ProductsController.Details(5)"
+    },
+    {
+      "title": { "ka": "ატრიბუტებით მარშრუტიზაცია", "en": "Attribute routing" },
+      "text": { "ka": "მარშრუტი პირდაპირ კონტროლერსა და action-ზე იწერება. ის განსაკუთრებით მოსახერხებელია Web API-ში და მაშინ, როცა URL-ები კოდის სახელებისგან განსხვავდება.", "en": "The route is written directly on the controller and action. It is especially convenient for Web APIs and when URLs differ from code names." },
+      "code": "[Route(\"catalog\")]\npublic class ProductsController : Controller\n{\n    [HttpGet(\"\")]                // GET /catalog\n    public IActionResult Index() => View();\n\n    [HttpGet(\"item/{id:int}\")]   // GET /catalog/item/5\n    public IActionResult Details(int id) => View();\n}"
+    },
+    {
+      "title": { "ka": "მისამართების გენერაცია", "en": "Generating URLs" },
+      "text": { "ka": "ნუ ჩაწერთ URL-ებს ხელით: გამოიყენეთ Url.Action, Tag Helper-ები ან RedirectToAction, რათა ბმულები მარშრუტის შეცვლისას არ გაფუჭდეს.", "en": "Do not hard-code URLs: use Url.Action, Tag Helpers or RedirectToAction so links survive route changes." },
+      "code": "var url = Url.Action(\"Details\", \"Products\", new { id = 5 });\n\nreturn RedirectToAction(\"Details\", \"Products\", new { id = 5 });\n\n@Html.ActionLink(\"Details\", \"Details\", \"Products\", new { id = 5 }, null)\n\n<a asp-controller=\"Products\" asp-action=\"Details\" asp-route-id=\"5\">Details</a>"
+    },
+    {
+      "title": { "ka": "HTML Helpers", "en": "HTML Helpers" },
+      "bullets": {
+        "ka": ["Html.BeginForm — ფორმა", "Html.LabelFor, Html.TextBoxFor, Html.EditorFor — ველები", "Html.DropDownListFor — სია", "Html.ValidationMessageFor — ვალიდაციის შეტყობინება", "For სუფიქსიანი ვერსიები ტიპიზირებულია"],
+        "en": ["Html.BeginForm: a form", "Html.LabelFor, Html.TextBoxFor, Html.EditorFor: inputs", "Html.DropDownListFor: a list", "Html.ValidationMessageFor: a validation message", "The For versions are strongly typed"]
+      },
+      "code": "@model ProductViewModel\n\n@using (Html.BeginForm(\"Create\", \"Products\", FormMethod.Post))\n{\n    @Html.LabelFor(m => m.Name)\n    @Html.TextBoxFor(m => m.Name, new { @class = \"form-control\" })\n    @Html.ValidationMessageFor(m => m.Name)\n\n    <button type=\"submit\">Save</button>\n}"
+    },
+    {
+      "title": { "ka": "საკუთარი HTML Helper", "en": "A custom HTML Helper" },
+      "text": { "ka": "HTML Helper არის IHtmlHelper-ის გაფართოების მეთოდი. TagBuilder ტექსტსა და ატრიბუტებს უსაფრთხოდ კოდირებს.", "en": "An HTML Helper is an extension method on IHtmlHelper. TagBuilder encodes text and attributes safely." },
+      "code": "using Microsoft.AspNetCore.Html;\nusing Microsoft.AspNetCore.Mvc.Rendering;\n\npublic static class BadgeExtensions\n{\n    public static IHtmlContent Badge(this IHtmlHelper html, string text)\n    {\n        var tag = new TagBuilder(\"span\");\n        tag.AddCssClass(\"badge text-bg-primary\");\n        tag.InnerHtml.Append(text);   // encoded\n        return tag;\n    }\n}\n\n@* View (add the namespace with @using) *@\n@Html.Badge(\"New\")"
+    },
+    {
+      "title": { "ka": "HTML Helpers თუ Tag Helpers", "en": "HTML Helpers or Tag Helpers" },
+      "bullets": {
+        "ka": ["ორივე სერვერზე აგენერირებს HTML-ს", "Tag Helpers ჩვეულებრივ HTML-ს ჰგავს და ახალ კოდში უმეტესად მათ ირჩევენ", "HTML Helpers ხშირად გვხვდება არსებულ პროექტებში, ამიტომ მათი ცოდნა საჭიროა"],
+        "en": ["Both generate HTML on the server", "Tag Helpers read like ordinary HTML and are usually preferred in new code", "HTML Helpers are common in existing projects, so you need to know them"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "დაამატეთ /courses/{code} მარშრუტი ატრიბუტით. ერთი და იგივე ფორმა ააგეთ ჯერ HTML Helpers-ით, შემდეგ Tag Helpers-ით და შეადარეთ მიღებული HTML.", "en": "Add a /courses/{code} route with an attribute. Build the same form first with HTML Helpers and then with Tag Helpers, and compare the produced HTML." }
+    }
+  ]
+}

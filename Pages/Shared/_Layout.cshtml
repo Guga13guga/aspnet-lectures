@@ -1,0 +1,30 @@
+@{
+    var view = (LocalizedPageModel)Model;
+    var other = view.Lang == "ka" ? "en" : "ka";
+    var rest = (Context.Request.Path.Value ?? "/ka")[3..];
+}
+<!DOCTYPE html>
+<html lang="@view.Lang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · @view.T("SiteName")</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/@view.Lang">@view.T("SiteName")</a>
+        <nav>
+            <a href="/@view.Lang/syllabus">@view.T("Syllabus")</a>
+            <a href="/@view.Lang/flowlab">Flowlab</a>
+            <a class="button" href="/@other@rest" hreflang="@other">@(other == "ka" ? "ქართული" : "English")</a>
+            <button type="button" class="button" id="theme-toggle" title="@view.T("Theme")" aria-label="@view.T("Theme")">🌙</button>
+        </nav>
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

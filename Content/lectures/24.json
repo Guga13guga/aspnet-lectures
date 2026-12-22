@@ -1,0 +1,48 @@
+{
+  "number": 24,
+  "module": 5,
+  "title": { "ka": "პრაქტიკული მაგალითი: კურსების კატალოგი EF Core-ით", "en": "Practical example: a course catalog with EF Core" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["ამოცანა და სტრუქტურა", "მოდელი და კონტექსტი", "Program.cs-ის კონფიგურაცია", "სია ძებნითა და გვერდებით", "ჩანაწერის დამატება", "რედაქტირება და წაშლა"],
+        "en": ["The task and structure", "Model and context", "Configuring Program.cs", "A list with search and paging", "Adding a record", "Editing and deleting"]
+      }
+    },
+    {
+      "title": { "ka": "ამოცანა და სტრუქტურა", "en": "The task and structure" },
+      "text": { "ka": "ვაწყობთ Razor Pages აპლიკაციას, რომელშიც კურსების ნახვა, ძებნა, დამატება, რედაქტირება და წაშლაა შესაძლებელი.", "en": "We build a Razor Pages application that can list, search, add, edit and delete courses." },
+      "code": "CourseCatalog/\n  Data/SchoolContext.cs\n  Models/Course.cs\n  Pages/Courses/Index.cshtml\n  Pages/Courses/Create.cshtml\n  Pages/Courses/Edit.cshtml\n  Program.cs\n  appsettings.json"
+    },
+    {
+      "title": { "ka": "მოდელი და კონტექსტი", "en": "Model and context" },
+      "text": { "ka": "მონაცემთა ანოტაციები ერთდროულად ვალიდაციასაც განსაზღვრავს და სქემასაც.", "en": "Data annotations define both validation rules and the schema." },
+      "code": "using System.ComponentModel.DataAnnotations;\nusing Microsoft.EntityFrameworkCore;\n\npublic class Course\n{\n    public int Id { get; set; }\n\n    [Required, StringLength(100)]\n    public string Title { get; set; } = \"\";\n\n    [Range(1, 30)]\n    public int Credits { get; set; }\n}\n\npublic class SchoolContext(DbContextOptions<SchoolContext> options)\n    : DbContext(options)\n{\n    public DbSet<Course> Courses => Set<Course>();\n}"
+    },
+    {
+      "title": { "ka": "Program.cs", "en": "Program.cs" },
+      "text": { "ka": "რეგისტრაციის შემდეგ შექმენით ბაზა: dotnet ef migrations add InitialCreate და dotnet ef database update.", "en": "After registration create the database: dotnet ef migrations add InitialCreate and dotnet ef database update." },
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddRazorPages();\nbuilder.Services.AddDbContext<SchoolContext>(options =>\n    options.UseSqlite(builder.Configuration.GetConnectionString(\"School\")));\n\nvar app = builder.Build();\n\napp.UseHttpsRedirection();\napp.MapStaticAssets();\napp.MapRazorPages();\n\napp.Run();"
+    },
+    {
+      "title": { "ka": "სია ძებნითა და გვერდებით", "en": "A list with search and paging" },
+      "text": { "ka": "SupportsGet საშუალებას იძლევა მნიშვნელობები მისამართის სტრიქონიდან მივიღოთ.", "en": "SupportsGet lets the values be bound from the query string." },
+      "code": "public class IndexModel(SchoolContext db) : PageModel\n{\n    private const int PageSize = 10;\n\n    [BindProperty(SupportsGet = true)]\n    public string? Search { get; set; }\n\n    [BindProperty(SupportsGet = true)]\n    public int PageNumber { get; set; } = 1;\n\n    public List<Course> Courses { get; private set; } = [];\n\n    public async Task OnGetAsync(CancellationToken ct)\n    {\n        var query = db.Courses.AsNoTracking();\n\n        if (!string.IsNullOrWhiteSpace(Search))\n        {\n            query = query.Where(c => c.Title.Contains(Search));\n        }\n\n        Courses = await query\n            .OrderBy(c => c.Title)\n            .ThenBy(c => c.Id)\n            .Skip((Math.Max(PageNumber, 1) - 1) * PageSize)\n            .Take(PageSize)\n            .ToListAsync(ct);\n    }\n}"
+    },
+    {
+      "title": { "ka": "ჩანაწერის დამატება", "en": "Adding a record" },
+      "text": { "ka": "ფორმიდან მხოლოდ დაშვებული ველები მიიღეთ ცალკე Input კლასით. ასე მომხმარებელი ვერ შეცვლის იმას, რაც ფორმაში არ არის (over-posting).", "en": "Accept only the allowed fields through a separate Input class. This way a user cannot set anything that is not on the form (over-posting)." },
+      "code": "public class CreateModel(SchoolContext db) : PageModel\n{\n    public class InputModel\n    {\n        [Required, StringLength(100)]\n        public string Title { get; set; } = \"\";\n\n        [Range(1, 30)]\n        public int Credits { get; set; }\n    }\n\n    [BindProperty]\n    public InputModel Input { get; set; } = new();\n\n    public async Task<IActionResult> OnPostAsync(CancellationToken ct)\n    {\n        if (!ModelState.IsValid)\n        {\n            return Page();\n        }\n\n        db.Courses.Add(new Course { Title = Input.Title, Credits = Input.Credits });\n        await db.SaveChangesAsync(ct);\n        return RedirectToPage(\"Index\");\n    }\n}"
+    },
+    {
+      "title": { "ka": "რედაქტირება და წაშლა", "en": "Editing and deleting" },
+      "text": { "ka": "წაშლა მხოლოდ POST მოთხოვნით შეასრულეთ. Razor Pages ფორმებს anti-forgery დაცვა ავტომატურად აქვს. ქვემოთ InputModel-ს იგივე ველები აქვს, რაც დამატებისას.", "en": "Delete only through a POST request. Razor Pages forms have anti-forgery protection automatically. InputModel below has the same fields as on the Create page." },
+      "code": "// Edit.cshtml.cs\npublic async Task<IActionResult> OnPostAsync(int id, CancellationToken ct)\n{\n    if (!ModelState.IsValid)\n    {\n        return Page();\n    }\n\n    var course = await db.Courses.FindAsync([id], ct);\n    if (course is null)\n    {\n        return NotFound();\n    }\n\n    course.Title = Input.Title;\n    course.Credits = Input.Credits;\n    await db.SaveChangesAsync(ct);\n    return RedirectToPage(\"Index\");\n}\n\n// Index.cshtml.cs, used with asp-page-handler=\"Delete\"\npublic async Task<IActionResult> OnPostDeleteAsync(int id, CancellationToken ct)\n{\n    await db.Courses.Where(c => c.Id == id).ExecuteDeleteAsync(ct);\n    return RedirectToPage();\n}"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "ააწყვეთ იგივე ტიპის აპლიკაცია ბიბლიოთეკისთვის: წიგნების სია ძებნითა და გვერდებით, დამატება, რედაქტირება და წაშლა. წიგნის ფორმაში ავტორი ჩამოსაშლელი სიიდან აირჩეს.", "en": "Build the same kind of application for a library: a book list with search and paging, plus add, edit and delete. In the book form choose the author from a drop-down list." }
+    }
+  ]
+}

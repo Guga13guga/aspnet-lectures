@@ -1,0 +1,60 @@
+{
+  "number": 2,
+  "module": 1,
+  "title": { "ka": "ASP.NET Core: მიზნები, პროექტების ტიპები და პირველი Razor Pages აპლიკაცია", "en": "ASP.NET Core: goals, project types and the first Razor Pages application" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["ASP.NET Core-ის მიზნები", "დადებითი და უარყოფითი მხარეები", "პროექტების ტიპები: MVC, Razor Pages, Web API", "პირველი აპლიკაცია Razor Pages-ით"],
+        "en": ["Goals of ASP.NET Core", "Strengths and weaknesses", "Project types: MVC, Razor Pages, Web API", "A first application with Razor Pages"]
+      }
+    },
+    {
+      "title": { "ka": "ASP.NET Core-ის მიზნები", "en": "Goals of ASP.NET Core" },
+      "bullets": {
+        "ka": ["მუშაობა Windows-ზე, Linux-ზე და macOS-ზე", "მაღალი წარმადობა", "მოდულურობა: ემატება მხოლოდ საჭირო პაკეტები და middleware", "ჩაშენებული Dependency Injection", "ღია კოდი და ღრუბელში მარტივი განთავსება"],
+        "en": ["Run on Windows, Linux and macOS", "High performance", "Modularity: you add only the packages and middleware you need", "Built-in Dependency Injection", "Open source and easy to deploy to the cloud"]
+      }
+    },
+    {
+      "title": { "ka": "დადებითი და უარყოფითი მხარეები", "en": "Strengths and weaknesses" },
+      "bullets": {
+        "ka": ["პლუსი: სწრაფია და კარგად მასშტაბირდება", "პლუსი: C# მკაცრად ტიპიზებულია და შეცდომების დიდ ნაწილს კომპილაციისას იჭერს", "პლუსი: ერთი პლატფორმა საიტებისა და API-ებისთვის", "მინუსი: ძველი ASP.NET-ის პროექტის გადმოტანა ხშირად გადაწერას მოითხოვს", "მინუსი: ახალი ვერსია ყოველწლიურად გამოდის და განახლებაზე ზრუნვაა საჭირო", "მინუსი: დამწყებს ბევრი ცნების ერთდროულად სწავლა უწევს"],
+        "en": ["Plus: fast and scales well", "Plus: C# is strongly typed and catches many mistakes at compile time", "Plus: one platform for websites and APIs", "Minus: moving an old ASP.NET project over often means rewriting parts of it", "Minus: a new version ships every year, so you have to plan upgrades", "Minus: a beginner has to learn many concepts at once"]
+      }
+    },
+    {
+      "title": { "ka": "პროექტების ტიპები", "en": "Project types" },
+      "bullets": {
+        "ka": ["Razor Pages: გვერდზე ორიენტირებული საიტები", "MVC: დიდი საიტები, სადაც Model, View და Controller გამიჯნულია", "Web API: მონაცემებს აბრუნებს (ჩვეულებრივ JSON) სხვა აპლიკაციებისთვის", "Blazor: ინტერაქტიული ინტერფეისი C#-ით"],
+        "en": ["Razor Pages: page-focused websites", "MVC: larger sites with separate Model, View and Controller", "Web API: returns data (usually JSON) to other applications", "Blazor: interactive UI written in C#"]
+      },
+      "code": "dotnet new webapp   # Razor Pages\ndotnet new mvc      # MVC\ndotnet new webapi   # Web API\ndotnet new blazor   # Blazor Web App"
+    },
+    {
+      "title": { "ka": "პირველი აპლიკაციის შექმნა", "en": "Creating the first application" },
+      "text": { "ka": "საჭიროა .NET 11 SDK. ბრძანებები ქმნის Razor Pages პროექტს და უშვებს მას; მისამართი კონსოლში გამოჩნდება.", "en": "You need the .NET 11 SDK. The commands create a Razor Pages project and run it; the address is printed in the console." },
+      "code": "dotnet --version\ndotnet new webapp -o HelloRazor\ncd HelloRazor\ndotnet run"
+    },
+    {
+      "title": { "ka": "Program.cs", "en": "Program.cs" },
+      "text": { "ka": "აქ ჯერ სერვისებს ვარეგისტრირებთ, შემდეგ კი ვაწყობთ მოთხოვნის დამუშავების თანმიმდევრობას.", "en": "Here we first register services and then set up the request pipeline." },
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\n// Register services\nbuilder.Services.AddRazorPages();\n\nvar app = builder.Build();\n\n// Configure the request pipeline\napp.UseHttpsRedirection();\napp.UseRouting();\napp.UseAuthorization();\n\napp.MapStaticAssets();\napp.MapRazorPages().WithStaticAssets();\n\napp.Run();"
+    },
+    {
+      "title": { "ka": "Razor გვერდი და PageModel", "en": "A Razor page and its PageModel" },
+      "text": { "ka": "გვერდი ორი ფაილისგან შედგება: .cshtml შეიცავს HTML-ს, .cshtml.cs კი ლოგიკას. ფაილი Pages/Hello.cshtml იხსნება მისამართზე /Hello.", "en": "A page consists of two files: .cshtml holds the HTML and .cshtml.cs holds the logic. The file Pages/Hello.cshtml is served at /Hello." },
+      "code": "// Pages/Hello.cshtml\n@page\n@model HelloRazor.Pages.HelloModel\n<h1>@Model.Message</h1>\n\n// Pages/Hello.cshtml.cs\nusing Microsoft.AspNetCore.Mvc.RazorPages;\n\nnamespace HelloRazor.Pages;\n\npublic class HelloModel : PageModel\n{\n    public string Message { get; private set; } = \"\";\n\n    // Runs on an HTTP GET request\n    public void OnGet() => Message = $\"Hello! Today is {DateTime.Today:d}\";\n}"
+    },
+    {
+      "title": { "ka": "ფორმის დამუშავება", "en": "Handling a form" },
+      "text": { "ka": "[BindProperty] ფორმის ველს თვისებასთან აკავშირებს, OnPost კი POST მოთხოვნისას სრულდება.", "en": "[BindProperty] connects a form field to a property, and OnPost runs on a POST request." },
+      "code": "// Pages/Greet.cshtml\n@page\n@model HelloRazor.Pages.GreetModel\n<form method=\"post\">\n    <input asp-for=\"Name\" />\n    <button type=\"submit\">Send</button>\n</form>\n<p>@Model.Greeting</p>\n\n// Pages/Greet.cshtml.cs\nusing Microsoft.AspNetCore.Mvc;\nusing Microsoft.AspNetCore.Mvc.RazorPages;\n\nnamespace HelloRazor.Pages;\n\npublic class GreetModel : PageModel\n{\n    [BindProperty]\n    public string Name { get; set; } = \"\";\n\n    public string Greeting { get; private set; } = \"\";\n\n    public void OnPost() => Greeting = $\"Hello, {Name}!\";\n}"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით Razor Pages პროექტი და დაამატეთ გვერდი /Calculator: მომხმარებელს შეჰყავს ორი რიცხვი, ღილაკზე დაჭერის შემდეგ კი გვერდი მათ ჯამს აჩვენებს.", "en": "Create a Razor Pages project and add a /Calculator page: the user enters two numbers and, after pressing a button, the page shows their sum." }
+    }
+  ]
+}

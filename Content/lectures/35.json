@@ -1,0 +1,57 @@
+{
+  "number": 35,
+  "module": 8,
+  "title": { "ka": "საკურსო პროექტი: მოთხოვნები, დაგეგმვა და არქიტექტურა", "en": "Course project: requirements, planning and architecture" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["პროექტის მიზანი და თემის არჩევა", "ფუნქციური და ტექნიკური მოთხოვნები", "დაგეგმვა", "არქიტექტურა და საქაღალდეები", "მონაცემთა მოდელი", "სერვისების ფენა"],
+        "en": ["Project goal and choosing a topic", "Functional and technical requirements", "Planning", "Architecture and folders", "Data model", "Service layer"]
+      }
+    },
+    {
+      "title": { "ka": "მიზანი და თემა", "en": "Goal and topic" },
+      "text": { "ka": "პროექტი აჩვენებს, რომ კურსის მასალას ერთ მომუშავე აპლიკაციაში იყენებთ. აირჩიეთ პატარა, მაგრამ დასრულებადი თემა. მაგალითები: ბიბლიოთეკა, დავალებების მენეჯერი, კურსებზე რეგისტრაცია, პროდუქციის კატალოგი. გამოიყენეთ მხოლოდ გამოგონილი მონაცემები.", "en": "The project shows that you can apply the course material in one working application. Choose a topic that is small but can be finished. Examples: a library, a task manager, course registration, a product catalogue. Use made-up data only." }
+    },
+    {
+      "title": { "ka": "ფუნქციური მოთხოვნები", "en": "Functional requirements" },
+      "bullets": {
+        "ka": ["მინიმუმ სამი ერთმანეთთან დაკავშირებული ერთეული (entity)", "დამატება, ნახვა, რედაქტირება, წაშლა (CRUD)", "ფილტრაცია, დალაგება და გვერდებად დაყოფა", "შეყვანილი მონაცემების ვალიდაცია", "გასაგები შეცდომის გვერდები"],
+        "en": ["At least three related entities", "Create, read, update, delete (CRUD)", "Filtering, sorting and paging", "Validation of input data", "Clear error pages"]
+      }
+    },
+    {
+      "title": { "ka": "ტექნიკური მოთხოვნები", "en": "Technical requirements" },
+      "bullets": {
+        "ka": [".NET 11 და ASP.NET Core", "Razor Pages ან MVC ინტერფეისისთვის", "მინიმუმ ერთი Web API რესურსი", "Entity Framework Core", "Dependency Injection", "მინიმუმ ერთი საკუთარი middleware", "async/await ყველა I/O ოპერაციაში"],
+        "en": [".NET 11 and ASP.NET Core", "Razor Pages or MVC for the user interface", "At least one Web API resource", "Entity Framework Core", "Dependency Injection", "At least one custom middleware", "async/await for all I/O operations"]
+      }
+    },
+    {
+      "title": { "ka": "დაგეგმვა", "en": "Planning" },
+      "bullets": {
+        "ka": ["ჩამოწერეთ მომხმარებლის სცენარები", "გამოყავით აუცილებელი და სასურველი ფუნქციები", "დაყავით სამუშაო მცირე ამოცანებად", "ჯერ ააწყეთ ერთი ფუნქცია თავიდან ბოლომდე", "გამოიყენეთ Git და აკეთეთ მცირე commit-ები"],
+        "en": ["Write down user scenarios", "Separate must-have from nice-to-have features", "Split the work into small tasks", "First build one feature end to end", "Use Git and make small commits"]
+      }
+    },
+    {
+      "title": { "ka": "არქიტექტურა", "en": "Architecture" },
+      "text": { "ka": "პატარა პროექტისთვის საკმარისია ერთი ვებ პროექტი მკაფიო საქაღალდეებით. გვერდები და კონტროლერები იძახებს სერვისებს, სერვისები კი DbContext-თან მუშაობს. ზედმეტი ფენები და აბსტრაქციები არ დაამატოთ.", "en": "For a small project, one web project with clear folders is enough. Pages and controllers call services, and services work with the DbContext. Do not add layers and abstractions you do not need." },
+      "code": "LibraryApp/\n  Pages/        // UI (Razor Pages)\n  Controllers/  // Web API\n  Services/     // business logic\n  Data/         // DbContext, migrations\n  Models/       // entities and view models\n  Middleware/   // custom middleware\n  Program.cs    // DI and pipeline"
+    },
+    {
+      "title": { "ka": "მონაცემთა მოდელი", "en": "Data model" },
+      "code": "using Microsoft.EntityFrameworkCore;\n\npublic class Author\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<Book> Books { get; set; } = [];\n}\n\npublic class Book\n{\n    public int Id { get; set; }\n    public required string Title { get; set; }\n    public int AuthorId { get; set; }\n    public Author? Author { get; set; }\n}\n\npublic class Loan\n{\n    public int Id { get; set; }\n    public int BookId { get; set; }\n    public Book? Book { get; set; }\n    public DateOnly TakenOn { get; set; }\n    public DateOnly? ReturnedOn { get; set; }\n}\n\npublic class LibraryDbContext(DbContextOptions<LibraryDbContext> options)\n    : DbContext(options)\n{\n    public DbSet<Author> Authors => Set<Author>();\n    public DbSet<Book> Books => Set<Book>();\n    public DbSet<Loan> Loans => Set<Loan>();\n}"
+    },
+    {
+      "title": { "ka": "სერვისების ფენა", "en": "Service layer" },
+      "text": { "ka": "ფილტრაცია და გვერდებად დაყოფა მონაცემთა ბაზაში სრულდება, ხოლო წასაკითხად მხოლოდ საჭირო ველები იტვირთება.", "en": "Filtering and paging run in the database, and only the fields needed for reading are loaded." },
+      "code": "public class BookListItem\n{\n    public required string Title { get; init; }\n    public required string Author { get; init; }\n}\n\npublic class BookService(LibraryDbContext db)\n{\n    public async Task<List<BookListItem>> SearchAsync(\n        string? text, int page, CancellationToken cancellationToken)\n    {\n        const int pageSize = 10;\n        var query = db.Books.AsNoTracking();\n\n        if (!string.IsNullOrWhiteSpace(text))\n            query = query.Where(b => b.Title.Contains(text));\n\n        return await query\n            .OrderBy(b => b.Title)\n            .ThenBy(b => b.Id)\n            .Skip((Math.Max(page, 1) - 1) * pageSize)\n            .Take(pageSize)\n            .Select(b => new BookListItem { Title = b.Title, Author = b.Author!.Name })\n            .ToListAsync(cancellationToken);\n    }\n}"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "მოამზადეთ პროექტის ერთგვერდიანი აღწერა: თემა, მომხმარებლის 5 სცენარი, ერთეულები და მათ შორის კავშირები, გვერდების სია და API მისამართები. წარადგინეთ ლექტორთან დასამტკიცებლად.", "en": "Prepare a one-page project description: topic, 5 user scenarios, entities and their relationships, the list of pages and API routes. Submit it to the lecturer for approval." }
+    }
+  ]
+}

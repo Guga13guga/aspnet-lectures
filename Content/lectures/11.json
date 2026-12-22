@@ -1,0 +1,54 @@
+{
+  "number": 11,
+  "module": 3,
+  "title": { "ka": "Tag Helpers", "en": "Tag Helpers" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["რა არის Tag Helper", "ბმულები", "ფორმები და ველები", "ვალიდაცია", "სხვა ჩაშენებული Tag Helper-ები", "საკუთარი Tag Helper-ის შექმნა"],
+        "en": ["What a Tag Helper is", "Links", "Forms and inputs", "Validation", "Other built-in Tag Helpers", "Writing your own Tag Helper"]
+      }
+    },
+    {
+      "title": { "ka": "რა არის Tag Helper", "en": "What is a Tag Helper" },
+      "text": { "ka": "Tag Helper არის C# კლასი, რომელიც სერვერზე ცვლის ან ავსებს HTML ელემენტს. მარკაპი ჩვეულებრივ HTML-ს ჰგავს, ბრაუზერი კი იღებს მზა HTML-ს. ჩართვა ხდება _ViewImports.cshtml ფაილში.", "en": "A Tag Helper is a C# class that changes or completes an HTML element on the server. The markup looks like ordinary HTML and the browser receives the final HTML. They are enabled in _ViewImports.cshtml." },
+      "code": "@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers"
+    },
+    {
+      "title": { "ka": "ბმულები: Anchor Tag Helper", "en": "Links: the Anchor Tag Helper" },
+      "text": { "ka": "asp-page და asp-route-* ატრიბუტები მისამართს მარშრუტის მიხედვით აგებს, ამიტომ URL-ის ხელით წერა საჭირო არ არის.", "en": "The asp-page and asp-route-* attributes build the URL from routing, so you do not write URLs by hand." },
+      "code": "<a asp-page=\"/Products/Details\" asp-route-id=\"5\">Details</a>\n\n<!-- Rendered HTML, if the page declares @page \"{id:int}\" -->\n<a href=\"/Products/Details/5\">Details</a>"
+    },
+    {
+      "title": { "ka": "ფორმები და ველები", "en": "Forms and inputs" },
+      "bullets": {
+        "ka": ["asp-for აგენერირებს id, name, type და value ატრიბუტებს", "asp-items ავსებს select სიას", "asp-page-handler ირჩევს handler მეთოდს", "POST ფორმას ავტომატურად ემატება antiforgery token"],
+        "en": ["asp-for generates the id, name, type and value attributes", "asp-items fills a select list", "asp-page-handler chooses the handler method", "POST forms get an antiforgery token automatically"]
+      },
+      "code": "<form method=\"post\">\n    <label asp-for=\"Input.Name\"></label>\n    <input asp-for=\"Input.Name\" />\n\n    <label asp-for=\"Input.CategoryId\"></label>\n    <select asp-for=\"Input.CategoryId\" asp-items=\"Model.Categories\"></select>\n\n    <button type=\"submit\">Save</button>\n    <button type=\"submit\" asp-page-handler=\"Draft\">Save draft</button>\n</form>"
+    },
+    {
+      "title": { "ka": "ვალიდაციის Tag Helper-ები", "en": "Validation Tag Helpers" },
+      "text": { "ka": "მოდელზე მითითებული Data Annotations წესები გამოიყენება როგორც სერვერზე, ისე კლიენტზე (jQuery unobtrusive validation სკრიპტების ჩართვისას). სერვერზე ModelState.IsValid-ის შემოწმება ყოველთვის აუცილებელია.", "en": "Data Annotations rules on the model are applied on the server and also in the browser when the jQuery unobtrusive validation scripts are included. Checking ModelState.IsValid on the server is always required." },
+      "code": "public class ProductInput\n{\n    [Required, StringLength(50)]\n    public string Name { get; set; } = \"\";\n\n    public int CategoryId { get; set; }\n}\n\n<div asp-validation-summary=\"ModelOnly\"></div>\n<input asp-for=\"Input.Name\" />\n<span asp-validation-for=\"Input.Name\"></span>\n\n@section Scripts {\n    <partial name=\"_ValidationScriptsPartial\" />\n}"
+    },
+    {
+      "title": { "ka": "სხვა ჩაშენებული Tag Helper-ები", "en": "Other built-in Tag Helpers" },
+      "bullets": {
+        "ka": ["environment — შიგთავსი მხოლოდ კონკრეტულ გარემოში", "asp-append-version — ფაილის ვერსია ქეშის განსაახლებლად", "partial — partial view-ის ჩასმა", "cache — მარკაპის ნაწილის ქეშირება"],
+        "en": ["environment: content only in a given environment", "asp-append-version: a file version to refresh the browser cache", "partial: inserts a partial view", "cache: caches a part of the markup"]
+      },
+      "code": "<environment include=\"Development\">\n    <p>Development mode</p>\n</environment>\n\n<img src=\"~/images/logo.png\" asp-append-version=\"true\" />\n\n<cache expires-after=\"TimeSpan.FromMinutes(5)\">\n    <p>Generated at @DateTime.Now</p>\n</cache>"
+    },
+    {
+      "title": { "ka": "საკუთარი Tag Helper", "en": "A custom Tag Helper" },
+      "text": { "ka": "კლასი მემკვიდრეობს TagHelper-ისგან. სახელი EmailTagHelper შეესაბამება <email> ელემენტს. საკუთარი assembly ცალკე უნდა დარეგისტრირდეს @addTagHelper-ით.", "en": "The class derives from TagHelper. The name EmailTagHelper matches the <email> element. Your own assembly must be registered with its own @addTagHelper line." },
+      "code": "using Microsoft.AspNetCore.Razor.TagHelpers;\n\npublic class EmailTagHelper : TagHelper\n{\n    public string To { get; set; } = \"\";\n\n    public override void Process(TagHelperContext context, TagHelperOutput output)\n    {\n        output.TagName = \"a\";   // replace <email> with <a>\n        output.TagMode = TagMode.StartTagAndEndTag;\n        output.Attributes.SetAttribute(\"href\", $\"mailto:{To}\");\n        output.Content.SetContent(To);\n    }\n}\n\n@* _ViewImports.cshtml *@\n@addTagHelper *, MyApp\n\n@* Usage *@\n<email to=\"info@example.com\"></email>"
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "შექმენით პროდუქტის დამატების ფორმა Tag Helper-ებით (სახელი, ფასი, კატეგორია) ვალიდაციით. შემდეგ დაწერეთ PriceTagHelper, რომელიც ფასს ვალუტის ნიშნით გამოიტანს.", "en": "Build an add-product form with Tag Helpers (name, price, category) including validation. Then write a PriceTagHelper that shows a price with a currency sign." }
+    }
+  ]
+}

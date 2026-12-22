@@ -1,0 +1,50 @@
+{
+  "number": 28,
+  "module": 6,
+  "title": { "ka": "Minimal API, ვალიდაცია და OpenAPI", "en": "Minimal APIs, validation and OpenAPI" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["რა არის Minimal API", "მარშრუტების ჯგუფები", "TypedResults", "ვალიდაცია", "OpenAPI დოკუმენტი", "Minimal API თუ კონტროლერები"],
+        "en": ["What a Minimal API is", "Route groups", "TypedResults", "Validation", "The OpenAPI document", "Minimal APIs or controllers"]
+      }
+    },
+    {
+      "title": { "ka": "რა არის Minimal API", "en": "What a Minimal API is" },
+      "text": { "ka": "Minimal API endpoint-ებს პირდაპირ მარშრუტსა და ფუნქციას აკავშირებს, კონტროლერის კლასის გარეშე. პარამეტრები მარშრუტიდან, query-დან, body-დან და DI-დან მიიღება.", "en": "A Minimal API maps a route directly to a function, without a controller class. Parameters come from the route, the query, the body and DI." },
+      "code": "app.MapGet(\"/api/courses/{id:int}\",\n    async (int id, SchoolContext db, CancellationToken ct) =>\n        await db.Courses.FindAsync([id], ct) is Course course\n            ? Results.Ok(course)\n            : Results.NotFound());"
+    },
+    {
+      "title": { "ka": "მარშრუტების ჯგუფები", "en": "Route groups" },
+      "text": { "ka": "MapGroup საერთო პრეფიქსსა და პარამეტრებს აერთიანებს. endpoint-ები გაფართოების მეთოდში გაიტანეთ, რომ Program.cs სუფთა დარჩეს.", "en": "MapGroup collects a shared prefix and settings. Move endpoints into an extension method so that Program.cs stays clean." },
+      "code": "public static class CourseEndpoints\n{\n    public static IEndpointRouteBuilder MapCourseEndpoints(\n        this IEndpointRouteBuilder app)\n    {\n        var group = app.MapGroup(\"/api/courses\").WithTags(\"Courses\");\n\n        group.MapGet(\"/\", GetAllAsync);\n        group.MapGet(\"/{id:int}\", GetByIdAsync);\n        group.MapPost(\"/\", CreateAsync);\n\n        return app;\n    }\n\n    // Handler methods go here\n}\n\n// Program.cs\napp.MapCourseEndpoints();"
+    },
+    {
+      "title": { "ka": "TypedResults", "en": "TypedResults" },
+      "text": { "ka": "TypedResults და Results<...> ტიპი აღწერს ყველა შესაძლო პასუხს. კომპილატორი ამოწმებს მათ, OpenAPI კი ავტომატურად აჩვენებს.", "en": "TypedResults with a Results<...> return type describes every possible response. The compiler checks them and OpenAPI shows them automatically." },
+      "code": "static async Task<Results<Ok<CourseDto>, NotFound>> GetByIdAsync(\n    int id, SchoolContext db, CancellationToken ct)\n{\n    var course = await db.Courses\n        .Where(c => c.Id == id)\n        .Select(c => new CourseDto\n        {\n            Id = c.Id,\n            Title = c.Title,\n            Credits = c.Credits\n        })\n        .FirstOrDefaultAsync(ct);\n\n    return course is null ? TypedResults.NotFound() : TypedResults.Ok(course);\n}"
+    },
+    {
+      "title": { "ka": "ვალიდაცია", "en": "Validation" },
+      "text": { "ka": ".NET 10-იდან Minimal API-ს ჩაშენებული ვალიდაცია აქვს. AddValidation-ის შემდეგ მონაცემთა ანოტაციები მოწმდება და შეცდომისას ბრუნდება 400.", "en": "Since .NET 10 Minimal APIs have built-in validation. After AddValidation the data annotations are checked and an error produces a 400 response." },
+      "code": "builder.Services.AddValidation();\n\npublic class CreateCourseRequest\n{\n    [Required, StringLength(100, MinimumLength = 3)]\n    public required string Title { get; init; }\n\n    [Range(1, 30)]\n    public int Credits { get; init; }\n}"
+    },
+    {
+      "title": { "ka": "OpenAPI", "en": "OpenAPI" },
+      "text": { "ka": "OpenAPI API-ის მანქანურად წასაკითხი აღწერაა. Microsoft.AspNetCore.OpenApi პაკეტი დოკუმენტს აგენერირებს. ინტერაქტიული ინტერფეისისთვის ცალკე ბიბლიოთეკაა საჭირო, მაგალითად Swagger UI ან Scalar.", "en": "OpenAPI is a machine-readable description of an API. The Microsoft.AspNetCore.OpenApi package generates the document. An interactive UI needs a separate library, such as Swagger UI or Scalar." },
+      "code": "builder.Services.AddOpenApi();\n\nvar app = builder.Build();\n\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi(); // /openapi/v1.json\n}\n\napp.MapGet(\"/api/ping\", () => \"pong\")\n    .WithName(\"Ping\")\n    .WithSummary(\"Checks that the API is running\");"
+    },
+    {
+      "title": { "ka": "Minimal API თუ კონტროლერები", "en": "Minimal APIs or controllers" },
+      "bullets": {
+        "ka": ["Minimal API: ნაკლები კოდი, სწრაფი გაშვება, კარგია პატარა სერვისებისთვის", "კონტროლერები: მკაფიო სტრუქტურა და MVC ფილტრები, მოსახერხებელია დიდ პროექტებში", "ორივე იყენებს ერთსა და იმავე DI-ს, middleware-სა და ავტორიზაციას", "აირჩიეთ პროექტის არსებული სტილი და დაიცავით ის"],
+        "en": ["Minimal APIs: less code, quick startup, good for small services", "Controllers: clear structure and MVC filters, convenient for large projects", "Both use the same DI, middleware and authorization", "Follow the existing style of the project"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "ბიბლიოთეკის API გადაწერეთ Minimal API-ით: გამოიყენეთ MapGroup, TypedResults და ვალიდაცია. გახსენით OpenAPI დოკუმენტი და შეამოწმეთ, რომ ყველა სტატუს კოდი აღწერილია.", "en": "Rewrite the library API with Minimal APIs: use MapGroup, TypedResults and validation. Open the OpenAPI document and check that every status code is described." }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "number": 23,
+  "module": 5,
+  "title": { "ka": "ფილტრაცია, სორტირება და გვერდებად დაყოფა", "en": "Filtering, sorting and paging" },
+  "slides": [
+    {
+      "title": { "ka": "ლექციის გეგმა", "en": "Lecture plan" },
+      "bullets": {
+        "ka": ["IQueryable და გადადებული შესრულება", "ფილტრაცია", "სორტირება", "გვერდებად დაყოფა", "პროექცია", "ყველაფრის გაერთიანება"],
+        "en": ["IQueryable and deferred execution", "Filtering", "Sorting", "Paging", "Projection", "Putting it all together"]
+      }
+    },
+    {
+      "title": { "ka": "IQueryable და გადადებული შესრულება", "en": "IQueryable and deferred execution" },
+      "text": { "ka": "IQueryable მოთხოვნის აღწერაა. SQL მხოლოდ მაშინ სრულდება, როცა შედეგს ითხოვთ: ToListAsync, CountAsync, FirstOrDefaultAsync. ადრე გამოძახებული ToList მთელ ცხრილს მეხსიერებაში ტვირთავს.", "en": "An IQueryable is a description of a query. SQL runs only when you ask for a result: ToListAsync, CountAsync, FirstOrDefaultAsync. Calling ToList too early loads the whole table into memory." },
+      "code": "// Nothing is sent to the database yet\nIQueryable<Course> query = db.Courses.AsNoTracking();\nquery = query.Where(c => c.Credits >= 5);\n\n// SQL is executed here\nList<Course> courses = await query.ToListAsync(ct);"
+    },
+    {
+      "title": { "ka": "ფილტრაცია", "en": "Filtering" },
+      "text": { "ka": "პირობები საჭიროებისამებრ ემატება. EF Core მნიშვნელობებს SQL პარამეტრებად გადასცემს, რაც SQL ინექციისგან იცავს. ასოების რეგისტრის გათვალისწინება ბაზაზეა დამოკიდებული.", "en": "Conditions are added only when needed. EF Core passes values as SQL parameters, which protects against SQL injection. Case sensitivity depends on the database." },
+      "code": "if (!string.IsNullOrWhiteSpace(search))\n{\n    query = query.Where(c => c.Title.Contains(search));\n}\n\nif (minCredits is not null)\n{\n    query = query.Where(c => c.Credits >= minCredits);\n}"
+    },
+    {
+      "title": { "ka": "სორტირება", "en": "Sorting" },
+      "text": { "ka": "მომხმარებლის მიერ არჩეული სორტირება შეზღუდეთ წინასწარ განსაზღვრული ვარიანტებით. ThenBy მეორად წესს ამატებს.", "en": "Limit the user's sort choice to predefined options. ThenBy adds a secondary rule." },
+      "code": "IOrderedQueryable<Course> ordered = sort switch\n{\n    \"title_desc\" => query.OrderByDescending(c => c.Title),\n    \"credits\" => query.OrderBy(c => c.Credits),\n    \"credits_desc\" => query.OrderByDescending(c => c.Credits),\n    _ => query.OrderBy(c => c.Title)\n};\n\n// A unique tie-breaker keeps the order stable\nquery = ordered.ThenBy(c => c.Id);"
+    },
+    {
+      "title": { "ka": "გვერდებად დაყოფა", "en": "Paging" },
+      "bullets": {
+        "ka": ["Skip გამოტოვებს წინა გვერდების ჩანაწერებს, Take იღებს ერთ გვერდს", "გვერდებად დაყოფამდე აუცილებელია სტაბილური სორტირება", "გვერდის ზომას ზედა ზღვარი დაუწესეთ", "დიდ ცხრილებში გასაღებზე დაფუძნებული (keyset) დაყოფა უფრო სწრაფია"],
+        "en": ["Skip passes over earlier pages, Take reads one page", "A stable sort order is required before paging", "Put an upper limit on the page size", "For large tables keyset paging is faster"]
+      },
+      "code": "page = Math.Max(page, 1);\npageSize = Math.Clamp(pageSize, 1, 50);\n\nint total = await query.CountAsync(ct);\n\nvar items = await query\n    .Skip((page - 1) * pageSize)\n    .Take(pageSize)\n    .ToListAsync(ct);\n\n// Keyset paging (ordered by Id)\nvar next = await db.Courses\n    .Where(c => c.Id > lastId)\n    .OrderBy(c => c.Id)\n    .Take(pageSize)\n    .ToListAsync(ct);"
+    },
+    {
+      "title": { "ka": "პროექცია", "en": "Projection" },
+      "text": { "ka": "Select-ით ბაზიდან მხოლოდ საჭირო სვეტები მოდის. დაკავშირებული ჩანაწერების რაოდენობა იმავე მოთხოვნაში ითვლება, ამიტომ N+1 პრობლემა არ ჩნდება.", "en": "Select reads only the columns you need. A count of related rows is computed in the same query, so there is no N+1 problem." },
+      "code": "public class CourseListItem\n{\n    public int Id { get; init; }\n    public required string Title { get; init; }\n    public int StudentCount { get; init; }\n}\n\nvar list = await query\n    .Select(c => new CourseListItem\n    {\n        Id = c.Id,\n        Title = c.Title,\n        StudentCount = c.Students.Count\n    })\n    .ToListAsync(ct);"
+    },
+    {
+      "title": { "ka": "თანმიმდევრობა", "en": "The order of steps" },
+      "bullets": {
+        "ka": ["1. საწყისი IQueryable", "2. ფილტრაცია (Where)", "3. საერთო რაოდენობის დათვლა (CountAsync)", "4. სორტირება (OrderBy, ThenBy)", "5. გვერდის აღება (Skip, Take)", "6. პროექცია (Select) და შესრულება"],
+        "en": ["1. Start with an IQueryable", "2. Filter (Where)", "3. Count the total (CountAsync)", "4. Sort (OrderBy, ThenBy)", "5. Take the page (Skip, Take)", "6. Project (Select) and execute"]
+      }
+    },
+    {
+      "title": { "ka": "დავალება", "en": "Exercise" },
+      "text": { "ka": "დაწერეთ წიგნების ძებნის მეთოდი: ფილტრი სათაურითა და გამოცემის წლით, სორტირება სათაურით ან წლით და გვერდებად დაყოფა (მაქსიმუმ 20 ჩანაწერი). დააბრუნეთ ჩანაწერები და საერთო რაოდენობა.", "en": "Write a book search method: filter by title and publication year, sort by title or year and page the result (20 items at most). Return the items and the total count." }
+    }
+  ]
+}

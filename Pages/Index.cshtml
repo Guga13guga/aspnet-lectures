@@ -1,0 +1,57 @@
+@page "/{lang:regex(^(ka|en)$)}"
+@model IndexModel
+@{
+    ViewData["Title"] = Model.T("Home");
+    var lang = Model.Lang;
+}
+
+<h1>@Model.Catalog.Course.Title.Get(lang)</h1>
+<p class="muted">@Model.T("Duration")</p>
+
+<input type="search" id="search" placeholder="@Model.T("Search")" aria-label="@Model.T("Search")" />
+
+<a class="resume" id="resume" hidden data-lang="@lang">
+    <span class="badge">@Model.T("LastOpened")</span>
+    <strong id="resume-title"></strong>
+    <span class="resume-action">@Model.T("Continue") →</span>
+</a>
+
+<section class="lab-card">
+    <span class="badge">@Model.T("LabBadge")</span>
+    <h2>Flow<span class="accent">lab</span></h2>
+    <p>@Model.T("LabLead")</p>
+    <a class="button primary" href="/@lang/flowlab">@Model.T("OpenLab") →</a>
+</section>
+
+<div class="tabs" role="group">
+    <button type="button" class="tab active" data-module="">@Model.T("All") <small>@Model.Catalog.Lectures.Count</small></button>
+    @foreach (var module in Model.Catalog.Course.Modules)
+    {
+        <button type="button" class="tab" data-module="@module.Number">@Model.T("Module") @module.Number <small>@module.LectureCount</small></button>
+    }
+</div>
+
+@foreach (var module in Model.Catalog.Course.Modules)
+{
+    <section class="module" data-module="@module.Number">
+        <h3><span>@Model.T("Module") @module.Number · @module.Title.Get(lang)</span> <small>@module.LectureCount @Model.T("Lectures")</small></h3>
+        <ol class="lecture-list">
+            @foreach (var lecture in Model.Catalog.Lectures.Where(l => l.Module == module.Number))
+            {
+                var keywords = string.Join(' ', lecture.Slides.Select(s => s.Title.Get(lang)));
+                <li data-search="@lecture.Title.Get(lang) @module.Title.Get(lang) @keywords">
+                    <a href="/@lang/lectures/@lecture.Number">
+                        <span class="number">@lecture.Number.ToString("00")</span>
+                        <span class="title">@lecture.Title.Get(lang)</span>
+                        <span class="muted">@lecture.Slides.Count @Model.T("Slides")</span>
+                    </a>
+                </li>
+            }
+        </ol>
+    </section>
+}
+<p id="empty" class="muted" hidden>@Model.T("NothingFound")</p>
+
+@section Scripts {
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}
