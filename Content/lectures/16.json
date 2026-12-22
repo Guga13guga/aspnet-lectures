@@ -160,6 +160,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: პაციენტის ბარათი",
+        "en": "Example: a patient card"
+      },
+      "text": {
+        "ka": "რეგისტრატურას სჭირდება სრული სახელი და ასაკი. ბაზისური ობიექტი ინახავს სახელს, გვარს და დაბადების წელს.",
+        "en": "The front desk needs a full name and an age. The model keeps the first name, last name and birth year."
+      },
+      "code": "public class PatientCard\n{\n    public required string FullName { get; set; }\n    public required int Age { get; set; }\n}\n\npublic static class PatientMappings\n{\n    public static PatientCard ToCard(this Patient p, int year) => new()\n    {\n        FullName = $\"{p.FirstName} {p.LastName}\",\n        Age = year - p.BirthYear\n    };\n}\n\nvar patient = new Patient\n{\n    FirstName = \"Ana\", LastName = \"Beridze\", BirthYear = 2000\n};\nvar card = patient.ToCard(2026);\nConsole.WriteLine($\"{card.FullName}, {card.Age}\");",
+      "note": {
+        "ka": "patient.ToCard(2026) ბეჭდავს „Ana Beridze, 26“. სცადეთ: შეცვალეთ დაბადების წელი.",
+        "en": "patient.ToCard(2026) prints “Ana Beridze, 26”. Try changing this: edit the birth year."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 3: სიის გადაწერა",
         "en": "Step 3: converting a list"
       },
@@ -167,6 +182,21 @@
       "note": {
         "ka": "Select ნიშნავს: „თითო ელემენტი აიღე და გადააქციე“.",
         "en": "Select means: “take each item and turn it into something else”."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ფასების ეტიკეტები",
+        "en": "Example: price tags in a shop"
+      },
+      "text": {
+        "ka": "მაღაზია ბეჭდავს ეტიკეტებს. Fruit-ს აქვს Name, Price და საიდუმლო BuyPrice, PriceTag-ს კი მხოლოდ Label.",
+        "en": "A shop prints price tags. Fruit has Name, Price and a secret BuyPrice; PriceTag has only Label."
+      },
+      "code": "List<Fruit> fruits =\n[\n    new() { Name = \"Apple\", Price = 3, BuyPrice = 2 },\n    new() { Name = \"Kiwi\", Price = 7, BuyPrice = 5 }\n];\n\nvar tags = fruits\n    .Select(f => new PriceTag { Label = $\"{f.Name}: {f.Price} GEL\" })\n    .ToList();\n\nforeach (var tag in tags) Console.WriteLine(tag.Label);",
+      "note": {
+        "ka": "იბეჭდება „Apple: 3 GEL“ და „Kiwi: 7 GEL“. სცადეთ: დაამატეთ მესამე ხილი, კოდის დანარჩენი ნაწილი არ იცვლება.",
+        "en": "It prints “Apple: 3 GEL” and “Kiwi: 7 GEL”. Try changing this: add a third fruit; the rest of the code stays."
       }
     },
     {
@@ -229,6 +259,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მკითხველმა ნომერი შეიცვალა",
+        "en": "Example: a reader changed their number"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკის მკითხველი აგზავნის მხოლოდ ახალ ტელეფონს. სახელი უნდა დარჩეს.",
+        "en": "A library reader sends only a new phone number. The name must stay."
+      },
+      "code": "public class Reader\n{\n    public required string Name { get; set; }\n    public required string Phone { get; set; }\n}\n\npublic class PatchReader\n{\n    public string? Name { get; set; }\n    public string? Phone { get; set; }\n}\n\npublic static void ApplyPatch(this Reader reader, PatchReader patch)\n{\n    reader.Name = patch.Name ?? reader.Name;    // null: keep\n    reader.Phone = patch.Phone ?? reader.Phone;\n}\n\nvar reader = new Reader { Name = \"Gio\", Phone = \"old phone\" };\nreader.ApplyPatch(new PatchReader { Phone = \"new phone\" });\nConsole.WriteLine($\"{reader.Name}, {reader.Phone}\");",
+      "note": {
+        "ka": "იბეჭდება „Gio, new phone“. სცადეთ: გაგზავნეთ Name-იც და ორივე შეიცვლება.",
+        "en": "It prints “Gio, new phone”. Try changing this: send Name too and both change."
+      }
+    },
+    {
+      "title": {
         "ka": "ჩადგმული და გამოთვლილი ველები",
         "en": "Nested and computed fields"
       },
@@ -236,6 +281,21 @@
       "note": {
         "ka": "ჩადგმულ ობიექტს თავისი DTO სჭირდება. გამოთვლილი ველი ბაზაში არ ინახება, ვითვლით.",
         "en": "A nested object needs its own DTO. A computed field is not stored; we work it out."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: საგანი სკოლაში",
+        "en": "Example: a school subject"
+      },
+      "text": {
+        "ka": "საიტზე საგნის ბარათზე ჩანს მასწავლებლის სახელი და მოსწავლეების რაოდენობა, და არა მთელი სია.",
+        "en": "On a school site the subject card shows the teacher’s name and the number of pupils, not the whole list."
+      },
+      "code": "public class SubjectResponse\n{\n    public required string Title { get; set; }\n    public required string TeacherName { get; set; }  // from inside\n    public required int PupilCount { get; set; }      // computed\n}\n\nvar math = new Subject\n{\n    Title = \"Math\",\n    Teacher = new Teacher { Name = \"Mrs. Maia\" },\n    Pupils = [\"Nino\", \"Luka\", \"Ana\"]\n};\nvar r = new SubjectResponse\n{\n    Title = math.Title,\n    TeacherName = math.Teacher.Name,\n    PupilCount = math.Pupils.Count\n};\nConsole.WriteLine($\"{r.Title}: {r.TeacherName}, {r.PupilCount}\");",
+      "note": {
+        "ka": "იბეჭდება „Math: Mrs. Maia, 3“. სცადეთ: დაამატეთ მოსწავლე და რიცხვი 4 გახდება.",
+        "en": "It prints “Math: Mrs. Maia, 3”. Try changing this: add a pupil and the number becomes 4."
       }
     },
     {

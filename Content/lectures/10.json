@@ -87,6 +87,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის საათები",
+        "en": "Example: library opening hours"
+      },
+      "text": {
+        "ka": "მკითხველს სურს იცოდეს, როდის არის ბიბლიოთეკა ღია და სად მდებარეობს. ერთი კონტროლერი ორივე კითხვას პასუხობს.",
+        "en": "A reader wants to know when the library is open and where it is. One controller answers both questions."
+      },
+      "code": "[ApiController]\n[Route(\"api/library\")]\npublic class LibraryController : ControllerBase\n{\n    [HttpGet(\"hours\")]        // GET api/library/hours\n    public string Hours() => \"Mon-Fri 10:00-18:00\";\n\n    [HttpGet(\"address\")]      // GET api/library/address\n    public string Address() => \"5 Rustaveli Avenue\";\n}",
+      "note": {
+        "ka": "GET /api/library/hours აბრუნებს 200-ს და ტექსტს „Mon-Fri 10:00-18:00“. სცადეთ: დაამატეთ მესამე action მისამართით phone.",
+        "en": "GET /api/library/hours returns 200 and the text “Mon-Fri 10:00-18:00”. Try changing this: add a third action with the address phone."
+      }
+    },
+    {
+      "title": {
         "ka": "აპლიკაციის ჩართვა",
         "en": "Switching the app on"
       },
@@ -166,6 +181,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კლინიკის ექიმები",
+        "en": "Example: doctors at a clinic"
+      },
+      "text": {
+        "ka": "პაციენტი ხსნის ექიმების სიას და შემდეგ ერთ ექიმს ირჩევს.",
+        "en": "A patient opens the list of doctors and then picks one of them."
+      },
+      "code": "[ApiController]\n[Route(\"api/doctors\")]\npublic class DoctorsController : ControllerBase\n{\n    private static readonly string[] Names = [\"Nino\", \"Giorgi\", \"Ana\"];\n\n    [HttpGet]                    // GET api/doctors\n    public string[] GetAll() => Names;\n\n    [HttpGet(\"{id:int}\")]        // GET api/doctors/2\n    public ActionResult<string> GetById(int id)\n    {\n        if (id < 1 || id > Names.Length)\n        {\n            return NotFound();   // 404: no such doctor\n        }\n\n        return Names[id - 1];    // 200: the name\n    }\n}",
+      "note": {
+        "ka": "/api/doctors/2 აბრუნებს „Giorgi“-ს, /api/doctors/9 კი 404-ს. სცადეთ: დაამატეთ მეოთხე სახელი და გამოიძახეთ /api/doctors/4.",
+        "en": "/api/doctors/2 returns “Giorgi”, /api/doctors/9 returns 404. Try changing this: add a fourth name and call /api/doctors/4."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 5: POST, ახლის შექმნა",
         "en": "Step 5: POST, creating something new"
       },
@@ -184,6 +214,100 @@
       "note": {
         "ka": "204 ნიშნავს „შესრულდა, საჩვენებელი არაფერია“. ვერ მოიძებნა: 404.",
         "en": "204 means “done, nothing to show”. Not found: 404."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: სკოლის კურსის ერთი დღე",
+        "en": "Example: one day in the life of a school course"
+      },
+      "text": {
+        "ka": "სკოლა ამატებს კურსს, ასწორებს სახელს და ბოლოს შლის. თითოეულ ნაბიჯს თავისი პასუხი აქვს.",
+        "en": "A school adds a course, fixes its name and finally removes it. Each step has its own answer."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მოთხოვნა",
+            "სხეული (body)",
+            "პასუხი"
+          ],
+          "en": [
+            "Request",
+            "Body",
+            "Answer"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "POST /api/courses",
+              "\"Math\"",
+              "201 + {\"id\":1,\"title\":\"Math\"}"
+            ],
+            [
+              "PUT /api/courses/1",
+              "\"Algebra\"",
+              "204"
+            ],
+            [
+              "GET /api/courses/1",
+              "-",
+              "200 + {\"id\":1,\"title\":\"Algebra\"}"
+            ],
+            [
+              "DELETE /api/courses/1",
+              "-",
+              "204"
+            ],
+            [
+              "GET /api/courses/1",
+              "-",
+              "404"
+            ],
+            [
+              "DELETE /api/courses/1",
+              "-",
+              "404"
+            ]
+          ],
+          "en": [
+            [
+              "POST /api/courses",
+              "\"Math\"",
+              "201 + {\"id\":1,\"title\":\"Math\"}"
+            ],
+            [
+              "PUT /api/courses/1",
+              "\"Algebra\"",
+              "204"
+            ],
+            [
+              "GET /api/courses/1",
+              "-",
+              "200 + {\"id\":1,\"title\":\"Algebra\"}"
+            ],
+            [
+              "DELETE /api/courses/1",
+              "-",
+              "204"
+            ],
+            [
+              "GET /api/courses/1",
+              "-",
+              "404"
+            ],
+            [
+              "DELETE /api/courses/1",
+              "-",
+              "404"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "ბოლო ორი სტრიქონი აჩვენებს, რომ წაშლილი კურსი აღარ არსებობს. სცადეთ: გაგზავნეთ PUT მისამართზე /api/courses/99 და მიიღებთ 404-ს.",
+        "en": "The last two rows show that a deleted course no longer exists. Try changing this: send PUT to /api/courses/99 and you get 404."
       }
     },
     {
@@ -260,6 +384,21 @@
           "CancellationToken: a signal “the client left, stop”",
           "Pass the token on to the service"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: პაციენტმა ლოდინი შეწყვიტა",
+        "en": "Example: the patient stopped waiting"
+      },
+      "text": {
+        "ka": "კლინიკის ანგარიში 5 წამში მზადდება, მაგრამ პაციენტი 1 წამის შემდეგ ხურავს გვერდს.",
+        "en": "A clinic report takes 5 seconds, but the patient closes the page after 1 second."
+      },
+      "code": "static async Task<string> BuildReportAsync(CancellationToken ct)\n{\n    await Task.Delay(5000, ct);      // slow work: 5 seconds\n    return \"Report is ready\";\n}\n\n// The patient waits only 1 second and closes the page\nusing var source = new CancellationTokenSource(1000);\ntry\n{\n    Console.WriteLine(await BuildReportAsync(source.Token));\n}\ncatch (OperationCanceledException)\n{\n    Console.WriteLine(\"Stopped: nobody is waiting\");\n}",
+      "note": {
+        "ka": "დაახლოებით 1 წამში იბეჭდება „Stopped: nobody is waiting“. სცადეთ: 1000 შეცვალეთ 8000-ით და დაიბეჭდება „Report is ready“.",
+        "en": "After about 1 second it prints “Stopped: nobody is waiting”. Try changing this: replace 1000 with 8000 and it prints “Report is ready”."
       }
     },
     {

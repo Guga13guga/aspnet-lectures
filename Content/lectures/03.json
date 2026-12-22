@@ -180,6 +180,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მაღაზიის ფასდაკლება",
+        "en": "Example: a shop discount"
+      },
+      "text": {
+        "ka": "მაღაზიას სხვადასხვა ფასდაკლება აქვს სტუდენტისა და პენსიონერისთვის. რომელი გამოვიყენოთ, ქარხანა წყვეტს.",
+        "en": "A shop has different discounts for students and pensioners. The factory decides which one to use."
+      },
+      "code": "Console.WriteLine(DiscountFactory.Create(\"student\").Apply(100)); // 90\nConsole.WriteLine(DiscountFactory.Create(\"senior\").Apply(100));  // 80\n\npublic interface IDiscount { int Apply(int price); }\n\npublic class PercentDiscount(int percent) : IDiscount\n{\n    public int Apply(int price) => price - price * percent / 100;\n}\n\npublic static class DiscountFactory\n{\n    public static IDiscount Create(string customer) => customer switch\n    {\n        \"student\" => new PercentDiscount(10),\n        \"senior\" => new PercentDiscount(20),\n        _ => new PercentDiscount(0)\n    };\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს 90 და 80. სცადეთ შეცვლა: დაამატეთ \"child\" 50%-ით. იცვლება მხოლოდ ქარხანა.",
+        "en": "The console shows 90 and 80. Try changing this: add \"child\" with 50%. Only the factory changes."
+      }
+    },
+    {
+      "title": {
         "ka": "გზა 2: Template Method",
         "en": "Way 2: Template Method"
       },
@@ -191,6 +206,21 @@
       "note": {
         "ka": "abstract ნიშნავს: „ეს ნაწილი შვილმა კლასმა უნდა დაწეროს“.",
         "en": "abstract means: “the child class must write this part”."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: სკოლის ცნობა",
+        "en": "Example: a school certificate"
+      },
+      "text": {
+        "ka": "ყველა ცნობას ერთნაირი თავი და ხელმოწერა აქვს. განსხვავდება მხოლოდ შუა ტექსტი.",
+        "en": "Every certificate has the same header and signature. Only the middle text differs."
+      },
+      "code": "new StudyCertificate().Print();\n\npublic abstract class Certificate\n{\n    // The order of steps is fixed here\n    public void Print()\n    {\n        Console.WriteLine(\"School No. 1\");\n        Console.WriteLine(Body());\n        Console.WriteLine(\"Director\");\n    }\n\n    protected abstract string Body(); // the child fills this\n}\n\npublic class StudyCertificate : Certificate\n{\n    protected override string Body() => \"Luka is a student of grade 9\";\n}",
+      "note": {
+        "ka": "კონსოლში რიგრიგობით ჩანს: School No. 1, Luka is a student of grade 9, Director. სცადეთ შეცვლა: შექმენით SportCertificate მხოლოდ ერთი მეთოდით.",
+        "en": "The console shows, in order: School No. 1, Luka is a student of grade 9, Director. Try changing this: create SportCertificate with just one method."
       }
     },
     {
@@ -224,6 +254,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: დაბრუნებული წიგნი",
+        "en": "Example: a returned book"
+      },
+      "text": {
+        "ka": "როცა წიგნს აბრუნებენ, ბიბლიოთეკარმა შემდეგ მკითხველს უნდა შეატყობინოს.",
+        "en": "When a book comes back, the librarian must tell the next reader."
+      },
+      "code": "var desk = new ReturnDesk();\n\n// Two listeners for one event\ndesk.Returned += t => Console.WriteLine($\"{t}: tell the next reader\");\ndesk.Returned += t => Console.WriteLine($\"{t}: put on the shelf list\");\n\ndesk.Return(\"Dune\");\n\npublic class ReturnDesk\n{\n    public event Action<string>? Returned;\n\n    public void Return(string title) => Returned?.Invoke(title);\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს: Dune: tell the next reader და Dune: put on the shelf list. სცადეთ შეცვლა: წაშალეთ ერთი += და ნახავთ მხოლოდ ერთ ხაზს.",
+        "en": "The console shows: Dune: tell the next reader and Dune: put on the shelf list. Try changing this: delete one += and only one line appears."
+      }
+    },
+    {
+      "title": {
         "ka": "გამოსავალი: ინტერფეისი",
         "en": "The fix: an interface"
       },
@@ -250,6 +295,21 @@
       "note": {
         "ka": "ინექცია ნიშნავს: საჭირო ობიექტს კლასს გარედან ვაწვდით.",
         "en": "Injection means we hand the class what it needs from outside."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: აფთიაქის ჩეკი",
+        "en": "Example: a pharmacy receipt"
+      },
+      "text": {
+        "ka": "აფთიაქი ჩეკს ხან ბეჭდავს, ხან ეკრანზე აჩვენებს. გაყიდვის კოდი არ უნდა შეიცვალოს.",
+        "en": "A pharmacy sometimes prints the receipt and sometimes shows it on a screen. The sales code must not change."
+      },
+      "code": "new Sale(new PrintedReceipt()).Sell(\"Aspirin\", 5);\nnew Sale(new ScreenReceipt()).Sell(\"Aspirin\", 5);\n\npublic interface IReceipt { void Show(string line); }\n\npublic class PrintedReceipt : IReceipt\n{\n    public void Show(string line) => Console.WriteLine($\"PRINT: {line}\");\n}\npublic class ScreenReceipt : IReceipt\n{\n    public void Show(string line) => Console.WriteLine($\"SCREEN: {line}\");\n}\npublic class Sale(IReceipt receipt)\n{\n    public void Sell(string item, int price) =>\n        receipt.Show($\"{item} {price} GEL\");\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს PRINT: Aspirin 5 GEL, შემდეგ SCREEN: Aspirin 5 GEL. სცადეთ შეცვლა: დაამატეთ EmailReceipt და Sale-ში არაფერი შეცვალოთ.",
+        "en": "The console shows PRINT: Aspirin 5 GEL, then SCREEN: Aspirin 5 GEL. Try changing this: add EmailReceipt and change nothing in Sale."
       }
     },
     {

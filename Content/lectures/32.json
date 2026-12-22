@@ -110,6 +110,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ველს სახელი გადაერქვა",
+        "en": "Example: a renamed field"
+      },
+      "text": {
+        "ka": "მაღაზიის ძველი აპი ველს price ელოდება. სერვერმა მას cost დაარქვა.",
+        "en": "An old shop app expects the field price. The server renamed it to cost."
+      },
+      "code": "var before = \"\"\"{\"name\":\"Bread\",\"price\":1.2}\"\"\";\nvar after  = \"\"\"{\"name\":\"Bread\",\"cost\":1.2}\"\"\"; // renamed!\n\nforeach (var json in new[] { before, after })\n{\n    var item = JsonSerializer.Deserialize<Item>(\n        json, JsonSerializerOptions.Web)!;\n    Console.WriteLine($\"{item.Name}: {item.Price}\");\n}\n\npublic class Item // the old app's model\n{\n    public string Name { get; set; } = \"\";\n    public decimal Price { get; set; }\n}",
+      "note": {
+        "ka": "პირველად იბეჭდება Bread: 1.2, მეორედ Bread: 0. შეცდომა არ ჩანს, მაგრამ ფასი დაიკარგა. სცადეთ: დააბრუნეთ სახელი price.",
+        "en": "First it prints Bread: 1.2, then Bread: 0. No error appears, but the price is lost. Try changing the name back to price."
+      }
+    },
+    {
+      "title": {
         "ka": "სად ვწერთ ვერსიას",
         "en": "Where to write the version"
       },
@@ -228,6 +243,36 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის ძველი მობილური აპი",
+        "en": "Example: the library's old mobile app"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკას ახალი პასუხის ფორმა სჭირდება, მაგრამ ბევრ მკითხველს ჯერ ძველი აპი აქვს.",
+        "en": "The library needs a new response shape, but many readers still have the old app."
+      },
+      "diagram": {
+        "ka": [
+          "ძველი აპი იძახებს v1-ს",
+          "ვამატებთ v2-ს",
+          "v1 ხდება Deprecated, მაგრამ მუშაობს",
+          "მკითხველები აპს აახლებენ",
+          "ვშლით v1-ს"
+        ],
+        "en": [
+          "The old app calls v1",
+          "We add v2",
+          "v1 is Deprecated but still works",
+          "Readers update the app",
+          "We remove v1"
+        ]
+      },
+      "note": {
+        "ka": "v1 ერთბაშად არ ითიშება: მკითხველებს აპის განახლების დრო აქვთ. ჰკითხეთ სტუდენტებს, რა მოხდებოდა, პირველივე დღეს რომ წაგვეშალა.",
+        "en": "v1 is not switched off at once: readers get time to update the app. Ask the students what would happen if we removed it on day one."
+      }
+    },
+    {
+      "title": {
         "ka": "წარმოიდგინეთ კორპუსის დარაჯი",
         "en": "Imagine a doorman"
       },
@@ -341,6 +386,21 @@
         "en": "Step 4: switch it on in the right place"
       },
       "code": "app.UseRouting();\napp.UseCors(\"spa\");       // before authentication\napp.UseAuthentication();\napp.UseAuthorization();\n\napp.MapControllers();"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: კლინიკის საიტის წინასწარი კითხვა",
+        "en": "Example: a clinic website's preflight"
+      },
+      "text": {
+        "ka": "კლინიკის საიტი app.clinic.example მისამართზეა, API კი სხვა მისამართზე. POST-მდე ბრაუზერი ნებართვას ითხოვს.",
+        "en": "The clinic website lives at app.clinic.example and the API at another address. Before a POST the browser asks for permission."
+      },
+      "code": "### The browser asks first (preflight)\nOPTIONS https://api.clinic.example/api/visits\nOrigin: https://app.clinic.example\nAccess-Control-Request-Method: POST\n\n### The server answers\nHTTP/1.1 204 No Content\nAccess-Control-Allow-Origin: https://app.clinic.example\nAccess-Control-Allow-Methods: GET,POST\nAccess-Control-Allow-Headers: Content-Type,Authorization",
+      "note": {
+        "ka": "ბრაუზერში F12, Network ჩანართზე ჯერ OPTIONS გამოჩნდება, შემდეგ POST. სცადეთ: შეცვალეთ Origin უცხო მისამართით და Access-Control-Allow-Origin აღარ მოვა.",
+        "en": "In the browser, F12 and the Network tab show OPTIONS first, then POST. Try changing Origin to a foreign address: Access-Control-Allow-Origin will not come back."
+      }
     },
     {
       "title": {

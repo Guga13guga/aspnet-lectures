@@ -161,6 +161,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: გაფუჭებული სალარო",
+        "en": "Example: a broken cash desk"
+      },
+      "text": {
+        "ka": "მაღაზიის API-ში ფასის დათვლისას შეცდომა ხდება. კლიენტმა შიდა დეტალები არ უნდა ნახოს.",
+        "en": "In a shop API the price calculation fails. The client must not see internal details."
+      },
+      "code": "app.UseExceptionHandler();   // first in the line\n\napp.MapGet(\"/api/total\", string () =>\n    throw new InvalidOperationException(\"Price table is empty\"));",
+      "note": {
+        "ka": "პასუხი: 500 და ზოგადი ProblemDetails. ტექსტი Price table is empty არ ჩანს. სცადეთ: წაშალეთ UseExceptionHandler და შეადარეთ.",
+        "en": "Answer: 500 and a general ProblemDetails. The text Price table is empty is not shown. Try changing: remove UseExceptionHandler and compare."
+      }
+    },
+    {
+      "title": {
         "ka": "გაფრთხილება API-სთვის",
         "en": "A warning for APIs"
       },
@@ -213,6 +228,70 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: სკოლის განრიგი",
+        "en": "Example: a school timetable"
+      },
+      "text": {
+        "ka": "სკოლა განრიგის PDF-ს აქვეყნებს. ფაილს ყველა ხედავს, ამიტომ პირადი სია იქ არ იდება.",
+        "en": "A school publishes its timetable PDF. Everyone can see the file, so no private list goes there."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მოთხოვნა",
+            "ფაილი დისკზე",
+            "შედეგი"
+          ],
+          "en": [
+            "Request",
+            "File on disk",
+            "Result"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "/timetable.pdf",
+              "wwwroot/timetable.pdf",
+              "200"
+            ],
+            [
+              "/menu.pdf",
+              "არ არსებობს",
+              "404"
+            ],
+            [
+              "/marks.xlsx",
+              "data/marks.xlsx",
+              "404: wwwroot-ის გარეთაა"
+            ]
+          ],
+          "en": [
+            [
+              "/timetable.pdf",
+              "wwwroot/timetable.pdf",
+              "200"
+            ],
+            [
+              "/menu.pdf",
+              "does not exist",
+              "404"
+            ],
+            [
+              "/marks.xlsx",
+              "data/marks.xlsx",
+              "404: outside wwwroot"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "პირველი ორი სტრიქონი ფაილს აბრუნებს ან 404-ს. სცადეთ: ჩადეთ საკუთარი საცდელი ფაილი wwwroot-ში და გახსენით.",
+        "en": "The first two rows give the file or 404. Try changing: put your own test file into wwwroot and open it."
+      }
+    },
+    {
+      "title": {
         "ka": "შეამოწმეთ თავი",
         "en": "Check yourself"
       },
@@ -234,6 +313,21 @@
       "note": {
         "ka": "CORS ბრაუზერის წესია. ბრაუზერი ჯერ „საცდელ“ მოთხოვნას აგზავნის ტოკენის გარეშე, ამიტომ CORS ავთენტიფიკაციამდე დგას. ის ავტორიზაციას არ ცვლის.",
         "en": "CORS is a browser rule. The browser first sends a “trial” request without a token, so CORS comes before authentication. It does not replace authorization."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: კლინიკის ვებ-გვერდი",
+        "en": "Example: a clinic web page"
+      },
+      "text": {
+        "ka": "კლინიკის API-ს ბრაუზერიდან მხოლოდ კლინიკის საკუთარმა საიტმა უნდა მიმართოს.",
+        "en": "Only the clinic's own web site should call the clinic API from a browser."
+      },
+      "code": "builder.Services.AddCors(options => options.AddPolicy(\"clinic\",\n    policy => policy.WithOrigins(\"https://clinic.example.com\")));\n\nvar app = builder.Build();\n\napp.UseCors(\"clinic\");\napp.MapGet(\"/api/hours\", () => \"09:00 - 18:00\");",
+      "note": {
+        "ka": "საკუთარი საიტი იღებს Access-Control-Allow-Origin ჰედერს, უცხო საიტი ვერ. CORS ბრაუზერის წესია და ავტორიზაციას არ ცვლის.",
+        "en": "The clinic site gets the Access-Control-Allow-Origin header, a foreign site does not. CORS is a browser rule, it does not replace authorization."
       }
     },
     {
@@ -262,6 +356,70 @@
       "note": {
         "ka": "ეს ხუთ-ექვს ნაბიჯიანი რეცეპტია. დაიმახსოვრეთ ზემოდან ქვემოთ.",
         "en": "It is a short recipe. Remember it from first to last."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: წიგნის წაშლა",
+        "en": "Example: deleting a book"
+      },
+      "text": {
+        "ka": "სამი ადამიანი აგზავნის DELETE /api/books/5 მოთხოვნას. წაშლა მხოლოდ ბიბლიოთეკარს შეუძლია.",
+        "en": "Three people send DELETE /api/books/5. Only a librarian may delete."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ვინ",
+            "სად ჩერდება",
+            "კოდი"
+          ],
+          "en": [
+            "Who",
+            "Where it stops",
+            "Code"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ტოკენის გარეშე",
+              "Authorization",
+              "401"
+            ],
+            [
+              "მკითხველი",
+              "Authorization",
+              "403"
+            ],
+            [
+              "ბიბლიოთეკარი",
+              "აღწევს endpoint-ს",
+              "204"
+            ]
+          ],
+          "en": [
+            [
+              "No token",
+              "Authorization",
+              "401"
+            ],
+            [
+              "A reader",
+              "Authorization",
+              "403"
+            ],
+            [
+              "A librarian",
+              "Reaches the endpoint",
+              "204"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "თითოეული მოთხოვნა იქ ჩერდება, სადაც წესი არ სრულდება. სცადეთ: თქვით, სად გაჩერდება ვადაგასული ტოკენი.",
+        "en": "Each request stops where a rule is not met. Try changing: say where an expired token would stop."
       }
     },
     {

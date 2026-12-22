@@ -144,6 +144,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: SMS კოდს ზედიზედ ითხოვენ",
+        "en": "Example: asking for an SMS code again and again"
+      },
+      "text": {
+        "ka": "კლინიკის აპში ვიღაც „კოდის გაგზავნას“ 12-ჯერ ზედიზედ აჭერს. /api/sms-code-ს per-ip ლიმიტი აქვს.",
+        "en": "In a clinic app someone presses “send code” 12 times in a row. /api/sms-code has the per-ip limit."
+      },
+      "code": "// Server\napp.MapPost(\"/api/sms-code\", () => \"sent\")\n    .RequireRateLimiting(\"per-ip\"); // 10 per 10 seconds\n\n// Client: 12 quick requests\nfor (var i = 1; i <= 12; i++)\n{\n    var response = await client.PostAsync(\"/api/sms-code\", null);\n    Console.WriteLine($\"{i}: {(int)response.StatusCode}\");\n}",
+      "note": {
+        "ka": "პირველი 10 მოთხოვნა 200-ს იღებს, მე-11 და მე-12 კი 429-ს. სცადეთ: PermitLimit = 3 და ისევ გაუშვით.",
+        "en": "The first 10 requests get 200, the 11th and 12th get 429. Try changing PermitLimit to 3 and run it again."
+      }
+    },
+    {
+      "title": {
         "ka": "შეამოწმეთ თავი",
         "en": "Check yourself"
       },
@@ -189,6 +204,21 @@
       "note": {
         "ka": "ნაგულისხმევად ქეშირდება მხოლოდ GET და HEAD პასუხი სტატუსით 200, შესვლის გარეშე.",
         "en": "By default only GET and HEAD answers with status 200, without sign-in, are cached."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: სკოლის გაკვეთილების ცხრილი",
+        "en": "Example: the school timetable"
+      },
+      "text": {
+        "ka": "დილით ბევრი მოსწავლე ერთსა და იმავე ცხრილს ხსნის. მთვლელი გვიჩვენებს, რამდენჯერ ავაწყეთ პასუხი სინამდვილეში.",
+        "en": "In the morning many pupils open the same timetable. A counter shows how many times we really built the answer."
+      },
+      "code": "builder.Services.AddOutputCache();\n\nvar app = builder.Build();\napp.UseOutputCache();\n\nvar built = 0; // how often the answer was really made\n\napp.MapGet(\"/api/timetable\", () => $\"built {++built} time(s)\")\n    .CacheOutput(policy =>\n        policy.Expire(TimeSpan.FromSeconds(30)));",
+      "note": {
+        "ka": "სამი მოთხოვნა ზედიზედ სამჯერვე აბრუნებს built 1 time(s). სცადეთ: წაშალეთ CacheOutput და რიცხვი ყოველ ჯერზე გაიზრდება.",
+        "en": "Three requests in a row all return built 1 time(s). Try changing: remove CacheOutput and the number grows every time."
       }
     },
     {
@@ -275,6 +305,21 @@
       "note": {
         "ka": "$\"...\" ინტერპოლაცია ამ ველებს კარგავს: დარჩება მხოლოდ ტექსტი.",
         "en": "$\"...\" interpolation loses these fields: only plain text remains."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მაღაზიის დღიური",
+        "en": "Example: a shop's diary"
+      },
+      "text": {
+        "ka": "მაღაზია იწერს გადახდილ შეკვეთას და გაფრთხილებას, რომ პური თავდება.",
+        "en": "A shop writes down a paid order and a warning that bread is running out."
+      },
+      "code": "using var factory = LoggerFactory.Create(\n    logging => logging.AddSimpleConsole());\nvar logger = factory.CreateLogger(\"Shop\");\n\nvar orderId = 15;\nvar total = 40;\nlogger.LogInformation(\"Order {OrderId} paid, total {Total}\",\n    orderId, total);\nlogger.LogDebug(\"Basket details\"); // below Information\nlogger.LogWarning(\"Only {Count} loaves left\", 2);",
+      "note": {
+        "ka": "კონსოლში ჩანს info: Order 15 paid, total 40 და warn: Only 2 loaves left. Debug ხაზი არ ჩანს. სცადეთ: AddSimpleConsole()-ის შემდეგ ჩაამატეთ .SetMinimumLevel(LogLevel.Debug).",
+        "en": "The console shows info: Order 15 paid, total 40 and warn: Only 2 loaves left. The Debug line is missing. Try changing: add .SetMinimumLevel(LogLevel.Debug) after AddSimpleConsole()."
       }
     },
     {

@@ -72,6 +72,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ეკრანი კლინიკის დერეფანში",
+        "en": "Example: the screen in a clinic hall"
+      },
+      "text": {
+        "ka": "დერეფნის ეკრანზე რიგში მყოფი პაციენტის სახელი ჩანს. დიაგნოზი იქ არ უნდა მოხვდეს.",
+        "en": "A screen in the hall shows the name of the next patient. The diagnosis must not appear there."
+      },
+      "code": "public class Patient          // our internal model\n{\n    public required string Name { get; set; }\n    public required string Diagnosis { get; set; }\n}\n\npublic class QueueItem        // DTO for the screen in the hall\n{\n    public required string Name { get; set; }\n}\n\nvar patient = new Patient { Name = \"Nino\", Diagnosis = \"flu\" };\nvar item = new QueueItem { Name = patient.Name };\n\nConsole.WriteLine(JsonSerializer.Serialize(patient));\nConsole.WriteLine(JsonSerializer.Serialize(item));",
+      "note": {
+        "ka": "იბეჭდება {\"Name\":\"Nino\",\"Diagnosis\":\"flu\"} და შემდეგ {\"Name\":\"Nino\"}. სცადეთ: Patient-ს დაამატეთ ტელეფონი და ნახეთ, რომელ სტრიქონში გამოჩნდება.",
+        "en": "It prints {\"Name\":\"Nino\",\"Diagnosis\":\"flu\"} and then {\"Name\":\"Nino\"}. Try changing this: add a phone to Patient and see which line shows it."
+      }
+    },
+    {
+      "title": {
         "ka": "საშიში კოდი",
         "en": "Dangerous code"
       },
@@ -125,6 +140,21 @@
       "answer": {
         "ka": "მოთხოვნის გაგზავნა ფორმის გარეშეც შეიძლება. დაცვა სერვერზე უნდა იყოს.",
         "en": "A request can be sent without the form. The protection must be on the server."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის „ადმინისტრატორი“",
+        "en": "Example: the self-made library admin"
+      },
+      "text": {
+        "ka": "მკითხველი სახელის შეცვლისას ფარულად ამატებს IsAdmin: true-ს.",
+        "en": "While changing their name, a reader secretly adds IsAdmin: true."
+      },
+      "code": "public class Member              // our model\n{\n    public string Name { get; set; } = \"\";\n    public bool IsAdmin { get; set; }\n}\n\npublic class RenameRequest       // DTO: only what may change\n{\n    public string Name { get; set; } = \"\";\n}\n\nvar json = \"\"\"{ \"Name\": \"Nika\", \"IsAdmin\": true }\"\"\";\n\nvar bad = JsonSerializer.Deserialize<Member>(json)!;\nConsole.WriteLine($\"Model: IsAdmin = {bad.IsAdmin}\");\n\nvar safe = JsonSerializer.Deserialize<RenameRequest>(json)!;\nvar member = new Member { Name = safe.Name };\nConsole.WriteLine($\"DTO:   IsAdmin = {member.IsAdmin}\");",
+      "note": {
+        "ka": "იბეჭდება „Model: IsAdmin = True“ და „DTO: IsAdmin = False“. სცადეთ: დაამატეთ IsAdmin RenameRequest-ში და ხვრელი დაბრუნდება (მაშინ თუ გადააკოპირებთ).",
+        "en": "It prints “Model: IsAdmin = True” and “DTO: IsAdmin = False”. Try changing this: add IsAdmin to RenameRequest and copy it too, and the hole is back."
       }
     },
     {
@@ -225,6 +255,90 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: რომელი ველი სად მიდის?",
+        "en": "Example: which field goes where?"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკის Book კლასს რამდენიმე ველი აქვს. თითოეულზე ვკითხულობთ: კლიენტმა უნდა ჩაწეროს? უნდა ნახოს?",
+        "en": "A library Book class has several fields. For each one we ask: may the client write it? May the client see it?"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "Book-ის ველი",
+            "მოთხოვნაში",
+            "პასუხში"
+          ],
+          "en": [
+            "Book field",
+            "In the request",
+            "In the response"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Id",
+              "არა",
+              "კი"
+            ],
+            [
+              "Title",
+              "კი",
+              "კი"
+            ],
+            [
+              "Author",
+              "კი",
+              "კი"
+            ],
+            [
+              "PurchasePrice",
+              "არა",
+              "არა"
+            ],
+            [
+              "CreatedAt",
+              "არა",
+              "კი"
+            ]
+          ],
+          "en": [
+            [
+              "Id",
+              "No",
+              "Yes"
+            ],
+            [
+              "Title",
+              "Yes",
+              "Yes"
+            ],
+            [
+              "Author",
+              "Yes",
+              "Yes"
+            ],
+            [
+              "PurchasePrice",
+              "No",
+              "No"
+            ],
+            [
+              "CreatedAt",
+              "No",
+              "Yes"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "Id-ს სერვერი ირჩევს, შესყიდვის ფასი კი გარეთ არ გადის. სცადეთ: დაამატეთ ველი ShelfNumber და გადაწყვიტეთ ერთად.",
+        "en": "The server picks Id, and the purchase price never goes out. Try changing this: add a ShelfNumber field and decide together."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 3: კონტროლერი",
         "en": "Step 3: the controller"
       },
@@ -298,6 +412,21 @@
             ]
           ]
         }
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მოსწავლეების სია",
+        "en": "Example: the list of pupils"
+      },
+      "text": {
+        "ka": "მასწავლებელს სიაში მხოლოდ სახელი და საშუალო ქულა სჭირდება. student არის ობიექტი სახელით, მშობლის ტელეფონით და ქულებით 8, 9, 10.",
+        "en": "A teacher needs only the name and average score in the list. student is an object with a name, a parent’s phone and scores 8, 9, 10."
+      },
+      "code": "public class StudentListItem\n{\n    public required string Name { get; set; }\n    public required double Average { get; set; }\n}\n\nvar student = new Student\n{\n    Name = \"Luka\", ParentPhone = \"<private>\", Scores = [8, 9, 10]\n};\n\nvar row = new StudentListItem\n{\n    Name = student.Name, Average = student.Scores.Average()\n};\nConsole.WriteLine(JsonSerializer.Serialize(row));",
+      "note": {
+        "ka": "იბეჭდება {\"Name\":\"Luka\",\"Average\":9}. ტელეფონი არ ჩანს. სცადეთ: შეცვალეთ ქულები და ნახეთ ახალი საშუალო.",
+        "en": "It prints {\"Name\":\"Luka\",\"Average\":9}. The phone is not there. Try changing this: edit the scores and see the new average."
       }
     },
     {

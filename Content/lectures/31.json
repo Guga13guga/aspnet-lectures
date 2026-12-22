@@ -72,6 +72,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: პროდუქტის ფასი მაღაზიაში",
+        "en": "Example: a product price in a shop"
+      },
+      "text": {
+        "ka": "მაღაზიის სალარო პროდუქტის ნომრით ფასს კითხულობს.",
+        "en": "A shop till asks for a price by the product number."
+      },
+      "code": "var prices = new Dictionary<int, decimal>\n{\n    [1] = 2.50m,\n    [2] = 4.00m\n};\n\napp.MapGet(\"/api/products/{id:int}\", (int id) =>\n    prices.TryGetValue(id, out var price)\n        ? Results.Ok(new { id, price })\n        : Results.NotFound());",
+      "note": {
+        "ka": "/api/products/1 აბრუნებს {\"id\":1,\"price\":2.50}. /9 და /abc ორივე 404-ია: პირველი ვერ მოიძებნა, მეორე მარშრუტს არ ემთხვევა. სცადეთ: წაშალეთ :int და გახსენით /abc, ახლა 400 მოვა.",
+        "en": "/api/products/1 returns {\"id\":1,\"price\":2.50}. /9 and /abc are both 404: the first is not found, the second does not match the route. Try changing: remove :int and open /abc: now you get 400."
+      }
+    },
+    {
+      "title": {
         "ka": "საიდან მოდის პარამეტრები",
         "en": "Where parameters come from"
       },
@@ -142,6 +157,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ექიმის თავისუფალი საათები",
+        "en": "Example: a doctor's free hours"
+      },
+      "text": {
+        "ka": "კლინიკის საიტი ექიმი ნომერ 3-ის პირველ ორ თავისუფალ საათს ითხოვს.",
+        "en": "A clinic website asks for the first two free hours of doctor number 3."
+      },
+      "code": "string[] hours = [\"09:00\", \"10:00\", \"11:00\", \"12:00\"];\n\n// GET /api/doctors/3/slots?take=2\napp.MapGet(\"/api/doctors/{doctorId:int}/slots\",\n    (int doctorId,   // from the route\n     int take) =>    // from the query string\n        new { doctorId, free = hours.Take(take) });",
+      "note": {
+        "ka": "?take=2-ზე მოდის {\"doctorId\":3,\"free\":[\"09:00\",\"10:00\"]}. take-ის გარეშე პასუხია 400. სცადეთ: int take შეცვალეთ int take = 2-ით და take-ის გარეშეც ორი საათი მოვა.",
+        "en": "With ?take=2 you get {\"doctorId\":3,\"free\":[\"09:00\",\"10:00\"]}. Without take the answer is 400. Try changing int take to int take = 2: without take you still get two hours."
+      }
+    },
+    {
+      "title": {
         "ka": "შექმნა: 201 Created",
         "en": "Creating: 201 Created"
       },
@@ -204,6 +234,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კლასის ნომრის შემოწმება",
+        "en": "Example: checking a class number"
+      },
+      "text": {
+        "ka": "სკოლაში კლასები 1-დან 12-მდეა. ფილტრი არასწორ ნომერს endpoint-ამდე აჩერებს.",
+        "en": "A school has classes 1 to 12. A filter stops a wrong number before it reaches the endpoint."
+      },
+      "code": "app.MapGet(\"/api/classes/{grade:int}\",\n        (int grade) => $\"Class {grade}\")\n    .AddEndpointFilter(async (context, next) =>\n    {\n        var grade = context.GetArgument<int>(0); // 1st parameter\n\n        if (grade is < 1 or > 12)                // stop early\n            return Results.BadRequest(\"Grade must be 1-12\");\n\n        return await next(context);              // go on\n    });",
+      "note": {
+        "ka": "/api/classes/5 აბრუნებს Class 5-ს, /api/classes/15 კი 400-ს და ტექსტს Grade must be 1-12. სცადეთ: შეცვალეთ ზღვარი 12 და ნახეთ, რა გაივლის.",
+        "en": "/api/classes/5 returns Class 5, /api/classes/15 returns 400 with Grade must be 1-12. Try changing the limit 12 and see what gets through."
+      }
+    },
+    {
+      "title": {
         "ka": "რა არის OpenAPI",
         "en": "What OpenAPI is"
       },
@@ -250,6 +295,21 @@
       "note": {
         "ka": "ეს ხაზები ქცევას არ ცვლის. ისინი მხოლოდ დოკუმენტს უკეთესს ხდის.",
         "en": "These lines do not change behaviour. They only make the document better."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: რა ჩანს ბიბლიოთეკის დოკუმენტში",
+        "en": "Example: what the library document shows"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკის API-ს ერთ endpoint-ს სახელს და აღწერას ვაძლევთ და დოკუმენტს ვხსნით.",
+        "en": "We give one endpoint of a library API a name and a summary, then open the document."
+      },
+      "code": "builder.Services.AddOpenApi();\n\nvar app = builder.Build();\n\napp.MapGet(\"/api/books/{id:int}\", (int id) => $\"Book {id}\")\n    .WithName(\"GetBook\")\n    .WithSummary(\"Returns one library book\");\n\napp.MapOpenApi(); // now open /openapi/v1.json",
+      "note": {
+        "ka": "/openapi/v1.json-ში ნახავთ მისამართს /api/books/{id}, \"operationId\": \"GetBook\" და ჩვენს summary ტექსტს. სცადეთ: შეცვალეთ summary და განაახლეთ გვერდი აპის თავიდან გაშვების შემდეგ.",
+        "en": "In /openapi/v1.json you see the path /api/books/{id}, \"operationId\": \"GetBook\" and our summary. Try changing the summary, restart the app and refresh the page."
       }
     },
     {

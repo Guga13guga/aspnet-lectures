@@ -70,6 +70,34 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკა გასცემს წიგნს",
+        "en": "Example: a library lends a book"
+      },
+      "text": {
+        "ka": "მკითხველი საიტზე აჭერს ღილაკს „გამოწერა“. ღილაკი ჩანს, საქმე კი სერვერზე კეთდება.",
+        "en": "A reader presses “Borrow” on a library site. The button is visible, the work happens on the server."
+      },
+      "diagram": {
+        "ka": [
+          "ვინ ითხოვს? მკითხველის შემოწმება",
+          "არის თუ არა წიგნი თავისუფალი",
+          "გაცემის ჩაწერა და დაბრუნების ვადა",
+          "პასუხი: „წიგნი თქვენია“"
+        ],
+        "en": [
+          "Who is asking? Check the reader",
+          "Is the book free?",
+          "Save the loan and the due date",
+          "Answer: “The book is yours”"
+        ]
+      },
+      "note": {
+        "ka": "თუ წიგნი უკვე გაცემულია, მეორე ნაბიჯზე ვჩერდებით და მკითხველი ხედავს უარს. სცადეთ შეცვლა: დაამატეთ წესი „ერთ მკითხველს მაქსიმუმ 3 წიგნი“.",
+        "en": "If the book is already taken, we stop at step two and the reader sees a refusal. Try changing this: add the rule “at most 3 books per reader”."
+      }
+    },
+    {
+      "title": {
         "ka": "HTTP: მოთხოვნა",
         "en": "HTTP: the request"
       },
@@ -96,6 +124,21 @@
       "note": {
         "ka": "200 ნიშნავს „ყველაფერი კარგადაა“. JSON არის მონაცემების ტექსტური ჩანაწერი: სახელი და მნიშვნელობა.",
         "en": "200 means “all good”. JSON is data written as text: a name and a value."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: წამალი ვერ მოიძებნა",
+        "en": "Example: the medicine is not found"
+      },
+      "text": {
+        "ka": "აფთიაქის საიტი კითხულობს წამალს ნომრით 999, ასეთი ჩანაწერი კი არ არსებობს.",
+        "en": "A pharmacy site asks for medicine number 999, but there is no such record."
+      },
+      "code": "GET /medicines/999 HTTP/1.1\nHost: pharmacy.example.com\nAccept: application/json\n\nHTTP/1.1 404 Not Found\nContent-Type: application/json\n\n{ \"message\": \"Medicine 999 was not found\" }",
+      "note": {
+        "ka": "სტატუსი 404 ამბობს: „ვერ ვიპოვე“. სერვერი მუშაობს, უბრალოდ ასეთი წამალი არ აქვს. სცადეთ შეცვლა: არსებული ნომრისთვის პასუხი იქნებოდა 200 OK და წამლის მონაცემები.",
+        "en": "Status 404 says “not found”. The server works, it just has no such medicine. Try changing this: for an existing number the answer would be 200 OK with the medicine data."
       }
     },
     {
@@ -220,6 +263,21 @@
       "note": {
         "ka": "ის ღია კოდისაა, სწრაფია და მუშაობს Windows-ზე, Linux-სა და macOS-ზე.",
         "en": "It is open source, fast, and runs on Windows, Linux and macOS."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: კლინიკის სამუშაო საათები",
+        "en": "Example: clinic opening hours"
+      },
+      "text": {
+        "ka": "პაციენტს უნდა იცოდეს, როდის მუშაობს კლინიკა. API ამ კითხვას პასუხობს.",
+        "en": "A patient wants to know when the clinic is open. The API answers this question."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\n// Plain text answer\napp.MapGet(\"/hours\", () => \"Mon-Fri 09:00-18:00\");\n\n// An array is sent as JSON\napp.MapGet(\"/doctors\", () => new[] { \"Nino\", \"Giorgi\", \"Ana\" });\n\napp.Run();",
+      "note": {
+        "ka": "/hours მისამართზე ბრაუზერში ჩანს ტექსტი „Mon-Fri 09:00-18:00“, /doctors-ზე კი სამი სახელი JSON მასივად. სცადეთ შეცვლა: დაამატეთ /address.",
+        "en": "Opening /hours in the browser shows “Mon-Fri 09:00-18:00”; /doctors shows three names as a JSON array. Try changing this: add /address."
       }
     },
     {
@@ -370,6 +428,70 @@
       "note": {
         "ka": "ამ კურსის მთავარი თემა Web API-ა.",
         "en": "The main topic of this course is Web API."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: რა სჭირდება მაღაზიას",
+        "en": "Example: what a shop needs"
+      },
+      "text": {
+        "ka": "პატარა მაღაზიას უნდა საიტი, ტელეფონის აპლიკაცია და საწყობის პროგრამა.",
+        "en": "A small shop wants a website, a phone app and a warehouse program."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ვინ",
+            "რა სურს",
+            "რას იყენებს"
+          ],
+          "en": [
+            "Who",
+            "Wants to",
+            "Uses"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "მყიდველი საიტზე",
+              "საქონლის ნახვა",
+              "Web API"
+            ],
+            [
+              "მყიდველი ტელეფონზე",
+              "შეკვეთა",
+              "იგივე Web API"
+            ],
+            [
+              "საწყობის თანამშრომელი",
+              "ნაშთის შეცვლა",
+              "იგივე Web API"
+            ]
+          ],
+          "en": [
+            [
+              "Customer on the site",
+              "See products",
+              "Web API"
+            ],
+            [
+              "Customer on the phone",
+              "Order",
+              "The same Web API"
+            ],
+            [
+              "Warehouse worker",
+              "Change stock",
+              "The same Web API"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "სამივე ერთსა და იმავე Web API-ს ეკითხება, ამიტომ ფასი ყველგან ერთნაირია. სცადეთ შეცვლა: დაამატეთ მეოთხე კლიენტი, მაგალითად თვითმომსახურების ეკრანი.",
+        "en": "All three ask the same Web API, so the price is the same everywhere. Try changing this: add a fourth client, for example a self-service screen."
       }
     },
     {

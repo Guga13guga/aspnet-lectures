@@ -134,6 +134,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ვის შეუძლია ნიშნის დაწერა",
+        "en": "Example: who may give a grade"
+      },
+      "text": {
+        "ka": "სკოლაში ნიშანს წერს მასწავლებელი ან ასისტენტი, რომელსაც სპეციალური უფლება აქვს.",
+        "en": "At school a grade is written by a teacher, or by an assistant who has a special permission."
+      },
+      "code": "builder.Services.AddAuthorizationBuilder()\n    .AddPolicy(\"CanGrade\", policy => policy\n        .RequireAssertion(context =>\n            context.User.IsInRole(\"Teacher\")\n            || context.User.HasClaim(\"permission\", \"grades.write\")));\n\nvar app = builder.Build();\n\napp.MapPut(\"/api/grades/{id:int}\", (int id) => Results.NoContent())\n    .RequireAuthorization(\"CanGrade\");",
+      "note": {
+        "ka": "Teacher იღებს 204-ს, ასისტენტი უფლებით 204-ს, სტუდენტი 403-ს. სცადეთ: || შეცვალეთ &&-ით და ნახეთ, ვინ დარჩება.",
+        "en": "A Teacher gets 204, an assistant with the permission 204, a student 403. Try changing || to && and see who is left."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 1: ჩანაწერი და წესი",
         "en": "Step 1: the record and the rule"
       },
@@ -227,6 +242,80 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ჩანაწერი ბიბლიოთეკაში",
+        "en": "Example: a note in the library"
+      },
+      "text": {
+        "ka": "ანამ წიგნზე ჩანაწერი დატოვა (ნომერი 5). ვნახოთ, ვის შეუძლია PUT /api/notes/5.",
+        "en": "Ana left a note on a book (number 5). Let us see who can call PUT /api/notes/5."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ვინ აგზავნის",
+            "პასუხი",
+            "რატომ"
+          ],
+          "en": [
+            "Who sends it",
+            "Answer",
+            "Why"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ტოკენის გარეშე",
+              "401",
+              "[Authorize] აჩერებს"
+            ],
+            [
+              "ანა",
+              "204",
+              "მფლობელია"
+            ],
+            [
+              "ბექა",
+              "404",
+              "მისი ჩანაწერი არ არის"
+            ],
+            [
+              "ადმინისტრატორი",
+              "204",
+              "Admin როლი აქვს"
+            ]
+          ],
+          "en": [
+            [
+              "No token",
+              "401",
+              "[Authorize] stops it"
+            ],
+            [
+              "Ana",
+              "204",
+              "She is the owner"
+            ],
+            [
+              "Beka",
+              "404",
+              "It is not his note"
+            ],
+            [
+              "Administrator",
+              "204",
+              "Has the Admin role"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "ბექა 404-ს იღებს და ვერც კი იგებს, რომ ჩანაწერი არსებობს. სცადეთ: Update-ში NotFound() შეცვალეთ Forbid()-ით და ბექა 403-ს მიიღებს.",
+        "en": "Beka gets 404 and does not even learn that the note exists. Try changing NotFound() to Forbid() in Update: Beka will get 403."
+      }
+    },
+    {
+      "title": {
         "ka": "403 თუ 404",
         "en": "403 or 404"
       },
@@ -285,6 +374,21 @@
         "en": "Checking single records does not protect a list."
       },
       "code": "[HttpGet]\npublic ActionResult<List<NoteDto>> GetMine()\n{\n    var userId = User.FindFirstValue(\"sub\"); // 1. from token\n\n    return notes.All()\n        .Where(n => n.OwnerId.ToString() == userId) // 2. only mine\n        .Select(n => new NoteDto { Id = n.Id, Text = n.Text })\n        .ToList();\n}"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: პაციენტი ხედავს მხოლოდ თავის ვიზიტებს",
+        "en": "Example: a patient sees only their own visits"
+      },
+      "text": {
+        "ka": "კლინიკის სიაში სხვადასხვა პაციენტის ვიზიტებია. ანას მხოლოდ თავისი უნდა გამოუჩნდეს.",
+        "en": "The clinic's list holds visits of different patients. Ana must see only hers."
+      },
+      "code": "var visits = new[]\n{\n    new { Id = 1, PatientId = \"ana\",  Time = \"10:00\" },\n    new { Id = 2, PatientId = \"beka\", Time = \"10:30\" },\n    new { Id = 3, PatientId = \"ana\",  Time = \"12:00\" }\n};\nvar userId = \"ana\"; // in an API: User.FindFirstValue(\"sub\")\n\nvar mine = visits.Where(v => v.PatientId == userId);\n\nforeach (var visit in mine)\n    Console.WriteLine($\"{visit.Id}: {visit.Time}\");",
+      "note": {
+        "ka": "იბეჭდება 1: 10:00 და 3: 12:00. სცადეთ: userId გახადეთ \"beka\". შემდეგ წაშალეთ Where და აჩვენეთ, რა გაჟონავს.",
+        "en": "It prints 1: 10:00 and 3: 12:00. Try changing userId to \"beka\". Then remove Where and show what leaks."
+      }
     },
     {
       "title": {

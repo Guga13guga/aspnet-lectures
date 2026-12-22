@@ -155,6 +155,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მარაგი არ არის",
+        "en": "Example: out of stock"
+      },
+      "text": {
+        "ka": "მაღაზიაში დარჩა 2 ნათურა, კლიენტი კი 5-ს ითხოვს.",
+        "en": "A shop has 2 lamps left, but the client asks for 5."
+      },
+      "code": "// GET /api/lamps/order?count=5\napp.MapGet(\"/api/lamps/order\", (int count) =>\n{\n    var left = 2;\n\n    return count <= left\n        ? Results.Ok(\"Ordered\")\n        : Results.Problem(\n            title: \"Out of stock\",\n            detail: $\"Only {left} lamps are left.\",\n            statusCode: 409);\n});",
+      "note": {
+        "ka": "პასუხი: კოდი 409 და {\"title\":\"Out of stock\",\"status\":409,\"detail\":\"Only 2 lamps are left.\",...}. სცადეთ: count=1, პასუხი იქნება 200.",
+        "en": "Answer: code 409 and {\"title\":\"Out of stock\",\"status\":409,\"detail\":\"Only 2 lamps are left.\",...}. Try changing: count=1 gives 200."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 1: ჩართვა",
         "en": "Step 1: switch it on"
       },
@@ -177,6 +192,21 @@
       "note": {
         "ka": "სერვისმა არაფერი იცის 404-ზე. ის მხოლოდ ამბობს: „ვერ ვიპოვე“.",
         "en": "The service knows nothing about 404. It only says: “I did not find it”."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: წიგნის გატანა",
+        "en": "Example: borrowing a book"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკარი წიგნს გასცემს. წიგნი შეიძლება არ არსებობდეს ან უკვე გატანილი იყოს.",
+        "en": "A librarian lends a book. The book may not exist, or it may already be taken."
+      },
+      "code": "public class NotFoundException(string message) : Exception(message);\npublic class ConflictException(string message) : Exception(message);\n\nvar taken = new Dictionary<int, bool> { [1] = false, [2] = true };\n\nvoid Borrow(int id)\n{\n    if (!taken.TryGetValue(id, out var isTaken))\n        throw new NotFoundException($\"Book {id} not found.\");\n    if (isTaken)\n        throw new ConflictException($\"Book {id} is taken.\");\n}\n\nforeach (var id in new[] { 2, 9 })\n    try { Borrow(id); }\n    catch (Exception ex)\n    { Console.WriteLine($\"{ex.GetType().Name}: {ex.Message}\"); }",
+      "note": {
+        "ka": "იბეჭდება: ConflictException: Book 2 is taken. და NotFoundException: Book 9 not found. სცადეთ: Borrow(1), შეცდომა აღარ იქნება.",
+        "en": "Prints: ConflictException: Book 2 is taken. and NotFoundException: Book 9 not found. Try changing: Borrow(1) works without an error."
       }
     },
     {
@@ -288,6 +318,21 @@
       "note": {
         "ka": "ზოგადი დამმუშავებელი რომ პირველი იყოს, 404 აღარასდროს დაბრუნდება.",
         "en": "If the general handler came first, you would never get a 404."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ექიმი ვერ მოიძებნა",
+        "en": "Example: doctor not found"
+      },
+      "text": {
+        "ka": "კლინიკის API-ში პაციენტი ეძებს ექიმს ნომრით 7, რომელიც არ არსებობს.",
+        "en": "In a clinic API a patient asks for doctor number 7, who does not exist."
+      },
+      "code": "app.UseExceptionHandler();\n\napp.MapGet(\"/api/doctors/{id:int}\", string (int id) =>\n    id == 1\n        ? \"Dr. Demo\"\n        : throw new NotFoundException($\"Doctor {id} was not found.\"));",
+      "note": {
+        "ka": "პასუხი: კოდი 404 და \"detail\":\"Doctor 7 was not found.\". try/catch არ დაგვიწერია. სცადეთ: ისროლეთ ConflictException და ნახეთ 409.",
+        "en": "Answer: code 404 and \"detail\":\"Doctor 7 was not found.\". We wrote no try/catch. Try changing: throw ConflictException and see 409."
       }
     },
     {

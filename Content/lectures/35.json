@@ -230,6 +230,80 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კლინიკის endpoint-ების ცხრილი",
+        "en": "Example: an endpoint table for a clinic"
+      },
+      "text": {
+        "ka": "სტუდენტმა თემად კლინიკა აირჩია. კოდამდე ასეთ ცხრილს ადგენს.",
+        "en": "A student chose a clinic as the topic. Before any code, the student writes a table like this."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მოთხოვნა",
+            "ვინ",
+            "პასუხი"
+          ],
+          "en": [
+            "Request",
+            "Who",
+            "Response"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "GET /api/doctors",
+              "ყველა",
+              "200"
+            ],
+            [
+              "POST /api/visits",
+              "პაციენტი",
+              "201, 400, 401"
+            ],
+            [
+              "GET /api/visits/{id}",
+              "მხოლოდ თავისი",
+              "200, 401, 404"
+            ],
+            [
+              "POST /api/doctors",
+              "Admin",
+              "201, 400, 401, 403"
+            ]
+          ],
+          "en": [
+            [
+              "GET /api/doctors",
+              "Anyone",
+              "200"
+            ],
+            [
+              "POST /api/visits",
+              "Patient",
+              "201, 400, 401"
+            ],
+            [
+              "GET /api/visits/{id}",
+              "Only their own",
+              "200, 401, 404"
+            ],
+            [
+              "POST /api/doctors",
+              "Admin",
+              "201, 400, 401, 403"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "ყოველ ხაზში ჩანს, ვინ აგზავნის და რა ბრუნდება. სცადეთ: კლასთან ერთად დაამატეთ ხაზი DELETE /api/visits/{id}-ისთვის.",
+        "en": "Every row shows who sends the request and what comes back. Try changing: add a row for DELETE /api/visits/{id} together with the class."
+      }
+    },
+    {
+      "title": {
         "ka": "არქიტექტურა: ვინ რას აკეთებს",
         "en": "Architecture: who does what"
       },
@@ -273,6 +347,21 @@
         "en": "A DTO is the shape that goes into and out of the API. The server picks the Id, so the request has none."
       },
       "code": "public class CreateBookRequest   // what the client sends\n{\n    [Required, StringLength(200)]\n    public required string Title { get; init; }\n    [Required, StringLength(100)]\n    public required string Author { get; init; }\n    [Range(1450, 2100)]\n    public int Year { get; init; }\n}\n\npublic class BookResponse        // what we send back\n{\n    public required int Id { get; init; }\n    public required string Title { get; init; }\n    public required string Author { get; init; }\n    public required int Year { get; init; }\n}"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მომწოდებლის ფასი საიდუმლოა",
+        "en": "Example: the supplier price is private"
+      },
+      "text": {
+        "ka": "მაღაზიამ იცის, რა ფასად იყიდა რძე, მაგრამ მყიდველმა ეს არ უნდა ნახოს.",
+        "en": "A shop knows what it paid for milk, but the customer must not see it."
+      },
+      "code": "var product = new Product\n    { Id = 1, Name = \"Milk\", Price = 3, SupplierPrice = 2 };\n\nvar response = new ProductResponse // copy only public fields\n    { Id = product.Id, Name = product.Name, Price = product.Price };\n\nConsole.WriteLine(JsonSerializer.Serialize(response));\n\npublic class Product : ProductResponse // kept inside\n{\n    public decimal SupplierPrice { get; init; }\n}\n\npublic class ProductResponse           // sent out\n{\n    public int Id { get; init; }\n    public string Name { get; init; } = \"\";\n    public decimal Price { get; init; }\n}",
+      "note": {
+        "ka": "იბეჭდება {\"Id\":1,\"Name\":\"Milk\",\"Price\":3}. SupplierPrice არ ჩანს. სცადეთ: Serialize(product) ჩაწერეთ და აჩვენეთ, რა გაჟონავს.",
+        "en": "It prints {\"Id\":1,\"Name\":\"Milk\",\"Price\":3}. SupplierPrice is not there. Try changing to Serialize(product) and show what leaks."
+      }
     },
     {
       "title": {
@@ -320,6 +409,21 @@
         "en": "Step 6: a service with search and paging"
       },
       "code": "public class BookService(IBookStore store)\n{\n    public async Task<List<Book>> SearchAsync(\n        string? text, int page, int size, CancellationToken ct)\n    {\n        page = Math.Clamp(page, 1, 10_000); // 1. keep in range\n        size = Math.Clamp(size, 1, 50);     // 2. never too many\n        var books = await store.GetAllAsync(ct);\n\n        return books\n            .Where(b => string.IsNullOrWhiteSpace(text) // 3. search\n                || b.Title.Contains(\n                    text, StringComparison.OrdinalIgnoreCase))\n            .OrderBy(b => b.Title).ThenBy(b => b.Id)    // 4. sort\n            .Skip((page - 1) * size).Take(size)         // 5. page\n            .ToList();\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის სიის მეორე გვერდი",
+        "en": "Example: page two of a library list"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკაში ხუთი წიგნია და თითო გვერდზე ორი ეტევა.",
+        "en": "A library has five books and two fit on one page."
+      },
+      "code": "string[] titles =\n    [\"Emma\", \"Dune\", \"Iliad\", \"Beloved\", \"Atonement\"];\nvar page = 2;\nvar size = 2;\n\nvar result = titles\n    .OrderBy(title => title)    // 1. sort first\n    .Skip((page - 1) * size)    // 2. jump over page 1\n    .Take(size);                // 3. take one page\n\nConsole.WriteLine(string.Join(\", \", result));",
+      "note": {
+        "ka": "იბეჭდება Dune, Emma. სცადეთ: page = 3 (დარჩება მხოლოდ Iliad) და page = 4 (ცარიელი ხაზი).",
+        "en": "It prints Dune, Emma. Try changing page to 3 (only Iliad is left) and to 4 (an empty line)."
+      }
     },
     {
       "title": {

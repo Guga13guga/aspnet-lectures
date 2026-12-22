@@ -68,6 +68,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის ტოკენის წაკითხვა",
+        "en": "Example: reading a library token"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკის მკითხველს ტოკენი მისცეს. ვნახოთ, შეუძლია თუ არა მას ტოკენის შიგთავსის წაკითხვა.",
+        "en": "A library reader gets a token. Let us see whether the reader can read what is inside it."
+      },
+      "code": "// A token has 3 parts. Here we look only at the middle one.\nvar json = \"\"\"{\"sub\":\"7\",\"name\":\"Nino\",\"role\":\"Reader\"}\"\"\";\nvar payload = Base64UrlEncoder.Encode(json); // what travels\n\n// Anyone can turn it back. No key is needed!\nConsole.WriteLine(payload);\nConsole.WriteLine(Base64UrlEncoder.Decode(payload));",
+      "note": {
+        "ka": "ჯერ გრძელი, გაუგებარი ტექსტი დაიბეჭდება, შემდეგ კი ისევ იგივე JSON. ეს შიფრაცია არ არის. სცადეთ: ჩაამატეთ ახალი ველი და ნახეთ, როგორ გაგრძელდება ტექსტი.",
+        "en": "First a long unreadable text is printed, then the same JSON again. This is not encryption. Try changing: add a new field and watch the text get longer."
+      }
+    },
+    {
+      "title": {
         "ka": "ხუთი კითხვა, რომელსაც სერვერი სვამს",
         "en": "Five questions the server asks"
       },
@@ -202,6 +217,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ვადაგასული საშვი კლინიკაში",
+        "en": "Example: an expired pass at a clinic"
+      },
+      "text": {
+        "ka": "კლინიკის აპს აქვს ტოკენი, რომელსაც ვადა ერთი წუთის წინ გაუვიდა. სერვერი მას ამოწმებს.",
+        "en": "A clinic app holds a token that expired one minute ago. The server checks it."
+      },
+      "code": "var key = new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32));\nvar handler = new JsonWebTokenHandler();\nvar token = handler.CreateToken(new SecurityTokenDescriptor\n{\n    Issuer = \"clinic-api\", Audience = \"clinic-app\",\n    NotBefore = DateTime.UtcNow.AddMinutes(-10),\n    Expires = DateTime.UtcNow.AddMinutes(-1), // already over\n    SigningCredentials = new(key, SecurityAlgorithms.HmacSha256)\n});\n\nvar result = await handler.ValidateTokenAsync(token, new()\n{\n    ValidIssuer = \"clinic-api\", ValidAudience = \"clinic-app\",\n    IssuerSigningKey = key, ClockSkew = TimeSpan.FromSeconds(30)\n});\nConsole.WriteLine(result.IsValid);\nConsole.WriteLine(result.Exception?.GetType().Name);",
+      "note": {
+        "ka": "იბეჭდება False და SecurityTokenExpiredException. სცადეთ: AddMinutes(-1) შეცვალეთ AddSeconds(-10)-ით. პასუხი გახდება True, რადგან 10 წამი ClockSkew-ში ეტევა.",
+        "en": "It prints False and SecurityTokenExpiredException. Try changing AddMinutes(-1) to AddSeconds(-10): the answer becomes True, because 10 seconds fit inside ClockSkew."
+      }
+    },
+    {
+      "title": {
         "ka": "claim-ების სახელები",
         "en": "Claim names"
       },
@@ -329,6 +359,70 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მაღაზიის API პასუხობს 401-ს",
+        "en": "Example: a shop API answers 401"
+      },
+      "text": {
+        "ka": "მაღაზიის თანამშრომელი შეკვეთების სიას ხსნის და 401-ს იღებს. სამი სხვადასხვა შემთხვევა სხვადასხვა მინიშნებას ტოვებს.",
+        "en": "A shop employee opens the order list and gets 401. Three different cases leave three different hints."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "რა გაიგზავნა",
+            "სტატუსი",
+            "WWW-Authenticate"
+          ],
+          "en": [
+            "What was sent",
+            "Status",
+            "WWW-Authenticate"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ტოკენი საერთოდ არ გაიგზავნა",
+              "401",
+              "Bearer"
+            ],
+            [
+              "ვადაგასული ტოკენი",
+              "401",
+              "Bearer error=\"invalid_token\", ... expired"
+            ],
+            [
+              "ტექსტი abc ტოკენის ნაცვლად",
+              "401",
+              "Bearer error=\"invalid_token\""
+            ]
+          ],
+          "en": [
+            [
+              "No token at all",
+              "401",
+              "Bearer"
+            ],
+            [
+              "An expired token",
+              "401",
+              "Bearer error=\"invalid_token\", ... expired"
+            ],
+            [
+              "The text abc instead of a token",
+              "401",
+              "Bearer error=\"invalid_token\""
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "სტატუსი სამივეჯერ 401-ია, განსხვავება WWW-Authenticate ჰედერშია. აჩვენეთ ეს ჰედერი .http ფაილის პასუხში.",
+        "en": "The status is 401 all three times; the difference is in the WWW-Authenticate header. Show this header in the response of an .http file."
+      }
+    },
+    {
+      "title": {
         "ka": "შეამოწმეთ თავი",
         "en": "Check yourself"
       },
@@ -339,6 +433,21 @@
       "answer": {
         "ka": "ხელმოწერა შიგთავსს აღარ დაემთხვევა და სერვერი 401-ს დააბრუნებს.",
         "en": "The signature no longer matches the payload, so the server returns 401."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მკითხველი ადმინობას ცდილობს",
+        "en": "Example: a reader tries to become admin"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკის მკითხველი ტოკენში Reader-ს Admin-ით ცვლის და უკან აგზავნის. token, handler და rules უკვე გვაქვს.",
+        "en": "A library reader changes Reader to Admin inside the token and sends it back. We already have token, handler and rules."
+      },
+      "code": "// token, handler, rules: made earlier, the role is \"Reader\"\nvar parts = token.Split('.');          // header.payload.signature\n\nvar payload = Base64UrlEncoder.Decode(parts[1])\n    .Replace(\"Reader\", \"Admin\");       // the cheat\n\nvar changed = Base64UrlEncoder.Encode(payload);\nvar fake = $\"{parts[0]}.{changed}.{parts[2]}\"; // old signature\n\nvar result = await handler.ValidateTokenAsync(fake, rules);\nConsole.WriteLine(result.IsValid);",
+      "note": {
+        "ka": "იბეჭდება False: payload შეიცვალა, ხელმოწერა კი ძველი დარჩა. სცადეთ: შეამოწმეთ შეუცვლელი token, პასუხი იქნება True.",
+        "en": "It prints False: the payload changed, but the signature stayed old. Try changing: check the untouched token and the answer is True."
       }
     },
     {

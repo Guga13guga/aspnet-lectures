@@ -132,6 +132,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: სკოლის ინფო-დაფა",
+        "en": "Example: a school info board"
+      },
+      "text": {
+        "ka": "სკოლაში /bell მისამართი ზარის დროს აჩვენებს, დანარჩენი ყველაფერი კი მთავარ გზაზე მიდის.",
+        "en": "At school the address /bell shows the bell time. Everything else goes along the main road."
+      },
+      "code": "app.Map(\"/bell\", branch => branch.Run(async context =>\n    await context.Response.WriteAsync(\"Next bell 10:45\")));\n\napp.Run(async context =>\n    await context.Response.WriteAsync(\"Main road\"));",
+      "note": {
+        "ka": "GET /bell აბრუნებს Next bell 10:45, ხოლო GET /rooms აბრუნებს Main road. სცადეთ: დაამატეთ /menu განშტოება.",
+        "en": "GET /bell returns Next bell 10:45, GET /rooms returns Main road. Try changing: add a /menu branch."
+      }
+    },
+    {
+      "title": {
         "ka": "გზა სურათზე",
         "en": "The roads as a picture"
       },
@@ -206,6 +221,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მისალმება მაღაზიაში",
+        "en": "Example: a shop greeting"
+      },
+      "text": {
+        "ka": "მაღაზია კლიენტს მის ენაზე ესალმება. ენას ჩვენი middleware ადგენს.",
+        "en": "A shop greets the client in their language. Our middleware decides the language."
+      },
+      "code": "app.UseLanguage();   // our own middleware\n\napp.MapGet(\"/hello\", (HttpContext context) =>\n    context.Items[\"Lang\"] is \"en\" ? \"Hello\" : \"გამარჯობა\");",
+      "note": {
+        "ka": "?lang=en აბრუნებს Hello, ?lang=de კი გამარჯობა, რადგან უცნობი მნიშვნელობა ka ხდება. სცადეთ: დაამატეთ de.",
+        "en": "?lang=en returns Hello, ?lang=de returns the Georgian greeting, because an unknown value becomes ka. Try changing: add de."
+      }
+    },
+    {
+      "title": {
         "ka": "შეამოწმეთ თავი",
         "en": "Check yourself"
       },
@@ -235,6 +265,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ვინ არის მკითხველი",
+        "en": "Example: who is the reader"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკაში middleware ბარათის ნომერს კითხულობს და მოთხოვნის scoped სერვისში წერს.",
+        "en": "In a library a middleware reads the card number and writes it into a scoped service of the request."
+      },
+      "code": "public class ReaderInfo { public string Card { get; set; } = \"none\"; }\n\npublic class CardMiddleware(RequestDelegate next)\n{\n    public async Task InvokeAsync(HttpContext context, ReaderInfo reader)\n    {\n        if (context.Request.Headers.TryGetValue(\"X-Card\", out var card))\n            reader.Card = card.ToString();\n\n        await next(context);\n    }\n}\n\n// builder.Services.AddScoped<ReaderInfo>();\napp.UseMiddleware<CardMiddleware>();\napp.MapGet(\"/me\", (ReaderInfo reader) => $\"Card: {reader.Card}\");",
+      "note": {
+        "ka": "X-Card: 15 ჰედერით პასუხია Card: 15. მის გარეშე Card: none. ეს მხოლოდ საჩვენებელია: ჰედერი ვინაობას არ ამტკიცებს.",
+        "en": "With header X-Card: 15 the answer is Card: 15, without it Card: none. This is a demo only: a header does not prove who you are."
+      }
+    },
+    {
+      "title": {
         "ka": "სხვა გზა: IMiddleware",
         "en": "Another way: IMiddleware"
       },
@@ -257,6 +302,80 @@
       "note": {
         "ka": "საერთო დაფას ჰგავს: ორი ადამიანი ერთდროულად რომ წერდეს, აირევა. Interlocked რიგს იცავს.",
         "en": "Like a shared board: two people writing at once make a mess. Interlocked keeps them in turn."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ორი პაციენტი ერთად",
+        "en": "Example: two patients at once"
+      },
+      "text": {
+        "ka": "კლინიკაში middleware პაციენტის სახელს ველში ინახავს. ორი მოთხოვნა ერთდროულად მოდის.",
+        "en": "In a clinic a middleware keeps the patient name in a field. Two requests arrive together."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ნაბიჯი",
+            "რა ხდება",
+            "ველი _name"
+          ],
+          "en": [
+            "Step",
+            "What happens",
+            "Field _name"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "1",
+              "ნინოს მოთხოვნა წერს სახელს",
+              "ნინო"
+            ],
+            [
+              "2",
+              "ნინოს მოთხოვნა ელოდება",
+              "ნინო"
+            ],
+            [
+              "3",
+              "გიორგის მოთხოვნა წერს სახელს",
+              "გიორგი"
+            ],
+            [
+              "4",
+              "ნინოს პასუხი კითხულობს ველს",
+              "გიორგი"
+            ]
+          ],
+          "en": [
+            [
+              "1",
+              "Nino's request writes the name",
+              "Nino"
+            ],
+            [
+              "2",
+              "Nino's request is waiting",
+              "Nino"
+            ],
+            [
+              "3",
+              "Giorgi's request writes the name",
+              "Giorgi"
+            ],
+            [
+              "4",
+              "Nino's answer reads the field",
+              "Giorgi"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "ნინო გიორგის სახელს ხედავს: ეს მონაცემის გაჟონვაა. context.Items-ით თითოეულს თავისი მნიშვნელობა ექნებოდა.",
+        "en": "Nino sees Giorgi's name: that is a data leak. With context.Items each request would keep its own value."
       }
     },
     {

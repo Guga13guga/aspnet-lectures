@@ -102,6 +102,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ექიმთან ვიზიტები",
+        "en": "Example: visits to a doctor"
+      },
+      "text": {
+        "ka": "რეგისტრატორი ნახულობს ექიმის ვიზიტებს: ზოგჯერ კონკრეტული დღის, ზოგჯერ დღევანდელის.",
+        "en": "A receptionist looks up a doctor’s visits: sometimes for a given day, sometimes for today."
+      },
+      "code": "[ApiController]\n[Route(\"api/clinic\")]\npublic class ClinicController : ControllerBase\n{\n    // {doctor} is required, {day?} may be missing\n    [HttpGet(\"visits/{doctor}/{day?}\")]\n    public string Visits(string doctor, string? day) =>\n        $\"doctor: {doctor}, day: {day ?? \"today\"}\";\n}",
+      "note": {
+        "ka": "/api/clinic/visits/nino აბრუნებს „doctor: nino, day: today“, ხოლო .../nino/monday აბრუნებს „day: monday“. სცადეთ ექიმის გარეშე: /api/clinic/visits იძლევა 404-ს.",
+        "en": "/api/clinic/visits/nino returns “doctor: nino, day: today”, and .../nino/monday returns “day: monday”. Try it without a doctor: /api/clinic/visits gives 404."
+      }
+    },
+    {
+      "title": {
         "ka": "შეამოწმეთ თავი",
         "en": "Check yourself"
       },
@@ -195,6 +210,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: წიგნის ნომერი და ISBN",
+        "en": "Example: book number and ISBN"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკაში წიგნს ეძებენ ან შიდა ნომრით, ან 13-სიმბოლოიანი ISBN კოდით.",
+        "en": "In a library a book is found either by its own number or by a 13-character ISBN code."
+      },
+      "code": "[ApiController]\n[Route(\"api/books\")]\npublic class BooksController : ControllerBase\n{\n    [HttpGet(\"{id:int:min(1)}\")]          // a number, 1 or more\n    public string ById(int id) => $\"book number {id}\";\n\n    [HttpGet(\"isbn/{code:length(13)}\")]   // exactly 13 characters\n    public string ByIsbn(string code) => $\"ISBN {code}\";\n}",
+      "note": {
+        "ka": "books/5 → „book number 5“. books/0 და books/abc → 404. books/isbn/9780132350884 → 200, books/isbn/123 → 404. სცადეთ: მოაშორეთ min(1) და გამოიძახეთ books/0.",
+        "en": "books/5 → “book number 5”. books/0 and books/abc → 404. books/isbn/9780132350884 → 200, books/isbn/123 → 404. Try changing this: remove min(1) and call books/0."
+      }
+    },
+    {
+      "title": {
         "ka": "რომელი მარშრუტი იმარჯვებს",
         "en": "Which route wins"
       },
@@ -206,6 +236,21 @@
       "note": {
         "ka": "ორი ერთნაირად ზოგადი შაბლონი, მაგალითად {name} და {slug}, შეცდომას გამოიწვევს.",
         "en": "Two equally general patterns, such as {name} and {slug}, cause an error."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მაღაზიის სამი მისამართი",
+        "en": "Example: three addresses in a shop"
+      },
+      "text": {
+        "ka": "მაღაზიას აქვს ფასდაკლების გვერდი, პროდუქტის გვერდი ნომრით და კატეგორიის გვერდი სახელით.",
+        "en": "A shop has a sale page, a product page by number and a category page by name."
+      },
+      "code": "[ApiController]\n[Route(\"api/shop\")]\npublic class ShopController : ControllerBase\n{\n    [HttpGet(\"sale\")]            // 1. exact word\n    public string Sale() => \"today's sale\";\n\n    [HttpGet(\"{id:int}\")]        // 2. number\n    public string ById(int id) => $\"product {id}\";\n\n    [HttpGet(\"{category}\")]      // 3. any text\n    public string ByCategory(string category) => $\"all {category}\";\n}",
+      "note": {
+        "ka": "shop/sale → „today’s sale“, shop/7 → „product 7“, shop/toys → „all toys“. სცადეთ shop/SALE: დიდ და პატარა ასოებს მნიშვნელობა არ აქვს.",
+        "en": "shop/sale → “today’s sale”, shop/7 → “product 7”, shop/toys → “all toys”. Try shop/SALE: capital letters do not matter in routes."
       }
     },
     {
@@ -296,6 +341,21 @@
       "note": {
         "ka": "თუ შაბლონს შეცვლით, სახელით აგებული ბმული მაინც სწორი დარჩება.",
         "en": "If you change the pattern, a link built from the name stays correct."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: წიგნის გატანის ქვითარი",
+        "en": "Example: a receipt for a borrowed book"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკარი აფორმებს წიგნის გატანას და პასუხში იღებს ახალი ჩანაწერის მისამართს.",
+        "en": "A librarian registers a loan and gets back the address of the new record."
+      },
+      "code": "[ApiController]\n[Route(\"api/loans\")]\npublic class LoansController : ControllerBase\n{\n    [HttpGet(\"{id:int}\", Name = \"GetLoan\")]\n    public string Get(int id) => $\"loan {id}\";\n\n    [HttpPost]\n    public IActionResult Create()\n    {\n        var newId = 15;   // the library gives the number\n\n        return CreatedAtRoute(\"GetLoan\", new { id = newId }, \"saved\");\n    }\n}",
+      "note": {
+        "ka": "POST /api/loans → 201 და Location: .../api/loans/15. სცადეთ: შეცვალეთ Route-ის პრეფიქსი და Location-იც თავისით შეიცვლება.",
+        "en": "POST /api/loans → 201 with Location: .../api/loans/15. Try changing this: change the Route prefix and Location changes by itself."
       }
     },
     {

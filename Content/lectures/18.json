@@ -55,6 +55,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის პროფილი",
+        "en": "Example: a library profile"
+      },
+      "text": {
+        "ka": "გატანილ წიგნს ორნაირად ვაჩვენებთ: დეტალურად და სიის ერთ სტრიქონად. ორივე წესი ერთ პროფილშია.",
+        "en": "We show a loan in two ways: in detail and as one line of a list. Both rules live in one profile."
+      },
+      "code": "public class LoanProfile : Profile\n{\n    public LoanProfile()\n    {\n        CreateMap<Loan, LoanResponse>();   // one book in detail\n        CreateMap<Loan, LoanRow>();        // one line in a list\n    }\n}\n\nvar mapper = new MapperConfiguration(\n    cfg => cfg.AddProfile<LoanProfile>(),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar loan = new Loan { BookTitle = \"Dune\", Days = 14 };\nvar full = mapper.Map<LoanResponse>(loan);\nvar row = mapper.Map<LoanRow>(loan);\nConsole.WriteLine($\"{full.BookTitle}, {full.Days} | {row.BookTitle}\");",
+      "note": {
+        "ka": "იბეჭდება „Dune, 14 | Dune“. სცადეთ: წაშალეთ მეორე CreateMap და LoanRow-ზე გადაყვანა შეცდომას ამოაგდებს.",
+        "en": "It prints “Dune, 14 | Dune”. Try changing this: delete the second CreateMap and mapping to LoanRow throws an error."
+      }
+    },
+    {
+      "title": {
         "ka": "რეგისტრაცია",
         "en": "Registering"
       },
@@ -162,6 +177,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: დავიწყებული ოთახი",
+        "en": "Example: the forgotten room"
+      },
+      "text": {
+        "ka": "კლინიკის პასუხს დაემატა ველი RoomName, მაგრამ Visit-ში ასეთი არაფერია.",
+        "en": "A clinic response got a new RoomName property, but Visit has nothing like it."
+      },
+      "code": "public class Visit { public string Patient { get; set; } = \"\"; }\n\npublic class VisitResponse\n{\n    public string Patient { get; set; } = \"\";\n    public string RoomName { get; set; } = \"\";   // not in Visit\n}\n\nvar config = new MapperConfiguration(\n    cfg => cfg.CreateMap<Visit, VisitResponse>(),\n    NullLoggerFactory.Instance);\ntry\n{\n    config.AssertConfigurationIsValid();\n    Console.WriteLine(\"All good\");\n}\ncatch (AutoMapperConfigurationException)\n{\n    Console.WriteLine(\"Something was left empty\");\n}",
+      "note": {
+        "ka": "იბეჭდება „Something was left empty“. სცადეთ: დაამატეთ ForMember(d => d.RoomName, o => o.Ignore()) და დაიბეჭდება „All good“.",
+        "en": "It prints “Something was left empty”. Try changing this: add ForMember(d => d.RoomName, o => o.Ignore()) and it prints “All good”."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაწილობრივი განახლება",
         "en": "Partial update"
       },
@@ -177,6 +207,80 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: საწყობის განახლება",
+        "en": "Example: updating the stock room"
+      },
+      "text": {
+        "ka": "მაღაზიაში პროდუქტია: Name = \"Milk\", Stock = 5. თანამშრომელი აგზავნის მხოლოდ შესაცვლელ ველებს PatchProfile-ის მსგავსი წესით.",
+        "en": "A shop has a product: Name = \"Milk\", Stock = 5. An employee sends only the fields to change, using a rule like PatchProfile."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "გაგზავნილი",
+            "Name",
+            "Stock"
+          ],
+          "en": [
+            "Sent",
+            "Name",
+            "Stock"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Name = \"Juice\"",
+              "Juice",
+              "5"
+            ],
+            [
+              "Stock = 0",
+              "Milk",
+              "0"
+            ],
+            [
+              "არაფერი",
+              "Milk",
+              "5"
+            ],
+            [
+              "Name = \"Juice\", Stock = 8",
+              "Juice",
+              "8"
+            ]
+          ],
+          "en": [
+            [
+              "Name = \"Juice\"",
+              "Juice",
+              "5"
+            ],
+            [
+              "Stock = 0",
+              "Milk",
+              "0"
+            ],
+            [
+              "Nothing",
+              "Milk",
+              "5"
+            ],
+            [
+              "Name = \"Juice\", Stock = 8",
+              "Juice",
+              "8"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "ბოლო სვეტი აჩვენებს შედეგს. ყურადღება: Stock = 0 ნამდვილი მნიშვნელობაა და ის იწერება, null კი არა.",
+        "en": "The last column shows the result. Notice: Stock = 0 is a real value and is copied, null is not."
+      }
+    },
+    {
+      "title": {
         "ka": "Value converter",
         "en": "A value converter"
       },
@@ -188,6 +292,21 @@
       "note": {
         "ka": "converter არის გადამქცევი: აქ რიცხვს ფასის ტექსტად აქცევს.",
         "en": "A converter turns one value into another: here a number into a price text."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: გამოცდის თარიღი",
+        "en": "Example: the date of an exam"
+      },
+      "text": {
+        "ka": "სკოლა თარიღს აჩვენებს ფორმატით დღე.თვე.წელი. კონვერტერი ამას ერთ ადგილას აკეთებს.",
+        "en": "A school shows dates as day.month.year. A converter does this in one place."
+      },
+      "code": "public class SchoolDateConverter : IValueConverter<DateOnly, string>\n{\n    public string Convert(DateOnly value, ResolutionContext context) =>\n        value.ToString(\"dd.MM.yyyy\", CultureInfo.InvariantCulture);\n}\n\nvar mapper = new MapperConfiguration(cfg =>\n    cfg.CreateMap<Exam, ExamResponse>()\n        .ForMember(d => d.Date, o => o.ConvertUsing(\n            new SchoolDateConverter(), s => s.Date)),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar exam = new Exam { Date = new DateOnly(2026, 5, 9) };\nConsole.WriteLine(mapper.Map<ExamResponse>(exam).Date);",
+      "note": {
+        "ka": "იბეჭდება „09.05.2026“. სცადეთ: ფორმატი შეცვალეთ \"yyyy-MM-dd\"-ით და მიიღებთ „2026-05-09“.",
+        "en": "It prints “09.05.2026”. Try changing this: use the format \"yyyy-MM-dd\" and you get “2026-05-09”."
       }
     },
     {

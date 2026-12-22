@@ -126,6 +126,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მასწავლებლის საშვი სკოლაში",
+        "en": "Example: a teacher's badge at school"
+      },
+      "text": {
+        "ka": "მაია სკოლის მათემატიკის მასწავლებელია. მისი claim-ებისგან User ობიექტს ვაწყობთ და რამდენიმე კითხვას ვუსვამთ.",
+        "en": "Maia teaches maths at a school. We build a User object from her claims and ask it a few questions."
+      },
+      "code": "// What the server builds from a teacher's token\nvar identity = new ClaimsIdentity(\n    [new Claim(\"name\", \"Maia\"), new Claim(\"role\", \"Teacher\"),\n     new Claim(\"subject\", \"Math\")],\n    \"demo\", \"name\", \"role\"); // which claims are name and role\nvar user = new ClaimsPrincipal(identity);\n\nConsole.WriteLine(user.Identity?.Name);\nConsole.WriteLine(user.IsInRole(\"Teacher\"));\nConsole.WriteLine(user.IsInRole(\"Principal\"));\nConsole.WriteLine(user.FindFirstValue(\"subject\"));",
+      "note": {
+        "ka": "იბეჭდება: Maia, True, False, Math. სცადეთ: დაამატეთ მეორე role claim მნიშვნელობით Principal და მესამე პასუხი True გახდება.",
+        "en": "It prints Maia, True, False, Math. Try changing: add a second role claim with the value Principal and the third answer becomes True."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 1: როლების სახელები ერთ ადგილას",
         "en": "Step 1: role names in one place"
       },
@@ -222,6 +237,80 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: სალარო და თანხის დაბრუნება",
+        "en": "Example: sales and refunds in a shop"
+      },
+      "text": {
+        "ka": "მაღაზიაში /sales-ზე წერია Roles = \"Cashier,Manager\", ხოლო /refunds-ზე ორი ცალკე ატრიბუტია: Cashier და Manager.",
+        "en": "In a shop, /sales has Roles = \"Cashier,Manager\", while /refunds has two separate attributes: Cashier and Manager."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მომხმარებლის როლები",
+            "GET /sales",
+            "GET /refunds"
+          ],
+          "en": [
+            "User's roles",
+            "GET /sales",
+            "GET /refunds"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Cashier",
+              "200",
+              "403"
+            ],
+            [
+              "Manager",
+              "200",
+              "403"
+            ],
+            [
+              "Cashier და Manager",
+              "200",
+              "200"
+            ],
+            [
+              "ტოკენის გარეშე",
+              "401",
+              "401"
+            ]
+          ],
+          "en": [
+            [
+              "Cashier",
+              "200",
+              "403"
+            ],
+            [
+              "Manager",
+              "200",
+              "403"
+            ],
+            [
+              "Cashier and Manager",
+              "200",
+              "200"
+            ],
+            [
+              "No token",
+              "401",
+              "401"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "მძიმე ნიშნავს „ან“-ს, ორი ატრიბუტი კი „და“-ს. ჰკითხეთ სტუდენტებს მესამე სვეტის პასუხი, სანამ ცხრილს აჩვენებთ.",
+        "en": "A comma means “or”, two attributes mean “and”. Ask the students to guess the third column before you show the table."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 3: უფლება და პოლიტიკა",
         "en": "Step 3: a permission and a policy"
       },
@@ -241,6 +330,21 @@
         "en": "Step 4: use the policy"
       },
       "code": "[ApiController, Route(\"api/books\")]\npublic class BooksController : ControllerBase\n{\n    // Ask by the policy name\n    [HttpDelete(\"{id:int}\")]\n    [Authorize(Policy = \"CanDeleteBooks\")]\n    public IActionResult Delete(int id) => NoContent();\n}"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: რეცეპტის გამოწერა კლინიკაში",
+        "en": "Example: writing a prescription at a clinic"
+      },
+      "text": {
+        "ka": "კლინიკაში რეცეპტს მხოლოდ ის წერს, ვისაც prescriptions.write უფლება აქვს.",
+        "en": "At a clinic only someone with the prescriptions.write permission may write a prescription."
+      },
+      "code": "builder.Services.AddAuthorizationBuilder()\n    .AddPolicy(\"CanPrescribe\", policy =>\n        policy.RequireClaim(\"permission\", \"prescriptions.write\"));\n\nvar app = builder.Build();\n\napp.MapPost(\"/api/prescriptions\", () => Results.Created())\n    .RequireAuthorization(\"CanPrescribe\"); // ask by name",
+      "note": {
+        "ka": "ექიმი (უფლებით) იღებს 201-ს, ექთანი (უფლების გარეშე) 403-ს, ტოკენის გარეშე მოთხოვნა 401-ს. სცადეთ: ექთანსაც მიეცით ეს უფლება ახალ ტოკენში.",
+        "en": "A doctor (with the permission) gets 201, a nurse (without it) 403, a request with no token 401. Try changing: give the nurse the permission in a new token."
+      }
     },
     {
       "title": {

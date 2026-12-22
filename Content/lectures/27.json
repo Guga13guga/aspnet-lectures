@@ -162,6 +162,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კლინიკის ტოკენის წაკითხვა",
+        "en": "Example: reading a clinic token"
+      },
+      "text": {
+        "ka": "სტუდენტი სატესტო ტოკენის შუა ნაწილს იღებს და ყოველგვარი გასაღების გარეშე კითხულობს.",
+        "en": "A student takes the middle part of a test token and reads it without any key."
+      },
+      "code": "// The payload (middle part) of a made-up token\nvar part = \"eyJzdWIiOiI0MiIsInJvbGUiOiJOdXJzZSJ9\";\n\nvar bytes = Base64Url.DecodeFromChars(part);\n\nConsole.WriteLine(Encoding.UTF8.GetString(bytes));",
+      "note": {
+        "ka": "იბეჭდება {\"sub\":\"42\",\"role\":\"Nurse\"}. გასაღები არ დაგვჭირვებია, ამიტომ საიდუმლო აქ არ იწერება.",
+        "en": "Prints {\"sub\":\"42\",\"role\":\"Nurse\"}. No key was needed, so no secret belongs here."
+      }
+    },
+    {
+      "title": {
         "ka": "შეამოწმეთ თავი",
         "en": "Check yourself"
       },
@@ -220,6 +235,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკარის ტოკენი",
+        "en": "Example: a librarian's token"
+      },
+      "text": {
+        "ka": "სატესტო მომხმარებელს ტოკენს ვუქმნით და ვამოწმებთ, რა წერია შიგნით.",
+        "en": "We create a token for a test user and look at what is inside."
+      },
+      "code": "var user = new User\n    { Id = Guid.NewGuid(), UserName = \"demo\", Role = \"Librarian\" };\n\nstring token = tokens.Create(user);\nvar read = new JsonWebTokenHandler().ReadJsonWebToken(token);\n\nConsole.WriteLine(token.Split('.').Length);\nConsole.WriteLine(read.GetClaim(\"role\").Value);\nvar left = read.ValidTo - DateTime.UtcNow;\nConsole.WriteLine(Math.Round(left.TotalMinutes));",
+      "note": {
+        "ka": "იბეჭდება 3 (ნაწილების რაოდენობა), Librarian და 15 (წუთი). სცადეთ: LifetimeMinutes = 5.",
+        "en": "Prints 3 (the number of parts), Librarian and 15 (minutes). Try changing: LifetimeMinutes = 5."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 4: login",
         "en": "Step 4: login"
       },
@@ -228,6 +258,21 @@
         "en": "auth.Check is the password check from the previous lecture."
       },
       "code": "public class LoginRequest\n{\n    [Required] public string UserName { get; init; } = \"\";\n    [Required] public string Password { get; init; } = \"\";\n}\n\npublic class TokenResponse\n{\n    public required string AccessToken { get; init; }\n}\n\n[AllowAnonymous, HttpPost(\"login\")]\npublic ActionResult<TokenResponse> Login(LoginRequest request)\n{\n    var user = auth.Check(request.UserName, request.Password);\n    if (user is null) return Unauthorized(); // no details\n\n    return new TokenResponse { AccessToken = tokens.Create(user) };\n}"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მასწავლებლის შესვლა",
+        "en": "Example: a teacher signs in"
+      },
+      "text": {
+        "ka": "სკოლის აპლიკაცია შედის სისტემაში, იღებს ტოკენს და მას შემდეგ მოთხოვნებს ურთავს.",
+        "en": "A school app signs in, gets a token and attaches it to the next requests."
+      },
+      "code": "Console.WriteLine((int)(await client.GetAsync(\"/api/marks\")).StatusCode);\n\nvar reply = await client.PostAsJsonAsync(\"/api/auth/login\",\n    new { UserName = \"demo-teacher\", Password = Console.ReadLine() });\nvar body = await reply.Content.ReadFromJsonAsync<TokenResponse>();\n\nclient.DefaultRequestHeaders.Authorization =\n    new(\"Bearer\", body!.AccessToken);\n\nConsole.WriteLine((int)(await client.GetAsync(\"/api/marks\")).StatusCode);",
+      "note": {
+        "ka": "იბეჭდება 401 ტოკენამდე და 200 შემდეგ. პაროლი კლავიატურიდან შეგვყავს. სცადეთ არასწორი: login აბრუნებს 401-ს.",
+        "en": "Prints 401 before the token and 200 after it. The password is typed on the keyboard. Try a wrong one: login returns 401."
+      }
     },
     {
       "title": {
@@ -301,6 +346,36 @@
       "note": {
         "ka": "Refresh ტოკენით კლიენტი იღებს ახალ access ტოკენს პაროლის გარეშე. ყოველ გამოყენებაზე ის იცვლება.",
         "en": "With a refresh token the client gets a new access token without a password. It is replaced on every use."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: სამუშაო დღე მაღაზიაში",
+        "en": "Example: a working day in a shop"
+      },
+      "text": {
+        "ka": "მოლარე დილით შედის სისტემაში. access token 15 წუთს მოქმედებს, refresh token კი უფრო დიდხანს.",
+        "en": "A cashier signs in in the morning. The access token lasts 15 minutes, the refresh token longer."
+      },
+      "diagram": {
+        "ka": [
+          "10:00 შესვლა: ორი ტოკენი",
+          "10:05 მოთხოვნა: 200",
+          "10:21 ვადა გასულია: 401",
+          "Refresh: ახალი access token",
+          "მუშაობა გრძელდება"
+        ],
+        "en": [
+          "10:00 sign in: two tokens",
+          "10:05 request: 200",
+          "10:21 expired: 401",
+          "Refresh: a new access token",
+          "Work goes on"
+        ]
+      },
+      "note": {
+        "ka": "JwtBearer ნაგულისხმევად 5 წუთს კიდევ პატიობს (ClockSkew), ამიტომ 10:21-ზეა 401. სცადეთ: დათვალეთ ClockSkew = 0-ისთვის.",
+        "en": "JwtBearer allows 5 extra minutes by default (ClockSkew), so the 401 is at 10:21. Try changing: work it out for ClockSkew = 0."
       }
     },
     {

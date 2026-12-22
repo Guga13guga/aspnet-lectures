@@ -117,6 +117,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის ძებნა",
+        "en": "Example: searching the library"
+      },
+      "text": {
+        "ka": "ძებნის სერვისს წიგნების კატალოგი სჭირდება. ვეუბნებით Ninject-ს, რომელი კატალოგი მისცეს.",
+        "en": "A search service needs a book catalogue. We tell Ninject which catalogue to give it."
+      },
+      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<ICatalog>().To<PaperCatalog>();\n\nvar search = kernel.Get<SearchService>();\nConsole.WriteLine(search.Has(\"Dune\")); // True\nConsole.WriteLine(search.Has(\"Emma\")); // False\n\npublic interface ICatalog { string[] Titles(); }\npublic class PaperCatalog : ICatalog\n{\n    public string[] Titles() => [\"Dune\", \"Iliad\"];\n}\npublic class SearchService(ICatalog catalog)\n{\n    public bool Has(string title) => catalog.Titles().Contains(title);\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს True და False: Dune არის კატალოგში, Emma არა. სცადეთ შეცვლა: დაწერეთ მეორე ICatalog და Bind-ში მხოლოდ ერთი სიტყვა შეცვალეთ.",
+        "en": "The console shows True and False: Dune is in the catalogue, Emma is not. Try changing this: write a second ICatalog and change just one word in Bind."
+      }
+    },
+    {
+      "title": {
         "ka": "მზა მნიშვნელობა ან ფუნქცია",
         "en": "A ready value or a function"
       },
@@ -203,6 +218,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კლინიკის რიგის ნომერი",
+        "en": "Example: a clinic queue number"
+      },
+      "text": {
+        "ka": "მიმღებში ნომრების ერთი აპარატი უნდა იყოს, თორემ ორ პაციენტს ერთი ნომერი შეხვდება.",
+        "en": "Reception needs one ticket machine, otherwise two patients get the same number."
+      },
+      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<TicketMachine>().ToSelf().InSingletonScope();\n\n// Two patients ask for a ticket\nConsole.WriteLine(kernel.Get<TicketMachine>().Next()); // 1\nConsole.WriteLine(kernel.Get<TicketMachine>().Next()); // 2\n\npublic class TicketMachine\n{\n    private int _last;\n\n    public int Next() => Interlocked.Increment(ref _last);\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს 1 და 2. სცადეთ შეცვლა: წაშალეთ .InSingletonScope() და მიიღებთ 1 და 1, ანუ ზუსტად იმ შეცდომას.",
+        "en": "The console shows 1 and 2. Try changing this: remove .InSingletonScope() and you get 1 and 1, which is exactly that bug."
+      }
+    },
+    {
+      "title": {
         "ka": "მოდულები",
         "en": "Modules"
       },
@@ -229,6 +259,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: სკოლის ორი ზარი",
+        "en": "Example: two school bells"
+      },
+      "text": {
+        "ka": "სკოლაში ორი ზარია: გაკვეთილისა და საგანგაშო. თითოეულს სახელს ვარქმევთ.",
+        "en": "A school has two bells: for lessons and for alarms. We give each one a name."
+      },
+      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<IBell>().To<LessonBell>().Named(\"lesson\");\nkernel.Bind<IBell>().To<AlarmBell>().Named(\"alarm\");\n\nkernel.Get<IBell>(\"lesson\").Ring();\nkernel.Get<IBell>(\"alarm\").Ring();\n\npublic interface IBell { void Ring(); }\npublic class LessonBell : IBell\n{\n    public void Ring() => Console.WriteLine(\"ring ring\");\n}\npublic class AlarmBell : IBell\n{\n    public void Ring() => Console.WriteLine(\"WEE-OO\");\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს ring ring და WEE-OO. სცადეთ შეცვლა: მოითხოვეთ სახელი \"lunch\" და ნახავთ ActivationException-ს.",
+        "en": "The console shows ring ring and WEE-OO. Try changing this: ask for the name \"lunch\" and you get ActivationException."
+      }
+    },
+    {
+      "title": {
         "ka": "პირობითი binding",
         "en": "Conditional bindings"
       },
@@ -240,6 +285,21 @@
       "note": {
         "ka": "პირობიანი წესი ჩვეულებრივზე ძლიერია.",
         "en": "A conditional rule beats the usual one."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: საჩუქრის შეფუთვა მაღაზიაში",
+        "en": "Example: gift wrapping in a shop"
+      },
+      "text": {
+        "ka": "ჩვეულებრივი შეკვეთა უბრალო ყუთში მიდის, საჩუქრის განყოფილება კი ლამაზ ყუთს იყენებს.",
+        "en": "A normal order goes in a plain box, the gift desk uses a nice one."
+      },
+      "code": "using Ninject;\n\nusing var kernel = new StandardKernel();\nkernel.Bind<IBox>().To<PlainBox>();\nkernel.Bind<IBox>().To<GiftBox>().WhenInjectedInto<GiftDesk>();\n\nConsole.WriteLine(kernel.Get<OrderDesk>().Pack()); // plain box\nConsole.WriteLine(kernel.Get<GiftDesk>().Pack());  // gift box\n\npublic interface IBox { string Name { get; } }\npublic class PlainBox : IBox { public string Name => \"plain box\"; }\npublic class GiftBox : IBox { public string Name => \"gift box\"; }\n\npublic class OrderDesk(IBox box) { public string Pack() => box.Name; }\npublic class GiftDesk(IBox box) { public string Pack() => box.Name; }",
+      "note": {
+        "ka": "კონსოლში ჩანს plain box და gift box, თუმცა ორივე კლასი IBox-ს ითხოვს. სცადეთ შეცვლა: წაშალეთ მეორე წესი და ორივეგან plain box იქნება.",
+        "en": "The console shows plain box and gift box, although both classes ask for IBox. Try changing this: remove the second rule and both print plain box."
       }
     },
     {

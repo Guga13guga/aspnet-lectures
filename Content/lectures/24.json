@@ -126,6 +126,80 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ორი მკითხველის ჟურნალი",
+        "en": "Example: a log with two readers"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკაში ორი მოთხოვნა ერთად სრულდება და ჟურნალის სტრიქონები ერთმანეთში ირევა.",
+        "en": "In a library two requests run together and their log lines get mixed."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "დრო",
+            "მოთხოვნის ID",
+            "ჩანაწერი"
+          ],
+          "en": [
+            "Time",
+            "Request ID",
+            "Log line"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "10:00:01",
+              "A7",
+              "GET /books"
+            ],
+            [
+              "10:00:01",
+              "B2",
+              "POST /loans"
+            ],
+            [
+              "10:00:02",
+              "B2",
+              "Loan saved"
+            ],
+            [
+              "10:00:03",
+              "A7",
+              "Error: list is empty"
+            ]
+          ],
+          "en": [
+            [
+              "10:00:01",
+              "A7",
+              "GET /books"
+            ],
+            [
+              "10:00:01",
+              "B2",
+              "POST /loans"
+            ],
+            [
+              "10:00:02",
+              "B2",
+              "Loan saved"
+            ],
+            [
+              "10:00:03",
+              "A7",
+              "Error: list is empty"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "ნომრით A7 ვფილტრავთ და მხოლოდ პირველი მოთხოვნის ისტორიას ვხედავთ. სცადეთ: იპოვეთ B2-ის სტრიქონები.",
+        "en": "Filter by A7 and you see only the story of the first request. Try changing: find the lines of B2."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 3: უსაფრთხოების headers",
         "en": "Step 3: security headers"
       },
@@ -133,6 +207,70 @@
       "note": {
         "ka": "ეს მითითებებია ბრაუზერისთვის. ისინი დამატებითი დაცვაა და არა ერთადერთი.",
         "en": "These are instructions for the browser. They are extra protection, not the only one."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: კლინიკის დაცვა",
+        "en": "Example: protecting a clinic"
+      },
+      "text": {
+        "ka": "კლინიკის გვერდს სურს, ბრაუზერმა ზედმეტი არაფერი გააკეთოს. თითო ჰედერი ერთ რისკს ამცირებს.",
+        "en": "A clinic page wants the browser to do nothing extra. Each header lowers one risk."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "რისკი",
+            "ჰედერი",
+            "რას აკეთებს ბრაუზერი"
+          ],
+          "en": [
+            "Risk",
+            "Header",
+            "What the browser does"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ფაილი სკრიპტად ჩაითვლება",
+              "X-Content-Type-Options",
+              "ტიპს არ გამოიცნობს"
+            ],
+            [
+              "მისამართი სხვა საიტს გადაეცემა",
+              "Referrer-Policy",
+              "არ აგზავნის"
+            ],
+            [
+              "გვერდი უცხო ჩარჩოშია",
+              "X-Frame-Options",
+              "ჩარჩოში არ ხსნის"
+            ]
+          ],
+          "en": [
+            [
+              "A file is run as a script",
+              "X-Content-Type-Options",
+              "Does not guess the type"
+            ],
+            [
+              "The address leaks to another site",
+              "Referrer-Policy",
+              "Does not send it"
+            ],
+            [
+              "The page sits in a foreign frame",
+              "X-Frame-Options",
+              "Refuses to frame it"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "ჰედერები ბრაუზერის Network ჩანართში ჩანს. ისინი დამატებითი ფენაა და ავტორიზაციას არ ცვლის.",
+        "en": "You can see the headers in the browser Network tab. They are an extra layer and do not replace authorization."
       }
     },
     {
@@ -166,6 +304,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: აფთიაქის მიტანის სერვისი",
+        "en": "Example: a pharmacy delivery service"
+      },
+      "text": {
+        "ka": "მიტანის სერვისი აფთიაქის API-ს შეკვეთებს სთხოვს და გასაღებს ჰედერში აგზავნის.",
+        "en": "A delivery service asks the pharmacy API for orders and sends the key in a header."
+      },
+      "code": "// The key comes from secret configuration, never from the code\nvar key = config[\"ApiKey\"]!;\n\nvar first = await client.GetAsync(\"/api/orders\");\nConsole.WriteLine((int)first.StatusCode);\n\nclient.DefaultRequestHeaders.Add(\"X-Api-Key\", key);\n\nvar second = await client.GetAsync(\"/api/orders\");\nConsole.WriteLine((int)second.StatusCode);",
+      "note": {
+        "ka": "პირველი პასუხია 401, გასაღების დამატების შემდეგ 200. სცადეთ: შეცვალეთ გასაღების ერთი ასო, ისევ 401 იქნება.",
+        "en": "The first answer is 401, after adding the key it is 200. Try changing: alter one letter of the key and you get 401 again."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 5: სამუშაოების რეჟიმი",
         "en": "Step 5: maintenance mode"
       },
@@ -173,6 +326,21 @@
       "note": {
         "ka": "503 ნიშნავს: „დროებით დაკეტილია“. /health მისამართით მონიტორინგი ამოწმებს, ცოცხალია თუ არა აპლიკაცია.",
         "en": "503 means: “temporarily closed”. Monitoring uses /health to check the application is alive."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ნიშნების ატვირთვა",
+        "en": "Example: uploading school marks"
+      },
+      "text": {
+        "ka": "სკოლა სისტემას განაახლებს. ამ დროს მასწავლებლებმა ნიშნები არ უნდა შეცვალონ.",
+        "en": "A school is updating its system. Teachers must not change marks during that time."
+      },
+      "code": "// appsettings.json\n{ \"Maintenance\": true }\n\n// Program.cs, after the maintenance middleware\napp.MapGet(\"/api/marks\", () => \"Marks\");\napp.MapGet(\"/health\", () => \"OK\");",
+      "note": {
+        "ka": "Maintenance = true დროს /api/marks აბრუნებს 503-ს და Retry-After: 600-ს, /health კი 200-ს. სცადეთ: false.",
+        "en": "With Maintenance = true, /api/marks returns 503 and Retry-After: 600, /health returns 200. Try changing: false."
       }
     },
     {

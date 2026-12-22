@@ -151,6 +151,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: წიგნის ბარათი",
+        "en": "Example: a book card"
+      },
+      "text": {
+        "ka": "მკითხველს ვაჩვენებთ სათაურს და ავტორს. Book-ს აქვს კიდევ ShelfCode, რომელიც მხოლოდ თანამშრომლებისთვისაა.",
+        "en": "We show a reader the title and the author. Book also has a ShelfCode that is only for staff."
+      },
+      "code": "var mapper = new MapperConfiguration(\n    cfg => cfg.CreateMap<Book, BookCard>(),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar book = new Book\n{\n    Title = \"Dune\", Author = \"Herbert\", ShelfCode = \"B-12\"\n};\nvar card = mapper.Map<BookCard>(book);\nConsole.WriteLine($\"{card.Title} by {card.Author}\");",
+      "note": {
+        "ka": "იბეჭდება „Dune by Herbert“. ShelfCode არ გადადის, რადგან BookCard-ში ასეთი ველი არ არის. სცადეთ: დაამატეთ ის BookCard-ში.",
+        "en": "It prints “Dune by Herbert”. ShelfCode is not copied because BookCard has no such property. Try changing this: add it to BookCard."
+      }
+    },
+    {
+      "title": {
         "ka": "რას აკეთებს თვითონ",
         "en": "What it does by itself"
       },
@@ -227,6 +242,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ვიზიტი ექიმთან",
+        "en": "Example: a visit to the doctor"
+      },
+      "text": {
+        "ka": "ვიზიტს აქვს ოთახი და ექიმის ობიექტი. პასუხში ექიმის სახელი ერთ ველად გვინდა: DoctorName.",
+        "en": "A visit has a room and a doctor object. In the response we want the doctor’s name in one field: DoctorName."
+      },
+      "code": "var mapper = new MapperConfiguration(\n    cfg => cfg.CreateMap<Visit, VisitResponse>(),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar visit = new Visit\n{\n    Room = 4, Doctor = new Doctor { Name = \"Dr. Kapanadze\" }\n};\nvar response = mapper.Map<VisitResponse>(visit);\nConsole.WriteLine($\"Room {response.Room}: {response.DoctorName}\");",
+      "note": {
+        "ka": "იბეჭდება „Room 4: Dr. Kapanadze“, წესი ხელით არ დაგვიწერია. სცადეთ Doctor = null: შეცდომა არ მოხდება, DoctorName იქნება null.",
+        "en": "It prints “Room 4: Dr. Kapanadze” and we wrote no rule for it. Try Doctor = null: there is no error, DoctorName is null."
+      }
+    },
+    {
+      "title": {
         "ka": "საკუთარი წესი: ForMember",
         "en": "Your own rule: ForMember"
       },
@@ -234,6 +264,21 @@
       "note": {
         "ka": "d არის დანიშნულება (destination), s წყარო (source). Ignore ნიშნავს „ნუ შეეხები“.",
         "en": "d is the destination, s is the source. Ignore means “do not touch”."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მოსწავლის შედეგი",
+        "en": "Example: a pupil’s result"
+      },
+      "text": {
+        "ka": "სკოლას სურს სრული სახელი და პასუხი „ჩააბარა თუ არა“. ასეთი ველები Pupil-ში არ არის.",
+        "en": "A school wants a full name and a yes or no for “passed”. Pupil has no such properties."
+      },
+      "code": "var mapper = new MapperConfiguration(cfg =>\n    cfg.CreateMap<Pupil, PupilResult>()\n        .ForMember(d => d.FullName, o => o.MapFrom(\n            s => s.FirstName + \" \" + s.LastName))\n        .ForMember(d => d.Passed, o => o.MapFrom(\n            s => s.Score >= 51)),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar result = mapper.Map<PupilResult>(new Pupil\n{\n    FirstName = \"Saba\", LastName = \"Gelashvili\", Score = 64\n});\nConsole.WriteLine($\"{result.FullName}: {result.Passed}\");",
+      "note": {
+        "ka": "იბეჭდება „Saba Gelashvili: True“. სცადეთ: Score = 40 და მიიღებთ False-ს.",
+        "en": "It prints “Saba Gelashvili: True”. Try changing this: set Score = 40 and you get False."
       }
     },
     {
@@ -274,6 +319,21 @@
       "note": {
         "ka": "Map(source, destination) ახალს არ ქმნის. საჭიროა წინა სლაიდის CreateMap.",
         "en": "Map(source, destination) creates nothing new. It needs the CreateMap from the request slide."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: პურის ფასი შეიცვალა",
+        "en": "Example: the price of bread changed"
+      },
+      "text": {
+        "ka": "მაღაზია ცვლის არსებული პროდუქტის ფასს. Id უნდა დარჩეს ძველი.",
+        "en": "A shop changes the price of an existing product. The Id must stay the same."
+      },
+      "code": "var mapper = new MapperConfiguration(cfg =>\n    cfg.CreateMap<UpdateItemRequest, Item>(MemberList.Source),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar item = new Item { Id = 7, Name = \"Bread\", Price = 2 };\nvar request = new UpdateItemRequest { Name = \"Bread\", Price = 3 };\n\nvar same = mapper.Map(request, item);   // no new object\n\nConsole.WriteLine($\"{item.Id} {item.Name} {item.Price}\");\nConsole.WriteLine(ReferenceEquals(item, same));",
+      "note": {
+        "ka": "იბეჭდება „7 Bread 3“ და „True“: ეს იგივე ობიექტია. სცადეთ Map<Item>(request): შეიქმნება ახალი ობიექტი, რომლის Id არის 0.",
+        "en": "It prints “7 Bread 3” and “True”: it is the same object. Try Map<Item>(request): you get a new object whose Id is 0."
       }
     },
     {

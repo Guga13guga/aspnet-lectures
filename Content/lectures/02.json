@@ -204,6 +204,70 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: რომელი შაბლონი ავირჩიოთ",
+        "en": "Example: which template to choose"
+      },
+      "text": {
+        "ka": "სკოლა გვთხოვს სამ რამეს. თითოეულს თავისი პროექტის ტიპი შეეფერება.",
+        "en": "A school asks us for three things. Each one fits a different project type."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "საჭიროება",
+            "შაბლონი",
+            "ბრძანება"
+          ],
+          "en": [
+            "Need",
+            "Template",
+            "Command"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ნიშნების API ტელეფონისთვის",
+              "Web API",
+              "dotnet new webapi"
+            ],
+            [
+              "ნიშნების ერთჯერადი დათვლა",
+              "Console",
+              "dotnet new console"
+            ],
+            [
+              "საერთო კლასები ორივესთვის",
+              "Class library",
+              "dotnet new classlib"
+            ]
+          ],
+          "en": [
+            [
+              "Grades API for phones",
+              "Web API",
+              "dotnet new webapi"
+            ],
+            [
+              "One-off grade calculation",
+              "Console",
+              "dotnet new console"
+            ],
+            [
+              "Shared classes for both",
+              "Class library",
+              "dotnet new classlib"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "სია ყველა შაბლონისა ჩანს ბრძანებით dotnet new list. სცადეთ შეცვლა: შექმენით console პროექტი და შეადარეთ საქაღალდე webapi პროექტს.",
+        "en": "The command dotnet new list shows all templates. Try changing this: create a console project and compare its folder with the webapi one."
+      }
+    },
+    {
+      "title": {
         "ka": "პირველი პროექტი",
         "en": "Your first project"
       },
@@ -297,6 +361,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მორიგე სკოლის შესასვლელში",
+        "en": "Example: a guard at the school door"
+      },
+      "text": {
+        "ka": "მორიგე წერს, ვინ შემოვიდა და რა შედეგით გავიდა. ჩვენი middleware იგივეს აკეთებს.",
+        "en": "A guard writes down who came in and how the visit ended. Our middleware does the same."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.Use(async (context, next) =>\n{\n    // Before the request is handled\n    Console.WriteLine($\"In: {context.Request.Path}\");\n    await next();\n    // After the answer is ready\n    Console.WriteLine($\"Out: {context.Response.StatusCode}\");\n});\n\napp.MapGet(\"/lessons\", () => new[] { \"Math\", \"History\" });\napp.Run();",
+      "note": {
+        "ka": "GET /lessons-ის დროს კონსოლში ჩანს „In: /lessons“ და შემდეგ „Out: 200“. სცადეთ შეცვლა: გახსენით არარსებული მისამართი და ნახავთ „Out: 404“.",
+        "en": "On GET /lessons the console shows “In: /lessons” and then “Out: 200”. Try changing this: open an address that does not exist and you see “Out: 404”."
+      }
+    },
+    {
+      "title": {
         "ka": "პირველი კონტროლერი: GET",
         "en": "The first controller: GET"
       },
@@ -326,6 +405,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის წიგნები",
+        "en": "Example: library books"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკას სურს წიგნების სია და ერთი წიგნის ნახვა ნომრით.",
+        "en": "A library wants a list of books and one book by its number."
+      },
+      "code": "using Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"books\")]\npublic class BooksController : ControllerBase\n{\n    private static readonly string[] Books = [\"Iliad\", \"Hamlet\"];\n\n    [HttpGet]                    // GET /books\n    public string[] GetAll() => Books;\n\n    [HttpGet(\"{number:int}\")]    // GET /books/2\n    public ActionResult<string> GetOne(int number) =>\n        number >= 1 && number <= Books.Length\n            ? Books[number - 1]\n            : NotFound();\n}",
+      "note": {
+        "ka": "GET /books აბრუნებს ორ სათაურს, GET /books/2 აბრუნებს „Hamlet“, GET /books/9 კი 404-ს. სცადეთ შეცვლა: დაამატეთ მესამე წიგნი.",
+        "en": "GET /books returns two titles, GET /books/2 returns “Hamlet”, GET /books/9 returns 404. Try changing this: add a third book."
+      }
+    },
+    {
+      "title": {
         "ka": "POST: მონაცემის მიღება",
         "en": "POST: receiving data"
       },
@@ -337,6 +431,21 @@
       "note": {
         "ka": "[ApiController] ცარიელ სახელს არ მიიღებს: თვითონ აბრუნებს 400 კოდს, ანუ „არასწორი მოთხოვნა“.",
         "en": "[ApiController] rejects an empty name: it returns code 400, which means “bad request”."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ექიმთან ჩაწერა",
+        "en": "Example: booking a doctor"
+      },
+      "text": {
+        "ka": "პაციენტი აგზავნის სახელსა და ვიზიტის საათს. არასწორი საათი არ უნდა მივიღოთ.",
+        "en": "A patient sends a name and a visit hour. A wrong hour must not be accepted."
+      },
+      "code": "using System.ComponentModel.DataAnnotations;\nusing Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"visits\")]\npublic class VisitsController : ControllerBase\n{\n    [HttpPost]\n    public ActionResult<string> Book(VisitRequest visit) =>\n        $\"{visit.Name} is booked at {visit.Hour}:00\";\n}\n\npublic class VisitRequest\n{\n    [Required] public string Name { get; set; } = \"\";\n    [Range(9, 17)] public int Hour { get; set; } // working hours\n}",
+      "note": {
+        "ka": "{ \"name\": \"Nino\", \"hour\": 10 } აბრუნებს „Nino is booked at 10:00“. თუ hour არის 23, მიიღებთ 400-ს და შეცდომის აღწერას, ჩვენი მეთოდი კი არც გაეშვება.",
+        "en": "{ \"name\": \"Nino\", \"hour\": 10 } returns “Nino is booked at 10:00”. With hour 23 you get 400 with an error description, and our method does not even run."
       }
     },
     {

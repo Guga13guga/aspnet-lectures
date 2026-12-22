@@ -165,6 +165,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მასწავლებლის ბარათი",
+        "en": "Example: a teacher's badge"
+      },
+      "text": {
+        "ka": "სკოლის სისტემა კითხულობს, რა წერია მასწავლებლის ბარათზე.",
+        "en": "A school system reads what is written on a teacher's badge."
+      },
+      "code": "var identity = new ClaimsIdentity(\n    [new Claim(\"name\", \"demo-teacher\"), new Claim(\"role\", \"Teacher\")],\n    authenticationType: \"Bearer\",\n    nameType: \"name\", roleType: \"role\");\n\nvar user = new ClaimsPrincipal(identity);\n\nConsole.WriteLine(user.Identity!.Name);\nConsole.WriteLine(user.IsInRole(\"Teacher\"));\nConsole.WriteLine(user.IsInRole(\"Admin\"));",
+      "note": {
+        "ka": "იბეჭდება: demo-teacher, True, False. სცადეთ: დაამატეთ მეორე role claim მნიშვნელობით Admin.",
+        "en": "Prints: demo-teacher, True, False. Try changing: add a second role claim with the value Admin."
+      }
+    },
+    {
+      "title": {
         "ka": "შეამოწმეთ თავი",
         "en": "Check yourself"
       },
@@ -265,6 +280,70 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კლინიკაში ჩანაწერის წაშლა",
+        "en": "Example: deleting a clinic record"
+      },
+      "text": {
+        "ka": "კლინიკაში ჩანაწერის წაშლა მხოლოდ მთავარ ექიმს შეუძლია.",
+        "en": "In a clinic only the head doctor may delete a record."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ვინ",
+            "ტოკენი",
+            "პასუხი"
+          ],
+          "en": [
+            "Who",
+            "Token",
+            "Answer"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "უცნობი",
+              "არ აქვს",
+              "401"
+            ],
+            [
+              "რეგისტრატორი",
+              "სწორია",
+              "403"
+            ],
+            [
+              "მთავარი ექიმი",
+              "სწორია",
+              "204"
+            ]
+          ],
+          "en": [
+            [
+              "A stranger",
+              "None",
+              "401"
+            ],
+            [
+              "A receptionist",
+              "Valid",
+              "403"
+            ],
+            [
+              "The head doctor",
+              "Valid",
+              "204"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "სამივეს ერთი და იგივე მოთხოვნა აქვს, პასუხი კი ვინაობასა და უფლებაზეა დამოკიდებული. სცადეთ: რა მიიღებს გასულ ტოკენს?",
+        "en": "All three send the same request, the answer depends on who they are and what they may do. Try changing: what does an expired token get?"
+      }
+    },
+    {
+      "title": {
         "ka": "[Authorize] და [AllowAnonymous]",
         "en": "[Authorize] and [AllowAnonymous]"
       },
@@ -272,6 +351,21 @@
       "note": {
         "ka": "[AllowAnonymous] ყოველთვის იმარჯვებს. ნუ დაადებთ მას მთელ კონტროლერს დაუფიქრებლად.",
         "en": "[AllowAnonymous] always wins. Do not put it on a whole controller without thinking."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ჩემი გატანილი წიგნები",
+        "en": "Example: my borrowed books"
+      },
+      "text": {
+        "ka": "მკითხველი საკუთარ გატანილ წიგნებს ხედავს და არა სხვისას.",
+        "en": "A reader sees their own borrowed books, not other people's."
+      },
+      "code": "var loans = new Dictionary<string, string[]>\n{\n    [\"42\"] = [\"Dune\"],\n    [\"43\"] = [\"Emma\"]\n};\n\n// The ID comes from the token, never from the address\napp.MapGet(\"/api/my-loans\", (ClaimsPrincipal user) =>\n    loans.GetValueOrDefault(user.FindFirstValue(\"sub\") ?? \"\", []))\n    .RequireAuthorization();",
+      "note": {
+        "ka": "ტოკენის გარეშე 401. sub = 42 ტოკენით: [\"Dune\"]. sub-ის სახელის შესანარჩუნებლად MapInboundClaims = false (ლექცია 28).",
+        "en": "Without a token: 401. With a token where sub = 42: [\"Dune\"]. Keep the name sub by setting MapInboundClaims = false (lecture 28)."
       }
     },
     {

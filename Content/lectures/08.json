@@ -147,6 +147,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის მისამართები",
+        "en": "Example: library addresses"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკას სურს ავტორის წიგნები და ახალი წიგნების სია.",
+        "en": "A library wants the books of an author and a list of new books."
+      },
+      "code": "using Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"authors\")]\npublic class AuthorsController : ControllerBase\n{\n    [HttpGet(\"{authorId:int}/books\")]  // GET /authors/7/books\n    public string Books(int authorId) => $\"books of author {authorId}\";\n\n    [HttpGet(\"new\")]                   // GET /authors/new?days=30\n    public string New(int days = 7) => $\"new in {days} days\";\n}",
+      "note": {
+        "ka": "GET /authors/7/books აბრუნებს „books of author 7“, GET /authors/new?days=30 კი „new in 30 days“. სცადეთ შეცვლა: /authors/abc/books მოგცემთ 404-ს, რადგან :int მხოლოდ რიცხვს იღებს.",
+        "en": "GET /authors/7/books returns “books of author 7”, GET /authors/new?days=30 returns “new in 30 days”. Try changing this: /authors/abc/books gives 404, because :int accepts only numbers."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 1: Model",
         "en": "Step 1: the Model"
       },
@@ -187,6 +202,21 @@
       "answer": {
         "ka": "ის Singleton-ია: ერთ სიას ერთდროულად ბევრი მოთხოვნა იყენებს.",
         "en": "It is a singleton: many requests use the same list at once."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: აფთიაქის მარაგი",
+        "en": "Example: pharmacy stock"
+      },
+      "text": {
+        "ka": "სერვისი ითვლის, რამდენი შეკვრა დარჩა. არარსებულ წამალს არ ვყიდით.",
+        "en": "A service counts how many packs are left. We do not sell what we do not have."
+      },
+      "code": "var stock = new StockService();\nConsole.WriteLine(stock.Sell(\"Aspirin\")); // True\nConsole.WriteLine(stock.Sell(\"Aspirin\")); // True\nConsole.WriteLine(stock.Sell(\"Aspirin\")); // False\npublic class StockService\n{\n    private readonly Dictionary<string, int> _packs = new()\n        { [\"Aspirin\"] = 2 };\n    private readonly Lock _gate = new();\n\n    public bool Sell(string name)\n    {\n        lock (_gate)\n        {\n            if (_packs.GetValueOrDefault(name) == 0) return false;\n            _packs[name]--;\n            return true;\n        }\n    }\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს True, True, False: ორი შეკვრა გაიყიდა, მესამე აღარ არის. სცადეთ შეცვლა: მარაგი 2-ის ნაცვლად 3 გახადეთ.",
+        "en": "The console shows True, True, False: two packs were sold, there is no third. Try changing this: set the stock to 3 instead of 2."
       }
     },
     {
@@ -291,6 +321,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: სკოლის ნიშანი და სტატუსები",
+        "en": "Example: school marks and status codes"
+      },
+      "text": {
+        "ka": "მოსწავლე თავის ნიშანს ითხოვს. პასუხი სხვადასხვაა იმის მიხედვით, რა მოხდა.",
+        "en": "A pupil asks for a mark. The answer depends on what happened."
+      },
+      "code": "using Microsoft.AspNetCore.Mvc;\n\n[ApiController]\n[Route(\"marks\")]\npublic class MarksController : ControllerBase\n{\n    [HttpGet(\"{pupilId:int}\")]\n    public ActionResult<int> Get(int pupilId)\n    {\n        if (pupilId <= 0) return BadRequest(\"Wrong id\"); // 400\n        if (pupilId != 1) return NotFound();             // 404\n        return 9;                                        // 200\n    }\n}",
+      "note": {
+        "ka": "GET /marks/1 აბრუნებს 200-ს და 9-ს, GET /marks/5 კი 404-ს, GET /marks/0 კი 400-ს. სცადეთ შეცვლა: დაამატეთ ნიშანი მეორე მოსწავლისთვის.",
+        "en": "GET /marks/1 returns 200 with 9, GET /marks/5 returns 404, GET /marks/0 returns 400. Try changing this: add a mark for a second pupil."
+      }
+    },
+    {
+      "title": {
         "ka": "რატომ DTO",
         "en": "Why a DTO"
       },
@@ -302,6 +347,21 @@
       "note": {
         "ka": "DTO არის ანკეტა: კლიენტი მხოლოდ იმ გრაფებს ავსებს, რომლებსაც ვაძლევთ.",
         "en": "A DTO is a form: the client fills in only the boxes we give."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მაღაზიის DTO",
+        "en": "Example: a shop DTO"
+      },
+      "text": {
+        "ka": "კლიენტი აგზავნის მხოლოდ სახელსა და ფასს. ნომერს სერვერი თვითონ ანიჭებს.",
+        "en": "The client sends only a name and a price. The server assigns the number itself."
+      },
+      "code": "// What arrived from the client\nvar dto = new NewItemDto { Name = \"Pen\", Price = 2 };\n\n// The server builds the real object\nvar item = new Item { Id = 1, Name = dto.Name, Price = dto.Price };\nConsole.WriteLine($\"{item.Id}: {item.Name}, {item.Price} GEL\");\n\npublic class NewItemDto\n{\n    public string Name { get; set; } = \"\";\n    public int Price { get; set; }\n}\npublic class Item\n{\n    public int Id { get; set; }\n    public string Name { get; set; } = \"\";\n    public int Price { get; set; }\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს 1: Pen, 2 GEL. კლიენტს Id-ის არჩევა არ შეუძლია, რადგან DTO-ში ასეთი ველი არ არის. სცადეთ შეცვლა: დაამატეთ Color ორივე კლასში.",
+        "en": "The console shows 1: Pen, 2 GEL. The client cannot choose the Id, because the DTO has no such field. Try changing this: add Color to both classes."
       }
     },
     {

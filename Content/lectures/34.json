@@ -176,6 +176,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ტესტი პოულობს შეცდომას",
+        "en": "Example: a test finds a bug"
+      },
+      "text": {
+        "ka": "მაღაზიაში 100 ლარიდან ფასდაკლებაა 10%. კოდში პატარა შეცდომაა.",
+        "en": "A shop gives 10% off from 100. There is a small bug in the code."
+      },
+      "code": "public static class Shop\n{\n    // Bug: exactly 100 should already get the discount\n    public static decimal Total(decimal sum) =>\n        sum > 100 ? sum * 0.9m : sum;\n}\n\npublic class ShopTests\n{\n    [Fact]\n    public void Total_Exactly100_GetsDiscount()\n    {\n        var total = Shop.Total(100); // 100 or more = 10% off\n\n        Assert.Equal(90, total);\n    }\n}",
+      "note": {
+        "ka": "ტესტი წითელია: Expected: 90, Actual: 100. სცადეთ: > შეცვალეთ >=-ით, გაუშვით dotnet test და ნახეთ მწვანე შედეგი.",
+        "en": "The test is red: Expected: 90, Actual: 100. Try changing > to >=, run dotnet test and watch it turn green."
+      }
+    },
+    {
+      "title": {
         "ka": "შეამოწმეთ თავი",
         "en": "Check yourself"
       },
@@ -194,6 +209,21 @@
         "en": "Theory: one test, several inputs"
       },
       "code": "public static class BookRules\n{\n    public static bool IsValidTitle(string title) =>\n        !string.IsNullOrWhiteSpace(title);\n}\n\npublic class BookTitleTests\n{\n    [Theory]                     // runs once per InlineData line\n    [InlineData(\"C#\", true)]\n    [InlineData(\"\", false)]\n    [InlineData(\"   \", false)]\n    public void IsValid_ChecksTitle(string title, bool expected)\n    {\n        Assert.Equal(expected, BookRules.IsValidTitle(title));\n    }\n}"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ჩააბარა თუ ვერა",
+        "en": "Example: passed or not"
+      },
+      "text": {
+        "ka": "სკოლაში გამსვლელი ქულაა 51. ყველაზე საინტერესოა ზღვრის ორივე მხარე: 50 და 51.",
+        "en": "At school the pass mark is 51. The most interesting values are on both sides of the border: 50 and 51."
+      },
+      "code": "public static class Grades\n{\n    public static bool Passed(int score) => score >= 51;\n}\n\npublic class GradeTests\n{\n    [Theory]\n    [InlineData(0, false)]\n    [InlineData(50, false)] // just below the border\n    [InlineData(51, true)]  // on the border\n    [InlineData(100, true)]\n    public void Passed_ChecksBorder(int score, bool expected) =>\n        Assert.Equal(expected, Grades.Passed(score));\n}",
+      "note": {
+        "ka": "dotnet test აჩვენებს 4 გავლილ ტესტს: თითო InlineData ცალკე ტესტია. სცადეთ: >= შეცვალეთ >-ით და ნახეთ, რომელი ხაზი ჩავარდება.",
+        "en": "dotnet test shows 4 passed tests: each InlineData is a separate test. Try changing >= to > and see which line fails."
+      }
     },
     {
       "title": {
@@ -244,6 +274,21 @@
         "en": "We must test the failing case too."
       },
       "code": "// Inside a test class that has the factory\n[Fact]\npublic async Task Post_EmptyTitle_ReturnsBadRequest()\n{\n    var client = factory.CreateClient();\n\n    var response = await client.PostAsJsonAsync(  // send JSON\n        \"/api/books\", new { title = \"\" });\n\n    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);\n    var body = await response.Content.ReadAsStringAsync();\n    Assert.Contains(\"Title\", body);               // which field\n}"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: პაციენტი მოიძებნა თუ არა",
+        "en": "Example: is the patient found?"
+      },
+      "text": {
+        "ka": "კლინიკის API-ში პაციენტი 1 არსებობს, 999 კი არა. ორივე შემთხვევას ერთი ტესტი ამოწმებს.",
+        "en": "In a clinic API patient 1 exists and 999 does not. One test checks both cases."
+      },
+      "code": "public class PatientApiTests(WebApplicationFactory<Program> factory)\n    : IClassFixture<WebApplicationFactory<Program>>\n{\n    [Theory]\n    [InlineData(1, HttpStatusCode.OK)]\n    [InlineData(999, HttpStatusCode.NotFound)]\n    public async Task Get_Patient(int id, HttpStatusCode expected)\n    {\n        var client = factory.CreateClient();\n\n        var response = await client.GetAsync($\"/api/patients/{id}\");\n\n        Assert.Equal(expected, response.StatusCode);\n    }\n}",
+      "note": {
+        "ka": "ორივე ტესტი გადის: 1-ზე 200, 999-ზე 404. სცადეთ: ჩაწერეთ 999-სთვის HttpStatusCode.OK და წაიკითხეთ შეცდომის ტექსტი.",
+        "en": "Both tests pass: 200 for 1 and 404 for 999. Try changing the expected value for 999 to HttpStatusCode.OK and read the failure message."
+      }
     },
     {
       "title": {

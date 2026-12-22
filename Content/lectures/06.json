@@ -175,6 +175,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის საშვი",
+        "en": "Example: a library card"
+      },
+      "text": {
+        "ka": "ახალ მკითხველს საშვი სჭირდება. სერვისს კი ნომრების გამცემი სჭირდება, რომელსაც Autofac აწვდის.",
+        "en": "A new reader needs a card. The service needs a number maker, and Autofac supplies it."
+      },
+      "code": "using Autofac;\n\nvar builder = new ContainerBuilder();\nbuilder.RegisterType<CardNumbers>().As<INumbers>();\nbuilder.RegisterType<CardService>().AsSelf();\n\nusing var container = builder.Build();\nusing var scope = container.BeginLifetimeScope();\nscope.Resolve<CardService>().Issue(\"Ana\");\n\npublic interface INumbers { string Next(); }\npublic class CardNumbers : INumbers\n{\n    public string Next() => \"L-1\";\n}\npublic class CardService(INumbers numbers)\n{\n    public void Issue(string name) =>\n        Console.WriteLine($\"{name}: card {numbers.Next()}\");\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს Ana: card L-1. სცადეთ შეცვლა: წაშალეთ CardNumbers-ის რეგისტრაცია და წაიკითხეთ, რას გეუბნებათ Autofac.",
+        "en": "The console shows Ana: card L-1. Try changing this: remove the CardNumbers registration and read what Autofac tells you."
+      }
+    },
+    {
+      "title": {
         "ka": "სიცოცხლის ციკლები",
         "en": "Lifetimes"
       },
@@ -236,6 +251,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მაღაზიის სალარო და საწყობი",
+        "en": "Example: a shop till and stock"
+      },
+      "text": {
+        "ka": "საწყობი ერთია მთელი მაღაზიისთვის, ჩეკი კი ყოველ გაყიდვაზე ახალი.",
+        "en": "There is one stock for the whole shop, but a new receipt for every sale."
+      },
+      "code": "using Autofac;\n\nvar builder = new ContainerBuilder();\nbuilder.RegisterType<Receipt>().InstancePerDependency();\nbuilder.RegisterType<Stock>().SingleInstance();\n\nusing var container = builder.Build();\nusing var scope = container.BeginLifetimeScope();\n\nvar first = scope.Resolve<Receipt>();\nvar second = scope.Resolve<Receipt>();\nConsole.WriteLine(ReferenceEquals(first, second)); // False\n\nvar stockA = scope.Resolve<Stock>();\nvar stockB = container.Resolve<Stock>();\nConsole.WriteLine(ReferenceEquals(stockA, stockB)); // True\n\npublic class Receipt { }\npublic class Stock { }",
+      "note": {
+        "ka": "კონსოლში ჩანს False (ორი სხვადასხვა ჩეკი) და True (ერთი საწყობი). სცადეთ შეცვლა: Receipt-ს მიეცით InstancePerLifetimeScope() და პირველი პასუხი True გახდება.",
+        "en": "The console shows False (two different receipts) and True (one stock). Try changing this: give Receipt InstancePerLifetimeScope() and the first answer becomes True."
+      }
+    },
+    {
+      "title": {
         "ka": "Scope აწესრიგებს თავის თავს",
         "en": "A scope cleans up"
       },
@@ -277,6 +307,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კლინიკის სერვისები",
+        "en": "Example: clinic services"
+      },
+      "text": {
+        "ka": "კლინიკას ბევრი სერვისი აქვს. სათითაოდ რეგისტრაციის ნაცვლად ყველას სახელის დაბოლოებით ვპოულობთ.",
+        "en": "A clinic has many services. Instead of registering them one by one, we find them all by the end of the name."
+      },
+      "code": "using Autofac;\nvar builder = new ContainerBuilder();\nbuilder.RegisterAssemblyTypes(typeof(VisitService).Assembly)\n       .Where(t => t.Name.EndsWith(\"Service\"))\n       .AsImplementedInterfaces();\nusing var container = builder.Build();\ncontainer.Resolve<IVisitService>().Book();\ncontainer.Resolve<ILabService>().Order();\n\npublic interface IVisitService { void Book(); }\npublic interface ILabService { void Order(); }\npublic class VisitService : IVisitService\n{\n    public void Book() => Console.WriteLine(\"Visit booked\");\n}\npublic class LabService : ILabService\n{\n    public void Order() => Console.WriteLine(\"Lab test ordered\");\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს Visit booked და Lab test ordered, თუმცა არცერთი კლასი სახელით არ ჩაგვიწერია. სცადეთ შეცვლა: LabService-ს სახელი LabHelper დაარქვით და ნახეთ შეცდომა.",
+        "en": "The console shows Visit booked and Lab test ordered, although no class was registered by name. Try changing this: rename LabService to LabHelper and see the error."
+      }
+    },
+    {
+      "title": {
         "ka": "Autofac ASP.NET Core-ში",
         "en": "Autofac in ASP.NET Core"
       },
@@ -303,6 +348,21 @@
       "note": {
         "ka": "ლოგირება ნიშნავს: ჩანაწერის დატოვება, რა მოხდა. EmailSender-ის კოდი არ შეგვიცვლია.",
         "en": "Logging means writing down what happened. We did not change EmailSender."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: აფთიაქის შემოწმება",
+        "en": "Example: a pharmacy check"
+      },
+      "text": {
+        "ka": "წამლის გაცემამდე რეცეპტი უნდა შემოწმდეს. შემოწმებას ძველი კლასის შეცვლის გარეშე ვამატებთ.",
+        "en": "The prescription must be checked before a medicine is given. We add the check without editing the old class."
+      },
+      "code": "using Autofac;\nvar builder = new ContainerBuilder();\nbuilder.RegisterType<Dispenser>().As<IDispenser>();\nbuilder.RegisterDecorator<CheckedDispenser, IDispenser>();\n\nusing var container = builder.Build();\ncontainer.Resolve<IDispenser>().Give(\"Aspirin\");\npublic interface IDispenser { void Give(string name); }\npublic class Dispenser : IDispenser\n{\n    public void Give(string name) => Console.WriteLine($\"{name} given\");\n}\npublic class CheckedDispenser(IDispenser inner) : IDispenser\n{\n    public void Give(string name)\n    {\n        Console.WriteLine(\"Checking prescription\");\n        inner.Give(name);\n    }\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს Checking prescription, შემდეგ Aspirin given. სცადეთ შეცვლა: წაშალეთ RegisterDecorator-ის ხაზი და დარჩება მხოლოდ მეორე ტექსტი.",
+        "en": "The console shows Checking prescription, then Aspirin given. Try changing this: remove the RegisterDecorator line and only the second text remains."
       }
     },
     {

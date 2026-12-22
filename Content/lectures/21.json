@@ -171,6 +171,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის ჟურნალი",
+        "en": "Example: a library visitor log"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკას სურს ჟურნალში ჩაწეროს, ვინ რა მისამართზე შემოვიდა და რა პასუხი მიიღო.",
+        "en": "A library wants a log: which address was asked for and what answer was given."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    var request = context.Request;\n    Console.WriteLine($\"IN  {request.Method} {request.Path}\");\n\n    await next(context);\n\n    Console.WriteLine($\"OUT {context.Response.StatusCode}\");\n});\n\napp.MapGet(\"/books\", () => \"All books\");",
+      "note": {
+        "ka": "GET /books ბეჭდავს: IN GET /books, მერე OUT 200. სცადეთ: გახსენით /nothing და ნახავთ OUT 404.",
+        "en": "GET /books prints: IN GET /books, then OUT 200. Try changing: open /nothing and you see OUT 404."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 2: ორი middleware",
         "en": "Step 2: two middleware"
       },
@@ -207,6 +222,21 @@
       "note": {
         "ka": "ამას ინგლისურად short-circuit ჰქვია. Header არის მოთხოვნის თან მიმაგრებული პატარა წარწერა.",
         "en": "This is called short-circuiting. A header is a small label attached to a request."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ვიტრინა",
+        "en": "Example: a shop window"
+      },
+      "text": {
+        "ka": "მაღაზიის ვიტრინაში ყურება შეიძლება, შეცვლა კი არა. API მხოლოდ GET-ს იღებს.",
+        "en": "In a shop window you may look but not touch. The API accepts GET only."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    if (!HttpMethods.IsGet(context.Request.Method))\n    {\n        context.Response.StatusCode = 405; // Method Not Allowed\n        await context.Response.WriteAsync(\"Look only\");\n        return;                            // the endpoint is not reached\n    }\n\n    await next(context);\n});\n\napp.MapGet(\"/items\", () => \"Lamp, Chair\");",
+      "note": {
+        "ka": "GET /items აბრუნებს 200-ს. POST /items აბრუნებს 405-ს და ტექსტს Look only. სცადეთ: წაშალეთ return და ნახეთ, რა მოხდება.",
+        "en": "GET /items returns 200. POST /items returns 405 with the text Look only. Try changing: remove return and see what happens."
       }
     },
     {
@@ -275,6 +305,21 @@
             ]
           ]
         }
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: რიგის ნომერი",
+        "en": "Example: a queue number"
+      },
+      "text": {
+        "ka": "კლინიკის შესასვლელში პაციენტს ნომერს აძლევენ, ექიმი კი ამ ნომერს კითხულობს.",
+        "en": "At the clinic door a patient gets a number, and the doctor reads that number."
+      },
+      "code": "var last = 0;\n\napp.Use(async (context, next) =>\n{\n    // Put a note into this request's folder\n    context.Items[\"Number\"] = Interlocked.Increment(ref last);\n    await next(context);\n});\n\napp.MapGet(\"/visit\", (HttpContext context) =>\n    $\"Your number is {context.Items[\"Number\"]}\");",
+      "note": {
+        "ka": "პირველი მოთხოვნა აბრუნებს Your number is 1, მეორე Your number is 2. Items მხოლოდ ერთ მოთხოვნას ეკუთვნის.",
+        "en": "The first request returns Your number is 1, the second Your number is 2. Items belongs to one request only."
       }
     },
     {

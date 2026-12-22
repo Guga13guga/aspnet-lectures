@@ -83,6 +83,70 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მაღაზია SMS-ზე გადადის",
+        "en": "Example: the shop switches to SMS"
+      },
+      "text": {
+        "ka": "მაღაზიის მფლობელმა გადაწყვიტა, შეკვეთის შესახებ წერილის ნაცვლად SMS გააგზავნოს.",
+        "en": "A shop owner decides to send an SMS about orders instead of an email."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "რა ხდება",
+            "new კლასის შიგნით",
+            "გარედან მოწოდება"
+          ],
+          "en": [
+            "What happens",
+            "new inside",
+            "Passed from outside"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "SMS-ზე გადასვლა",
+              "კლასს ვცვლით",
+              "სხვა ობიექტს ვაწვდით"
+            ],
+            [
+              "ტესტირება",
+              "ნამდვილი წერილი მიდის",
+              "ყალბ ობიექტს ვაწვდით"
+            ],
+            [
+              "ორივე არხი",
+              "ორი ასლი კლასი",
+              "ერთი კლასი, ორი ობიექტი"
+            ]
+          ],
+          "en": [
+            [
+              "Move to SMS",
+              "Edit the class",
+              "Pass another object"
+            ],
+            [
+              "Testing",
+              "A real email is sent",
+              "Pass a fake object"
+            ],
+            [
+              "Both channels",
+              "Two copies of the class",
+              "One class, two objects"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "new-ით ერთი პატარა სურვილი კლასის გადაწერას ითხოვს. სცადეთ: დაითვალეთ, რამდენი ადგილი შეიცვლება, თუ EmailSender-ს ათი კლასი ქმნის.",
+        "en": "With new, one small wish means rewriting the class. Try this: count how many places change if ten classes create EmailSender."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 1: შევთანხმდეთ, რა გვჭირდება",
         "en": "Step 1: agree on what we need"
       },
@@ -138,6 +202,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კლინიკის შეხსენება",
+        "en": "Example: a clinic reminder"
+      },
+      "text": {
+        "ka": "შეხსენების სერვისს ორი რამ სჭირდება: პაციენტის ტელეფონი და გამგზავნი. ორივეს კონსტრუქტორით იღებს.",
+        "en": "A reminder service needs two things: the patient's phone and a sender. It receives both through the constructor."
+      },
+      "code": "var reminders = new ReminderService(new PhoneBook(), new ConsoleSms());\nreminders.Remind(\"Nino\", \"10:00\");\npublic interface IPhoneBook { string Find(string name); }\npublic interface ISms { void Send(string phone, string text); }\npublic class PhoneBook : IPhoneBook\n{\n    public string Find(string name) => \"555-0101\";\n}\npublic class ConsoleSms : ISms\n{\n    public void Send(string p, string t) =>\n        Console.WriteLine($\"To {p}: {t}\");\n}\npublic class ReminderService(IPhoneBook book, ISms sms)\n{\n    public void Remind(string name, string time) =>\n        sms.Send(book.Find(name), $\"visit at {time}\");\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს: To 555-0101: visit at 10:00. სცადეთ შეცვლა: დაწერეთ სხვა IPhoneBook, რომელიც სხვა ნომერს აბრუნებს. ReminderService არ შეიცვლება.",
+        "en": "The console shows: To 555-0101: visit at 10:00. Try changing this: write another IPhoneBook that returns a different number. ReminderService stays the same."
+      }
+    },
+    {
+      "title": {
         "ka": "ვინ ქმნის ობიექტებს: DI კონტეინერი",
         "en": "Who creates objects: the DI container"
       },
@@ -177,6 +256,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კონტეინერი ბიბლიოთეკაში",
+        "en": "Example: a container in a library"
+      },
+      "text": {
+        "ka": "კონტეინერს სერვერის გარეშეც ვცდით: ვეუბნებით წესებს და ვთხოვთ მზა ობიექტს.",
+        "en": "We can try the container without a server: we give it the rules and ask for a ready object."
+      },
+      "code": "using Microsoft.Extensions.DependencyInjection;\nvar services = new ServiceCollection();\nservices.AddScoped<ILoanStore, MemoryLoanStore>();\nservices.AddScoped<LoanService>();\n\nusing var provider = services.BuildServiceProvider();\nusing var scope = provider.CreateScope();\nvar loans = scope.ServiceProvider.GetRequiredService<LoanService>();\nloans.Lend(\"Dune\");\n\npublic interface ILoanStore { void Save(string book); }\npublic class MemoryLoanStore : ILoanStore\n{\n    public void Save(string b) => Console.WriteLine($\"Saved loan: {b}\");\n}\npublic class LoanService(ILoanStore store)\n{\n    public void Lend(string book) => store.Save(book);\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს: Saved loan: Dune. კოდში new LoanService არ წერია, ის კონტეინერმა შექმნა. სცადეთ შეცვლა: წაშალეთ ILoanStore-ის რეგისტრაცია და წაიკითხეთ შეცდომა.",
+        "en": "The console shows: Saved loan: Dune. There is no new LoanService in the code; the container created it. Try changing this: remove the ILoanStore registration and read the error."
+      }
+    },
+    {
+      "title": {
         "ka": "რატომ გვიხარია ეს ტესტირებისას",
         "en": "Why testing loves this"
       },
@@ -185,6 +279,21 @@
         "en": "A test should not send a real email. We pass a fake sender that only remembers."
       },
       "code": "public class FakeSender : IMessageSender\n{\n    public List<string> Sent { get; } = [];\n\n    public void Send(string text) => Sent.Add(text);\n}\n\nvar fake = new FakeSender();\nnew OrderService(fake).PlaceOrder();\n\nConsole.WriteLine(fake.Sent.Count); // 1"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ნიშნის ტესტი სკოლაში",
+        "en": "Example: testing a school grade"
+      },
+      "text": {
+        "ka": "სერვისი მშობელს აგზავნის შეტყობინებას მხოლოდ დაბალი ქულისას. ვამოწმებთ ნამდვილი SMS-ის გარეშე.",
+        "en": "A service messages the parent only for a low score. We check it without a real SMS."
+      },
+      "code": "var fake = new FakeNotifier();\nvar grades = new GradeService(fake);\ngrades.Add(\"Luka\", 90);\nConsole.WriteLine(fake.Messages.Count); // 0\ngrades.Add(\"Luka\", 30);\nConsole.WriteLine(fake.Messages.Count); // 1\npublic interface INotifier { void Notify(string text); }\npublic class FakeNotifier : INotifier\n{\n    public List<string> Messages { get; } = [];\n    public void Notify(string text) => Messages.Add(text);\n}\npublic class GradeService(INotifier notifier)\n{\n    public void Add(string name, int score)\n    {\n        if (score < 51) notifier.Notify($\"{name}: {score}\");\n    }\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს 0, შემდეგ 1: კარგ ქულაზე არაფერი გაიგზავნა, ცუდზე ერთი შეტყობინება. სცადეთ შეცვლა: შეამოწმეთ ზუსტად 51 ქულა.",
+        "en": "The console shows 0, then 1: nothing was sent for the good score, one message for the bad one. Try changing this: check exactly 51 points."
+      }
     },
     {
       "title": {

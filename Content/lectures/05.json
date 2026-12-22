@@ -153,6 +153,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მაღაზიის კალათა",
+        "en": "Example: a shop basket"
+      },
+      "text": {
+        "ka": "ერთი მყიდველის მოთხოვნაში კალათა ერთია, მეორე მყიდველს კი საკუთარი აქვს.",
+        "en": "Within one customer's request there is one basket; another customer gets their own."
+      },
+      "code": "using Microsoft.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection().AddScoped<Basket>();\nusing var provider = services.BuildServiceProvider();\n\nusing (var first = provider.CreateScope())\n{\n    first.ServiceProvider.GetRequiredService<Basket>().Items.Add(\"Bread\");\n    first.ServiceProvider.GetRequiredService<Basket>().Items.Add(\"Milk\");\n    var basket = first.ServiceProvider.GetRequiredService<Basket>();\n    Console.WriteLine(basket.Items.Count); // 2\n}\n\nusing var second = provider.CreateScope();\nvar other = second.ServiceProvider.GetRequiredService<Basket>();\nConsole.WriteLine(other.Items.Count); // 0\n\npublic class Basket { public List<string> Items { get; } = []; }",
+      "note": {
+        "ka": "კონსოლში ჩანს 2 და 0. პირველ scope-ში ორივე მოთხოვნამ ერთი კალათა მიიღო, მეორეში ახალია. სცადეთ შეცვლა: AddScoped შეცვალეთ AddSingleton-ით და მიიღებთ 2 და 2.",
+        "en": "The console shows 2 and 0. In the first scope both calls got the same basket; the second scope has a new one. Try changing this: replace AddScoped with AddSingleton and you get 2 and 2."
+      }
+    },
+    {
+      "title": {
         "ka": "ვნახოთ განსხვავება: მომზადება",
         "en": "See the difference: setup"
       },
@@ -189,6 +204,21 @@
       "answer": {
         "ka": "ორი: თითო HTTP მოთხოვნაზე ერთი.",
         "en": "Two: one for each HTTP request."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის მრიცხველი",
+        "en": "Example: a library visitor counter"
+      },
+      "text": {
+        "ka": "შესასვლელში ერთი მრიცხველი დგას და ყველა სტუმარს ითვლის. ეს Singleton-ია.",
+        "en": "One counter stands at the entrance and counts every visitor. That is a Singleton."
+      },
+      "code": "using Microsoft.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection().AddSingleton<VisitorCounter>();\nusing var provider = services.BuildServiceProvider();\n\n// Three visitors, three separate scopes\nfor (var i = 0; i < 3; i++)\n{\n    using var scope = provider.CreateScope();\n    var counter = scope.ServiceProvider\n        .GetRequiredService<VisitorCounter>();\n    Console.WriteLine(counter.Next()); // 1, 2, 3\n}\n\npublic class VisitorCounter\n{\n    private int _count;\n    // Interlocked: safe when many requests come at once\n    public int Next() => Interlocked.Increment(ref _count);\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს 1, 2, 3: scope ყოველ ჯერზე ახალია, მრიცხველი კი ერთი. სცადეთ შეცვლა: AddTransient-ით მიიღებთ 1, 1, 1.",
+        "en": "The console shows 1, 2, 3: the scope is new every time, the counter is the same. Try changing this: with AddTransient you get 1, 1, 1."
       }
     },
     {
@@ -249,6 +279,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: სკოლის განცხადება",
+        "en": "Example: a school announcement"
+      },
+      "text": {
+        "ka": "გაკვეთილი გადაიდო და შეტყობინება ყველა არხით უნდა გავიდეს.",
+        "en": "A lesson is moved and the message must go out through every channel."
+      },
+      "code": "using Microsoft.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection();\nservices.AddTransient<IChannel, Board>();\nservices.AddTransient<IChannel, Chat>();\nusing var provider = services.BuildServiceProvider();\n\n// Ask for all of them\nforeach (var channel in provider.GetServices<IChannel>())\n    channel.Post(\"No class\");\n\npublic interface IChannel { void Post(string text); }\npublic class Board : IChannel\n{\n    public void Post(string text) => Console.WriteLine($\"Board: {text}\");\n}\npublic class Chat : IChannel\n{\n    public void Post(string text) => Console.WriteLine($\"Chat: {text}\");\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს Board: No class და Chat: No class, რეგისტრაციის რიგით. სცადეთ შეცვლა: დაამატეთ მესამე არხი ერთი ხაზის რეგისტრაციით.",
+        "en": "The console shows Board: No class and Chat: No class, in registration order. Try changing this: add a third channel with one registration line."
+      }
+    },
+    {
+      "title": {
         "ka": "სახელიანი (keyed) სერვისები",
         "en": "Named (keyed) services"
       },
@@ -257,6 +302,21 @@
         "en": "If you want one exact class, give the registration a key, which is a name."
       },
       "code": "// 1. Register each class with its own key\nbuilder.Services.AddKeyedScoped<IMessageSender, EmailSender>(\"email\");\nbuilder.Services.AddKeyedScoped<IMessageSender, SmsSender>(\"sms\");\nvar app = builder.Build();\n\n// 2. Ask by key\napp.MapPost(\"/notify\",\n    ([FromKeyedServices(\"sms\")] IMessageSender sender) =>\n    {\n        sender.Send(\"Hello\");\n        return Results.Ok();\n    });"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: კლინიკის ორი პრინტერი",
+        "en": "Example: two clinic printers"
+      },
+      "text": {
+        "ka": "კლინიკას ორი პრინტერი აქვს: მიმღებში და ლაბორატორიაში. ორივეს ერთი ინტერფეისი აქვს.",
+        "en": "A clinic has two printers: at reception and in the lab. Both share one interface."
+      },
+      "code": "using Microsoft.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection();\nservices.AddKeyedSingleton<IPrinter, DeskPrinter>(\"desk\");\nservices.AddKeyedSingleton<IPrinter, LabPrinter>(\"lab\");\nusing var provider = services.BuildServiceProvider();\n\n// Ask by key\nvar printer = provider.GetRequiredKeyedService<IPrinter>(\"lab\");\nprinter.Print(\"blood test\");\n\npublic interface IPrinter { void Print(string text); }\npublic class DeskPrinter : IPrinter\n{\n    public void Print(string text) => Console.WriteLine($\"Desk: {text}\");\n}\npublic class LabPrinter : IPrinter\n{\n    public void Print(string text) => Console.WriteLine($\"Lab: {text}\");\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს Lab: blood test. სცადეთ შეცვლა: მოითხოვეთ \"desk\". თუ არარსებულ გასაღებს დაწერთ, მიიღებთ InvalidOperationException-ს.",
+        "en": "The console shows Lab: blood test. Try changing this: ask for \"desk\". A key that does not exist gives InvalidOperationException."
+      }
     },
     {
       "title": {

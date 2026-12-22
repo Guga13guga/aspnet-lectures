@@ -220,6 +220,78 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: რომელი კოდი მაღაზიაში?",
+        "en": "Example: which code in an online shop?"
+      },
+      "text": {
+        "ka": "ონლაინ მაღაზიაში მყიდველს სხვადასხვა რამ ემართება. ჯერ დამალეთ პირველი სვეტი და ჰკითხეთ აუდიტორიას.",
+        "en": "Different things happen to a shopper in an online shop. Hide the first column and ask the class first."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "კოდი",
+            "სიტუაცია"
+          ],
+          "en": [
+            "Code",
+            "Situation"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "400",
+              "რაოდენობაში წერია „ბევრი“"
+            ],
+            [
+              "401",
+              "შეკვეთების ნახვა შესვლის გარეშე"
+            ],
+            [
+              "403",
+              "მყიდველი ცდილობს ფასის შეცვლას"
+            ],
+            [
+              "404",
+              "პროდუქტი 999 არ არსებობს"
+            ],
+            [
+              "409",
+              "ამ ელფოსტით ანგარიში უკვე არსებობს"
+            ]
+          ],
+          "en": [
+            [
+              "400",
+              "The quantity says “many”"
+            ],
+            [
+              "401",
+              "Seeing orders without logging in"
+            ],
+            [
+              "403",
+              "A shopper tries to change a price"
+            ],
+            [
+              "404",
+              "Product 999 does not exist"
+            ],
+            [
+              "409",
+              "An account with this email already exists"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "401 ნიშნავს „ვინ ხარ?“, 403 ნიშნავს „ვიცი ვინ ხარ, მაგრამ არ შეიძლება“. სცადეთ: მოიფიქრეთ თითო მაგალითი სკოლისთვის.",
+        "en": "401 means “who are you?”, 403 means “I know you, but you may not”. Try changing this: find one school example for each code."
+      }
+    },
+    {
+      "title": {
         "ka": "200 და 404 კოდში",
         "en": "200 and 404 in code"
       },
@@ -238,6 +310,21 @@
       "note": {
         "ka": "Location სათაური ამბობს: „ახალი ნივთი აი აქ არის“.",
         "en": "The Location header says: “the new item is over here”."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ექიმთან ჩაწერა",
+        "en": "Example: booking a doctor’s visit"
+      },
+      "text": {
+        "ka": "პაციენტი ირჩევს საათს. საათი შეიძლება იყოს თავისუფალი, დაკავებული ან სამუშაო დროის გარეთ.",
+        "en": "A patient picks an hour. The hour may be free, already taken or outside working time."
+      },
+      "code": "[ApiController]\n[Route(\"api/appointments\")]\npublic class AppointmentsController : ControllerBase\n{\n    private static readonly ConcurrentDictionary<int, bool> Taken = new();\n\n    [HttpPost(\"{hour:int}\")]\n    public IActionResult Book(int hour)\n    {\n        if (hour < 9 || hour > 17)\n            return BadRequest(\"We work from 9 to 17\");   // 400\n\n        if (!Taken.TryAdd(hour, true))\n            return Conflict(\"This hour is taken\");       // 409\n\n        return Created($\"/api/appointments/{hour}\", null); // 201\n    }\n}",
+      "note": {
+        "ka": "POST .../10 → 201. იგივე ისევ → 409 „This hour is taken“. .../20 → 400 „We work from 9 to 17“. სცადეთ .../11.",
+        "en": "POST .../10 → 201. The same again → 409 “This hour is taken”. .../20 → 400 “We work from 9 to 17”. Try .../11."
       }
     },
     {
@@ -267,6 +354,21 @@
       "note": {
         "ka": "Problem() აბრუნებს ProblemDetails-ს: ყველა API-სთვის საერთო შეცდომის ფორმას (RFC 9457).",
         "en": "Problem() returns ProblemDetails: a common error shape for APIs (RFC 9457)."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: წიგნი უკვე გატანილია",
+        "en": "Example: the book is already out"
+      },
+      "text": {
+        "ka": "მკითხველს სურს წიგნის გატანა, რომელიც ჯერ სხვასთან არის. პასუხმა უნდა აუხსნას, რატომ.",
+        "en": "A reader wants a book that someone else still has. The answer should explain why."
+      },
+      "code": "[ApiController]\n[Route(\"api/borrow\")]\npublic class BorrowController : ControllerBase\n{\n    [HttpPost(\"{bookId:int}\")]\n    public IActionResult Borrow(int bookId)\n    {\n        // Pretend that book 3 is already at home with someone\n        if (bookId == 3)\n        {\n            return Problem(\n                title: \"Book is not available\",\n                detail: \"It returns on Friday\",\n                statusCode: 409);\n        }\n\n        return NoContent();\n    }\n}",
+      "note": {
+        "ka": "POST /api/borrow/3 → 409 JSON-ით: title „Book is not available“, detail „It returns on Friday“. /api/borrow/4 → 204.",
+        "en": "POST /api/borrow/3 → 409 with JSON: title “Book is not available”, detail “It returns on Friday”. /api/borrow/4 → 204."
       }
     },
     {
@@ -341,6 +443,21 @@
       "note": {
         "ka": "ნაგულისხმევი ფორმატი JSON-ია. ამ პარამეტრის გარეშე უცნობ ფორმატზეც JSON დაბრუნდება.",
         "en": "JSON is the default. Without the 406 setting an unknown format still gets JSON."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ნიშანი JSON-ად და XML-ად",
+        "en": "Example: a grade as JSON and as XML"
+      },
+      "text": {
+        "ka": "სკოლის ძველ პროგრამას XML სჭირდება, ახალ აპს კი JSON. მეთოდი ერთია და პარამეტრები წინა სლაიდიდანაა.",
+        "en": "An old school program needs XML, a new app needs JSON. There is one method, with the settings from the previous slide."
+      },
+      "code": "[ApiController]\n[Route(\"api/grades\")]\npublic class GradesController : ControllerBase\n{\n    [HttpGet(\"best\")]\n    public Grade Best() => new() { Subject = \"Math\", Score = 98 };\n}",
+      "note": {
+        "ka": "Accept: application/json → {\"subject\":\"Math\",\"score\":98}. application/xml → <Grade>...<Subject>Math</Subject>... . სცადეთ text/csv: მოვა 406.",
+        "en": "Accept: application/json → {\"subject\":\"Math\",\"score\":98}. application/xml → <Grade>...<Subject>Math</Subject>... . Try text/csv: you get 406."
       }
     },
     {

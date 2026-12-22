@@ -170,6 +170,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: სკოლაში რეგისტრაცია",
+        "en": "Example: school registration"
+      },
+      "text": {
+        "ka": "სკოლა ახალ მოსწავლეს არეგისტრირებს. ასაკი 6-დან 18-მდე უნდა იყოს, ელფოსტა კი სწორი ფორმის.",
+        "en": "A school registers a new pupil. The age must be 6 to 18 and the e-mail must look right."
+      },
+      "code": "public class PupilRequest\n{\n    [Required, EmailAddress]\n    public string Email { get; init; } = \"\";\n\n    [Range(6, 18)]\n    public int Age { get; init; }\n}\n\nvar pupil = new PupilRequest { Email = \"nino.school\", Age = 30 };\n\nvar errors = new List<ValidationResult>();\nValidator.TryValidateObject(pupil, new ValidationContext(pupil),\n    errors, validateAllProperties: true);\n\nforeach (var error in errors)\n    Console.WriteLine(error.ErrorMessage);",
+      "note": {
+        "ka": "იბეჭდება ორი შეცდომა: ელფოსტისა და ასაკის. სცადეთ: Age = 10 და სწორი ელფოსტა. არაფერი დაიბეჭდება.",
+        "en": "Two errors are printed: one for the e-mail, one for the age. Try changing: Age = 10 and a correct e-mail. Nothing is printed."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 2: [ApiController]",
         "en": "Step 2: [ApiController]"
       },
@@ -229,6 +244,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: წამლის ვადა",
+        "en": "Example: medicine expiry date"
+      },
+      "text": {
+        "ka": "აფთიაქი ახალ წამალს იღებს. ვადაგასული წამლის დამატება არ შეიძლება.",
+        "en": "A pharmacy receives new medicine. An expired medicine must not be added."
+      },
+      "code": "public class NotExpiredAttribute : ValidationAttribute\n{\n    public override bool IsValid(object? value) =>\n        value is not DateOnly date\n        || date > DateOnly.FromDateTime(DateTime.UtcNow);\n}\n\nvar rule = new NotExpiredAttribute();\nvar today = DateOnly.FromDateTime(DateTime.UtcNow);\n\nConsole.WriteLine(rule.IsValid(today.AddDays(-1))); // yesterday\nConsole.WriteLine(rule.IsValid(today.AddYears(1)));  // next year",
+      "note": {
+        "ka": "იბეჭდება False, შემდეგ True. სცადეთ: შეამოწმეთ rule.IsValid(today). პასუხი False იქნება.",
+        "en": "Prints False, then True. Try changing: check rule.IsValid(today). The answer is False."
+      }
+    },
+    {
+      "title": {
         "ka": "ორი ველი ერთად",
         "en": "Two fields together"
       },
@@ -240,6 +270,21 @@
       "note": {
         "ka": "yield return ნიშნავს: „დაამატე ეს შეცდომა სიაში“. ეს წესი მაშინ მოწმდება, როცა ატრიბუტები უკვე გავლილია.",
         "en": "yield return means: “add this error to the list”. This rule runs after the attribute checks pass."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ფასდაკლება მაღაზიაში",
+        "en": "Example: a shop discount"
+      },
+      "text": {
+        "ka": "მაღაზია ფასდაკლებას აკეთებს. ახალი ფასი ძველზე ნაკლები უნდა იყოს.",
+        "en": "A shop makes a discount. The new price must be lower than the old one."
+      },
+      "code": "public class DiscountRequest : IValidatableObject\n{\n    public decimal OldPrice { get; init; }\n    public decimal NewPrice { get; init; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext ctx)\n    {\n        if (NewPrice >= OldPrice)\n            yield return new ValidationResult(\n                \"NewPrice must be lower than OldPrice.\");\n    }\n}\n\nvar sale = new DiscountRequest { OldPrice = 50, NewPrice = 60 };\n\nforeach (var error in sale.Validate(new ValidationContext(sale)))\n    Console.WriteLine(error.ErrorMessage);",
+      "note": {
+        "ka": "იბეჭდება: NewPrice must be lower than OldPrice. სცადეთ: NewPrice = 40. შეცდომა აღარ იქნება.",
+        "en": "Prints: NewPrice must be lower than OldPrice. Try changing: NewPrice = 40. No error is left."
       }
     },
     {
@@ -270,6 +315,21 @@
       "note": {
         "ka": "409 Conflict ნიშნავს: მოთხოვნა სწორადაა დაწერილი, მაგრამ არსებულ მონაცემებს ეჯახება.",
         "en": "409 Conflict means: the request is well written but clashes with existing data."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: კლინიკაში ჯავშანი",
+        "en": "Example: a clinic booking"
+      },
+      "text": {
+        "ka": "კლინიკაში ერთ საათზე მხოლოდ ერთი პაციენტის ჩაწერა შეიძლება.",
+        "en": "A clinic can book only one patient for each hour."
+      },
+      "code": "public class BookingRequest\n{\n    [Required] public string Time { get; init; } = \"\";\n}\n\nvar taken = new ConcurrentDictionary<string, bool>();\n\napp.MapPost(\"/api/bookings\", (BookingRequest request) =>\n    taken.TryAdd(request.Time, true)          // false: already taken\n        ? Results.Created()\n        : Results.Conflict(\"This hour is taken.\"));",
+      "note": {
+        "ka": "POST 10:00-ზე პირველად აბრუნებს 201-ს, მეორედ 409-ს. სცადეთ: გამოგზავნეთ 11:00, ისევ 201 იქნება.",
+        "en": "The first POST for 10:00 returns 201, the second returns 409. Try changing: send 11:00 and you get 201 again."
       }
     },
     {

@@ -138,6 +138,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: Base64 არ არის დაცვა",
+        "en": "Example: Base64 is not protection"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკის ძველ სისტემაში გამოგონილი პაროლი Base64-ით იყო „დამალული“.",
+        "en": "An old library system “hid” a made-up password with Base64."
+      },
+      "code": "var hidden = Convert.ToBase64String(\n    Encoding.UTF8.GetBytes(\"sunflower-demo\")); // made-up text\nConsole.WriteLine(hidden);\n\n// Anyone can turn it back\nConsole.WriteLine(Encoding.UTF8.GetString(\n    Convert.FromBase64String(hidden)));",
+      "note": {
+        "ka": "იბეჭდება c3VuZmxvd2VyLWRlbW8= და მერე sunflower-demo. გასაღები არ დაგვჭირვებია. სცადეთ სხვა ტექსტი.",
+        "en": "Prints c3VuZmxvd2VyLWRlbW8= and then sunflower-demo. No key was needed. Try changing the text."
+      }
+    },
+    {
+      "title": {
         "ka": "მარილი და ნელი ალგორითმი",
         "en": "Salt and a slow algorithm"
       },
@@ -211,6 +226,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კლინიკაში შესვლა",
+        "en": "Example: signing in at a clinic"
+      },
+      "text": {
+        "ka": "პაციენტი რეგისტრაციისას ფრაზას ირჩევს. შემდეგ სისტემა მას ამოწმებს.",
+        "en": "A patient chooses a phrase at registration. Later the system checks it."
+      },
+      "code": "var hasher = new PasswordHasher<object>();\nvar patient = new object();\n\n// Demo input, typed in class. Never write it into the code.\nvar phrase = Console.ReadLine()!;\nvar hash = hasher.HashPassword(patient, phrase);\n\nConsole.WriteLine(\n    hasher.VerifyHashedPassword(patient, hash, phrase));\nConsole.WriteLine(\n    hasher.VerifyHashedPassword(patient, hash, phrase + \"x\"));",
+      "note": {
+        "ka": "იბეჭდება Success და Failed. ჰეში ყოველ გაშვებაზე სხვაა. სცადეთ: დაბეჭდეთ hash და პროგრამა ორჯერ გაუშვით.",
+        "en": "Prints Success and Failed. The hash differs on every run. Try changing: print hash and run it twice."
+      }
+    },
+    {
+      "title": {
         "ka": "ნაბიჯი 2: შენახვა მეხსიერებაში",
         "en": "Step 2: keep users in memory"
       },
@@ -230,6 +260,70 @@
         "en": "Step 3: registration"
       },
       "code": "public class RegisterRequest\n{\n    [Required, StringLength(50, MinimumLength = 3)]\n    public string UserName { get; init; } = \"\";\n\n    [Required, StringLength(128, MinimumLength = 15)]\n    public string Password { get; init; } = \"\";\n}\n\n[AllowAnonymous, HttpPost(\"register\")]\npublic IActionResult Register(RegisterRequest request)\n{\n    var user = new User\n        { Id = Guid.NewGuid(), UserName = request.UserName };\n    // Only the hash is kept, never the password\n    user.PasswordHash = hasher.HashPassword(user, request.Password);\n\n    return users.TryAdd(user) ? Created() : Conflict();\n}"
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: სკოლაში რეგისტრაციის პასუხები",
+        "en": "Example: school registration answers"
+      },
+      "text": {
+        "ka": "სკოლის პორტალზე სამი ადამიანი ცდილობს რეგისტრაციას გამოგონილი მონაცემებით.",
+        "en": "Three people try to register on a school portal with made-up data."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "მოთხოვნა",
+            "პასუხი",
+            "რატომ"
+          ],
+          "en": [
+            "Request",
+            "Answer",
+            "Why"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ახალი სახელი, გრძელი ფრაზა",
+              "201",
+              "ყველაფერი რიგზეა"
+            ],
+            [
+              "იგივე სახელი მეორედ",
+              "409",
+              "სახელი დაკავებულია"
+            ],
+            [
+              "პაროლში 6 სიმბოლო",
+              "400",
+              "ძალიან მოკლეა"
+            ]
+          ],
+          "en": [
+            [
+              "New name, long phrase",
+              "201",
+              "All is fine"
+            ],
+            [
+              "The same name again",
+              "409",
+              "The name is taken"
+            ],
+            [
+              "A 6-character password",
+              "400",
+              "Too short"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "მოკლე პაროლი მეთოდამდე ვერც აღწევს: [ApiController] აბრუნებს 400-ს. სცადეთ: ზუსტად 15 სიმბოლო.",
+        "en": "A short password never reaches the method: [ApiController] returns 400. Try changing: exactly 15 characters."
+      }
     },
     {
       "title": {
@@ -290,6 +384,21 @@
       "note": {
         "ka": "MFA მეორე დადასტურებაა, მაგალითად კოდი ტელეფონში. ნამდვილ პროექტში გამოიყენეთ ASP.NET Core Identity ან გარე სერვისი.",
         "en": "MFA is a second proof, such as a code on your phone. In real projects use ASP.NET Core Identity or an external provider."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ხშირი პაროლების სია",
+        "en": "Example: a list of common passwords"
+      },
+      "text": {
+        "ka": "მაღაზია რეგისტრაციისას უარს ამბობს მოკლე ან ძალიან გავრცელებულ პაროლზე.",
+        "en": "At registration a shop refuses a short or very common password."
+      },
+      "code": "var common = new HashSet<string>(StringComparer.OrdinalIgnoreCase)\n{\n    \"passwordpassword\", \"123456789012345\"\n};\n\nbool IsAllowed(string value) =>\n    value.Length >= 15 && !common.Contains(value);\n\nConsole.WriteLine(IsAllowed(\"short\"));\nConsole.WriteLine(IsAllowed(\"PasswordPassword\"));\nConsole.WriteLine(IsAllowed(\"green lamp over the river\"));",
+      "note": {
+        "ka": "იბეჭდება False, False, True. სცადეთ: დაამატეთ სიაში საკუთარი მაგალითი. ნამდვილი სია გაცილებით დიდია.",
+        "en": "Prints False, False, True. Try changing: add your own item to the list. A real list is far bigger."
       }
     },
     {

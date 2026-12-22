@@ -83,6 +83,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: სათამაშოს ძებნა",
+        "en": "Example: searching for a toy"
+      },
+      "text": {
+        "ka": "მყიდველი ეძებს წითელ სათამაშოს, რომელიც 30 ლარზე მეტი არ ღირს.",
+        "en": "A shopper looks for a red toy that costs no more than 30 GEL."
+      },
+      "code": "[ApiController]\n[Route(\"api/toys\")]\npublic class ToysController : ControllerBase\n{\n    // GET api/toys?color=red&maxPrice=30\n    [HttpGet]\n    public string Search(string? color, int maxPrice = 100)\n    {\n        return $\"color: {color ?? \"any\"}, up to {maxPrice} GEL\";\n    }\n}",
+      "note": {
+        "ka": "?color=red&maxPrice=30 → „color: red, up to 30 GEL“. პარამეტრების გარეშე → „color: any, up to 100 GEL“. სცადეთ maxPrice=cheap: მოვა 400.",
+        "en": "?color=red&maxPrice=30 → “color: red, up to 30 GEL”. With no parameters → “color: any, up to 100 GEL”. Try maxPrice=cheap: you get 400."
+      }
+    },
+    {
+      "title": {
         "ka": "საიდან მოდის მონაცემი",
         "en": "Where the data comes from"
       },
@@ -194,6 +209,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: პაციენტის ანალიზები",
+        "en": "Example: a patient’s test results"
+      },
+      "text": {
+        "ka": "კლინიკის ფილიალი ითხოვს პაციენტის სისხლის ანალიზებს და სათაურში (header) თავის სახელს აგზავნის.",
+        "en": "A clinic branch asks for a patient’s blood tests and sends its own name in a header."
+      },
+      "code": "[ApiController]\n[Route(\"api/patients\")]\npublic class PatientsController : ControllerBase\n{\n    [HttpGet(\"{id:int}/tests\")]\n    public string Tests(\n        int id,                                       // path\n        [FromQuery] string type,                      // ?type=blood\n        [FromHeader(Name = \"X-Branch\")] string branch) // header\n    {\n        return $\"patient {id}, {type} tests, {branch} branch\";\n    }\n}",
+      "note": {
+        "ka": "GET /api/patients/4/tests?type=blood და X-Branch: Vake → „patient 4, blood tests, Vake branch“. სცადეთ სათაურის გარეშე: მოვა 400.",
+        "en": "GET /api/patients/4/tests?type=blood with X-Branch: Vake → “patient 4, blood tests, Vake branch”. Try it without the header: you get 400."
+      }
+    },
+    {
+      "title": {
         "ka": "ბევრი პარამეტრი? ერთი კლასი",
         "en": "Many parameters? One class"
       },
@@ -250,6 +280,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკაში რეგისტრაცია შეცდომით",
+        "en": "Example: a library sign-up with mistakes"
+      },
+      "text": {
+        "ka": "ვიღაც აგზავნის ახალ მკითხველს: { \"name\": \"L\", \"age\": 3 }. ორივე ველი წესს არღვევს.",
+        "en": "Someone sends a new reader: { \"name\": \"L\", \"age\": 3 }. Both fields break a rule."
+      },
+      "code": "public class NewReader\n{\n    [Required, StringLength(30, MinimumLength = 2)]\n    public string? Name { get; set; }\n\n    [Range(6, 120)]\n    public int Age { get; set; }\n}\n\n[ApiController]\n[Route(\"api/readers\")]\npublic class ReadersController : ControllerBase\n{\n    [HttpPost]\n    public string Add(NewReader reader) => $\"Welcome, {reader.Name}\";\n}",
+      "note": {
+        "ka": "პასუხია 400 და errors-ში ორივე ველია, Age და Name; action არ ეშვება. სცადეთ name \"Luka\" და age 12: მოვა „Welcome, Luka“.",
+        "en": "The answer is 400 and errors lists both Age and Name; the action does not run. Try name \"Luka\" and age 12: you get “Welcome, Luka”."
+      }
+    },
+    {
+      "title": {
         "ka": "JSON-ის პარამეტრები",
         "en": "JSON options"
       },
@@ -261,6 +306,21 @@
       "note": {
         "ka": "enum არის მნიშვნელობების მოკლე სია, მაგალითად Beginner, Advanced.",
         "en": "An enum is a short list of allowed values, such as Beginner and Advanced."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: გაკვეთილის საგანი სიტყვით",
+        "en": "Example: a lesson subject as a word"
+      },
+      "text": {
+        "ka": "სკოლის განრიგში საგანი იგზავნება სიტყვით და არა ნომრით. აქ ჩართულია წინა სლაიდის JSON პარამეტრები.",
+        "en": "In a school timetable the subject is sent as a word, not a number. The JSON options from the previous slide are on."
+      },
+      "code": "public enum SubjectEnum { Math, History, Art }\n\npublic class NewLesson\n{\n    public required SubjectEnum Subject { get; set; }\n    public required int Room { get; set; }\n}\n\n// We send these three bodies:\n// { \"subject\": \"Art\",   \"room\": 12 }\n// { \"subject\": \"Music\", \"room\": 12 }\n// { \"subject\": \"Art\",   \"room\": 12, \"floor\": 2 }",
+      "note": {
+        "ka": "პირველი → 200 და {\"subject\":\"Art\",\"room\":12}. მეორე და მესამე → 400: „Music“ სიაში არ არის, „floor“ კი უცნობი ველია.",
+        "en": "The first one → 200 with {\"subject\":\"Art\",\"room\":12}. The second and third → 400: “Music” is not in the list and “floor” is an unknown field."
       }
     },
     {

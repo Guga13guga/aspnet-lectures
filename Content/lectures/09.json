@@ -205,6 +205,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: აფთიაქის მისამართის დაშლა",
+        "en": "Example: taking apart a pharmacy address"
+      },
+      "text": {
+        "ka": ".NET-ის კლასი Uri მისამართს ნაწილებად შლის. ასე ვნახავთ, სად რა წერია.",
+        "en": "The .NET class Uri splits an address into parts. This shows where each thing is."
+      },
+      "code": "var address = new Uri(\n    \"https://pharmacy.example.com/api/medicines/3?lang=ka\");\n\nConsole.WriteLine(address.Host);         // which server\nConsole.WriteLine(address.AbsolutePath); // which thing\nConsole.WriteLine(address.Query);        // extra options",
+      "note": {
+        "ka": "კონსოლში ჩანს pharmacy.example.com, /api/medicines/3 და ?lang=ka. სცადეთ შეცვლა: დაამატეთ &page=2 და ნახეთ, რომელი ხაზი შეიცვლება.",
+        "en": "The console shows pharmacy.example.com, /api/medicines/3 and ?lang=ka. Try changing this: add &page=2 and see which line changes."
+      }
+    },
+    {
+      "title": {
         "ka": "HTTP მეთოდები",
         "en": "HTTP methods"
       },
@@ -311,6 +326,80 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: კლინიკის ვიზიტები",
+        "en": "Example: clinic visits"
+      },
+      "text": {
+        "ka": "რეგისტრატორი ვიზიტებს ნახულობს, ამატებს, ცვლის და აუქმებს. თითო საქმეს თავისი მეთოდი აქვს.",
+        "en": "A receptionist views, adds, changes and cancels visits. Each job has its own method."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "საქმე",
+            "მეთოდი",
+            "მისამართი"
+          ],
+          "en": [
+            "Job",
+            "Method",
+            "Address"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ვიზიტების ნახვა",
+              "GET",
+              "/api/visits"
+            ],
+            [
+              "ახალი ვიზიტი",
+              "POST",
+              "/api/visits"
+            ],
+            [
+              "დროის შეცვლა",
+              "PUT",
+              "/api/visits/4"
+            ],
+            [
+              "ვიზიტის გაუქმება",
+              "DELETE",
+              "/api/visits/4"
+            ]
+          ],
+          "en": [
+            [
+              "View visits",
+              "GET",
+              "/api/visits"
+            ],
+            [
+              "New visit",
+              "POST",
+              "/api/visits"
+            ],
+            [
+              "Change the time",
+              "PUT",
+              "/api/visits/4"
+            ],
+            [
+              "Cancel a visit",
+              "DELETE",
+              "/api/visits/4"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "GET-ის ორჯერ გაშვება არაფერს ცვლის, POST-ის ორჯერ გაშვება ორ ვიზიტს შექმნის. სცადეთ: დაასახელეთ მეთოდი ექიმის ტელეფონის შესაცვლელად.",
+        "en": "Running GET twice changes nothing; running POST twice creates two visits. Try this: name the method for changing a doctor's phone number."
+      }
+    },
+    {
+      "title": {
         "ka": "სტატუს კოდები",
         "en": "Status codes"
       },
@@ -331,6 +420,90 @@
       "note": {
         "ka": "401: „ვერ გიცანი“. 403: „გიცანი, მაგრამ უფლება არ გაქვს“. 409: „კონფლიქტია“.",
         "en": "401: “who are you?”. 403: “I know you, but you may not”. 409: “there is a conflict”."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: რა კოდს მიიღებს მყიდველი",
+        "en": "Example: which code the shopper gets"
+      },
+      "text": {
+        "ka": "ონლაინ მაღაზიაში სხვადასხვა რამ ხდება. სტატუს კოდი ერთი რიცხვით ამბობს, რა მოხდა.",
+        "en": "Different things happen in an online shop. The status code tells what happened with one number."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "სიტუაცია",
+            "კოდი",
+            "მნიშვნელობა"
+          ],
+          "en": [
+            "Situation",
+            "Code",
+            "Meaning"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "საქონლის სია ჩაიტვირთა",
+              "200",
+              "OK"
+            ],
+            [
+              "შეკვეთა შეიქმნა",
+              "201",
+              "Created"
+            ],
+            [
+              "ფასი უარყოფითია",
+              "400",
+              "Bad Request"
+            ],
+            [
+              "არ ხართ შესული",
+              "401",
+              "Unauthorized"
+            ],
+            [
+              "საქონელი არ არსებობს",
+              "404",
+              "Not Found"
+            ]
+          ],
+          "en": [
+            [
+              "The product list loaded",
+              "200",
+              "OK"
+            ],
+            [
+              "An order was created",
+              "201",
+              "Created"
+            ],
+            [
+              "The price is negative",
+              "400",
+              "Bad Request"
+            ],
+            [
+              "You are not signed in",
+              "401",
+              "Unauthorized"
+            ],
+            [
+              "The product does not exist",
+              "404",
+              "Not Found"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "2 იწყება წარმატება, 4 კლიენტის შეცდომა, 5 სერვერის შეცდომა. სცადეთ: რომელ კოდს მიიღებს მყიდველი, თუ სერვერზე კოდი გაფუჭდა?",
+        "en": "Codes starting with 2 mean success, 4 a client mistake, 5 a server mistake. Try this: which code does the shopper get if the server code crashes?"
       }
     },
     {
@@ -391,6 +564,21 @@
       "note": {
         "ka": "endpoint არის ერთი მისამართი ერთი მეთოდით, რომელსაც API პასუხობს.",
         "en": "An endpoint is one address with one method that the API answers."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ბიბლიოთეკაში წიგნის დამატება",
+        "en": "Example: adding a book to a library"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკარი ამატებს წიგნს, შემდეგ კი შეცდომით დამატებულს შლის.",
+        "en": "A librarian adds a book and later deletes one that was added by mistake."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\nvar books = new System.Collections.Concurrent\n    .ConcurrentDictionary<int, string>();\nvar lastId = 0;\n\napp.MapPost(\"/api/books\", (NewBook book) =>\n{\n    var id = Interlocked.Increment(ref lastId);\n    books[id] = book.Title;\n    return Results.Created($\"/api/books/{id}\", book);\n});\n\napp.MapDelete(\"/api/books/{id:int}\", (int id) =>\n    books.TryRemove(id, out _) ? Results.NoContent() : Results.NotFound());\n\napp.Run();\npublic class NewBook { public string Title { get; set; } = \"\"; }",
+      "note": {
+        "ka": "POST აბრუნებს 201-ს და Location სათაურს /api/books/1, DELETE /api/books/1 აბრუნებს 204-ს, მეორედ კი 404-ს. სცადეთ შეცვლა: დაამატეთ GET /api/books.",
+        "en": "POST returns 201 with the Location header /api/books/1; DELETE /api/books/1 returns 204, and 404 the second time. Try changing this: add GET /api/books."
       }
     },
     {

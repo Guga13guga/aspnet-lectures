@@ -96,6 +96,34 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: მოსწავლე ცდილობს წიგნის წაშლას",
+        "en": "Example: a pupil tries to delete a book"
+      },
+      "text": {
+        "ka": "სკოლის ბიბლიოთეკაში ვიღაც DELETE /api/books/1-ს ტოკენის გარეშე აგზავნის. მივყვეთ მოთხოვნას.",
+        "en": "In a school library someone sends DELETE /api/books/1 with no token. Let us follow the request."
+      },
+      "diagram": {
+        "ka": [
+          "DELETE /api/books/1",
+          "Authentication: ტოკენი არ არის",
+          "Authorization: წესი ითხოვს შესვლას",
+          "401, controller არ ეშვება"
+        ],
+        "en": [
+          "DELETE /api/books/1",
+          "Authentication: no token",
+          "Authorization: the rule needs sign-in",
+          "401, the controller does not run"
+        ]
+      },
+      "note": {
+        "ka": "პასუხია 401 და controller-ის მეთოდი საერთოდ არ გაეშვება. სცადეთ: მეთოდში breakpoint დასვით და აჩვენეთ, რომ იქ არ ჩერდება.",
+        "en": "The answer is 401 and the controller method never runs. Try changing: set a breakpoint in the method and show that it is not hit."
+      }
+    },
+    {
+      "title": {
         "ka": "რა უნდა დატესტოთ",
         "en": "What to test"
       },
@@ -188,6 +216,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ჩვეულებრივი მკითხველი შლის წიგნს",
+        "en": "Example: an ordinary reader deletes a book"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკის მკითხველი შესულია სისტემაში, მაგრამ Admin არ არის. ტესტი ამას ამოწმებს.",
+        "en": "A library reader is signed in but is not an Admin. The test checks this."
+      },
+      "code": "[Fact] // inside BookApiTests from the previous slide\npublic async Task Delete_as_reader_returns_403()\n{\n    var key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));\n    using var app = factory.WithWebHostBuilder(\n        b => b.UseSetting(\"Jwt:Key\", key));\n    var token = app.Services.GetRequiredService<TokenService>()\n        .Create(new User\n            { Id = Guid.NewGuid(), UserName = \"demo\", Role = \"User\" });\n    var client = app.CreateClient();\n    client.DefaultRequestHeaders.Authorization =\n        new AuthenticationHeaderValue(\"Bearer\", token);\n\n    var response = await client.DeleteAsync(\"/api/books/1\");\n\n    Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);\n}",
+      "note": {
+        "ka": "ტესტი მწვანეა: პასუხია 403. სცადეთ: Role = \"Admin\" ჩაწერეთ, ტესტი გაწითლდება, რადგან მოვა 204.",
+        "en": "The test is green: the answer is 403. Try changing to Role = \"Admin\": the test turns red, because 204 comes back."
+      }
+    },
+    {
+      "title": {
         "ka": "უსაფრთხოების საკონტროლო სია",
         "en": "Security checklist"
       },
@@ -264,6 +307,78 @@
       "note": {
         "ka": "დემოს წინასწარ გაიარეთ რეპეტიცია, ისე, როგორც სპექტაკლს.",
         "en": "Rehearse the demo in advance, like a play."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის პროექტის დემო",
+        "en": "Example: a demo of a library project"
+      },
+      "text": {
+        "ka": "სტუდენტს აქვს 10 წუთი ბიბლიოთეკის API-ის წარსადგენად. დრო ასე შეიძლება დაანაწილოს.",
+        "en": "A student has 10 minutes to present a library API. The time can be split like this."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "წუთი",
+            "რას აჩვენებთ"
+          ],
+          "en": [
+            "Minutes",
+            "What you show"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "1",
+              "რა პრობლემას წყვეტს"
+            ],
+            [
+              "4",
+              "შესვლა, წიგნის დამატება, შემდეგ 401 და 403"
+            ],
+            [
+              "3",
+              "საქაღალდეები და ერთი მოთხოვნის გზა"
+            ],
+            [
+              "1",
+              "dotnet test"
+            ],
+            [
+              "1",
+              "დასკვნა"
+            ]
+          ],
+          "en": [
+            [
+              "1",
+              "Which problem it solves"
+            ],
+            [
+              "4",
+              "Sign in, add a book, then 401 and 403"
+            ],
+            [
+              "3",
+              "Folders and the path of one request"
+            ],
+            [
+              "1",
+              "dotnet test"
+            ],
+            [
+              "1",
+              "Conclusions"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "დემოში აჩვენეთ წარმატებაც და უარიც (401, 403). სცადეთ: ერთხელ წამზომით გაიარეთ და ნახეთ, სად იწელება.",
+        "en": "Show both success and refusal (401, 403) in the demo. Try changing: rehearse once with a timer and see where it drags."
       }
     },
     {

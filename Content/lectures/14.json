@@ -203,6 +203,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: სკოლის ზარი",
+        "en": "Example: the school bell"
+      },
+      "text": {
+        "ka": "ზარი ირეკება გაკვეთილამდე და გაკვეთილის შემდეგ. ფილტრიც ზუსტად ასე აკრავს action-ს გარშემო. ფილტრი რეგისტრირებულია AddScoped-ით.",
+        "en": "The bell rings before and after a lesson. A filter wraps an action in the same way. The filter is registered with AddScoped."
+      },
+      "code": "public class SchoolBellFilter : IAsyncActionFilter\n{\n    public async Task OnActionExecutionAsync(\n        ActionExecutingContext context, ActionExecutionDelegate next)\n    {\n        Console.WriteLine(\"1. Filter: before the action\");\n        await next();\n        Console.WriteLine(\"3. Filter: after the action\");\n    }\n}\n\n[HttpGet]\n[ServiceFilter<SchoolBellFilter>]\npublic string Get()\n{\n    Console.WriteLine(\"2. Action: the lesson\");\n    return \"done\";\n}",
+      "note": {
+        "ka": "კონსოლში ჩანს: 1. before, 2. Action, 3. after. სცადეთ: წაშალეთ await next() და მე-2 სტრიქონი აღარ გამოჩნდება.",
+        "en": "The console shows: 1. before, 2. Action, 3. after. Try changing this: delete await next() and line 2 no longer appears."
+      }
+    },
+    {
+      "title": {
         "ka": "ფილტრი ატრიბუტად",
         "en": "A filter as an attribute"
       },
@@ -210,6 +225,21 @@
       "note": {
         "ka": "Result-ის მინიჭება ნიშნავს: „პასუხი უკვე მზადაა, შიგნით ნუ შეხვალ“.",
         "en": "Setting Result means: “the answer is ready, do not go further in”."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მხოლოდ ზრდასრულებისთვის",
+        "en": "Example: adults only"
+      },
+      "text": {
+        "ka": "აფთიაქის სია მხოლოდ 18 წლიდან ჩანს. ეს საჩვენებელი მაგალითია: header-ში კლიენტი ნებისმიერ რამეს ჩაწერს, ნამდვილ შემოწმებას ავტორიზაცია აკეთებს.",
+        "en": "A pharmacy list is shown from age 18. This is only a demo: a client can type anything into a header; real checks are done by authorization."
+      },
+      "code": "public class AdultsOnlyAttribute : ActionFilterAttribute\n{\n    public override void OnActionExecuting(\n        ActionExecutingContext context)\n    {\n        var age = context.HttpContext.Request.Headers[\"X-Age\"];\n\n        if (!int.TryParse(age, out var years) || years < 18)\n        {\n            context.Result = new StatusCodeResult(403);\n        }\n    }\n}\n\n[ApiController]\n[Route(\"api/medicine\")]\npublic class MedicineController : ControllerBase\n{\n    [HttpGet, AdultsOnly]\n    public string Get() => \"medicine list\";\n}",
+      "note": {
+        "ka": "X-Age-ის გარეშე → 403, X-Age: 15 → 403, X-Age: 30 → 200 „medicine list“. სცადეთ: შეცვალეთ 18 სხვა რიცხვით.",
+        "en": "Without X-Age → 403, X-Age: 15 → 403, X-Age: 30 → 200 “medicine list”. Try changing this: replace 18 with another number."
       }
     },
     {
@@ -247,6 +277,21 @@
     },
     {
       "title": {
+        "ka": "მაგალითი: ბიბლიოთეკა აღრიცხვაზეა",
+        "en": "Example: the library is doing stocktaking"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკა წიგნებს ითვლის და კატალოგი დროებით დახურულია. ატრიბუტს [ClosedForStocktaking] ვაწერთ action-ს.",
+        "en": "The library is counting its books, so the catalogue is closed for now. We put [ClosedForStocktaking] on the action."
+      },
+      "code": "public class ClosedForStocktakingAttribute\n    : Attribute, IResourceFilter\n{\n    public void OnResourceExecuting(ResourceExecutingContext context)\n    {\n        context.Result = new ContentResult\n        {\n            StatusCode = 503,\n            Content = \"The library is counting books. Come later.\"\n        };\n    }\n\n    public void OnResourceExecuted(ResourceExecutedContext context) { }\n}",
+      "note": {
+        "ka": "პასუხია 503 და ტექსტი „The library is counting books. Come later.“ action საერთოდ არ ეშვება. სცადეთ: მოაშორეთ ატრიბუტი.",
+        "en": "The answer is 503 with “The library is counting books. Come later.” The action does not run at all. Try changing this: remove the attribute."
+      }
+    },
+    {
+      "title": {
         "ka": "Result ფილტრი: ეტიკეტი პასუხზე",
         "en": "Result filter: a label on the answer"
       },
@@ -265,6 +310,21 @@
       "note": {
         "ka": "ის იჭერს binding-ისა და action-ის შეცდომებს. მთელი აპლიკაციის დამუშავებას მე-5 მოდულში ვისწავლით.",
         "en": "It catches errors from binding and actions. Handling for the whole app comes in module 5."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: პროდუქტი ამოიწურა",
+        "en": "Example: the product has run out"
+      },
+      "text": {
+        "ka": "მყიდველი უკვეთავს რძეს, მაგრამ საწყობში აღარ არის. კოდი აგდებს შეცდომას, ფილტრი კი მას 409-ად აქცევს.",
+        "en": "A shopper orders milk, but there is none left. The code throws an error and the filter turns it into 409."
+      },
+      "code": "public class OutOfStockException(string product)\n    : Exception($\"{product} is out of stock\");\n\npublic class OutOfStockFilter : IExceptionFilter\n{\n    public void OnException(ExceptionContext context)\n    {\n        if (context.Exception is not OutOfStockException error) return;\n\n        context.Result = new ConflictObjectResult(error.Message);\n        context.ExceptionHandled = true;\n    }\n}\n\n[ApiController]\n[Route(\"api/orders\")]\npublic class OrdersController : ControllerBase\n{\n    [HttpPost, TypeFilter<OutOfStockFilter>]\n    public string Order() => throw new OutOfStockException(\"Milk\");\n}",
+      "note": {
+        "ka": "POST /api/orders → 409 და „Milk is out of stock“. სცადეთ: მოაშორეთ [TypeFilter] და მიიღებთ 500-ს.",
+        "en": "POST /api/orders → 409 with “Milk is out of stock”. Try changing this: remove [TypeFilter] and you get 500."
       }
     },
     {
