@@ -1,0 +1,218 @@
+{
+  "number": 27,
+  "questions": [
+    {
+      "text": {
+        "ka": "რამდენი ნაწილისგან შედგება ხელმოწერილი JWT?",
+        "en": "How many parts does a signed JWT have?"
+      },
+      "options": {
+        "ka": [
+          "2",
+          "4",
+          "5",
+          "3"
+        ],
+        "en": [
+          "2",
+          "4",
+          "5",
+          "3"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა შეუძლია მას, ვისაც ხელმოწერილი JWT აქვს ხელში?",
+        "en": "What can someone holding a signed JWT do?"
+      },
+      "options": {
+        "ka": [
+          "payload-ის წაკითხვა გასაღების გარეშე",
+          "payload-ის შეცვლა შეუმჩნევლად",
+          "საიდუმლო გასაღების ამოღება",
+          "ვადის გაგრძელება თავისით"
+        ],
+        "en": [
+          "Read the payload without the key",
+          "Change the payload unnoticed",
+          "Take the secret key out of it",
+          "Make its lifetime longer"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რომელი claim ინახავს ვადის გასვლის დროს?",
+        "en": "Which claim holds the expiry time?"
+      },
+      "options": {
+        "ka": [
+          "sub",
+          "iss",
+          "exp",
+          "aud"
+        ],
+        "en": [
+          "sub",
+          "iss",
+          "exp",
+          "aud"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას დაბეჭდავს კოდი?",
+        "en": "What does this code print?"
+      },
+      "code": "var part = \"eyJzdWIiOiI0MiJ9\";\nvar bytes = Base64Url.DecodeFromChars(part);\nConsole.WriteLine(Encoding.UTF8.GetString(bytes));",
+      "options": {
+        "ka": [
+          "eyJzdWIiOiI0MiJ9",
+          "{\"sub\":\"42\"}",
+          "42",
+          "შეცდომას, გასაღები აკლია"
+        ],
+        "en": [
+          "eyJzdWIiOiI0MiJ9",
+          "{\"sub\":\"42\"}",
+          "42",
+          "An error, the key is missing"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რა მინიმალური ზომის შემთხვევითი გასაღები სჭირდება HS256-ს?",
+        "en": "What is the minimum size of a random key for HS256?"
+      },
+      "options": {
+        "ka": [
+          "8 ბაიტი",
+          "12 ბაიტი",
+          "16 ბაიტი",
+          "32 ბაიტი"
+        ],
+        "en": [
+          "8 bytes",
+          "12 bytes",
+          "16 bytes",
+          "32 bytes"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "სად შევინახოთ გასაღები დეველოპმენტის დროს?",
+        "en": "Where do we keep the key during development?"
+      },
+      "options": {
+        "ka": [
+          "user secrets-ში",
+          "appsettings.json-ში",
+          "C# კოდში",
+          "Git-ის საცავში"
+        ],
+        "en": [
+          "In user secrets",
+          "In appsettings.json",
+          "In the C# code",
+          "In the Git repository"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "Jwt:Key არ არის მითითებული. რა მოხდება?",
+        "en": "Jwt:Key is not set. What happens?"
+      },
+      "code": "// [Required, MinLength(32)] public string Key\nbuilder.Services.AddOptions<JwtOptions>()\n    .BindConfiguration(\"Jwt\")\n    .ValidateDataAnnotations()\n    .ValidateOnStart();",
+      "options": {
+        "ka": [
+          "გასაღები ავტომატურად შეიქმნება",
+          "ტოკენი ხელმოწერის გარეშე გაიცემა",
+          "აპლიკაცია გაშვებისას გაჩერდება",
+          "ყველა login 200-ს დააბრუნებს"
+        ],
+        "en": [
+          "A key is created automatically",
+          "Tokens are issued unsigned",
+          "The application fails at startup",
+          "Every login returns 200"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას აბრუნებს login, როცა პაროლი არასწორია?",
+        "en": "What does login return when the password is wrong?"
+      },
+      "code": "var user = auth.Check(request.UserName, request.Password);\nif (user is null) return Unauthorized();\n\nreturn new TokenResponse\n{\n    AccessToken = tokens.Create(user)\n};",
+      "options": {
+        "ka": [
+          "200",
+          "401",
+          "201",
+          "409"
+        ],
+        "en": [
+          "200",
+          "401",
+          "201",
+          "409"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რატომ აქვს access token-ს მოკლე ვადა?",
+        "en": "Why does an access token live only briefly?"
+      },
+      "options": {
+        "ka": [
+          "მოპარულის გაუქმება რთულია",
+          "გრძელი ვადა კოდში არ იწერება",
+          "სერვერი ყველა ტოკენს ინახავს",
+          "ბრაუზერი დიდ ხანს ვერ ინახავს"
+        ],
+        "en": [
+          "A stolen one is hard to cancel",
+          "A long lifetime cannot be coded",
+          "The server stores every token",
+          "A browser cannot keep it long"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რისთვისაა refresh token?",
+        "en": "What is a refresh token for?"
+      },
+      "options": {
+        "ka": [
+          "ყველა მოთხოვნასთან ერთად გასაგზავნად",
+          "payload-ის დასაშიფრად, რომ არ წაიკითხონ",
+          "ახალი access token-ის ასაღებად პაროლის გარეშე",
+          "მომხმარებლის პაროლის შესანახად კლიენტთან"
+        ],
+        "en": [
+          "To be sent together with every request",
+          "To encrypt the payload so nobody reads it",
+          "To get a new access token without a password",
+          "To keep the user's password on the client"
+        ]
+      },
+      "correct": 2
+    }
+  ]
+}

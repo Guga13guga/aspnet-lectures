@@ -1,0 +1,218 @@
+{
+  "number": 36,
+  "questions": [
+    {
+      "text": {
+        "ka": "რომელ სტატუს კოდს და ჰედერს აბრუნებს წარმატებული შექმნა?",
+        "en": "What should a successful create return?"
+      },
+      "options": {
+        "ka": [
+          "200 და Origin ჰედერს",
+          "204 და Accept ჰედერს",
+          "202 და Allow ჰედერს",
+          "201 და Location ჰედერს"
+        ],
+        "en": [
+          "200 with an Origin header",
+          "204 with an Accept header",
+          "202 with an Allow header",
+          "201 with a Location header"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა არის ProblemDetails?",
+        "en": "What is ProblemDetails?"
+      },
+      "options": {
+        "ka": [
+          "ტესტების გაშვების შედეგების ანგარიში",
+          "ლოგის ყველაზე მაღალი დონე",
+          "შეცდომის პასუხის სტანდარტული ფორმა",
+          "პროექტის გეგმის შაბლონი"
+        ],
+        "en": [
+          "A report with the results of the tests",
+          "The highest level of logging",
+          "The standard shape of an error answer",
+          "A template for the project plan"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს app.UseExceptionHandler() და რატომ წერია ზემოთ?",
+        "en": "Why is app.UseExceptionHandler() placed first?"
+      },
+      "code": "app.UseExceptionHandler();\napp.UseHttpsRedirection();\napp.UseAuthentication();\napp.UseAuthorization();",
+      "options": {
+        "ka": [
+          "რომ შემდეგი ნაბიჯების შეცდომები დაიჭიროს",
+          "რომ ტოკენი ყველაზე ადრე შეიქმნას",
+          "რომ OpenAPI ყველასთვის გაიხსნას",
+          "რომ service-ები DI-ში დარეგისტრირდეს"
+        ],
+        "en": [
+          "So it catches errors from the later steps",
+          "So the token is created earliest",
+          "So the OpenAPI page is open to everyone",
+          "So the services get registered in DI"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "DELETE მეთოდი დაცულია. ტოკენის გარეშე გაგზავნილ მოთხოვნაზე რა ხდება?",
+        "en": "A DELETE action is protected. What happens to a request with no token?"
+      },
+      "options": {
+        "ka": [
+          "403, და კონტროლერის მეთოდი მაინც ეშვება",
+          "401, და კონტროლერის მეთოდი არ ეშვება",
+          "404, და წიგნი იშლება",
+          "401, მაგრამ წიგნი მაინც იშლება"
+        ],
+        "en": [
+          "403, and the controller method still runs",
+          "401, and the controller method does not run",
+          "404, and the book is deleted",
+          "401, but the book is deleted anyway"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "store-ში 60 წიგნია. რა მნიშვნელობა ექნება page.Count-ს?",
+        "en": "The store has 60 books. What is page.Count?"
+      },
+      "code": "// called with number = 2, size = 1000\nsize = Math.Clamp(size, 1, 50);\nvar page = books.Skip((number - 1) * size).Take(size).ToList();",
+      "options": {
+        "ka": [
+          "50",
+          "10",
+          "60",
+          "0"
+        ],
+        "en": [
+          "50",
+          "10",
+          "60",
+          "0"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "DELETE მხოლოდ Admin-ს შეუძლია. რა სტატუსს უნდა ელოდოს ტესტი?",
+        "en": "Only Admin may delete. Which status should the test expect?"
+      },
+      "code": "var token = tokenService.Create(new User\n    { Id = Guid.NewGuid(), UserName = \"demo\", Role = \"User\" });\n// send DELETE /api/books/1 with this token",
+      "options": {
+        "ka": [
+          "401 Unauthorized",
+          "204 No Content",
+          "404 Not Found",
+          "403 Forbidden"
+        ],
+        "en": [
+          "401 Unauthorized",
+          "204 No Content",
+          "404 Not Found",
+          "403 Forbidden"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "სად უნდა ინახებოდეს საიდუმლო გასაღები?",
+        "en": "Where should a secret key be kept?"
+      },
+      "options": {
+        "ka": [
+          "user secrets-ში ან გარემოს ცვლადებში",
+          "კოდში, const ცვლადში",
+          "Git-ში ატვირთულ appsettings.json-ში",
+          "README ფაილში"
+        ],
+        "en": [
+          "In user secrets or environment variables",
+          "In the code, in a const field",
+          "In an appsettings.json pushed to Git",
+          "In the README file"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "საიდუმლო გასაღები Git-ში მოხვდა და მერე წაშალეთ. რა უნდა ქნათ?",
+        "en": "A secret key got into Git and you then deleted it. What must you do?"
+      },
+      "options": {
+        "ka": [
+          "სხვა არაფერი, წაშლა საკმარისია",
+          "ფაილს სახელი გადავარქვა",
+          "გასაღები ახლით შევცვალო",
+          "README-ში ამის შესახებ მივწერო"
+        ],
+        "en": [
+          "Nothing more, deleting is enough",
+          "Rename the file",
+          "Replace the key with a new one",
+          "Mention it in the README"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "როგორ უნდა ინახებოდეს პაროლები?",
+        "en": "How should passwords be stored?"
+      },
+      "options": {
+        "ka": [
+          "ჩვეულებრივ ტექსტად",
+          "მხოლოდ ჰეშის სახით",
+          "Base64-ით კოდირებული",
+          "JWT-ის შიგთავსში"
+        ],
+        "en": [
+          "As plain text",
+          "Only as hashes",
+          "Encoded with Base64",
+          "Inside the JWT payload"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რა უნდა აჩვენოს კარგმა დემომ?",
+        "en": "What should a good demo show?"
+      },
+      "options": {
+        "ka": [
+          "წარმატებასაც და უარსაც (401, 403)",
+          "მხოლოდ წარმატებულ მოთხოვნებს",
+          "მხოლოდ საქაღალდეების სტრუქტურას",
+          "მხოლოდ კოდს, გაშვების გარეშე"
+        ],
+        "en": [
+          "Both success and refusal (401, 403)",
+          "Only the successful requests",
+          "Only the folder structure",
+          "Only the code, without running it"
+        ]
+      },
+      "correct": 0
+    }
+  ]
+}

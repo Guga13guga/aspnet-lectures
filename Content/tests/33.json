@@ -1,0 +1,218 @@
+{
+  "number": 33,
+  "questions": [
+    {
+      "text": {
+        "ka": "რომელ სტატუს კოდს ნიშნავს „ძალიან ბევრი მოთხოვნა“?",
+        "en": "Which status code means \"too many requests\"?"
+      },
+      "options": {
+        "ka": [
+          "503",
+          "403",
+          "408",
+          "429"
+        ],
+        "en": [
+          "503",
+          "403",
+          "408",
+          "429"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს concurrency limiter?",
+        "en": "What does a concurrency limiter do?"
+      },
+      "options": {
+        "ka": [
+          "უშვებს N მოთხოვნას ყოველ 10 წამში",
+          "ტოკენებს დროთა განმავლობაში ავსებს",
+          "უშვებს ერთდროულად მხოლოდ N მოთხოვნას",
+          "ითვლის მოთხოვნებს მოძრავ ფანჯარაში"
+        ],
+        "en": [
+          "Allows N requests in every 10 seconds",
+          "Refills tokens as time goes by",
+          "Allows only N requests at the same time",
+          "Counts requests in a sliding window"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "ლიმიტია 10 მოთხოვნა 10 წამში, უარის კოდი კი 429. კლიენტმა ერთ ფანჯარაში 12 მოთხოვნა გაგზავნა. რას მიიღებს მე-11?",
+        "en": "The limit is 10 per 10 seconds and the rejection code is 429. A client sends 12 in one window. What does request 11 get?"
+      },
+      "options": {
+        "ka": [
+          "200",
+          "429",
+          "503",
+          "401"
+        ],
+        "en": [
+          "200",
+          "429",
+          "503",
+          "401"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რატომ ვყოფთ ლიმიტს კლიენტების მიხედვით?",
+        "en": "Why is the limit split per client?"
+      },
+      "options": {
+        "ka": [
+          "რომ ერთმა კლიენტმა სხვები არ დაბლოკოს",
+          "რომ პასუხები უფრო მოკლე და სწრაფი გახდეს",
+          "რომ ტოკენი აღარ იყოს საჭირო",
+          "რომ ლოგი საერთოდ აღარ იწერებოდეს"
+        ],
+        "en": [
+          "So that one client cannot block the others",
+          "So that the responses become much shorter",
+          "So that a token is no longer needed",
+          "So that nothing is written to the log"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "სამი GET მოთხოვნა ზედიზედ გაიგზავნა. რას დააბრუნებს მესამე?",
+        "en": "Three GET requests are sent in a row. What does the third one return?"
+      },
+      "code": "var built = 0;\n\napp.MapGet(\"/api/timetable\", () => $\"built {++built} time(s)\")\n    .CacheOutput(policy =>\n        policy.Expire(TimeSpan.FromSeconds(30)));",
+      "options": {
+        "ka": [
+          "built 3 time(s)",
+          "built 0 time(s)",
+          "429 Too Many Requests",
+          "built 1 time(s)"
+        ],
+        "en": [
+          "built 3 time(s)",
+          "built 0 time(s)",
+          "429 Too Many Requests",
+          "built 1 time(s)"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "ნაგულისხმევად, რომელი პასუხი ინახება output cache-ში?",
+        "en": "By default, which response does output caching store?"
+      },
+      "options": {
+        "ka": [
+          "POST-ის 201 პასუხი",
+          "GET-ის 200 პასუხი, შესვლის გარეშე",
+          "GET-ის 500 შეცდომის პასუხი",
+          "შესული მომხმარებლის პირადი პასუხი"
+        ],
+        "en": [
+          "A 201 answer to POST",
+          "A 200 answer to GET, without sign-in",
+          "A 500 error answer to GET",
+          "A private answer of a signed-in user"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს ეს ხაზი წიგნის დამატების შემდეგ?",
+        "en": "What does this line do after a book is added?"
+      },
+      "code": "await cache.EvictByTagAsync(\"books\", ct);",
+      "options": {
+        "ka": [
+          "შლის ყველა წიგნს მონაცემებიდან",
+          "ინახავს ახალ წიგნს ქეშში სამუდამოდ",
+          "შლის books ტეგის ძველ პასუხებს ქეშიდან",
+          "ზღუდავს წიგნების მოთხოვნების რაოდენობას"
+        ],
+        "en": [
+          "Deletes all books from the data",
+          "Keeps the new book in the cache forever",
+          "Removes cached answers tagged books",
+          "Limits the number of requests for books"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რომელი ჩანაწერია სწორი, რომ {BookId} საძიებო ველად დარჩეს?",
+        "en": "Which line keeps BookId as a searchable field?"
+      },
+      "options": {
+        "ka": [
+          "logger.LogInformation($\"Book {bookId} added\");",
+          "logger.LogInformation(\"Book \" + bookId);",
+          "logger.LogInformation(\"Book {BookId}\", bookId);",
+          "Console.WriteLine(\"Book {0}\", bookId);"
+        ],
+        "en": [
+          "logger.LogInformation($\"Book {bookId} added\");",
+          "logger.LogInformation(\"Book \" + bookId);",
+          "logger.LogInformation(\"Book {BookId}\", bookId);",
+          "Console.WriteLine(\"Book {0}\", bookId);"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "მინიმალური დონე Information-ია. რომელი შეტყობინება არ დაიბეჭდება?",
+        "en": "The minimum level is Information. Which message is not written?"
+      },
+      "code": "logger.LogInformation(\"Paid\");\nlogger.LogDebug(\"Basket\");\nlogger.LogWarning(\"Low stock\");",
+      "options": {
+        "ka": [
+          "Basket",
+          "Paid",
+          "Low stock",
+          "სამივე დაიბეჭდება"
+        ],
+        "en": [
+          "Basket",
+          "Paid",
+          "Low stock",
+          "All three are written"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რისი ჩაწერა არ შეიძლება ლოგში?",
+        "en": "What must never be written to a log?"
+      },
+      "options": {
+        "ka": [
+          "დამატებული წიგნის ID-ის",
+          "მომხმარებლის პაროლის",
+          "შეკვეთის ნომრის",
+          "მოთხოვნის შესრულების დროის"
+        ],
+        "en": [
+          "The ID of an added book",
+          "The user's password",
+          "An order number",
+          "How long a request took"
+        ]
+      },
+      "correct": 1
+    }
+  ]
+}

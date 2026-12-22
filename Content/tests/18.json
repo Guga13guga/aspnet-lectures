@@ -1,0 +1,218 @@
+{
+  "number": 18,
+  "questions": [
+    {
+      "text": {
+        "ka": "რა არის AutoMapper-ის პროფილი?",
+        "en": "What is an AutoMapper profile?"
+      },
+      "options": {
+        "ka": [
+          "ფაილი, რომელშიც ლიცენზიის გასაღები ინახება",
+          "კლასი, რომელიც ერთი თემის მაპებს აერთიანებს",
+          "მომხმარებლის ანგარიში სახელით და ელფოსტით",
+          "ანგარიში იმის შესახებ, რა სწრაფია მაპები"
+        ],
+        "en": [
+          "A file that keeps the licence key inside",
+          "A class that groups related maps together",
+          "A user account with its name and email",
+          "A report about how fast the maps run"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რომელი კლასისგან მემკვიდრეობს პროფილი?",
+        "en": "Which class does a profile inherit from?"
+      },
+      "options": {
+        "ka": [
+          "Mapper",
+          "Controller",
+          "Profile",
+          "ControllerBase"
+        ],
+        "en": [
+          "Mapper",
+          "Controller",
+          "Profile",
+          "ControllerBase"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს AssertConfigurationIsValid()?",
+        "en": "What does AssertConfigurationIsValid() do?"
+      },
+      "options": {
+        "ka": [
+          "ყველა მაპს ნამდვილ მონაცემზე უშვებს",
+          "ნაკლულ თვისებებს თვითონ ამატებს",
+          "ამოწმებს, მუშაობს თუ არა ბაზა",
+          "პოულობს შეუვსებლად დარჩენილ თვისებებს"
+        ],
+        "en": [
+          "Runs every map on the real user data",
+          "Creates the missing properties itself",
+          "Checks that the database is running",
+          "Finds members that were left unmapped"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა მოხდება, როცა ეს კოდი შესრულდება?",
+        "en": "What happens when this code runs?"
+      },
+      "code": "// Visit: Patient\n// VisitResponse: Patient, RoomName\nvar config = new MapperConfiguration(\n    cfg => cfg.CreateMap<Visit, VisitResponse>(),\n    NullLoggerFactory.Instance);\nconfig.AssertConfigurationIsValid();",
+      "options": {
+        "ka": [
+          "შეცდომა: RoomName შეუვსებელია",
+          "გაივლის: RoomName ცარიელი ტექსტი გახდება",
+          "გაივლის: RoomName-ში Patient ჩაიწერება",
+          "კოდი საერთოდ არ აიგება"
+        ],
+        "en": [
+          "An exception: RoomName is unmapped",
+          "It passes: RoomName gets empty text",
+          "It passes: RoomName gets the Patient",
+          "The code does not compile at all"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას ამოწმებს MemberList.Source?",
+        "en": "What does MemberList.Source check?"
+      },
+      "options": {
+        "ka": [
+          "რომ მიმღების ყველა თვისება შევსებულია",
+          "რომ არცერთი თვისება არ არის null",
+          "რომ ორივე კლასს ერთნაირი სახელი აქვს",
+          "რომ წყაროს ყველა თვისება გამოყენებულია"
+        ],
+        "en": [
+          "That every target property is filled",
+          "That no property can ever be null",
+          "That both classes have equal names",
+          "That every source property is used"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "პროდუქტში Stock = 5. PATCH-ით მოვიდა მხოლოდ Name. რა იქნება Stock?",
+        "en": "The product has Stock = 5. A PATCH sends only Name. What is Stock?"
+      },
+      "code": "// PatchProductRequest: string? Name, int? Stock\nCreateMap<PatchProductRequest, Product>(MemberList.Source)\n    .ForMember(d => d.Name, o => o.PreCondition(\n        (PatchProductRequest s) => s.Name is not null))\n    .ForMember(d => d.Stock, o => o.PreCondition(\n        (PatchProductRequest s) => s.Stock.HasValue));",
+      "options": {
+        "ka": [
+          "0",
+          "5",
+          "null",
+          "1"
+        ],
+        "en": [
+          "0",
+          "5",
+          "null",
+          "1"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რისთვის გამოიყენება value converter?",
+        "en": "What is a value converter used for?"
+      },
+      "options": {
+        "ka": [
+          "პროექტის ყველა პროფილი დავარეგისტრიროთ",
+          "კონტროლერი სერვერის გარეშე დავტესტოთ",
+          "ერთი გარდაქმნა ბევრ მაპში გამოვიყენოთ",
+          "გადაყვანილი ობიექტები მეხსიერებაში შევინახოთ"
+        ],
+        "en": [
+          "To register all profiles of a project",
+          "To test a controller without a server",
+          "To reuse one conversion in many maps",
+          "To store the mapped objects in memory"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას აბრუნებს ეს კონვერტერი 2026 წლის 9 მაისისთვის?",
+        "en": "What does this converter return for 9 May 2026?"
+      },
+      "code": "public string Convert(DateOnly value, ResolutionContext context) =>\n    value.ToString(\"dd.MM.yyyy\",\n        CultureInfo.InvariantCulture);",
+      "options": {
+        "ka": [
+          "09.05.2026",
+          "05.09.2026",
+          "2026-05-09",
+          "9.5.26"
+        ],
+        "en": [
+          "09.05.2026",
+          "05.09.2026",
+          "2026-05-09",
+          "9.5.26"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "კონფიგურაციის ტესტი გადის. რატომ ვწერთ კიდევ ქცევის ტესტს?",
+        "en": "The configuration test passes. Why also write a behaviour test?"
+      },
+      "options": {
+        "ka": [
+          "კონფიგურაციის ტესტს გასაშვებად ნამდვილი, ჩართული სერვერი სჭირდება",
+          "სწორმა კონფიგურაციამაც შეიძლება არასწორი შედეგი მოგვცეს",
+          "პროფილი მხოლოდ მეორე ტესტის შემდეგ მუშაობს",
+          "ქცევის ტესტი მაპებს უფრო სწრაფს ხდის"
+        ],
+        "en": [
+          "The configuration test needs a live server",
+          "A valid setup can still give a wrong result",
+          "A profile works only after the second test",
+          "The behaviour test makes the maps faster"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "როდის სჯობს ხელით მაპინგი AutoMapper-ს?",
+        "en": "When is manual mapping better than AutoMapper?"
+      },
+      "options": {
+        "ka": [
+          "როცა ასობით ერთნაირი სახელი გვაქვს",
+          "როცა ყველა თვისების სახელი ემთხვევა",
+          "როცა ბევრი მაპი ერთ წესს იმეორებს",
+          "როცა სულ რამდენიმე მარტივი DTO გვაქვს"
+        ],
+        "en": [
+          "When there are hundreds of equal names",
+          "When all the property names match",
+          "When many maps repeat the same rule",
+          "When there are only a few simple DTOs"
+        ]
+      },
+      "correct": 3
+    }
+  ]
+}

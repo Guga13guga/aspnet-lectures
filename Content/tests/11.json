@@ -1,0 +1,218 @@
+{
+  "number": 11,
+  "questions": [
+    {
+      "text": {
+        "ka": "რისგან შედგება მარშრუტი (route)?",
+        "en": "What does a route consist of?"
+      },
+      "options": {
+        "ka": [
+          "კლასის სახელი და ბაზის ცხრილი",
+          "სტატუს კოდი და პასუხის ტანი",
+          "HTTP მეთოდი და მისამართის შაბლონი",
+          "სერვისის კლასი და მისი კონსტრუქტორი"
+        ],
+        "en": [
+          "A class name and a database table",
+          "A status code and a response body",
+          "An HTTP method and an address pattern",
+          "A service class and its constructor"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას დააბრუნებს GET api/products/7?",
+        "en": "What does GET api/products/7 return?"
+      },
+      "code": "[Route(\"api/products\")]\npublic class ProductsController : ControllerBase\n{\n    [HttpGet(\"{id}\")]\n    public string GetOne(int id) => $\"product {id}\";\n}",
+      "options": {
+        "ka": [
+          "product 7",
+          "product id",
+          "all products",
+          "404 Not Found"
+        ],
+        "en": [
+          "product 7",
+          "product id",
+          "all products",
+          "404 Not Found"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას ნიშნავს ? შაბლონში {year:int?}",
+        "en": "What does ? mean in the pattern {year:int?}"
+      },
+      "options": {
+        "ka": [
+          "მნიშვნელობა ნებისმიერი ტექსტია",
+          "მნიშვნელობა დადებითი უნდა იყოს",
+          "მნიშვნელობა body-დან მოდის",
+          "მნიშვნელობა შეიძლება არ იყოს"
+        ],
+        "en": [
+          "The value can be any text",
+          "The value must be positive",
+          "The value comes from the body",
+          "The value may be missing"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "არის მარშრუტი {id:int}. რას მიიღებს კლიენტი მისამართზე books/abc, თუ სხვა მარშრუტი არ ერგება?",
+        "en": "The route is {id:int}. What does books/abc give if no other route matches?"
+      },
+      "options": {
+        "ka": [
+          "400 Bad Request",
+          "404 Not Found",
+          "200 და id = 0",
+          "500 Server Error"
+        ],
+        "en": [
+          "400 Bad Request",
+          "404 Not Found",
+          "200 with id = 0",
+          "500 Server Error"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "მოდის GET .../latest. რომელი მეთოდი შესრულდება?",
+        "en": "GET .../latest arrives. Which method runs?"
+      },
+      "code": "[HttpGet(\"{slug}\")]\npublic string BySlug(string slug) => slug;\n\n[HttpGet(\"latest\")]\npublic string Latest() => \"newest\";",
+      "options": {
+        "ka": [
+          "Latest",
+          "BySlug",
+          "ორივე მეთოდი",
+          "არც ერთი"
+        ],
+        "en": [
+          "Latest",
+          "BySlug",
+          "Both methods",
+          "Neither of them"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რომელი შაბლონი იღებს მხოლოდ რიცხვს 18-დან 99-მდე?",
+        "en": "Which pattern accepts only a number from 18 to 99?"
+      },
+      "options": {
+        "ka": [
+          "{age:length(18,99)}",
+          "{age:min(99):max(18)}",
+          "{age:range(18,99)}",
+          "{age:int(18,99)}"
+        ],
+        "en": [
+          "{age:length(18,99)}",
+          "{age:min(99):max(18)}",
+          "{age:range(18,99)}",
+          "{age:int(18,99)}"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას დააბრუნებს GET api/visits/nino?",
+        "en": "What does GET api/visits/nino return?"
+      },
+      "code": "[HttpGet(\"api/visits/{doctor}/{day?}\")]\npublic string Visits(string doctor, string? day) =>\n    $\"{doctor}, {day ?? \"today\"}\";",
+      "options": {
+        "ka": [
+          "nino, null",
+          "nino, today",
+          "404 Not Found",
+          "400 Bad Request"
+        ],
+        "en": [
+          "nino, null",
+          "nino, today",
+          "404 Not Found",
+          "400 Bad Request"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რომელ მისამართშია query პარამეტრი?",
+        "en": "Which address has a query parameter?"
+      },
+      "options": {
+        "ka": [
+          "/api/courses/2",
+          "/api/courses/page/2",
+          "/api/page-2/courses",
+          "/api/courses?page=2"
+        ],
+        "en": [
+          "/api/courses/2",
+          "/api/courses/page/2",
+          "/api/page-2/courses",
+          "/api/courses?page=2"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რომელი მისამართი ნიშნავს: „მე-3 კურსის მე-8 სტუდენტი“?",
+        "en": "Which address means “student 8 of course 3”?"
+      },
+      "options": {
+        "ka": [
+          "api/courses/8/students/3",
+          "api/courses/3/students/8",
+          "api/students/3/courses/8",
+          "api/courses/students?3=8"
+        ],
+        "en": [
+          "api/courses/8/students/3",
+          "api/courses/3/students/8",
+          "api/students/3/courses/8",
+          "api/courses/students?3=8"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რატომ ვაძლევთ მარშრუტს სახელს (Name)?",
+        "en": "Why do we give a route a Name?"
+      },
+      "options": {
+        "ka": [
+          "რომ ბმული ავაგოთ მისამართის ხელით წერის გარეშე",
+          "რომ ამ მარშრუტმა ყველა დანარჩენს აჯობოს",
+          "რომ შევამოწმოთ კლიენტის გამოგზავნილი მონაცემი",
+          "რომ ეს მისამართი სხვა კლიენტებს დავუმალოთ"
+        ],
+        "en": [
+          "To build links to it without typing the path",
+          "To make this route win over all other routes",
+          "To check the data that the client has sent",
+          "To hide this address from all other clients"
+        ]
+      },
+      "correct": 0
+    }
+  ]
+}

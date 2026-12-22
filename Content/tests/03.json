@@ -1,0 +1,218 @@
+{
+ "number": 3,
+ "questions": [
+  {
+   "text": {
+    "ka": "რას ნიშნავს tight coupling (მჭიდრო კავშირი)?",
+    "en": "What does tight coupling mean?"
+   },
+   "options": {
+    "ka": [
+     "ერთ კლასს მეორის გარეშე ვერ შეცვლი",
+     "ორი კლასი ერთ ფაილში წერია",
+     "კლასს ბევრი public მეთოდი აქვს",
+     "ორ კლასს მსგავსი სახელი აქვს"
+    ],
+    "en": [
+     "One class cannot change without the other",
+     "Two classes are written in the same file",
+     "A class has too many public methods",
+     "Two classes have similar names"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რა არის Inversion of Control-ის მთავარი იდეა?",
+    "en": "What is the main idea of Inversion of Control?"
+   },
+   "options": {
+    "ka": [
+     "კლასი საჭირო ყველაფერს თვითონ ქმნის",
+     "მეთოდები უკუღმა რიგით იძახება",
+     "გადაწყვეტილება კლასის გარეთ მიიღება",
+     "ყველა კლასს თავისი ბაზა აქვს"
+    ],
+    "en": [
+     "A class creates all it needs itself",
+     "Methods are called in reverse order",
+     "The decision is made outside the class",
+     "Every class gets its own database"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რას აკეთებს Factory?",
+    "en": "What does a Factory do?"
+   },
+   "options": {
+    "ka": [
+     "აფიქსირებს ნაბიჯების რიგს",
+     "ქმნის თქვენთვის საჭირო ობიექტს",
+     "მსმენელებს ამბავს ატყობინებს",
+     "შლის გამოუყენებელ ობიექტებს"
+    ],
+    "en": [
+     "Fixes the order of the steps",
+     "Creates the object you ask for",
+     "Tells listeners something happened",
+     "Deletes objects that are not used"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "Template Method-ში რას წყვეტს მშობელი კლასი?",
+    "en": "In Template Method, what does the parent class decide?"
+   },
+   "options": {
+    "ka": [
+     "ყოველი შვილი კლასის სახელს",
+     "რომელი ბაზა გამოიყენება",
+     "რამდენი შვილი კლასია",
+     "ნაბიჯების რიგითობას"
+    ],
+    "en": [
+     "The name of each child class",
+     "Which database is used",
+     "How many children exist",
+     "The order of the steps"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რას ნიშნავს ოპერატორი += event-თან?",
+    "en": "What does += mean with an event?"
+   },
+   "options": {
+    "ka": [
+     "ღონისძიების გაშვებას",
+     "ყველა მსმენელის წაშლას",
+     "ღონისძიებაზე გამოწერას",
+     "ახალი ღონისძიების შექმნას"
+    ],
+    "en": [
+     "Raise the event",
+     "Remove all listeners",
+     "Subscribe to the event",
+     "Create a new event"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რით განსხვავდება framework ბიბლიოთეკისგან?",
+    "en": "How is a framework different from a library?"
+   },
+   "options": {
+    "ka": [
+     "Framework იძახებს ჩვენს კოდს",
+     "Framework-ს კლასები არ აქვს",
+     "Framework-ს ჩვენ ვიძახებთ სტრიქონ-სტრიქონ",
+     "Framework ინტერფეისებს ვერ იყენებს"
+    ],
+    "en": [
+     "A framework calls our code",
+     "A framework has no classes",
+     "We call a framework line by line",
+     "A framework cannot use interfaces"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რა არის პრობლემა ამ კოდში?",
+    "en": "What is the problem in this code?"
+   },
+   "code": "public class OrderService\n{\n    private readonly EmailSender _sender = new();\n\n    public void PlaceOrder() => _sender.Send(\"Order placed\");\n}",
+   "options": {
+    "ka": [
+     "ველი private მოდიფიკატორით ვერ იქნება",
+     "Send მეთოდს აქ ვერ გამოიძახებ",
+     "ველი readonly ვერ იქნება",
+     "კლასი კონკრეტულ sender-ს თვითონ ირჩევს"
+    ],
+    "en": [
+     "The field may not be declared private",
+     "The method Send cannot be called here",
+     "A field cannot be marked readonly",
+     "The class picks the exact sender itself"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რა დაიბეჭდება კონსოლში?",
+    "en": "What is printed to the console?"
+   },
+   "code": "var order = new Order();\norder.Paid += () => Console.WriteLine(\"A\");\norder.Paid += () => Console.WriteLine(\"B\");\norder.Pay();\npublic class Order\n{\n    public event Action? Paid;\n    public void Pay() => Paid?.Invoke(); }",
+   "options": {
+    "ka": [
+     "მხოლოდ B",
+     "A, შემდეგ B",
+     "მხოლოდ A",
+     "B, შემდეგ A"
+    ],
+    "en": [
+     "Only B",
+     "A, then B",
+     "Only A",
+     "B, then A"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "როგორ გავგზავნოთ SMS ისე, რომ OrderService არ შევცვალოთ?",
+    "en": "How do you send an SMS without changing OrderService?"
+   },
+   "code": "public class OrderService(IMessageSender sender)\n{\n    public void PlaceOrder() => sender.Send(\"Order placed\");\n}",
+   "options": {
+    "ka": [
+     "EmailSender-ს SmsSender დავარქვათ",
+     "კონსტრუქტორს new SmsSender() გადავცეთ",
+     "IMessageSender ინტერფეისი წავშალოთ",
+     "PlaceOrder-ში SmsSender გამოვიძახოთ"
+    ],
+    "en": [
+     "Rename EmailSender to SmsSender",
+     "Pass new SmsSender() to the constructor",
+     "Delete the IMessageSender interface",
+     "Call SmsSender inside PlaceOrder"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რომელი დებულებაა სწორი IoC-სა და DI-ზე?",
+    "en": "Which statement about IoC and DI is correct?"
+   },
+   "options": {
+    "ka": [
+     "DI არის IoC-ის მიღწევის ერთი გზა",
+     "IoC არის DI ბიბლიოთეკის სახეობა",
+     "IoC მხოლოდ კონტეინერით მუშაობს",
+     "DI და event ერთი და იგივეა"
+    ],
+    "en": [
+     "DI is one way to achieve IoC",
+     "IoC is one kind of DI library",
+     "IoC works only with a container",
+     "DI and events are the same thing"
+    ]
+   },
+   "correct": 0
+  }
+ ]
+}

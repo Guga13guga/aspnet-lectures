@@ -1,0 +1,218 @@
+{
+  "number": 34,
+  "questions": [
+    {
+      "text": {
+        "ka": "რას ამოწმებს unit ტესტი?",
+        "en": "What does a unit test check?"
+      },
+      "options": {
+        "ka": [
+          "მთელ სისტემას ბრაუზერიდან",
+          "სერვერის ქსელურ სიჩქარეს",
+          "ბაზის სარეზერვო ასლს",
+          "ერთ კლასს ცალკე"
+        ],
+        "en": [
+          "The whole system from a browser",
+          "The network speed of the server",
+          "The backup of the database",
+          "One class on its own"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა არის fake?",
+        "en": "What is a fake?"
+      },
+      "options": {
+        "ka": [
+          "ტესტი, რომელიც ყოველთვის ვარდება",
+          "რეალური ბაზის სრული ასლი",
+          "რეალურის შემცვლელი მარტივი ობიექტი",
+          "არასწორი მონაცემების სია"
+        ],
+        "en": [
+          "A test that always fails",
+          "A full copy of the real database server",
+          "A simple stand-in for the real object",
+          "A list of wrong data"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "ტესტის რომელი ნაბიჯია service.AddAsync-ის გამოძახება, რომელსაც ვამოწმებთ?",
+        "en": "Which step of a test is the call to service.AddAsync that we are testing?"
+      },
+      "options": {
+        "ka": [
+          "Arrange",
+          "Act",
+          "Assert",
+          "Cleanup"
+        ],
+        "en": [
+          "Arrange",
+          "Act",
+          "Assert",
+          "Cleanup"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რა შედეგი ექნება ამ ტესტს?",
+        "en": "What is the result of this test?"
+      },
+      "code": "static decimal Total(decimal sum) =>\n    sum > 100 ? sum * 0.9m : sum;\n\n[Fact]\npublic void Total_Exactly100() =>\n    Assert.Equal(90, Total(100));",
+      "options": {
+        "ka": [
+          "ვარდება: ელოდა 90-ს, მიიღო 100",
+          "გადის: შედეგი არის 90",
+          "ვარდება: ელოდა 100-ს, მიიღო 90",
+          "კოდი არ აიწყობა"
+        ],
+        "en": [
+          "Fails: expected 90, got 100",
+          "Passes: the result is 90",
+          "Fails: expected 100, got 90",
+          "The code does not build"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რამდენჯერ გაეშვება ეს ტესტი?",
+        "en": "How many times does this test run?"
+      },
+      "code": "[Theory]\n[InlineData(\"C#\", true)]\n[InlineData(\"\", false)]\n[InlineData(\"   \", false)]\npublic void IsValid(string title, bool expected) =>\n    Assert.Equal(expected, !string.IsNullOrWhiteSpace(title));",
+      "options": {
+        "ka": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "en": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს WebApplicationFactory?",
+        "en": "What does WebApplicationFactory do?"
+      },
+      "options": {
+        "ka": [
+          "აქვეყნებს API-ს რეალურ ვებ-სერვერზე",
+          "წერს ტესტებს ჩვენს ნაცვლად",
+          "ქმნის მონაცემთა ბაზის ცხრილებს",
+          "უშვებს API-ს მეხსიერებაში ტესტისთვის"
+        ],
+        "en": [
+          "Publishes the API to a real server",
+          "Writes the tests for us",
+          "Creates the database tables",
+          "Runs the API in memory for tests"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რომელი ბრძანება უშვებს ტესტებს?",
+        "en": "Which command runs the tests?"
+      },
+      "options": {
+        "ka": [
+          "dotnet run",
+          "dotnet build",
+          "dotnet new xunit",
+          "dotnet test"
+        ],
+        "en": [
+          "dotnet run",
+          "dotnet build",
+          "dotnet new xunit",
+          "dotnet test"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "ტესტში რატომ მუშაობს ეს რეგისტრაცია რეალური store-ის ნაცვლად?",
+        "en": "Why does this registration in a test replace the real store?"
+      },
+      "code": "builder.ConfigureTestServices(services =>\n{\n    services.AddSingleton<IBookStore, FakeBookStore>();\n});",
+      "options": {
+        "ka": [
+          "პირველი რეგისტრაცია იმარჯვებს",
+          "ბოლო რეგისტრაცია იმარჯვებს",
+          "singleton სხვებს ყოველთვის ჯობნის",
+          "fake კლასები ავტომატურად აირჩევა"
+        ],
+        "en": [
+          "The first registration wins",
+          "The last registration wins",
+          "A singleton always beats the others",
+          "Fake classes are picked automatically"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "ტესტები ცალ-ცალკე გადის, ერთად გაშვებისას კი ვარდება. რა არის სავარაუდო მიზეზი?",
+        "en": "Tests pass one by one but fail when run together. What is the likely reason?"
+      },
+      "options": {
+        "ka": [
+          "ტესტებს ძალიან გრძელი სახელები აქვს",
+          "ტესტები API-სგან ცალკე პროექტშია მოთავსებული",
+          "ტესტები ერთმანეთის მონაცემებზეა დამოკიდებული",
+          "ტესტებში Assert გამოყენებულია"
+        ],
+        "en": [
+          "The tests have very long names",
+          "The tests are kept in a separate project",
+          "The tests depend on each other's data",
+          "The tests use Assert"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა უნდა იყოს async ტესტის დაბრუნების ტიპი?",
+        "en": "What should an async test method return?"
+      },
+      "options": {
+        "ka": [
+          "Task",
+          "void",
+          "bool",
+          "string"
+        ],
+        "en": [
+          "Task",
+          "void",
+          "bool",
+          "string"
+        ]
+      },
+      "correct": 0
+    }
+  ]
+}

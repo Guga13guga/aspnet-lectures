@@ -1,0 +1,218 @@
+{
+  "number": 22,
+  "questions": [
+    {
+      "text": {
+        "ka": "რას აკეთებს UseHttpsRedirection?",
+        "en": "What does UseHttpsRedirection do?"
+      },
+      "options": {
+        "ka": [
+          "HTTP მოთხოვნას HTTPS-ზე გადაამისამართებს",
+          "wwwroot-ის ფაილებს დაშიფრულად ინახავს",
+          "მომხმარებლის პაროლს ამოწმებს",
+          "სხვა საიტების მოთხოვნებს ბლოკავს"
+        ],
+        "en": [
+          "Redirects HTTP requests to HTTPS",
+          "Keeps wwwroot files encrypted",
+          "Checks the user's password",
+          "Blocks requests from other sites"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რატომ დგას UseExceptionHandler პირველი?",
+        "en": "Why does UseExceptionHandler come first?"
+      },
+      "options": {
+        "ka": [
+          "მის გარეშე აპლიკაცია ვერ დაკომპილირდება",
+          "ის ირჩევს, რომელი endpoint შესრულდეს",
+          "იჭერს მხოლოდ მის შემდეგ მომხდარ შეცდომებს",
+          "ის ადგენს, ვინ არის მომხმარებელი"
+        ],
+        "en": [
+          "The app cannot compile without it there",
+          "It chooses which endpoint will run",
+          "It catches only errors from parts after it",
+          "It finds out who the user is"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს UseRouting?",
+        "en": "What does UseRouting do?"
+      },
+      "options": {
+        "ka": [
+          "უშვებს endpoint-ს და აბრუნებს პასუხს",
+          "ირჩევს endpoint-ს, მაგრამ ჯერ არ უშვებს",
+          "გასცემს ფაილებს wwwroot საქაღალდიდან",
+          "ამოწმებს მომხმარებლის როლს"
+        ],
+        "en": [
+          "Runs the endpoint and returns the answer",
+          "Chooses the endpoint but does not run it yet",
+          "Serves files from the wwwroot folder",
+          "Checks the role of the user"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "საიდან გასცემს UseStaticFiles ფაილებს?",
+        "en": "From which folder does UseStaticFiles serve files?"
+      },
+      "options": {
+        "ka": [
+          "wwwroot",
+          "Controllers",
+          "Properties",
+          "bin"
+        ],
+        "en": [
+          "wwwroot",
+          "Controllers",
+          "Properties",
+          "bin"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას აბრუნებს GET /marks.xlsx, თუ ფაილი მხოლოდ data/marks.xlsx-ში დევს?",
+        "en": "What does GET /marks.xlsx return if the file is only in data/marks.xlsx?"
+      },
+      "code": "app.UseStaticFiles();\napp.Run();",
+      "options": {
+        "ka": [
+          "200",
+          "401",
+          "404",
+          "500"
+        ],
+        "en": [
+          "200",
+          "401",
+          "404",
+          "500"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა არის CORS?",
+        "en": "What is CORS?"
+      },
+      "options": {
+        "ka": [
+          "პაროლის დაშიფვრის საიმედო ალგორითმი",
+          "სერვერზე ფაილების შენახვის წესი",
+          "ტოკენის ხელმოწერის შემოწმება",
+          "ბრაუზერის წესი სხვა საიტიდან გამოძახებაზე"
+        ],
+        "en": [
+          "A strong algorithm for hashing passwords",
+          "A rule for storing files on the server",
+          "The check of a token's signature",
+          "A browser rule for calls from other sites"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რომელი რიგია სწორი?",
+        "en": "Which order is correct?"
+      },
+      "options": {
+        "ka": [
+          "UseRouting, UseCors, UseAuthentication, UseAuthorization",
+          "UseRouting, UseAuthorization, UseAuthentication, UseCors",
+          "UseAuthorization, UseRouting, UseCors, UseAuthentication",
+          "UseAuthentication, UseAuthorization, UseRouting, UseCors"
+        ],
+        "en": [
+          "UseRouting, UseCors, UseAuthentication, UseAuthorization",
+          "UseRouting, UseAuthorization, UseAuthentication, UseCors",
+          "UseAuthorization, UseRouting, UseCors, UseAuthentication",
+          "UseAuthentication, UseAuthorization, UseRouting, UseCors"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რა შედეგი აქვს ამ რიგს დაცულ endpoint-ზე?",
+        "en": "What is the effect of this order on a protected endpoint?"
+      },
+      "code": "app.UseRouting();\napp.UseAuthorization();\napp.UseAuthentication();\napp.MapControllers();",
+      "options": {
+        "ka": [
+          "ყველა შედის შემოწმების გარეშე",
+          "სერვერი ორჯერ ითხოვს პაროლს",
+          "შესული მომხმარებელიც უარს იღებს",
+          "არაფერი იცვლება, რიგი სულ ერთია"
+        ],
+        "en": [
+          "Everyone gets in without checks",
+          "The server asks for a password twice",
+          "Even signed-in users are refused",
+          "Nothing changes, order does not matter"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას ბეჭდავს middleware GET /api/books მოთხოვნისას?",
+        "en": "What does the middleware know for GET /api/books?"
+      },
+      "code": "app.UseRouting();\napp.Use(async (context, next) =>\n{\n    var e = context.GetEndpoint();\n    Console.WriteLine(e?.DisplayName ?? \"no match\");\n    await next(context);\n});\napp.MapGet(\"/api/books\", () => Array.Empty<string>());",
+      "options": {
+        "ka": [
+          "\"no match\"",
+          "არჩეული endpoint-ის სახელს",
+          "არაფერს, კოდი ჩერდება",
+          "მომხმარებლის სახელს"
+        ],
+        "en": [
+          "The text \"no match\"",
+          "The chosen endpoint's name",
+          "Nothing, the code stops",
+          "The name of the user"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "მკითხველს აქვს ტოკენი, წაშლა კი მხოლოდ ბიბლიოთეკარს შეუძლია. რა კოდი დაბრუნდება?",
+        "en": "A reader has a token, but only a librarian may delete. Which code comes back?"
+      },
+      "options": {
+        "ka": [
+          "401",
+          "204",
+          "404",
+          "403"
+        ],
+        "en": [
+          "401",
+          "204",
+          "404",
+          "403"
+        ]
+      },
+      "correct": 3
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "number": 12,
+  "questions": [
+    {
+      "text": {
+        "ka": "რას აკეთებს model binding?",
+        "en": "What does model binding do?"
+      },
+      "options": {
+        "ka": [
+          "აპლიკაციის ობიექტებს მონაცემთა ბაზაში ინახავს",
+          "მოთხოვნის მონაცემს მეთოდის პარამეტრებად აქცევს",
+          "C# კლასებს მონაცემთა ბაზის ცხრილებად აქცევს",
+          "ირჩევს, რომელი სტატუს კოდი დაბრუნდეს"
+        ],
+        "en": [
+          "Saves the objects of the app to a database",
+          "Turns request data into method parameters",
+          "Turns C# classes into database tables",
+          "Chooses which status code to send back"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "მოდის GET .../7?page=2. რას დააბრუნებს მეთოდი?",
+        "en": "GET .../7?page=2 arrives. What does the method return?"
+      },
+      "code": "[HttpGet(\"{id}\")]\npublic string Get(int id, int page)\n{\n    return $\"{id}-{page}\";\n}",
+      "options": {
+        "ka": [
+          "2-7",
+          "7-0",
+          "0-2",
+          "7-2"
+        ],
+        "en": [
+          "2-7",
+          "7-0",
+          "0-2",
+          "7-2"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რომელი ატრიბუტი კითხულობს მნიშვნელობას მოთხოვნის სათაურიდან?",
+        "en": "Which attribute reads a value from a request header?"
+      },
+      "options": {
+        "ka": [
+          "[FromHeader]",
+          "[FromRoute]",
+          "[FromQuery]",
+          "[FromBody]"
+        ],
+        "en": [
+          "[FromHeader]",
+          "[FromRoute]",
+          "[FromQuery]",
+          "[FromBody]"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "[ApiController]-ში POST action-ს აქვს ერთი კლასის ტიპის პარამეტრი ატრიბუტის გარეშე (არა სერვისი და არა ფაილი). საიდან შეივსება ის?",
+        "en": "With [ApiController], a POST action has one class parameter with no attribute (not a service or a file). Where is it read from?"
+      },
+      "options": {
+        "ka": [
+          "query string-დან",
+          "მარშრუტის შაბლონიდან",
+          "მოთხოვნის body-დან",
+          "მოთხოვნის სათაურიდან"
+        ],
+        "en": [
+          "The query string",
+          "The route pattern",
+          "The request body",
+          "A request header"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას მიიღებს კლიენტი მისამართზე .../toys?maxPrice=cheap?",
+        "en": "What does the client get for .../toys?maxPrice=cheap?"
+      },
+      "code": "[ApiController]\n[Route(\"api/toys\")]\npublic class ToysController : ControllerBase\n{\n    [HttpGet]\n    public string Search(int maxPrice = 100) => $\"{maxPrice}\";\n}",
+      "options": {
+        "ka": [
+          "200, 100-მდე",
+          "200, 0-მდე",
+          "404 Not Found",
+          "400 Bad Request"
+        ],
+        "en": [
+          "200, up to 100",
+          "200, up to 0",
+          "404 Not Found",
+          "400 Bad Request"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "კლიენტმა JSON-ში Priority არ გამოაგზავნა. რა მნიშვნელობა ექნება მას?",
+        "en": "The client did not send Priority in the JSON. What value does it have?"
+      },
+      "code": "public class EnrollRequest\n{\n    public int Priority { get; set; }\n}",
+      "options": {
+        "ka": [
+          "null",
+          "0",
+          "1",
+          "-1"
+        ],
+        "en": [
+          "null",
+          "0",
+          "1",
+          "-1"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "არის [ApiController] და [Range(1, 10)]. გაიგზავნა Credits = 15. რა მოხდება?",
+        "en": "With [ApiController] and [Range(1, 10)], Credits = 15 is sent. What happens?"
+      },
+      "options": {
+        "ka": [
+          "ბრუნდება 400 და action არ სრულდება",
+          "მნიშვნელობა 10-ით იცვლება და action სრულდება",
+          "action სრულდება, წესი კი უბრალოდ იგნორირდება",
+          "ბრუნდება 500, რადგან აპლიკაცია გაითიშა"
+        ],
+        "en": [
+          "400 is returned and the action does not run",
+          "The value is changed to 10 and the action runs",
+          "The action runs and the rule is just ignored",
+          "500 is returned because the app has crashed"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "int ველი სავალდებულო უნდა იყოს: გამოტოვება შეცდომად ჩაითვალოს. რომელია სწორი?",
+        "en": "A missing number must be reported as an error. Which is right?"
+      },
+      "options": {
+        "ka": [
+          "[Required] int CourseId",
+          "[Range(0, 100)] int CourseId",
+          "[Required] int? CourseId",
+          "[FromBody] int CourseId"
+        ],
+        "en": [
+          "[Required] int CourseId",
+          "[Range(0, 100)] int CourseId",
+          "[Required] int? CourseId",
+          "[FromBody] int CourseId"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "ჩვეულებრივ რა ფორმატით მოდის ატვირთული ფაილი IFormFile-ში?",
+        "en": "In which format does a file uploaded as IFormFile normally arrive?"
+      },
+      "options": {
+        "ka": [
+          "multipart/form-data",
+          "application/json",
+          "text/plain",
+          "application/xml"
+        ],
+        "en": [
+          "multipart/form-data",
+          "application/json",
+          "text/plain",
+          "application/xml"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რა სახელით უნდა შევინახოთ ატვირთული ფაილი?",
+        "en": "Under which name should we save an uploaded file?"
+      },
+      "options": {
+        "ka": [
+          "ზუსტად იმ სახელით, რომელიც კლიენტმა გამოაგზავნა",
+          "ახალი სახელით, რომელსაც სერვერი თვითონ ქმნის",
+          "იმ სრული გზით, რომელიც კლიენტმა გამოაგზავნა",
+          "კლიენტის გამოგზავნილი სათაურის მნიშვნელობით"
+        ],
+        "en": [
+          "The exact file name that the client has sent",
+          "A new name that the server creates itself",
+          "The full folder path that the client has sent",
+          "The value of a header that the client has sent"
+        ]
+      },
+      "correct": 1
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+ "number": 2,
+ "questions": [
+  {
+   "text": {
+    "ka": "რომელი ბრძანება ქმნის Web API პროექტს კონტროლერებით?",
+    "en": "Which command creates a Web API project with controllers?"
+   },
+   "options": {
+    "ka": [
+     "dotnet new console --use-controllers",
+     "dotnet new webapi --use-controllers",
+     "dotnet new classlib --use-webapi",
+     "dotnet run webapi --use-controllers"
+    ],
+    "en": [
+     "dotnet new console --use-controllers",
+     "dotnet new webapi --use-controllers",
+     "dotnet new classlib --use-webapi",
+     "dotnet run webapi --use-controllers"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რა ინახება appsettings.json ფაილში?",
+    "en": "What is kept in the appsettings.json file?"
+   },
+   "options": {
+    "ka": [
+     "კონტროლერების კოდი",
+     "კომპილირებული პროგრამა",
+     "HTTP მეთოდების სია",
+     "აპლიკაციის პარამეტრები"
+    ],
+    "en": [
+     "The code of the controllers",
+     "The compiled program",
+     "The list of HTTP methods",
+     "Settings of the application"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რა არის კონტროლერი?",
+    "en": "What is a controller?"
+   },
+   "options": {
+    "ka": [
+     "კლასი, რომლის მეთოდები მოთხოვნებს პასუხობს",
+     "ფაილი, რომელიც პაროლებს ინახავს",
+     "ხელსაწყო, რომელიც მთელ პროექტს აწყობს",
+     "ბრაუზერი, რომელიც მოთხოვნებს აგზავნის"
+    ],
+    "en": [
+     "A class whose methods answer requests",
+     "A file that stores passwords",
+     "A tool that builds and runs the project",
+     "A browser that sends requests"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რომელი ატრიბუტი ნიშნავს, რომ მეთოდი POST მოთხოვნას პასუხობს?",
+    "en": "Which attribute means a method answers a POST request?"
+   },
+   "options": {
+    "ka": [
+     "[HttpGet]",
+     "[Required]",
+     "[HttpPost]",
+     "[ApiController]"
+    ],
+    "en": [
+     "[HttpGet]",
+     "[Required]",
+     "[HttpPost]",
+     "[ApiController]"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "სად აღწერთ სერვისებს, მაგალითად AddControllers()?",
+    "en": "Where do you add services such as AddControllers()?"
+   },
+   "options": {
+    "ka": [
+     "app.Run()-ის შემდეგ",
+     "კონტროლერის მეთოდში",
+     ".http ფაილში",
+     "builder.Build()-მდე"
+    ],
+    "en": [
+     "After app.Run()",
+     "Inside a controller method",
+     "In the .http file",
+     "Before builder.Build()"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რა მოხდება, თუ app.MapControllers() დაგვავიწყდა?",
+    "en": "What happens if you forget app.MapControllers()?"
+   },
+   "options": {
+    "ka": [
+     "პროექტი საერთოდ აღარ კომპილირდება",
+     "კონტროლერის მისამართები 404-ს აბრუნებს",
+     "ყველა მოთხოვნა 201-ს აბრუნებს",
+     "მხოლოდ POST მოთხოვნები მუშაობს"
+    ],
+    "en": [
+     "The project does not compile",
+     "Controller addresses return 404",
+     "All requests return 201",
+     "Only POST requests work"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რატომ არის middleware-ის რიგითობა მნიშვნელოვანი?",
+    "en": "Why does the order of middleware matter?"
+   },
+   "options": {
+    "ka": [
+     "მოთხოვნა მათ ამ რიგით გადის",
+     "კომპილატორი მათ სახელით ალაგებს",
+     "სრულდება მხოლოდ ბოლო მათგანი",
+     "ის აპლიკაციის პორტს ცვლის"
+    ],
+    "en": [
+     "Requests pass through them in that order",
+     "The compiler sorts them by their names",
+     "Only the last one is ever executed",
+     "It changes the port of the application"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რომელ მისამართზე პასუხობს მეთოდი GetAll?",
+    "en": "Which request calls the GetAll method?"
+   },
+   "code": "[ApiController]\n[Route(\"books\")]\npublic class BooksController : ControllerBase\n{\n    [HttpGet]\n    public string[] GetAll() => [\"Iliad\", \"Hamlet\"];\n}",
+   "options": {
+    "ka": [
+     "POST /books",
+     "GET /books/GetAll",
+     "GET /books",
+     "GET /BooksController"
+    ],
+    "en": [
+     "POST /books",
+     "GET /books/GetAll",
+     "GET /books",
+     "GET /BooksController"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რას მიიღებს კლიენტი, თუ name ცარიელია?",
+    "en": "What does the client get if name is empty?"
+   },
+   "code": "// Inside an [ApiController] class\n[HttpPost]\npublic string Greet(Req r) => $\"Hello, {r.Name}!\";\n\npublic class Req\n{\n    [Required] public string Name { get; set; } = \"\";\n}",
+   "options": {
+    "ka": [
+     "200 კოდს და ტექსტს Hello, !",
+     "404 კოდს, რადგან მისამართი არასწორია",
+     "400 კოდს და მეთოდი არ შესრულდება",
+     "500 კოდს, რადგან სერვერი ითიშება"
+    ],
+    "en": [
+     "200 with the text Hello, !",
+     "404, because the address is wrong",
+     "400, and the method does not run",
+     "500, because the server crashes"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რა დაიბეჭდება კონსოლში GET /lessons მოთხოვნისას?",
+    "en": "What does the console show for GET /lessons?"
+   },
+   "code": "app.Use(async (context, next) =>\n{\n    Console.WriteLine(\"In\");\n    await next();\n    Console.WriteLine(\"Out\");\n});\napp.MapGet(\"/lessons\", () => \"Math\");",
+   "options": {
+    "ka": [
+     "მხოლოდ In",
+     "Out, შემდეგ In",
+     "მხოლოდ Out",
+     "In, შემდეგ Out"
+    ],
+    "en": [
+     "Only In",
+     "Out, then In",
+     "Only Out",
+     "In, then Out"
+    ]
+   },
+   "correct": 3
+  }
+ ]
+}

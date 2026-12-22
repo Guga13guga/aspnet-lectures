@@ -1,0 +1,218 @@
+{
+  "number": 29,
+  "questions": [
+    {
+      "text": {
+        "ka": "რა არის claim?",
+        "en": "What is a claim?"
+      },
+      "options": {
+        "ka": [
+          "საიდუმლო გასაღები ხელმოწერისთვის",
+          "კონტროლერის ერთი მეთოდი",
+          "ერთი ფაქტი: სახელი და მნიშვნელობა",
+          "მომხმარებლის პაროლის ჰეში"
+        ],
+        "en": [
+          "A secret key used for signing",
+          "One method of a controller",
+          "One fact: a name and a value",
+          "A hash of the user password"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას ნიშნავს [Authorize(Roles = \"Admin,Editor\")]?",
+        "en": "What does [Authorize(Roles = \"Admin,Editor\")] mean?"
+      },
+      "options": {
+        "ka": [
+          "ორივე როლი ერთად არის საჭირო",
+          "ეს ორი როლი აკრძალულია",
+          "ერთი როლიც საკმარისია",
+          "საჭიროა როლი სახელით \"Admin,Editor\""
+        ],
+        "en": [
+          "Both roles are needed together",
+          "These two roles are blocked",
+          "Either one of the roles is enough",
+          "A role named \"Admin,Editor\" is needed"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "მომხმარებელს მხოლოდ Cashier როლი აქვს. რა პასუხს მიიღებს?",
+        "en": "A user has only the Cashier role. What answer do they get?"
+      },
+      "code": "[Authorize(Roles = \"Cashier\")]\n[Authorize(Roles = \"Manager\")]\n[HttpGet(\"refunds\")]\npublic IActionResult Refunds() => Ok();",
+      "options": {
+        "ka": [
+          "403",
+          "200",
+          "401",
+          "404"
+        ],
+        "en": [
+          "403",
+          "200",
+          "401",
+          "404"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რა დაიბეჭდება?",
+        "en": "What is printed?"
+      },
+      "code": "var identity = new ClaimsIdentity(\n    [new Claim(\"role\", \"Teacher\")], \"demo\", \"name\", \"role\");\nvar user = new ClaimsPrincipal(identity);\n\nConsole.Write($\"{user.IsInRole(\"Teacher\")}, \");\nConsole.Write(user.IsInRole(\"Principal\"));",
+      "options": {
+        "ka": [
+          "False, True",
+          "True, False",
+          "True, True",
+          "False, False"
+        ],
+        "en": [
+          "False, True",
+          "True, False",
+          "True, True",
+          "False, False"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რატომ ინახავენ როლების სახელებს const ცვლადებში?",
+        "en": "Why keep role names in const fields?"
+      },
+      "options": {
+        "ka": [
+          "ტოკენი ავტომატურად იშიფრება",
+          "მომხმარებელს ყველა როლი ენიჭება",
+          "როლის შეცვლა ძველ ტოკენზეც აისახება",
+          "აკრეფის შეცდომის რისკი მცირდება"
+        ],
+        "en": [
+          "The token gets encrypted automatically",
+          "The user receives every role",
+          "A role change updates old tokens too",
+          "It lowers the risk of a typing mistake"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა არის policy?",
+        "en": "What is a policy?"
+      },
+      "options": {
+        "ka": [
+          "ტოკენის ხელმოწერის ნაწილი",
+          "მომხმარებლების სია ბაზაში",
+          "სახელის მქონე წესი",
+          "HTTP მოთხოვნის ჰედერი"
+        ],
+        "en": [
+          "The signature part of a token",
+          "A list of users in a database",
+          "A rule that has a name",
+          "A header of an HTTP request"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "ვის შეუძლია ამ წესის გავლა?",
+        "en": "Who passes this policy?"
+      },
+      "code": ".AddPolicy(\"CanDeleteBooks\", policy =>\n    policy.RequireClaim(\"permission\", \"books.delete\"));",
+      "options": {
+        "ka": [
+          "მხოლოდ მას, ვისაც აქვს Admin როლი",
+          "ვისაც აქვს permission = books.delete claim",
+          "ნებისმიერ შესულ მომხმარებელს",
+          "ვისაც აქვს როლი, რომლის სახელია books.delete"
+        ],
+        "en": [
+          "Only someone who has the Admin role",
+          "Anyone with the claim permission = books.delete",
+          "Any signed-in user",
+          "Anyone who has a role with the name books.delete"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "მომხმარებელს როლი ჩამოართვეს, მაგრამ ძველი access ტოკენი ისევ აქვს. რა ხდება?",
+        "en": "A role is taken away, but the user still has the old access token. What happens?"
+      },
+      "options": {
+        "ka": [
+          "როლი ტოკენში რჩება, სანამ ვადა არ გაუვა",
+          "ტოკენი იმწამსვე ავტომატურად უქმდება",
+          "ტოკენიდან როლი თავისით იშლება",
+          "ტოკენი აღარასდროს იწურება"
+        ],
+        "en": [
+          "The token keeps the role until it expires",
+          "The token is cancelled at that very moment",
+          "The role disappears from the token by itself",
+          "The token never expires any more"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "მომხმარებელი შესულია, მაგრამ საჭირო როლი არ აქვს. რომელი სტატუს კოდი დაბრუნდება?",
+        "en": "A user is signed in but lacks the role. Which status code is returned?"
+      },
+      "options": {
+        "ka": [
+          "401",
+          "404",
+          "400",
+          "403"
+        ],
+        "en": [
+          "401",
+          "404",
+          "400",
+          "403"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "როგორ უნდა მიენიჭოს მომხმარებელს როლი უსაფრთხოდ?",
+        "en": "What is the safe way to give a user a role?"
+      },
+      "options": {
+        "ka": [
+          "მომხმარებელი ირჩევს რეგისტრაციის ფორმაში",
+          "ადმინისტრატორი ანიჭებს დაცული endpoint-ით",
+          "კლიენტი აგზავნის როლს ჰედერში",
+          "კლიენტი ამატებს როლს ტოკენის შიგთავსში"
+        ],
+        "en": [
+          "The user picks it in the registration form",
+          "An administrator sets it via a protected endpoint",
+          "The client sends the role in a header",
+          "The client adds the role to the token payload"
+        ]
+      },
+      "correct": 1
+    }
+  ]
+}

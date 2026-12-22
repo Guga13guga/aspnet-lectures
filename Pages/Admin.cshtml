@@ -1,0 +1,77 @@
+@page "/{lang:regex(^(ka|en)$)}/admin"
+@model AdminModel
+@{
+    ViewData["Title"] = Model.T("Lecturer");
+}
+
+<h1>@Model.T("Lecturer")</h1>
+
+@if (!Model.Enabled)
+{
+    <p class="card">@Model.T("TestsUnavailable")</p>
+}
+else if (!Model.SignedIn)
+{
+    if (Model.WrongPassword)
+    {
+        <p class="alert" role="alert">@Model.T("WrongPassword")</p>
+    }
+    <form method="post" asp-page-handler="Login" class="card">
+        <label>@Model.T("Password") <input type="password" name="password" required /></label>
+        <button type="submit" class="button primary">@Model.T("SignIn")</button>
+    </form>
+}
+else
+{
+    <form method="post" asp-page-handler="Logout"><button type="submit" class="button">@Model.T("SignOut")</button></form>
+    <form method="post" asp-page-handler="Add" class="card">
+        <label>@Model.T("StudentName") <input type="text" name="name" maxlength="60" required /></label>
+        <button type="submit" class="button primary">@Model.T("AddStudent")</button>
+    </form>
+
+    @foreach (var student in Model.Students)
+    {
+        var results = Model.Results[student.Id].OrderBy(r => r.Lecture).ToList();
+        <section class="card">
+            <h2>@student.Name</h2>
+            <p>@Model.T("Code"): <code class="code">@student.Code</code> · @Model.T("Completed"): @results.Count / @Model.LectureCount</p>
+            @if (results.Count > 0)
+            {
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>@Model.T("Lecture")</th><th>@Model.T("BestScore")</th><th>@Model.T("Attempts")</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var result in results)
+                            {
+                                <tr>
+                                    <td>@result.Lecture</td>
+                                    <td>@result.BestScore / @result.Total</td>
+                                    <td>@result.Attempts</td>
+                                    <td>
+                                        <form method="post" asp-page-handler="Reset">
+                                            <input type="hidden" name="studentId" value="@student.Id" />
+                                            <input type="hidden" name="lecture" value="@result.Lecture" />
+                                            <button type="submit" class="button">@Model.T("Reset")</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <form method="post" asp-page-handler="Delete" data-confirm="@Model.T("ConfirmDelete")">
+                <input type="hidden" name="studentId" value="@student.Id" />
+                <button type="submit" class="button">@Model.T("Delete")</button>
+            </form>
+        </section>
+    }
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('form[data-confirm]').forEach(form => form.addEventListener('submit', event => {
+            if (!confirm(form.dataset.confirm)) event.preventDefault();
+        }));
+    </script>
+}

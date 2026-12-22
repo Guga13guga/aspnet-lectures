@@ -1,0 +1,217 @@
+{
+  "number": 15,
+  "questions": [
+    {
+      "text": {
+        "ka": "რა არის DTO?",
+        "en": "What is a DTO?"
+      },
+      "options": {
+        "ka": [
+          "კლასი, რომელშიც ყველა ბიზნეს წესი წერია",
+          "ცხრილი, რომელიც მონაცემთა ბაზაში ინახება",
+          "კლასი, რომელსაც მხოლოდ მონაცემი გადააქვს",
+          "სერვისი, რომელიც მომხმარებლებს წერილს უგზავნის"
+        ],
+        "en": [
+          "A class that holds all the business rules",
+          "A table that is stored in the database",
+          "A class that only carries data in or out",
+          "A service that sends emails to users"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "action აბრუნებს მთელ User მოდელს. რა საფრთხეა?",
+        "en": "An action returns the whole User model. What is the risk?"
+      },
+      "options": {
+        "ka": [
+          "პასუხს ყოველთვის 404 სტატუსი ექნება",
+          "საიდუმლო ველები, მაგალითად ჰეში, გაჟონავს",
+          "კლიენტი JSON-ს საერთოდ ვერ წაიკითხავს",
+          "მომხმარებელი მონაცემთა ბაზიდან წაიშლება"
+        ],
+        "en": [
+          "The response always gets status 404",
+          "Secret fields such as the hash leak out",
+          "The client cannot read any JSON at all",
+          "The user is deleted from the database"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რა არის over-posting?",
+        "en": "What is over-posting?"
+      },
+      "options": {
+        "ka": [
+          "კლიენტი იმაზე მეტ ველს აგზავნის, ვიდრე ველით",
+          "კლიენტი ერთსა და იმავე მოთხოვნას ბევრჯერ აგზავნის",
+          "სერვერი მოთხოვნილზე მეტ ჩანაწერს აბრუნებს",
+          "სერვერი პასუხს ძალიან ნელა აბრუნებს"
+        ],
+        "en": [
+          "A client sends more fields than we expect",
+          "A client sends the same request many times",
+          "A server returns more rows than were asked",
+          "A server sends the answer back too slowly"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რა პრობლემა აქვს ამ კოდს?",
+        "en": "What is wrong with this code?"
+      },
+      "code": "// User has: Id, DisplayName, IsAdmin\n[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(int id, User user)\n{\n    user.Id = id;\n    await users.SaveAsync(user);\n    return NoContent();\n}",
+      "options": {
+        "ka": [
+          "id მარშრუტიდან ვერ მოვა",
+          "PUT action ვერ იქნება async",
+          "შენახვის შემდეგ NoContent არ შეიძლება",
+          "კლიენტს IsAdmin-ის შეცვლა შეუძლია"
+        ],
+        "en": [
+          "The id cannot come from the route",
+          "A PUT action cannot be async",
+          "NoContent cannot follow a save",
+          "The client can set IsAdmin"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "ფორმაში isAdmin ველი არ ჩანს. რატომ არ არის ეს საკმარისი დაცვა?",
+        "en": "The form has no isAdmin field. Why is that not enough protection?"
+      },
+      "options": {
+        "ka": [
+          "ფორმა isAdmin ველს ყოველთვის თვითონ ამატებს",
+          "მოთხოვნის ხელით, ფორმის გარეშე შედგენაც შეიძლება",
+          "სერვერი ფორმიდან გაგზავნილ მონაცემს ვერ კითხულობს",
+          "დამალული ველი ყოველთვის true მნიშვნელობით იგზავნება"
+        ],
+        "en": [
+          "The form always adds the isAdmin field by itself",
+          "A request can be written by hand, without the form",
+          "The server cannot read any data that a form sends",
+          "A hidden field is always sent with the value true"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რომელი თვისება არ უნდა იყოს UpdateProfileRequest-ში?",
+        "en": "Which property must not be in UpdateProfileRequest?"
+      },
+      "options": {
+        "ka": [
+          "DisplayName",
+          "Bio",
+          "IsAdmin",
+          "City"
+        ],
+        "en": [
+          "DisplayName",
+          "Bio",
+          "IsAdmin",
+          "City"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა დაიბეჭდება?",
+        "en": "What is printed?"
+      },
+      "code": "// Member: Name, IsAdmin.  Rename: only Name\nvar json = \"\"\"{ \"Name\": \"Nika\", \"IsAdmin\": true }\"\"\";\nvar dto = JsonSerializer.Deserialize<Rename>(json)!;\nvar member = new Member { Name = dto.Name };\nConsole.WriteLine(member.IsAdmin);",
+      "options": {
+        "ka": [
+          "False",
+          "True",
+          "null",
+          "შეცდომა"
+        ],
+        "en": [
+          "False",
+          "True",
+          "null",
+          "An error"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "Id-ს სერვერი ქმნის. სად უნდა იყოს ის?",
+        "en": "The server creates the Id. Where should it appear?"
+      },
+      "options": {
+        "ka": [
+          "შექმნის request-ში და არა response DTO-ში",
+          "შექმნის request-შიც და response DTO-შიც",
+          "არც შექმნის request-ში და არც პასუხში",
+          "response DTO-ში და არა შექმნის request-ში"
+        ],
+        "en": [
+          "In the create request, not in the response DTO",
+          "In both the create request and the response DTO",
+          "In neither the create request nor the response",
+          "In the response DTO, not in the create request"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა სარგებელი აქვს DTO-ს, როცა მოდელს ახალი შიდა ველი ემატება?",
+        "en": "A new internal field is added to the model. How does a DTO help?"
+      },
+      "options": {
+        "ka": [
+          "ველი მაშინვე დაემატება პასუხს",
+          "ველი მოდელიდან ისევ წაიშლება",
+          "ველს კლიენტის აპლიკაცია შეავსებს",
+          "ველი პასუხში არ გამოჩნდება"
+        ],
+        "en": [
+          "The field is added to the response at once",
+          "The field is removed from the model again",
+          "The field is filled in by the client app",
+          "The field does not appear in the response"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რატომ არის ცუდი, როცა DTO მოდელის მემკვიდრეა?",
+        "en": "Why is it bad for a DTO to inherit from the model?"
+      },
+      "options": {
+        "ka": [
+          "DTO-ს აღარცერთი თვისება არ ექნება",
+          "მოდელის ყველა ველი თან მოჰყვება",
+          "C#-ში კლასის მემკვიდრეობა აკრძალულია",
+          "JSON ყოველთვის XML-ად გაიგზავნება"
+        ],
+        "en": [
+          "The DTO then has no properties at all",
+          "All the fields of the model come along",
+          "C# does not allow a class to inherit",
+          "The JSON is then always sent as XML"
+        ]
+      },
+      "correct": 1
+    }
+  ]
+}

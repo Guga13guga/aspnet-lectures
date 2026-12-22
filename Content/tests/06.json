@@ -1,0 +1,218 @@
+{
+ "number": 6,
+ "questions": [
+  {
+   "text": {
+    "ka": "რა არის Autofac?",
+    "en": "What is Autofac?"
+   },
+   "options": {
+    "ka": [
+     "მონაცემთა ბაზა .NET პროექტებისთვის",
+     "DI კონტეინერი, რომელიც პაკეტად ემატება",
+     "ვებ სერვერი Windows-ის შიგნით",
+     "ხელსაწყო, რომელიც ტესტებს წერს"
+    ],
+    "en": [
+     "A database for .NET projects",
+     "A DI container added as a package",
+     "A web server inside Windows",
+     "A tool that writes unit tests"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რას ნიშნავს Resolve?",
+    "en": "What does Resolve mean?"
+   },
+   "options": {
+    "ka": [
+     "დაამატე ახალი წესი",
+     "წაშალე ეს ობიექტი",
+     "მომეცი ეს ობიექტი",
+     "გაასწორე კომპილაციის შეცდომა"
+    ],
+    "en": [
+     "Add a new rule",
+     "Delete this object",
+     "Give me this object",
+     "Fix a compile error"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "Autofac-ის რომელი lifetime შეესაბამება Scoped-ს?",
+    "en": "Which Autofac lifetime matches Scoped?"
+   },
+   "options": {
+    "ka": [
+     "InstancePerLifetimeScope",
+     "InstancePerDependency",
+     "SingleInstance",
+     "PropertiesAutowired"
+    ],
+    "en": [
+     "InstancePerLifetimeScope",
+     "InstancePerDependency",
+     "SingleInstance",
+     "PropertiesAutowired"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რომელია Autofac-ის ნაგულისხმევი lifetime?",
+    "en": "What is the default lifetime in Autofac?"
+   },
+   "options": {
+    "ka": [
+     "SingleInstance",
+     "InstancePerLifetimeScope",
+     "InstancePerRequest",
+     "InstancePerDependency"
+    ],
+    "en": [
+     "SingleInstance",
+     "InstancePerLifetimeScope",
+     "InstancePerRequest",
+     "InstancePerDependency"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რისთვის გამოიყენება Autofac-ის Module?",
+    "en": "What is an Autofac Module used for?"
+   },
+   "options": {
+    "ka": [
+     "დაკავშირებული რეგისტრაციების ერთად შესანახად",
+     "მონაცემთა ბაზის რამდენიმე ნაწილად დასაყოფად",
+     "აპლიკაციის ახალ პორტზე გასაშვებად",
+     "კლასის ინტერფეისად გადასაქცევად"
+    ],
+    "en": [
+     "To keep related registrations together",
+     "To split the database into several parts",
+     "To run the application on a new port",
+     "To turn a class into an interface"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რას აკეთებს დეკორატორი?",
+    "en": "What does a decorator do?"
+   },
+   "options": {
+    "ka": [
+     "არსებული კლასის საწყის კოდს ცვლის",
+     "კონტეინერიდან რეგისტრაციას შლის",
+     "არსებულ კლასს გარშემო ქცევას უმატებს",
+     "ინტერფეისის ასლს ქმნის"
+    ],
+    "en": [
+     "Changes the source code of a class",
+     "Removes a registration from the container",
+     "Adds behaviour around an existing class",
+     "Creates a copy of the interface"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რას ეუბნება ეს სტრიქონი კონტეინერს?",
+    "en": "What does this line tell the container?"
+   },
+   "code": "builder.RegisterType<EmailSender>().As<IMessageSender>();",
+   "options": {
+    "ka": [
+     "EmailSender-ზე IMessageSender გასცეს",
+     "ახლავე შექმნას ერთი EmailSender",
+     "მოთხოვნა მხოლოდ EmailSender-ით შეიძლება",
+     "IMessageSender-ზე EmailSender გასცეს"
+    ],
+    "en": [
+     "Give IMessageSender for EmailSender",
+     "Create one EmailSender right now",
+     "Allow asking only by EmailSender",
+     "Give EmailSender for IMessageSender"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რა დაიბეჭდება?",
+    "en": "What is printed?"
+   },
+   "code": "var builder = new ContainerBuilder();\nbuilder.RegisterType<Stock>().SingleInstance();\nusing var container = builder.Build();\nusing var scope = container.BeginLifetimeScope();\nvar a = scope.Resolve<Stock>();\nvar b = container.Resolve<Stock>();\nConsole.WriteLine(ReferenceEquals(a, b));",
+   "options": {
+    "ka": [
+     "False",
+     "True",
+     "Stock",
+     "შეცდომა მოხდება"
+    ],
+    "en": [
+     "False",
+     "True",
+     "Stock",
+     "An error is thrown"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რომელი კლასები დარეგისტრირდება?",
+    "en": "Which classes get registered?"
+   },
+   "code": "builder.RegisterAssemblyTypes(typeof(Program).Assembly)\n       .Where(t => t.Name.EndsWith(\"Service\"))\n       .AsImplementedInterfaces();",
+   "options": {
+    "ka": [
+     "რომელთა სახელი Service-ით იწყება",
+     "ყველა კლასი ყველა პაკეტიდან",
+     "მხოლოდ Service ინტერფეისები",
+     "რომელთა სახელი Service-ით მთავრდება"
+    ],
+    "en": [
+     "Those whose names start with Service",
+     "Every class in every package",
+     "Only the interfaces named Service",
+     "Those whose names end with Service"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რატომ ჯობია ობიექტის scope-დან აღება და არა პირდაპირ კონტეინერიდან?",
+    "en": "Why resolve from a scope and not straight from the container?"
+   },
+   "options": {
+    "ka": [
+     "კონტეინერი ობიექტებს თვითონ ვერ ქმნის",
+     "scope-ს რეგისტრაციები არ სჭირდება",
+     "scope დახურვისას ობიექტებს ათავისუფლებს",
+     "scope-ის ობიექტები არასდროს იშლება"
+    ],
+    "en": [
+     "The container cannot create any objects",
+     "A scope needs no registrations at all",
+     "The scope disposes objects when closed",
+     "Objects from a scope are never deleted"
+    ]
+   },
+   "correct": 2
+  }
+ ]
+}

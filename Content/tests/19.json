@@ -1,0 +1,217 @@
+{
+  "number": 19,
+  "questions": [
+    {
+      "text": {
+        "ka": "რატომ ამოწმებს სერვერი მონაცემებს თავად?",
+        "en": "Why does the server check the data itself?"
+      },
+      "options": {
+        "ka": [
+          "ბრაუზერი JSON-ს ვერ აგზავნის",
+          "სერვერი უფრო ლამაზად აჩვენებს შეცდომას",
+          "API-ს ნებისმიერი პროგრამა გამოიძახებს",
+          "კლიენტს C# კოდის გაშვება არ შეუძლია"
+        ],
+        "en": [
+          "A browser cannot send JSON",
+          "The server shows errors more nicely",
+          "Any program can call the API",
+          "The client cannot run C# code"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რომელი ატრიბუტი ამოწმებს, რომ რიცხვი საზღვრებშია?",
+        "en": "Which attribute checks that a number is within limits?"
+      },
+      "options": {
+        "ka": [
+          "[StringLength]",
+          "[Range]",
+          "[Required]",
+          "[RegularExpression]"
+        ],
+        "en": [
+          "[StringLength]",
+          "[Range]",
+          "[Required]",
+          "[RegularExpression]"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს [ApiController], როცა მონაცემები წესს არღვევს?",
+        "en": "What does [ApiController] do when the data breaks a rule?"
+      },
+      "options": {
+        "ka": [
+          "აბრუნებს 500-ს და წერს შეცდომას ლოგში",
+          "ასწორებს მნიშვნელობას და აგრძელებს",
+          "უშვებს მეთოდს ცარიელი ობიექტით",
+          "აბრუნებს 400-ს და მეთოდი არ ეშვება"
+        ],
+        "en": [
+          "Returns 500 and writes an error log",
+          "Fixes the value and carries on",
+          "Runs the method with an empty object",
+          "Returns 400 and the method does not run"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "კლიენტმა year საერთოდ არ გამოგზავნა. რა მოხდება?",
+        "en": "The client did not send year at all. What happens?"
+      },
+      "code": "[Required]\npublic int Year { get; init; }",
+      "options": {
+        "ka": [
+          "Year იქნება 0 და [Required] გაატარებს",
+          "Year იქნება null და სერვერი 400-ს იტყვის",
+          "აპლიკაცია გაჩერდება შეცდომით",
+          "Year გახდება მიმდინარე წელი"
+        ],
+        "en": [
+          "Year becomes 0 and [Required] accepts it",
+          "Year is null and a 400 comes back",
+          "The application stops with an error",
+          "Year becomes the current year"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას დაბეჭდავს კოდი?",
+        "en": "What does this code print?"
+      },
+      "code": "var p = new Pupil { Email = \"nino.school\", Age = 30 };\nvar errors = new List<ValidationResult>();\nValidator.TryValidateObject(p, new ValidationContext(p),\n    errors, validateAllProperties: true);\nConsole.WriteLine(errors.Count);\n\n// Email: [Required, EmailAddress]\n// Age:   [Range(6, 18)]",
+      "options": {
+        "ka": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "en": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას აბრუნებს IsValid, როცა ყველაფერი რიგზეა?",
+        "en": "What does IsValid return when all is well?"
+      },
+      "options": {
+        "ka": [
+          "false",
+          "true",
+          "null",
+          "200"
+        ],
+        "en": [
+          "false",
+          "true",
+          "null",
+          "200"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რისთვის გამოიყენება IValidatableObject?",
+        "en": "What is IValidatableObject used for?"
+      },
+      "options": {
+        "ka": [
+          "ორი ველის ერთმანეთთან შესადარებლად",
+          "JSON-ის ობიექტად გადასაქცევად",
+          "მონაცემების ბაზაში შესანახად",
+          "შეცდომების ლოგში ჩასაწერად"
+        ],
+        "en": [
+          "To compare two fields with each other",
+          "To turn a JSON text into an object",
+          "To save data in a database",
+          "To write errors into the log"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "სად ვამოწმებთ, რომ ასეთი სათაურის წიგნი უკვე არსებობს?",
+        "en": "Where do we check that a book with this title already exists?"
+      },
+      "options": {
+        "ka": [
+          "DTO-ს ატრიბუტში",
+          "Program.cs-ში",
+          "სერვისში",
+          "ბრაუზერის ფორმაში"
+        ],
+        "en": [
+          "In a DTO attribute",
+          "In Program.cs",
+          "In a service",
+          "In the browser form"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რომელ კოდს ვაბრუნებთ, როცა სათაური უკვე დაკავებულია?",
+        "en": "Which code do we return when the title is already taken?"
+      },
+      "options": {
+        "ka": [
+          "404",
+          "401",
+          "201",
+          "409"
+        ],
+        "en": [
+          "404",
+          "401",
+          "201",
+          "409"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა ჩართავს ვალიდაციას Minimal API-ში (.NET 10-დან)?",
+        "en": "What turns validation on in Minimal APIs (since .NET 10)?"
+      },
+      "options": {
+        "ka": [
+          "builder.Services.AddValidation()",
+          "app.UseValidation()",
+          "builder.Services.AddControllers()",
+          "app.UseStatusCodePages()"
+        ],
+        "en": [
+          "builder.Services.AddValidation()",
+          "app.UseValidation()",
+          "builder.Services.AddControllers()",
+          "app.UseStatusCodePages()"
+        ]
+      },
+      "correct": 0
+    }
+  ]
+}

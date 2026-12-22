@@ -1,0 +1,218 @@
+{
+  "number": 10,
+  "questions": [
+    {
+      "text": {
+        "ka": "რა არის action კონტროლერში?",
+        "en": "What is an action in a controller?"
+      },
+      "options": {
+        "ka": [
+          "საჯარო მეთოდი, რომელიც მოთხოვნას ამუშავებს",
+          "კლასი, რომელიც აპლიკაციის მონაცემს ინახავს",
+          "პარამეტრი, რომელიც Program.cs ფაილში წერია",
+          "შეტყობინება, რომელსაც კლიენტი აგზავნის"
+        ],
+        "en": [
+          "A public method that handles a request",
+          "A class that keeps the application data",
+          "A setting written in the Program.cs file",
+          "A message that the client app sends"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რომელი მოთხოვნა გაუშვებს ამ action-ს?",
+        "en": "Which request runs this action?"
+      },
+      "code": "[ApiController]\n[Route(\"api/library\")]\npublic class LibraryController : ControllerBase\n{\n    [HttpGet(\"hours\")]\n    public string Hours() => \"10:00-18:00\";\n}",
+      "options": {
+        "ka": [
+          "GET api/hours/library",
+          "POST api/library/hours",
+          "GET api/library/hours",
+          "GET api/LibraryController"
+        ],
+        "en": [
+          "GET api/hours/library",
+          "POST api/library/hours",
+          "GET api/library/hours",
+          "GET api/LibraryController"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა მოხდება, თუ Program.cs-ში app.MapControllers() დაგვავიწყდა?",
+        "en": "What happens if we forget app.MapControllers() in Program.cs?"
+      },
+      "options": {
+        "ka": [
+          "კონტროლერის მისამართები 204-ს აბრუნებს",
+          "კონტროლერის მისამართები 404-ს აბრუნებს",
+          "პროექტი საერთოდ არ აიგება",
+          "მხოლოდ POST მოთხოვნები აღარ მუშაობს"
+        ],
+        "en": [
+          "Controller addresses answer with 204",
+          "Controller addresses answer with 404",
+          "The project does not compile at all",
+          "Only POST requests stop working"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რა მისამართი აქვს ამ კონტროლერს?",
+        "en": "What is the address of this controller?"
+      },
+      "code": "[ApiController]\n[Route(\"api/[controller]\")]\npublic class CoursesController : ControllerBase\n{\n}",
+      "options": {
+        "ka": [
+          "api/CoursesController",
+          "api/controller",
+          "api/course",
+          "api/courses"
+        ],
+        "en": [
+          "api/CoursesController",
+          "api/controller",
+          "api/course",
+          "api/courses"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რომელ სტატუს კოდს აბრუნებს CreatedAtAction?",
+        "en": "Which status code does CreatedAtAction return?"
+      },
+      "options": {
+        "ka": [
+          "200",
+          "204",
+          "201",
+          "202"
+        ],
+        "en": [
+          "200",
+          "204",
+          "201",
+          "202"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას აბრუნებს ეს action, თუ კურსი წარმატებით წაიშალა?",
+        "en": "What does this action return if the course was deleted?"
+      },
+      "code": "[HttpDelete(\"{id:int}\")]\npublic async Task<IActionResult> Delete(\n    int id, CancellationToken ct)\n{\n    var deleted = await service.DeleteAsync(id, ct);\n    return deleted ? NoContent() : NotFound();\n}",
+      "options": {
+        "ka": [
+          "204 No Content",
+          "200 და კურსი",
+          "201 Created",
+          "404 Not Found"
+        ],
+        "en": [
+          "204 No Content",
+          "200 with the course",
+          "201 Created",
+          "404 Not Found"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "სად უნდა იყოს პროგრამის ძირითადი ლოგიკა?",
+        "en": "Where should the main logic of the program be?"
+      },
+      "options": {
+        "ka": [
+          "კონტროლერში",
+          "Program.cs ფაილში",
+          "ატრიბუტში",
+          "სერვისის კლასში"
+        ],
+        "en": [
+          "In the controller",
+          "In Program.cs",
+          "In an attribute",
+          "In a service class"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რატომ ვარეგისტრირებთ მეხსიერებაში მომუშავე CourseService-ს Singleton-ად?",
+        "en": "Why do we register the in-memory CourseService as a singleton?"
+      },
+      "options": {
+        "ka": [
+          "რომ მონაცემი მონაცემთა ბაზაში შეინახოს",
+          "რომ მონაცემი მოთხოვნებს შორის დარჩეს",
+          "რომ ყოველ მოთხოვნას ახალი სია ჰქონდეს",
+          "რომ კონტროლერი აღარ იყოს საჭირო"
+        ],
+        "en": [
+          "So the data is saved to a database",
+          "So the data stays between requests",
+          "So every request gets a new list",
+          "So the controller is not needed"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რისთვის გამოიყენება CancellationToken?",
+        "en": "What is a CancellationToken used for?"
+      },
+      "options": {
+        "ka": [
+          "რომ შევამოწმოთ მომხმარებლის პაროლი",
+          "რომ ნელი მეთოდი უფრო სწრაფი გახდეს",
+          "რომ გავაგებინოთ: სამუშაო უნდა შეწყდეს",
+          "რომ ყოველ მოთხოვნას ახალი ნომერი მივცეთ"
+        ],
+        "en": [
+          "To check the password of the user",
+          "To make a slow method run faster",
+          "To signal that the work should stop",
+          "To give each request a new number"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს await?",
+        "en": "What does await do?"
+      },
+      "options": {
+        "ka": [
+          "შედეგს ელოდება ნაკადის (thread) დაბლოკვის გარეშე",
+          "ნაკადს (thread) ბლოკავს, სანამ შედეგი მზად იქნება",
+          "მთელ მეთოდს თავიდან, პირველი ხაზიდან უშვებს",
+          "აუქმებს სამუშაოს, თუ ის დიდხანს გრძელდება"
+        ],
+        "en": [
+          "Waits for a result without blocking the thread",
+          "Blocks the thread until the result is ready",
+          "Starts the whole method again from the top",
+          "Cancels the work if it takes a long time"
+        ]
+      },
+      "correct": 0
+    }
+  ]
+}

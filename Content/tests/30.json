@@ -1,0 +1,218 @@
+{
+  "number": 30,
+  "questions": [
+    {
+      "text": {
+        "ka": "policy-ის რომელი ნაწილი წყვეტს, შესრულებულია თუ არა მოთხოვნა?",
+        "en": "Which part of a policy decides whether a requirement is met?"
+      },
+      "options": {
+        "ka": [
+          "Requirement",
+          "DTO",
+          "Middleware",
+          "Handler"
+        ],
+        "en": [
+          "Requirement",
+          "DTO",
+          "Middleware",
+          "Handler"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "policy-ს ორი requirement აქვს. როდის გადის მომხმარებელი?",
+        "en": "A policy has two requirements. When does the user pass?"
+      },
+      "options": {
+        "ka": [
+          "როცა ერთ-ერთი შესრულებულია",
+          "როცა ორივე შესრულებულია",
+          "როცა პირველი შესრულებულია",
+          "როცა ორივე handler ააგებს Fail-ს"
+        ],
+        "en": [
+          "When either one of them is met",
+          "When both of them are met",
+          "When the first one is met",
+          "When both handlers call Fail"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "ვინ გაივლის ამ წესს?",
+        "en": "Who passes this rule?"
+      },
+      "code": ".RequireAssertion(context =>\n    context.User.IsInRole(\"Teacher\")\n    || context.User.HasClaim(\"permission\", \"grades.write\"))",
+      "options": {
+        "ka": [
+          "მხოლოდ ის, ვისაც ორივე ერთად გააჩნია",
+          "მხოლოდ Teacher როლის მქონე",
+          "Teacher ან grades.write ნებართვის მქონე",
+          "ნებისმიერი შესული მომხმარებელი"
+        ],
+        "en": [
+          "Only someone who has both of them",
+          "Only someone with the Teacher role",
+          "A Teacher, or anyone with grades.write",
+          "Any signed-in user"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "handler-მა Succeed არ გამოიძახა და სხვა handler არ არის. რა შედეგია?",
+        "en": "The handler did not call Succeed and there is no other handler. What is the result?"
+      },
+      "options": {
+        "ka": [
+          "წვდომა აკრძალულია",
+          "წვდომა დაშვებულია",
+          "აპლიკაცია ითიშება",
+          "ბრუნდება 200 ცარიელი პასუხით"
+        ],
+        "en": [
+          "Access is denied",
+          "Access is allowed",
+          "The application stops",
+          "It returns 200 with an empty body"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რატომ არ კმარა [Authorize] იმის შესამოწმებლად, ეკუთვნის თუ არა ჩანაწერი მომხმარებელს?",
+        "en": "Why is [Authorize] alone not enough to check who owns a record?"
+      },
+      "options": {
+        "ka": [
+          "ის მუშაობს მხოლოდ GET მოთხოვნებზე",
+          "ის ამოწმებს მხოლოდ იმას, აქვს თუ არა Admin როლი",
+          "ის ტოკენს საერთოდ არ კითხულობს",
+          "ის action-მდე მუშაობს და ჩანაწერს ჯერ არ იცნობს"
+        ],
+        "en": [
+          "It works only for GET requests",
+          "It only checks whether the user has the Admin role",
+          "It does not read the token at all",
+          "It runs before the action and does not know the record"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "note სხვა მომხმარებელს ეკუთვნის და გამომძახებელი ადმინი არ არის. რა დაბრუნდება?",
+        "en": "The note belongs to another user and the caller is not an admin. What is returned?"
+      },
+      "code": "var result = await authorization.AuthorizeAsync(\n    User, note, \"NoteOwner\");\nif (!result.Succeeded) return NotFound();\n\nnote.Text = request.Text;\nreturn NoContent();",
+      "options": {
+        "ka": [
+          "403",
+          "401",
+          "404",
+          "204"
+        ],
+        "en": [
+          "403",
+          "401",
+          "404",
+          "204"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა მოხდება, თუ handler DI-ში არ დავარეგისტრირეთ?",
+        "en": "What happens if the handler is not registered in DI?"
+      },
+      "options": {
+        "ka": [
+          "წვდომა ყოველთვის დაიშვება",
+          "წვდომა ყოველთვის აიკრძალება",
+          "ASP.NET Core თვითონ შექმნის მას",
+          "შემოწმდება მხოლოდ მომხმარებლის როლი"
+        ],
+        "en": [
+          "Access is always allowed",
+          "Access is always denied",
+          "ASP.NET Core creates it by itself",
+          "Only the user role gets checked"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს ეს მეთოდი?",
+        "en": "What does this code do?"
+      },
+      "code": "var userId = User.FindFirstValue(\"sub\");\n\nreturn notes.All()\n    .Where(n => n.OwnerId.ToString() == userId)\n    .Select(n => new NoteDto { Id = n.Id, Text = n.Text })\n    .ToList();",
+      "options": {
+        "ka": [
+          "აბრუნებს მხოლოდ მიმდინარე მომხმარებლის note-ებს",
+          "აბრუნებს ბაზაში არსებულ ყველა მომხმარებლის note-ებს",
+          "შლის სხვა მომხმარებლების note-ებს",
+          "აბრუნებს მხოლოდ ადმინის note-ებს"
+        ],
+        "en": [
+          "Returns only the current user's notes",
+          "Returns the stored notes of all the users",
+          "Deletes the notes of other users",
+          "Returns only the notes of admins"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "მომხმარებელი მისამართში /notes/5-ს /notes/6-ით ცვლის და სხვის ჩანაწერს ხსნის. რა ჰქვია ამ პრობლემას?",
+        "en": "A user changes /notes/5 to /notes/6 and opens another person's record. What is this problem called?"
+      },
+      "options": {
+        "ka": [
+          "CORS",
+          "SQL injection",
+          "BOLA (IDOR)",
+          "Rate limiting"
+        ],
+        "en": [
+          "CORS",
+          "SQL injection",
+          "BOLA (IDOR)",
+          "Rate limiting"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "ჩანაწერის ID შემთხვევითი Guid-ია. საჭიროა თუ არა მფლობელის შემოწმება?",
+        "en": "The record ID is a random Guid. Is an ownership check still needed?"
+      },
+      "options": {
+        "ka": [
+          "არა, Guid-ის გამოცნობა პრაქტიკულად შეუძლებელია",
+          "მხოლოდ წაშლის დროს არის საჭირო",
+          "არა, საკმარისია მხოლოდ [Authorize]",
+          "კი, რთულად გამოსაცნობი ID უფლებას არ ცვლის"
+        ],
+        "en": [
+          "No, a Guid is practically impossible to guess",
+          "It is needed only when deleting",
+          "No, [Authorize] on its own is enough",
+          "Yes, a hard-to-guess ID does not replace it"
+        ]
+      },
+      "correct": 3
+    }
+  ]
+}

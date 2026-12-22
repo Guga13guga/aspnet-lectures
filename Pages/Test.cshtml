@@ -1,0 +1,68 @@
+@page "/{lang:regex(^(ka|en)$)}/test/{number:int}"
+@model TestModel
+@{
+    var lang = Model.Lang;
+    ViewData["Title"] = Model.T("Test");
+}
+
+<p><a href="/@lang/lectures/@Model.Lecture.Number">← @Model.Lecture.Title.Get(lang)</a></p>
+<h1>@Model.T("Test") @Model.Lecture.Number</h1>
+
+@if (!Model.Enabled)
+{
+    <p class="card">@Model.T("TestsUnavailable")</p>
+}
+else
+{
+    if (Model.ErrorKey is not null)
+    {
+        <p class="alert" role="alert">@Model.T(Model.ErrorKey)</p>
+    }
+    if (Model.Score is not null)
+    {
+        <section class="card score">
+            <h2>@Model.T("YourScore"): @Model.Score / @Model.Test.Questions.Count</h2>
+            <p>@Model.T("BestScore"): @Model.BestScore · @Model.T("Attempts"): @Model.AttemptsUsed / @TestModel.AttemptLimit</p>
+        </section>
+    }
+    else
+    {
+        <p class="muted">@Model.T("TestRules")</p>
+    }
+
+    <form method="post">
+        @for (var i = 0; i < Model.Test.Questions.Count; i++)
+        {
+            var question = Model.Test.Questions[i];
+            var chosen = Model.Chosen.Length > i ? Model.Chosen[i] : -1;
+            // After scoring, show only right or wrong: showing the key would spoil the retakes.
+            var mark = Model.Score is null ? "" : chosen == question.Correct ? "right" : "wrong";
+            <fieldset class="card question @mark">
+                <legend>@(i + 1). @question.Text.Get(lang) @(mark == "right" ? "✅" : mark == "wrong" ? "❌" : "")</legend>
+                @if (question.Code is not null)
+                {
+                    <pre><code>@question.Code</code></pre>
+                }
+                @for (var o = 0; o < question.Options.Get(lang).Count; o++)
+                {
+                    <label class="option">
+                        <input type="radio" name="q@(i)" value="@o" checked="@(chosen == o)" required />
+                        <span>@question.Options.Get(lang)[o]</span>
+                    </label>
+                }
+            </fieldset>
+        }
+
+        <section class="card">
+            <label>@Model.T("YourCode")
+                <input type="text" name="code" maxlength="16" required autocomplete="off" />
+            </label>
+            <button type="submit" class="button primary">@Model.T("Submit")</button>
+        </section>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/highlight.js" asp-append-version="true"></script>
+    <script>document.querySelectorAll('pre code').forEach(highlightCSharp);</script>
+}

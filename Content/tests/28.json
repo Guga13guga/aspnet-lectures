@@ -1,0 +1,218 @@
+{
+  "number": 28,
+  "questions": [
+    {
+      "text": {
+        "ka": "რამდენი ნაწილისგან შედგება JWT ტოკენი და რით არის ისინი გაყოფილი?",
+        "en": "How many parts does a JWT have, and what separates them?"
+      },
+      "options": {
+        "ka": [
+          "სამი ნაწილი, წერტილებით",
+          "ორი ნაწილი, წერტილით",
+          "სამი ნაწილი, მძიმეებით",
+          "ოთხი ნაწილი, წერტილებით"
+        ],
+        "en": [
+          "Three parts, separated by dots",
+          "Two parts, separated by a dot",
+          "Three parts, separated by commas",
+          "Four parts, separated by dots"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რატომ არ უნდა ჩავწეროთ საიდუმლო ინფორმაცია JWT-ის შიგთავსში?",
+        "en": "Why should you never put a secret in the JWT payload?"
+      },
+      "options": {
+        "ka": [
+          "სერვერი მას შემოწმებისას შლის",
+          "მისი წაკითხვა ყველას შეუძლია",
+          "ის ხელმოწერის შემოწმებას აფუჭებს",
+          "ის მხოლოდ ერთხელ იგზავნება"
+        ],
+        "en": [
+          "The server deletes it while checking",
+          "Anyone can read the payload",
+          "It breaks the signature check",
+          "It is sent only one time"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რას ამოწმებს aud (audience)?",
+        "en": "What does the aud (audience) check answer?"
+      },
+      "options": {
+        "ka": [
+          "ტოკენის გამცემი სანდოა თუ არა",
+          "ტოკენი ჩვენი API-სთვისაა თუ არა",
+          "ვადა ხომ არ გაუვიდა ტოკენს",
+          "რომელი ალგორითმია გამოყენებული"
+        ],
+        "en": [
+          "Whether the issuer of the token is trusted",
+          "Whether the token is meant for our API",
+          "Whether the token has expired",
+          "Which algorithm was used"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რა დაიბეჭდება?",
+        "en": "What is printed?"
+      },
+      "code": "var json = \"\"\"{\"role\":\"Reader\"}\"\"\";\nvar payload = Base64UrlEncoder.Encode(json);\nConsole.WriteLine(Base64UrlEncoder.Decode(payload));",
+      "options": {
+        "ka": [
+          "Reader",
+          "შეცდომა: გასაღები საჭიროა",
+          "დაშიფრული, გაუგებარი ტექსტი",
+          "{\"role\":\"Reader\"}"
+        ],
+        "en": [
+          "Reader",
+          "An error: a key is required",
+          "Encrypted, unreadable text",
+          "{\"role\":\"Reader\"}"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "ტოკენს ვადა 2 წუთის წინ გაუვიდა. ყველა სხვა შემოწმება წარმატებულია. რა მოხდება ამ წესით?",
+        "en": "A token expired 2 minutes ago. All other checks pass. What happens with this setting?"
+      },
+      "code": "ClockSkew = TimeSpan.FromSeconds(30)",
+      "options": {
+        "ka": [
+          "უარყოფილი იქნება, რადგან 30 წამზე მეტი გავიდა",
+          "მიღებული იქნება, რადგან 5 წუთი არ გასულა",
+          "მიღებული იქნება, რადგან ხელმოწერა სწორია",
+          "მიღებული იქნება კიდევ 30 წუთის განმავლობაში"
+        ],
+        "en": [
+          "Rejected, because more than 30 seconds passed",
+          "Accepted, because 5 minutes have not passed",
+          "Accepted, because the signature is correct",
+          "Accepted for another 30 minutes"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს bearer.MapInboundClaims = false?",
+        "en": "What does bearer.MapInboundClaims = false do?"
+      },
+      "options": {
+        "ka": [
+          "თიშავს ტოკენის ხელმოწერისა და ვადის შემოწმებას",
+          "კრძალავს claim-ების წაკითხვას User-იდან",
+          "claim-ების სახელებს ისე ტოვებს, როგორც ტოკენშია",
+          "შლის ტოკენიდან role claim-ს"
+        ],
+        "en": [
+          "Switches off the signature and lifetime checks",
+          "Stops you reading claims from User",
+          "Keeps claim names as they are in the token",
+          "Removes the role claim from the token"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რომელი რიგია სწორი?",
+        "en": "Which order is correct?"
+      },
+      "options": {
+        "ka": [
+          "UseAuthorization, მერე UseAuthentication",
+          "UseAuthentication, მერე UseAuthorization",
+          "MapControllers, მერე UseAuthorization",
+          "რიგს მნიშვნელობა არ აქვს"
+        ],
+        "en": [
+          "UseAuthorization, then UseAuthentication",
+          "UseAuthentication, then UseAuthorization",
+          "MapControllers, then UseAuthorization",
+          "The order does not matter"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "საიდან უნდა ავიღოთ მიმდინარე მომხმარებლის ID?",
+        "en": "Where should you take the current user's ID from?"
+      },
+      "options": {
+        "ka": [
+          "შემოწმებული ტოკენის claim-იდან",
+          "მისამართის query პარამეტრიდან",
+          "მოთხოვნის body-ის ველიდან",
+          "კლიენტის გამოგზავნილი X-User-Id ჰედერიდან"
+        ],
+        "en": [
+          "From a claim of the checked token",
+          "From a query parameter in the address",
+          "From a field in the request body",
+          "From an X-User-Id header the client sends"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "მომხმარებელმა ტოკენში role შეცვალა Admin-ით და ხელმოწერა ძველი დატოვა. რა დაიბეჭდება?",
+        "en": "A user changed the role to Admin and kept the old signature. What is printed?"
+      },
+      "code": "var fake = $\"{parts[0]}.{changedPayload}.{parts[2]}\";\nvar result = await handler.ValidateTokenAsync(fake, rules);\nConsole.WriteLine(result.IsValid);",
+      "options": {
+        "ka": [
+          "True",
+          "Admin",
+          "Reader",
+          "False"
+        ],
+        "en": [
+          "True",
+          "Admin",
+          "Reader",
+          "False"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "კლიენტმა მიიღო 401 და WWW-Authenticate ჰედერში მხოლოდ წერია Bearer. რა არის სავარაუდო მიზეზი?",
+        "en": "A client gets 401 and the WWW-Authenticate header says only Bearer. What is the likely cause?"
+      },
+      "options": {
+        "ka": [
+          "ტოკენს ვადა გაუვიდა",
+          "ტოკენი სხვა გასაღებით შეიქმნა",
+          "ტოკენი საერთოდ არ გაიგზავნა",
+          "მომხმარებელს საჭირო როლი არ აქვს"
+        ],
+        "en": [
+          "The token has expired",
+          "The token was made with another key",
+          "No token was sent at all",
+          "The user lacks the required role"
+        ]
+      },
+      "correct": 2
+    }
+  ]
+}

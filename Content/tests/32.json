@@ -1,0 +1,218 @@
+{
+  "number": 32,
+  "questions": [
+    {
+      "text": {
+        "ka": "რომელი ცვლილება არღვევს ძველ კლიენტს (breaking change)?",
+        "en": "Which change breaks an old client?"
+      },
+      "options": {
+        "ka": [
+          "პასუხის ველის სახელის შეცვლა",
+          "ახალი endpoint-ის დამატება",
+          "არასავალდებულო ველის დამატება პასუხში",
+          "სერვისის შიდა კოდის გადაწყობა"
+        ],
+        "en": [
+          "Renaming a field in a response",
+          "Adding a new endpoint",
+          "Adding an optional field to a response",
+          "Refactoring code inside a service"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რა დაიბეჭდება?",
+        "en": "What is printed?"
+      },
+      "code": "var json = \"\"\"{\"name\":\"Bread\",\"cost\":1.2}\"\"\";\nvar item = JsonSerializer.Deserialize<Item>(\n    json, JsonSerializerOptions.Web)!;\nConsole.WriteLine($\"{item.Name}: {item.Price}\");\n\n// Item has two properties: string Name, decimal Price",
+      "options": {
+        "ka": [
+          "Bread: 1.2",
+          "შეცდომა (exception)",
+          "Bread: 0",
+          ": 1.2"
+        ],
+        "en": [
+          "Bread: 1.2",
+          "An exception",
+          "Bread: 0",
+          ": 1.2"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "სად წერია ვერსია მისამართში /api/v2/books?",
+        "en": "In /api/v2/books, where is the version written?"
+      },
+      "options": {
+        "ka": [
+          "query string-ში",
+          "URL-ის გზაში",
+          "HTTP ჰედერში",
+          "მოთხოვნის body-ში"
+        ],
+        "en": [
+          "In the query string",
+          "In the URL path",
+          "In an HTTP header",
+          "In the request body"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რომელი მეთოდი პასუხობს GET /api/v2/books მოთხოვნას?",
+        "en": "Which method answers GET /api/v2/books?"
+      },
+      "code": "[HttpGet, MapToApiVersion(\"1.0\")]\npublic IActionResult GetA() => Ok(\"old\");\n\n[HttpGet, MapToApiVersion(\"2.0\")]\npublic IActionResult GetB() => Ok(\"new\");",
+      "options": {
+        "ka": [
+          "GetB",
+          "GetA",
+          "ორივე ერთად",
+          "არცერთი"
+        ],
+        "en": [
+          "GetB",
+          "GetA",
+          "Both of them",
+          "Neither of them"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას ნიშნავს [ApiVersion(\"1.0\", Deprecated = true)]?",
+        "en": "What does [ApiVersion(\"1.0\", Deprecated = true)] mean?"
+      },
+      "options": {
+        "ka": [
+          "ვერსია უკვე გათიშულია და აბრუნებს 404-ს",
+          "ვერსია მხოლოდ ადმინისთვისაა",
+          "ვერსია ავტომატურად გადადის 2.0-ზე",
+          "ვერსია ჯერ მუშაობს, მაგრამ მალე წაიშლება"
+        ],
+        "en": [
+          "It is already switched off and returns 404",
+          "It is only for administrators",
+          "It is redirected to 2.0 automatically",
+          "It still works, but is going to be removed"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "https://app.example.com-თან შედარებით რომელია იგივე origin?",
+        "en": "Compared with https://app.example.com, which one is the same origin?"
+      },
+      "options": {
+        "ka": [
+          "http://app.example.com/books",
+          "https://api.example.com/books",
+          "https://app.example.com/books",
+          "https://app.example.com:8443"
+        ],
+        "en": [
+          "http://app.example.com/books",
+          "https://api.example.com/books",
+          "https://app.example.com/books",
+          "https://app.example.com:8443"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა არის preflight მოთხოვნა?",
+        "en": "What is a preflight request?"
+      },
+      "options": {
+        "ka": [
+          "ბრაუზერის წინასწარი OPTIONS მოთხოვნა",
+          "სერვერის გაშვებისას გაგზავნილი ტესტი",
+          "პაროლის შემამოწმებელი POST მოთხოვნა",
+          "ქეშის გასასუფთავებელი DELETE მოთხოვნა"
+        ],
+        "en": [
+          "An OPTIONS request the browser sends first",
+          "A test sent when the server starts",
+          "A POST request that checks a password",
+          "A DELETE request that clears the cache"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "ვებსაიტი https://app.example.com DELETE მოთხოვნას აგზავნის. ნებას რთავს თუ არა ეს policy?",
+        "en": "The site https://app.example.com sends a DELETE request. Does this policy allow it?"
+      },
+      "code": "policy\n    .WithOrigins(\"https://app.example.com\")\n    .WithMethods(\"GET\", \"POST\")\n    .WithHeaders(\"Content-Type\", \"Authorization\")",
+      "options": {
+        "ka": [
+          "კი, რადგან origin სიაშია",
+          "არა, DELETE სიაში არ არის",
+          "კი, რადგან headers სიაშია",
+          "არა, origin არასწორად წერია"
+        ],
+        "en": [
+          "Yes, because the origin is listed",
+          "No, DELETE is not in the list",
+          "Yes, because the headers are listed",
+          "No, the origin is written wrongly"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "დაიცავს თუ არა CORS policy API-ს Postman-იდან გაგზავნილი მოთხოვნისგან?",
+        "en": "Does a CORS policy protect the API from a request sent by Postman?"
+      },
+      "options": {
+        "ka": [
+          "კი, Postman-იც origin-ს ამოწმებს",
+          "არა, CORS მხოლოდ ბრაუზერის წესია",
+          "კი, სერვერი ყველა მოთხოვნას ბლოკავს",
+          "მხოლოდ POST მოთხოვნისგან დაიცავს"
+        ],
+        "en": [
+          "Yes, Postman checks the origin too",
+          "No, CORS is only a browser rule",
+          "Yes, the server blocks every such request",
+          "It protects only against POST requests"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "სად უნდა ჩაიწეროს UseCors?",
+        "en": "Where should UseCors be placed?"
+      },
+      "options": {
+        "ka": [
+          "UseAuthorization-ის შემდეგ, სულ ბოლოს",
+          "MapControllers-ის შემდეგ, app.Run-ის წინ",
+          "builder.Build()-ის წინ",
+          "UseRouting-ის შემდეგ, UseAuthentication-მდე"
+        ],
+        "en": [
+          "After UseAuthorization, at the very end",
+          "After MapControllers, just before app.Run",
+          "Before builder.Build()",
+          "After UseRouting, before UseAuthentication"
+        ]
+      },
+      "correct": 3
+    }
+  ]
+}

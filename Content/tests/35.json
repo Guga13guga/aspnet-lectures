@@ -1,0 +1,218 @@
+{
+  "number": 35,
+  "questions": [
+    {
+      "text": {
+        "ka": "რა უნდა გააკეთოთ კოდის დაწერამდე?",
+        "en": "What should you do before writing code?"
+      },
+      "options": {
+        "ka": [
+          "მონაცემთა ბაზა იყიდოთ",
+          "API სერვერზე გამოაქვეყნოთ",
+          "ინტერფეისის ფერები აირჩიოთ",
+          "endpoint-ების ცხრილი შეადგინოთ"
+        ],
+        "en": [
+          "Buy a database",
+          "Publish the API to a server",
+          "Choose the colours of the interface",
+          "Make a table of the endpoints"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რომელ საქაღალდეში ინახება request და response DTO-ები?",
+        "en": "In which folder are the request and response DTOs kept?"
+      },
+      "options": {
+        "ka": [
+          "Controllers/",
+          "Storage/",
+          "Contracts/",
+          "Middleware/"
+        ],
+        "en": [
+          "Controllers/",
+          "Storage/",
+          "Contracts/",
+          "Middleware/"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა მოვალეობა აქვს კონტროლერს ამ არქიტექტურაში?",
+        "en": "What is the controller responsible for in this design?"
+      },
+      "options": {
+        "ka": [
+          "ბიზნეს-წესების შესრულება",
+          "HTTP: მარშრუტები და სტატუს კოდები",
+          "მონაცემების შენახვა მეხსიერებაში",
+          "პაროლების ჰეშირების ალგორითმი"
+        ],
+        "en": [
+          "Applying the business rules",
+          "HTTP: routes and status codes",
+          "Keeping the data in memory",
+          "The password hashing algorithm"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რა დაიბეჭდება?",
+        "en": "What is printed?"
+      },
+      "code": "var response = new ProductResponse { Id = 1, Name = \"Milk\" };\nConsole.WriteLine(JsonSerializer.Serialize(response));\n\nclass ProductResponse\n{\n    public int Id { get; init; }\n    public string Name { get; init; } = \"\";\n}",
+      "options": {
+        "ka": [
+          "{\"Id\":1,\"Name\":\"Milk\",\"SupplierPrice\":2}",
+          "{\"SupplierPrice\":2}",
+          "{\"Id\":1,\"Name\":\"Milk\",\"Cost\":2}",
+          "{\"Id\":1,\"Name\":\"Milk\"}"
+        ],
+        "en": [
+          "{\"Id\":1,\"Name\":\"Milk\",\"SupplierPrice\":2}",
+          "{\"SupplierPrice\":2}",
+          "{\"Id\":1,\"Name\":\"Milk\",\"Cost\":2}",
+          "{\"Id\":1,\"Name\":\"Milk\"}"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რატომ არ უნდა იყოს OwnerId ველი CreateBookRequest-ში?",
+        "en": "Why should CreateBookRequest not have an OwnerId field?"
+      },
+      "options": {
+        "ka": [
+          "კლიენტმა შეიძლება სხვისი ID ჩაწეროს",
+          "DTO-ში Guid ტიპი არ გამოიყენება",
+          "JSON რიცხვებს ვერ გადასცემს",
+          "მფლობელი API-ს საერთოდ არ სჭირდება"
+        ],
+        "en": [
+          "A client could type someone else's ID",
+          "A DTO cannot use the Guid type",
+          "JSON cannot carry numbers",
+          "The API never needs to know an owner"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რატომ იცნობს service მხოლოდ IBookStore ინტერფეისს?",
+        "en": "Why does the service know only the IBookStore interface?"
+      },
+      "options": {
+        "ka": [
+          "store-ის შეცვლა service-ს არ შეეხება",
+          "ინტერფეისი მონაცემებს დისკზე ინახავს",
+          "ინტერფეისი ამოწმებს ტოკენის ვადას",
+          "ინტერფეისი კონტროლერს ანაცვლებს"
+        ],
+        "en": [
+          "The store can change without changing it",
+          "The interface saves data to disk",
+          "The interface checks token expiry",
+          "The interface replaces the controller"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რატომ ვიყენებთ აქ ConcurrentDictionary-ს?",
+        "en": "Why is ConcurrentDictionary used here?"
+      },
+      "options": {
+        "ka": [
+          "ის მონაცემებს გადატვირთვის შემდეგაც ინახავს",
+          "ის წიგნებს სათაურით თვითონ ალაგებს",
+          "ის უსაფრთხოა პარალელური მოთხოვნების დროს",
+          "ის DTO-ებს ავტომატურად ამოწმებს"
+        ],
+        "en": [
+          "It keeps the data after a restart",
+          "It sorts the books by title itself",
+          "It is safe when requests arrive at once",
+          "It validates the DTOs automatically"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა მნიშვნელობა ექნება size-ს, თუ კლიენტმა 1000 გამოგზავნა?",
+        "en": "What is size if the client sends 1000?"
+      },
+      "code": "size = Math.Clamp(size, 1, 50);",
+      "options": {
+        "ka": [
+          "1000",
+          "1",
+          "10000",
+          "50"
+        ],
+        "en": [
+          "1000",
+          "1",
+          "10000",
+          "50"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა დაიბეჭდება?",
+        "en": "What is printed?"
+      },
+      "code": "string[] titles = [\"Emma\", \"Dune\", \"Iliad\", \"Beloved\", \"Atonement\"];\nvar result = titles\n    .OrderBy(title => title)\n    .Skip(2)\n    .Take(2);\n\nConsole.WriteLine(string.Join(\", \", result));",
+      "options": {
+        "ka": [
+          "Atonement, Beloved",
+          "Dune, Emma",
+          "Iliad, Beloved",
+          "Emma, Dune"
+        ],
+        "en": [
+          "Atonement, Beloved",
+          "Dune, Emma",
+          "Iliad, Beloved",
+          "Emma, Dune"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "ხუთი რესურსის იდეა გაქვთ და ცოტა დრო. საიდან დაიწყებთ?",
+        "en": "You have ideas for five resources and little time. Where do you start?"
+      },
+      "options": {
+        "ka": [
+          "ერთი რესურსი ბოლომდე გავაკეთო",
+          "ხუთივეს კონტროლერი ერთად შევქმნა",
+          "ხუთივეს DTO-ები დავწერო",
+          "უსაფრთხოება ბოლო დღისთვის გადავდო"
+        ],
+        "en": [
+          "Finish one resource from end to end",
+          "Create all five controllers together",
+          "Write the DTOs for all five",
+          "Leave security for the last day"
+        ]
+      },
+      "correct": 0
+    }
+  ]
+}

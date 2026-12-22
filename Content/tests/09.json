@@ -1,0 +1,218 @@
+{
+ "number": 9,
+ "questions": [
+  {
+   "text": {
+    "ka": "რა არის Web API?",
+    "en": "What is a Web API?"
+   },
+   "options": {
+    "ka": [
+     "პროგრამა, რომელიც ბრაუზერში გვერდს ხატავს",
+     "API, რომელსაც ინტერნეტით, HTTP-ით ვიყენებთ",
+     "ენა ბაზის მოთხოვნების საწერად",
+     "ხელსაწყო საიტის სტილის შესაცვლელად"
+    ],
+    "en": [
+     "A program that draws pages in the browser",
+     "An API reached over the internet with HTTP",
+     "A language for writing database queries",
+     "A tool for editing the style of a site"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რომელი მეთოდი გამოიყენება მონაცემების წასაკითხად?",
+    "en": "Which method is used to read data?"
+   },
+   "options": {
+    "ka": [
+     "GET",
+     "POST",
+     "PUT",
+     "DELETE"
+    ],
+    "en": [
+     "GET",
+     "POST",
+     "PUT",
+     "DELETE"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რას ნიშნავს, რომ მეთოდი idempotent-ია?",
+    "en": "What does it mean that a method is idempotent?"
+   },
+   "options": {
+    "ka": [
+     "მისი გამოძახება მხოლოდ ერთხელ შეიძლება",
+     "ის არასდროს აბრუნებს პასუხს",
+     "ის მხოლოდ body-ს გარეშე მუშაობს",
+     "გამეორება იმავე შედეგს იძლევა"
+    ],
+    "en": [
+     "It can be called only one time",
+     "It never returns a response",
+     "It works only without a body",
+     "Repeating it gives the same result"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რას ნიშნავს კოდი 401?",
+    "en": "What does code 401 mean?"
+   },
+   "options": {
+    "ka": [
+     "სერვერი გაითიშა",
+     "ჩანაწერი შეიქმნა",
+     "თქვენ არ ხართ ავტორიზებული",
+     "გვერდი გადავიდა სხვაგან"
+    ],
+    "en": [
+     "The server has crashed",
+     "The item was created",
+     "You are not signed in",
+     "The page has moved"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რას ნიშნავს, რომ REST API stateless-ია?",
+    "en": "What does it mean that a REST API is stateless?"
+   },
+   "options": {
+    "ka": [
+     "ყოველ მოთხოვნას ყველაფერი საჭირო მოაქვს",
+     "სერვერი საერთოდ არ ინახავს მონაცემებს",
+     "API არასდროს აბრუნებს სტატუს კოდს",
+     "კლიენტს მხოლოდ ერთი მოთხოვნა შეუძლია"
+    ],
+    "en": [
+     "Each request brings all it needs",
+     "The server stores no data at all",
+     "The API never returns status codes",
+     "The client can send only one request"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რომელი მისამართია კარგი REST სტილი კურსის წასაშლელად?",
+    "en": "Which is good REST style for deleting a course?"
+   },
+   "options": {
+    "ka": [
+     "GET /api/deleteCourse?id=7",
+     "POST /api/courses/delete/7",
+     "DELETE /api/courses/7",
+     "GET /api/courses/7/delete"
+    ],
+    "en": [
+     "GET /api/deleteCourse?id=7",
+     "POST /api/courses/delete/7",
+     "DELETE /api/courses/7",
+     "GET /api/courses/7/delete"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რა არის page=2 ამ მისამართში?",
+    "en": "What is page=2 in this address?"
+   },
+   "code": "https://api.example.com/api/courses/7/students?page=2",
+   "options": {
+    "ka": [
+     "ჰოსტის სახელი",
+     "query პარამეტრი",
+     "სქემა",
+     "პორტის ნომერი"
+    ],
+    "en": [
+     "The host name",
+     "A query parameter",
+     "The scheme",
+     "The port number"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რომელ კოდს მიიღებს კლიენტი GET /api/courses/99-ზე?",
+    "en": "What code does GET /api/courses/99 return?"
+   },
+   "code": "var courses = new[] { new { Id = 1, Title = \"C#\" } };\napp.MapGet(\"/api/courses/{id:int}\", (int id) =>\n    courses.FirstOrDefault(c => c.Id == id) is { } course\n        ? Results.Ok(course)\n        : Results.NotFound());",
+   "options": {
+    "ka": [
+     "200",
+     "201",
+     "500",
+     "404"
+    ],
+    "en": [
+     "200",
+     "201",
+     "500",
+     "404"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "წიგნი 1 არსებობს. რას დააბრუნებს მეორე DELETE /api/books/1?",
+    "en": "Book 1 exists. What does a second DELETE /api/books/1 return?"
+   },
+   "code": "app.MapDelete(\"/api/books/{id:int}\", (int id) =>\n    books.TryRemove(id, out _)\n        ? Results.NoContent()\n        : Results.NotFound());",
+   "options": {
+    "ka": [
+     "204",
+     "200",
+     "201",
+     "404"
+    ],
+    "en": [
+     "204",
+     "200",
+     "201",
+     "404"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რას ამბობს Content-Type header?",
+    "en": "What does the Content-Type header say?"
+   },
+   "options": {
+    "ka": [
+     "body-ის ფორმატს",
+     "სერვერის მისამართს",
+     "მოთხოვნის მეთოდს",
+     "მომხმარებლის სახელს"
+    ],
+    "en": [
+     "The format of the body",
+     "The address of the server",
+     "The method of the request",
+     "The name of the user"
+    ]
+   },
+   "correct": 0
+  }
+ ]
+}

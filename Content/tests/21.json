@@ -1,0 +1,217 @@
+{
+  "number": 21,
+  "questions": [
+    {
+      "text": {
+        "ka": "რა არის middleware?",
+        "en": "What is middleware?"
+      },
+      "options": {
+        "ka": [
+          "ცხრილი მონაცემთა ბაზის შიგნით",
+          "კლასი, რომელიც აღწერს JSON-ს",
+          "ბრაუზერში გაშვებული სკრიპტი",
+          "კოდი მოთხოვნასა და endpoint-ს შორის"
+        ],
+        "en": [
+          "A table inside the database",
+          "A class describing the JSON of a client",
+          "A script running in the browser",
+          "Code between the request and the endpoint"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა განსაზღვრავს middleware-ების მუშაობის რიგს?",
+        "en": "What decides the order in which middleware run?"
+      },
+      "options": {
+        "ka": [
+          "Program.cs-ში ჩაწერის რიგი",
+          "კლასების სახელების ანბანი",
+          "ფაილების შექმნის თარიღი",
+          "მოთხოვნის body-ს ზომა"
+        ],
+        "en": [
+          "The order written in Program.cs",
+          "The alphabet of the class names",
+          "The date the files were created",
+          "The size of the request body"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს await next(context)?",
+        "en": "What does await next(context) do?"
+      },
+      "options": {
+        "ka": [
+          "აჩერებს pipeline-ს და აბრუნებს პასუხს",
+          "იწყებს მოთხოვნის დამუშავებას თავიდან",
+          "გადასცემს მოთხოვნას შემდეგს და ელოდება",
+          "შლის მოთხოვნის ყველა header-ს"
+        ],
+        "en": [
+          "Stops the pipeline and answers",
+          "Starts the request over again",
+          "Passes the request on and waits",
+          "Removes all request headers"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას დაბეჭდავს GET / მოთხოვნა?",
+        "en": "What does a GET / request print?"
+      },
+      "code": "app.Use(async (c, next) => { Console.Write(\"A \");\n    await next(c); Console.Write(\"D \"); });\napp.Use(async (c, next) => { Console.Write(\"B \");\n    await next(c); Console.Write(\"C \"); });\napp.MapGet(\"/\", () => \"Hello\");",
+      "options": {
+        "ka": [
+          "A B D C",
+          "A B C D",
+          "B A C D",
+          "A C B D"
+        ],
+        "en": [
+          "A B D C",
+          "A B C D",
+          "B A C D",
+          "A C B D"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რას მიიღებს კლიენტი POST /items-ზე?",
+        "en": "What does the client get for POST /items?"
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    if (!HttpMethods.IsGet(context.Request.Method))\n    { context.Response.StatusCode = 405; return; }\n    await next(context);\n});\napp.MapGet(\"/items\", () => \"Lamp\");",
+      "options": {
+        "ka": [
+          "405",
+          "200",
+          "404",
+          "500"
+        ],
+        "en": [
+          "405",
+          "200",
+          "404",
+          "500"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას ნიშნავს short-circuiting?",
+        "en": "What does short-circuiting mean?"
+      },
+      "options": {
+        "ka": [
+          "მოთხოვნა ორჯერ მუშავდება",
+          "პასუხი იკუმშება გაგზავნამდე",
+          "middleware არ იძახებს next-ს",
+          "endpoint ორჯერ სრულდება"
+        ],
+        "en": [
+          "The request is processed twice",
+          "The answer is compressed first",
+          "A middleware does not call next",
+          "The endpoint runs two times"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "სად ინახება ერთი მოთხოვნის ჩანაწერები middleware-ებსა და endpoint-ს შორის?",
+        "en": "Where do notes of one request live, shared by middleware and endpoint?"
+      },
+      "options": {
+        "ka": [
+          "context.User",
+          "context.RequestAborted",
+          "app.Environment",
+          "context.Items"
+        ],
+        "en": [
+          "context.User",
+          "context.RequestAborted",
+          "app.Environment",
+          "context.Items"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რას გვეუბნება context.RequestAborted?",
+        "en": "What does context.RequestAborted tell us?"
+      },
+      "options": {
+        "ka": [
+          "კლიენტმა კავშირი გაწყვიტა თუ არა",
+          "მომხმარებელს აქვს თუ არა უფლება",
+          "მოთხოვნას აქვს თუ არა body",
+          "მისამართი სწორია თუ არა"
+        ],
+        "en": [
+          "Whether the client has left",
+          "Whether the user has permission",
+          "Whether the request has a body",
+          "Whether the address is correct"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "პასუხის გაგზავნა უკვე დაიწყო. რისი შეცვლა აღარ შეიძლება?",
+        "en": "The answer has started going out. What can no longer be changed?"
+      },
+      "options": {
+        "ka": [
+          "ლოგში ჩასაწერი ტექსტის",
+          "ლოკალური ცვლადის მნიშვნელობის",
+          "სტატუს კოდის და header-ების",
+          "კონსოლში დასაბეჭდი სტრიქონის"
+        ],
+        "en": [
+          "The text written to the log",
+          "The value of a local variable",
+          "The status code and the headers",
+          "The line printed to the console"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "გამოგვრჩა await next(context) და პასუხიც არ ჩაგვიწერია. რა მოხდება?",
+        "en": "We forgot await next(context) and wrote no answer. What happens?"
+      },
+      "options": {
+        "ka": [
+          "endpoint შესრულდება ჩვეულებრივად",
+          "endpoint არ შესრულდება, პასუხი ცარიელია",
+          "ASP.NET Core თავად გამოიძახებს next-ს",
+          "კოდი საერთოდ არ დაკომპილირდება"
+        ],
+        "en": [
+          "The endpoint runs and answers as usual",
+          "The endpoint does not run, the answer is empty",
+          "ASP.NET Core calls next for us",
+          "The code does not compile at all"
+        ]
+      },
+      "correct": 1
+    }
+  ]
+}

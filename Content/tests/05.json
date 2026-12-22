@@ -1,0 +1,218 @@
+{
+ "number": 5,
+ "questions": [
+  {
+   "text": {
+    "ka": "სად რეგისტრირდება სერვისები Program.cs-ში?",
+    "en": "Where are services registered in Program.cs?"
+   },
+   "options": {
+    "ka": [
+     "app.Run()-ის შემდეგ",
+     "ყოველ კონტროლერში",
+     "builder.Build()-მდე",
+     "appsettings.json ფაილში"
+    ],
+    "en": [
+     "After app.Run()",
+     "Inside each controller",
+     "Before builder.Build()",
+     "In the appsettings.json file"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "როდის იქმნება Transient სერვისის ახალი ობიექტი?",
+    "en": "When is a new Transient service object created?"
+   },
+   "options": {
+    "ka": [
+     "ყოველ მოთხოვნაზე კონტეინერისგან",
+     "ერთხელ ყოველ HTTP მოთხოვნაზე",
+     "ერთხელ მთელი აპლიკაციისთვის",
+     "მხოლოდ აპლიკაციის გადატვირთვისას"
+    ],
+    "en": [
+     "Every time it is asked for",
+     "Once for each HTTP request",
+     "Once for the whole application",
+     "Only when the app restarts"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "მომხმარებელმა გვერდი ორჯერ გახსნა. რამდენი Scoped ობიექტი შეიქმნა?",
+    "en": "A user opens a page twice. How many Scoped objects are created?"
+   },
+   "options": {
+    "ka": [
+     "ერთი",
+     "არცერთი",
+     "ოთხი",
+     "ორი"
+    ],
+    "en": [
+     "One",
+     "Zero",
+     "Four",
+     "Two"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რომელი lifetime შეეფერება ყველა მომხმარებლისთვის საერთო ქეშს?",
+    "en": "Which lifetime fits a cache shared by all users?"
+   },
+   "options": {
+    "ka": [
+     "Scoped",
+     "Singleton",
+     "Transient",
+     "Keyed Transient"
+    ],
+    "en": [
+     "Scoped",
+     "Singleton",
+     "Transient",
+     "Keyed Transient"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რატომ არის საშიში Scoped სერვისი Singleton-ში?",
+    "en": "Why is a Scoped service inside a Singleton dangerous?"
+   },
+   "options": {
+    "ka": [
+     "Singleton საჭიროზე ბევრად ადრე იშლება",
+     "Scoped სერვისი static ხდება",
+     "მოთხოვნა ორჯერ იგზავნება",
+     "Singleton მას ზედმეტად დიდხანს ინახავს"
+    ],
+    "en": [
+     "The Singleton is deleted too early",
+     "The Scoped service becomes static",
+     "The request is sent twice",
+     "The Singleton keeps it for too long"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "ერთ ინტერფეისზე ორი კლასია რეგისტრირებული. რომელს მიიღებთ ერთის მოთხოვნისას?",
+    "en": "Two classes are registered for one interface. Which one do you get when asking for one?"
+   },
+   "options": {
+    "ka": [
+     "ბოლოს რეგისტრირებულს",
+     "პირველად რეგისტრირებულს",
+     "შემთხვევით ერთ-ერთს",
+     "ორივეს ერთად"
+    ],
+    "en": [
+     "The last registered",
+     "The first registered",
+     "A random one of them",
+     "Both, joined together"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რომელი კლასი გადაეცემა sender პარამეტრს?",
+    "en": "Which class is given to the sender parameter?"
+   },
+   "code": "services.AddKeyedScoped<IMessageSender, EmailSender>(\"email\");\nservices.AddKeyedScoped<IMessageSender, SmsSender>(\"sms\");\n...\napp.MapPost(\"/notify\",\n    ([FromKeyedServices(\"sms\")] IMessageSender sender) =>\n        sender.Send(\"Hello\"));",
+   "options": {
+    "ka": [
+     "EmailSender",
+     "SmsSender",
+     "ორივე sender",
+     "თავად ინტერფეისი"
+    ],
+    "en": [
+     "EmailSender",
+     "SmsSender",
+     "Both senders",
+     "The interface itself"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რა დაიბეჭდება?",
+    "en": "What is printed?"
+   },
+   "code": "var services = new ServiceCollection().AddSingleton<Basket>();\nusing var provider = services.BuildServiceProvider();\nusing var a = provider.CreateScope();\nusing var b = provider.CreateScope();\nConsole.WriteLine(ReferenceEquals(\n    a.ServiceProvider.GetRequiredService<Basket>(),\n    b.ServiceProvider.GetRequiredService<Basket>()));",
+   "options": {
+    "ka": [
+     "False",
+     "0",
+     "True",
+     "შეცდომა მოხდება"
+    ],
+    "en": [
+     "False",
+     "0",
+     "True",
+     "An error is thrown"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რა დაიბეჭდება?",
+    "en": "What is printed?"
+   },
+   "code": "var services = new ServiceCollection().AddTransient<Basket>();\nusing var provider = services.BuildServiceProvider();\nvar first = provider.GetRequiredService<Basket>();\nvar second = provider.GetRequiredService<Basket>();\nConsole.WriteLine(ReferenceEquals(first, second));",
+   "options": {
+    "ka": [
+     "False",
+     "True",
+     "1",
+     "შეცდომა მოხდება"
+    ],
+    "en": [
+     "False",
+     "True",
+     "1",
+     "An error is thrown"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "BackgroundService-ს Scoped სერვისი სჭირდება. რა უნდა ქნას?",
+    "en": "A BackgroundService needs a Scoped service. What should it do?"
+   },
+   "options": {
+    "ka": [
+     "მიიღოს კონსტრუქტორში",
+     "შექმნას საკუთარი scope",
+     "დაელოდოს HTTP მოთხოვნას",
+     "შექმნას სერვისი new-ით"
+    ],
+    "en": [
+     "Take it in the constructor",
+     "Create its own scope",
+     "Wait for an HTTP request",
+     "Create the service with new"
+    ]
+   },
+   "correct": 1
+  }
+ ]
+}

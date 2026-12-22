@@ -1,0 +1,218 @@
+{
+  "number": 25,
+  "questions": [
+    {
+      "text": {
+        "ka": "რომელ კითხვას პასუხობს authentication?",
+        "en": "Which question does authentication answer?"
+      },
+      "options": {
+        "ka": [
+          "ვინ ხარ?",
+          "რისი უფლება გაქვს?",
+          "სწორია თუ არა JSON?",
+          "რამდენ ხანს გრძელდება?"
+        ],
+        "en": [
+          "Who are you?",
+          "What may you do?",
+          "Is the JSON correct?",
+          "How long does it take?"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რა არის claim?",
+        "en": "What is a claim?"
+      },
+      "options": {
+        "ka": [
+          "შეცდომის პასუხის ფორმა",
+          "მომხმარებლის პაროლის hash",
+          "ფაქტი მომხმარებლის შესახებ",
+          "middleware-ების რიგი"
+        ],
+        "en": [
+          "The shape of an error answer",
+          "The hash of the user's password",
+          "A fact about the user",
+          "The order of the middleware"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას დაბეჭდავს კოდი?",
+        "en": "What does this code print?"
+      },
+      "code": "var identity = new ClaimsIdentity(\n    [new Claim(\"role\", \"Teacher\")], \"Bearer\", \"name\", \"role\");\nvar user = new ClaimsPrincipal(identity);\n\nvar a = user.IsInRole(\"Teacher\");\nvar b = user.IsInRole(\"Admin\");\nConsole.WriteLine($\"{a} {b}\");",
+      "options": {
+        "ka": [
+          "False True",
+          "True True",
+          "False False",
+          "True False"
+        ],
+        "en": [
+          "False True",
+          "True True",
+          "False False",
+          "True False"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "მოთხოვნა დაცულ endpoint-ზე ტოკენის გარეშე მოვიდა. რა კოდია?",
+        "en": "A request without a token hits a protected endpoint. Which code?"
+      },
+      "options": {
+        "ka": [
+          "401",
+          "403",
+          "404",
+          "409"
+        ],
+        "en": [
+          "401",
+          "403",
+          "404",
+          "409"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "მომხმარებელი შესულია, მაგრამ საჭირო როლი არ აქვს. რა კოდია?",
+        "en": "The user is signed in but lacks the needed role. Which code?"
+      },
+      "options": {
+        "ka": [
+          "401",
+          "400",
+          "403",
+          "500"
+        ],
+        "en": [
+          "401",
+          "400",
+          "403",
+          "500"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას ნიშნავს Bearer ტოკენი?",
+        "en": "What does a Bearer token mean?"
+      },
+      "options": {
+        "ka": [
+          "მხოლოდ ერთხელ გამოიყენება",
+          "ვისაც უჭირავს, ის შედის",
+          "მხოლოდ ერთ კომპიუტერზე მუშაობს",
+          "მხოლოდ ადმინისტრატორისთვისაა"
+        ],
+        "en": [
+          "It can be used only once",
+          "Whoever holds it gets in",
+          "It works on one computer only",
+          "It is only for administrators"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რომელი endpoint-ია ხელმისაწვდომი შესვლის გარეშე?",
+        "en": "Which method can be used without signing in?"
+      },
+      "code": "[Authorize]\npublic class BooksController : ControllerBase\n{\n    [HttpGet, AllowAnonymous]\n    public IActionResult GetAll() => Ok();\n    [HttpPost]\n    public IActionResult Create() => Ok();\n}",
+      "options": {
+        "ka": [
+          "მხოლოდ Create",
+          "ორივე",
+          "არც ერთი",
+          "მხოლოდ GetAll"
+        ],
+        "en": [
+          "Only Create",
+          "Both",
+          "Neither",
+          "Only GetAll"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს fallback policy, რომელიც შესვლას ითხოვს?",
+        "en": "What does a fallback policy requiring sign-in do?"
+      },
+      "options": {
+        "ka": [
+          "იცავს endpoint-ებს, რომლებსაც წესი არ აქვთ",
+          "ხსნის ყველა endpoint-ს შესვლის გარეშე",
+          "ცვლის 403 კოდს 401 კოდით ყველგან",
+          "აუქმებს [AllowAnonymous] ატრიბუტს"
+        ],
+        "en": [
+          "Protects endpoints that have no rule of their own",
+          "Opens every endpoint without any sign-in",
+          "Changes every 403 code into a 401 code",
+          "Cancels the [AllowAnonymous] attribute"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "საიდან უნდა ავიღოთ მიმდინარე მომხმარებლის ID?",
+        "en": "Where should we take the current user's ID from?"
+      },
+      "options": {
+        "ka": [
+          "მოთხოვნის body-დან",
+          "მისამართის პარამეტრიდან",
+          "User-ის claim-იდან",
+          "ფორმის დამალული ველიდან"
+        ],
+        "en": [
+          "From the request body",
+          "From a parameter in the address",
+          "From a claim of User",
+          "From a hidden field of a form"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა მოხდება ამ კოდში დაცულ endpoint-ზე?",
+        "en": "What happens here for a protected endpoint?"
+      },
+      "code": "var app = builder.Build();\n\napp.UseRouting();\napp.UseAuthorization();\napp.UseAuthentication();\n\napp.MapControllers();\napp.Run();",
+      "options": {
+        "ka": [
+          "ყველა შედის ტოკენის გარეშე",
+          "შესული მომხმარებელიც უარს იღებს",
+          "ყველაფერი სწორად მუშაობს",
+          "კოდი არ დაკომპილირდება"
+        ],
+        "en": [
+          "Everyone gets in without a token",
+          "Even a signed-in user is refused",
+          "Everything works correctly",
+          "The code does not compile"
+        ]
+      },
+      "correct": 1
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "number": 23,
+  "questions": [
+    {
+      "text": {
+        "ka": "რით განსხვავდება app.Run(...) ფუნქციით app.Use(...)-სგან?",
+        "en": "How does app.Run(...) with a function differ from app.Use(...)?"
+      },
+      "options": {
+        "ka": [
+          "ის ყოველთვის პირველი სრულდება",
+          "ის მხოლოდ Development-ში მუშაობს",
+          "ის ბოლო რგოლია და next არ აქვს",
+          "ის მხოლოდ POST მოთხოვნებს იღებს"
+        ],
+        "en": [
+          "It always runs first of all",
+          "It works only in Development",
+          "It is the last stop and has no next",
+          "It accepts only POST requests"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რომელი ქმნის განშტოებას პირობით და შემდეგ ბრუნდება მთავარ გზაზე?",
+        "en": "Which one branches by a condition and then returns to the main path?"
+      },
+      "options": {
+        "ka": [
+          "Map",
+          "UseWhen",
+          "Run",
+          "MapGet"
+        ],
+        "en": [
+          "Map",
+          "UseWhen",
+          "Run",
+          "MapGet"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რას დააბრუნებს GET /bell?",
+        "en": "What does GET /bell return?"
+      },
+      "code": "app.Map(\"/bell\", branch => branch.Run(async context =>\n    await context.Response.WriteAsync(\"Bell\")));\n\napp.Run(async context =>\n    await context.Response.WriteAsync(\"Main\"));",
+      "options": {
+        "ka": [
+          "Bell",
+          "Main",
+          "BellMain",
+          "404"
+        ],
+        "en": [
+          "Bell",
+          "Main",
+          "BellMain",
+          "404"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რა ჰქვია middleware კლასის მთავარ მეთოდს?",
+        "en": "What is the main method of a middleware class called?"
+      },
+      "options": {
+        "ka": [
+          "ExecuteAsync",
+          "HandleRequest",
+          "InvokeAsync",
+          "Main"
+        ],
+        "en": [
+          "ExecuteAsync",
+          "HandleRequest",
+          "InvokeAsync",
+          "Main"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა არის RequestDelegate next middleware-ის კონსტრუქტორში?",
+        "en": "What is RequestDelegate next in a middleware constructor?"
+      },
+      "options": {
+        "ka": [
+          "მოთხოვნის body-ის ასლი",
+          "მომხმარებლის მონაცემები",
+          "აპლიკაციის პარამეტრები",
+          "pipeline-ის შემდეგი რგოლი"
+        ],
+        "en": [
+          "A copy of the request body",
+          "The data about the user",
+          "The application settings",
+          "The next step of the pipeline"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რას აბრუნებს GET /hello?lang=de?",
+        "en": "What does GET /hello?lang=de return?"
+      },
+      "code": "// inside LanguageMiddleware\nvar lang = context.Request.Query[\"lang\"].ToString();\ncontext.Items[\"Lang\"] = lang == \"en\" ? \"en\" : \"ka\";\n\n// endpoint\napp.MapGet(\"/hello\", (HttpContext c) =>\n    c.Items[\"Lang\"] is \"en\" ? \"Hello\" : \"გამარჯობა\");",
+      "options": {
+        "ka": [
+          "გამარჯობა",
+          "Hello",
+          "de",
+          "400"
+        ],
+        "en": [
+          "გამარჯობა",
+          "Hello",
+          "de",
+          "400"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "სად ვითხოვთ scoped სერვისს ჩვეულებრივ middleware კლასში?",
+        "en": "Where do we ask for a scoped service in an ordinary middleware class?"
+      },
+      "options": {
+        "ka": [
+          "კონსტრუქტორის პარამეტრად",
+          "სტატიკურ ველში",
+          "InvokeAsync-ის პარამეტრად",
+          "extension მეთოდში"
+        ],
+        "en": [
+          "As a parameter of the constructor",
+          "In a static field",
+          "As a parameter of InvokeAsync",
+          "In the extension method"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა სჭირდება IMiddleware-ის იმპლემენტაციას?",
+        "en": "What does an IMiddleware implementation need?"
+      },
+      "options": {
+        "ka": [
+          "სტატიკური კლასი",
+          "DI-ში რეგისტრაცია",
+          "[ApiController] ატრიბუტი",
+          "საკუთარი Program.cs"
+        ],
+        "en": [
+          "A static class",
+          "Registration in DI",
+          "The [ApiController] attribute",
+          "Its own Program.cs"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რა პრობლემა აქვს ამ კოდს, როცა ბევრი მოთხოვნა ერთად მოდის?",
+        "en": "What is wrong here when many requests arrive at once?"
+      },
+      "code": "private string _name = \"\";\n\npublic async Task InvokeAsync(HttpContext context)\n{\n    _name = context.Request.Query[\"name\"].ToString();\n    await next(context);\n    context.Items[\"Greeting\"] = _name;\n}",
+      "options": {
+        "ka": [
+          "ყოველ მოთხოვნაზე ახალი ველი იქმნება",
+          "next-ის გამოძახება აკრძალულია",
+          "string-ის ველში შენახვა ვერ კომპილირდება",
+          "სხვისი სახელი შეიძლება გამოჩნდეს"
+        ],
+        "en": [
+          "A new field is made for each request",
+          "Calling next is not allowed here",
+          "A string field does not compile",
+          "Another user's name may appear"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რას გვაძლევს extension მეთოდი UseLanguage()?",
+        "en": "What does the extension method UseLanguage() give us?"
+      },
+      "options": {
+        "ka": [
+          "middleware-ის ჩართვას გასაგები სახელით",
+          "middleware-ის გაშვებას ცალკე სერვერზე",
+          "კლასის ავტომატურ ტესტირებას",
+          "scoped სერვისის singleton-ად ქცევას"
+        ],
+        "en": [
+          "Switching the middleware on by a clear name",
+          "Running the middleware on another server",
+          "Automatic testing of the class",
+          "Turning a scoped service into a singleton"
+        ]
+      },
+      "correct": 0
+    }
+  ]
+}

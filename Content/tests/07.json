@@ -1,0 +1,217 @@
+{
+ "number": 7,
+ "questions": [
+  {
+   "text": {
+    "ka": "რა არის Ninject-ში Kernel?",
+    "en": "What is the Kernel in Ninject?"
+   },
+   "options": {
+    "ka": [
+     "აპლიკაციის მთავარი მონაცემთა ბაზა",
+     "მთავარი HTTP კონტროლერი",
+     "ფაილი პროექტის პარამეტრებით",
+     "კონტეინერი, რომელიც ობიექტებს ქმნის"
+    ],
+    "en": [
+     "The database of the application",
+     "The main HTTP controller",
+     "A file with project settings",
+     "The container that creates objects"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რას აღწერს binding?",
+    "en": "What does a binding describe?"
+   },
+   "options": {
+    "ka": [
+     "რა გასცეს, როცა რამეს ითხოვენ",
+     "როგორ ინახება ობიექტი დისკზე",
+     "რომელ პორტს უსმენს სერვერი",
+     "როგორ მემკვიდრეობს კლასი კლასს"
+    ],
+    "en": [
+     "What to give when something is asked",
+     "How an object is saved to disk",
+     "Which port the server listens on",
+     "How a class inherits another"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რომელია Ninject-ის ნაგულისხმევი scope?",
+    "en": "What is the default scope in Ninject?"
+   },
+   "options": {
+    "ka": [
+     "InSingletonScope",
+     "InThreadScope",
+     "InTransientScope",
+     "InRequestScope"
+    ],
+    "en": [
+     "InSingletonScope",
+     "InThreadScope",
+     "InTransientScope",
+     "InRequestScope"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რომელი კლასისგან მემკვიდრეობს Ninject-ის მოდული?",
+    "en": "Which class does a Ninject module inherit from?"
+   },
+   "options": {
+    "ka": [
+     "StandardKernel",
+     "NinjectModule",
+     "ControllerBase",
+     "BackgroundService"
+    ],
+    "en": [
+     "StandardKernel",
+     "NinjectModule",
+     "ControllerBase",
+     "BackgroundService"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რით განსხვავდება Named და WhenInjectedInto?",
+    "en": "How do Named and WhenInjectedInto differ?"
+   },
+   "options": {
+    "ka": [
+     "Named singleton-ს ქმნის, მეორე არა",
+     "Named კლასებისთვისაა, მეორე რიცხვებისთვის",
+     "Named სახელით ირჩევა, მეორე მიმღებით",
+     "Named ერთხელ მუშაობს, მეორე ყოველთვის"
+    ],
+    "en": [
+     "Named makes a singleton, the other does not",
+     "Named is for classes, the other for numbers",
+     "Named is asked by name, the other by receiver",
+     "Named works once, the other works always"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "ორი Bind ერთ ინტერფეისზე, სახელისა და პირობის გარეშე. რას იზამს Get?",
+    "en": "Two Binds for one interface, no name or condition. What does Get do?"
+   },
+   "options": {
+    "ka": [
+     "პირველს აბრუნებს",
+     "ბოლოს აბრუნებს",
+     "ორივეს ერთად აბრუნებს",
+     "შეცდომას ისვრის"
+    ],
+    "en": [
+     "Returns the first one",
+     "Returns the last one",
+     "Returns both at once",
+     "Throws an error"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რა დაიბეჭდება?",
+    "en": "What is printed?"
+   },
+   "code": "using var kernel = new StandardKernel();\nkernel.Bind<IMessageSender>().To<EmailSender>().InSingletonScope();\nvar first = kernel.Get<IMessageSender>();\nvar second = kernel.Get<IMessageSender>();\nConsole.WriteLine(ReferenceEquals(first, second));",
+   "options": {
+    "ka": [
+     "False",
+     "True",
+     "EmailSender",
+     "შეცდომა მოხდება"
+    ],
+    "en": [
+     "False",
+     "True",
+     "EmailSender",
+     "An error is thrown"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რომელ sender-ს მიიღებს OrderService?",
+    "en": "Which sender does OrderService receive?"
+   },
+   "code": "kernel.Bind<IMessageSender>().To<EmailSender>();\nkernel.Bind<IMessageSender>().To<SmsSender>()\n      .WhenInjectedInto<OrderService>();\nvar service = kernel.Get<OrderService>();",
+   "options": {
+    "ka": [
+     "SmsSender",
+     "EmailSender",
+     "ორივეს",
+     "არცერთს"
+    ],
+    "en": [
+     "SmsSender",
+     "EmailSender",
+     "Both of them",
+     "No sender at all"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რა შემთხვევაში გამოიყენებთ ToConstant-ს?",
+    "en": "When would you use ToConstant?"
+   },
+   "options": {
+    "ka": [
+     "როცა ობიექტი უკვე გაქვთ",
+     "როცა ყოველ ჯერზე ახალი ობიექტია საჭირო",
+     "როცა კლასს სახელი არ აქვს",
+     "როცა წესის წაშლა გსურთ"
+    ],
+    "en": [
+     "When you already have the object",
+     "When each call needs a new object",
+     "When the class has no name",
+     "When you want to remove a rule"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რატომ არ სჭირდება OrderService კლასს ცალკე binding?",
+    "en": "Why does the OrderService class need no binding of its own?"
+   },
+   "options": {
+    "ka": [
+     "Ninject ყველა კლასს ინტერფეისად თვლის",
+     "კონკრეტულ კლასს Ninject თვითონ ქმნის",
+     "binding-ს კომპილატორი წერს",
+     "Ninject-ში კლასი ყოველთვის singleton-ია"
+    ],
+    "en": [
+     "Ninject treats every class as an interface",
+     "Ninject can create a concrete class itself",
+     "The compiler writes the binding for it",
+     "Classes are always singletons in Ninject"
+    ]
+   },
+   "correct": 1
+  }
+ ]
+}

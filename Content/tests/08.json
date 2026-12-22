@@ -1,0 +1,218 @@
+{
+ "number": 8,
+ "questions": [
+  {
+   "text": {
+    "ka": "MVC-ში რომელი ნაწილი იღებს მოთხოვნას?",
+    "en": "In MVC, which part receives the request?"
+   },
+   "options": {
+    "ka": [
+     "Controller",
+     "Model",
+     "View",
+     "Attribute"
+    ],
+    "en": [
+     "Controller",
+     "Model",
+     "View",
+     "Attribute"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რა ასრულებს View-ს როლს Web API-ში?",
+    "en": "What plays the role of the View in a Web API?"
+   },
+   "options": {
+    "ka": [
+     "სერვისის კლასი",
+     "მარშრუტიზაციის ნაბიჯი",
+     "ვალიდაციის ატრიბუტი",
+     "JSON პასუხი"
+    ],
+    "en": [
+     "The service class",
+     "The routing step",
+     "The validation attribute",
+     "The JSON response"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რას ნიშნავს routing?",
+    "en": "What does routing mean?"
+   },
+   "options": {
+    "ka": [
+     "მონაცემების ბაზაში შენახვას",
+     "მისამართით საჭირო მეთოდის პოვნას",
+     "მომხმარებლის პაროლის შემოწმებას",
+     "HTML-ის C# კოდად გადაქცევას"
+    ],
+    "en": [
+     "Saving the data to a database",
+     "Finding the method by the address",
+     "Checking the password of a user",
+     "Turning HTML into C# code"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რომელ კოდს აბრუნებენ ახალი ჩანაწერის შექმნისას?",
+    "en": "Which code is returned when a new item is created?"
+   },
+   "options": {
+    "ka": [
+     "204",
+     "404",
+     "201",
+     "400"
+    ],
+    "en": [
+     "204",
+     "404",
+     "201",
+     "400"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რატომ ვიყენებთ DTO-ს?",
+    "en": "Why do we use a DTO?"
+   },
+   "options": {
+    "ka": [
+     "ბაზის მუშაობის ასაჩქარებლად",
+     "კონტროლერის არ დასაწერად",
+     "გადატვირთვის შემდეგ მონაცემების შესანახად",
+     "მხოლოდ დაშვებული ველების მისაღებად"
+    ],
+    "en": [
+     "To make the database run faster",
+     "To skip writing a controller",
+     "To store data after a restart",
+     "To accept only the allowed fields"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რატომ სჭირდება lock საერთო სიას singleton სერვისში?",
+    "en": "Why does a shared list in a singleton service need a lock?"
+   },
+   "options": {
+    "ka": [
+     "მის გარეშე სია საერთოდ არ იკითხება",
+     "მას ერთდროულად ბევრი მოთხოვნა იყენებს",
+     "ის სიას დისკზე ინახავს",
+     "ის სიას id-ით ალაგებს"
+    ],
+    "en": [
+     "A list cannot be read without it",
+     "Many requests may use it at once",
+     "It saves the list to the disk",
+     "It makes the list sorted by id"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რომელ მოთხოვნას პასუხობს ეს მეთოდი?",
+    "en": "Which request does this method answer?"
+   },
+   "code": "[ApiController]\n[Route(\"authors\")]\npublic class AuthorsController : ControllerBase\n{\n    [HttpGet(\"{authorId:int}/books\")]\n    public string Books(int authorId) => $\"books of {authorId}\";\n}",
+   "options": {
+    "ka": [
+     "GET /authors/books/7",
+     "GET /books/authors/7",
+     "GET /authors/7/books",
+     "POST /authors/7/books"
+    ],
+    "en": [
+     "GET /authors/books/7",
+     "GET /books/authors/7",
+     "GET /authors/7/books",
+     "POST /authors/7/books"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რა კოდს მიიღებს კლიენტი GET /marks/0-ზე?",
+    "en": "What code does the client get for GET /marks/0?"
+   },
+   "code": "[HttpGet(\"{id:int}\")]   // route of the class is \"marks\"\npublic ActionResult<int> Get(int id)\n{\n    if (id <= 0) return BadRequest();\n    if (id != 1) return NotFound();\n    return 9;\n}",
+   "options": {
+    "ka": [
+     "400",
+     "404",
+     "200",
+     "500"
+    ],
+    "en": [
+     "400",
+     "404",
+     "200",
+     "500"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "პროდუქტი ვერ მოიძებნა. რა დაბრუნდება?",
+    "en": "The product is not found. What is returned?"
+   },
+   "code": "var product = catalog.Find(id); // null when missing\nreturn product is null ? NotFound() : product;",
+   "options": {
+    "ka": [
+     "200 და null",
+     "400 Bad Request",
+     "404 Not Found",
+     "201 Created"
+    ],
+    "en": [
+     "200 with null",
+     "400 Bad Request",
+     "404 Not Found",
+     "201 Created"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რას ნიშნავს, რომ კონტროლერი „თხელია“?",
+    "en": "What does a thin controller mean?"
+   },
+   "options": {
+    "ka": [
+     "მას ძალიან მოკლე სახელი აქვს",
+     "მხოლოდ GET მოთხოვნებს პასუხობს",
+     "ყველა მონაცემს თავად ინახავს",
+     "ნამდვილ საქმეს სერვისს გადასცემს"
+    ],
+    "en": [
+     "It has a name of very few letters",
+     "It can answer only GET requests",
+     "It keeps all the data in itself",
+     "It passes the real work to a service"
+    ]
+   },
+   "correct": 3
+  }
+ ]
+}

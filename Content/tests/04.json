@@ -1,0 +1,218 @@
+{
+ "number": 4,
+ "questions": [
+  {
+   "text": {
+    "ka": "რა არის კლასის დამოკიდებულება (dependency)?",
+    "en": "What is a dependency of a class?"
+   },
+   "options": {
+    "ka": [
+     "კლასი, რომელიც მისგან მემკვიდრეობს",
+     "კომენტარი კლასის ზემოთ",
+     "კლასისთვის დაწერილი ტესტი",
+     "ის, რაც მუშაობისთვის სჭირდება"
+    ],
+    "en": [
+     "A class that inherits from it",
+     "A comment above the class",
+     "A test written for the class",
+     "Something it needs to do its work"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რას ნიშნავს Dependency Injection?",
+    "en": "What does Dependency Injection mean?"
+   },
+   "options": {
+    "ka": [
+     "კლასი საჭირო რამეს new-ით ქმნის",
+     "კლასი საჭირო რამეს გარედან იღებს",
+     "კლასი სხვა კლასის კოდს აკოპირებს",
+     "კლასი ყველა მეთოდს სხვებს უმალავს"
+    ],
+    "en": [
+     "The class creates what it needs with new",
+     "The class receives what it needs from outside",
+     "The class copies the code of another class",
+     "The class hides all its methods from others"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რას აღწერს ინტერფეისი?",
+    "en": "What does an interface describe?"
+   },
+   "options": {
+    "ka": [
+     "როგორ მუშაობს ყოველი მეთოდი შიგნით",
+     "როდის იშლება ობიექტი",
+     "რა უნდა შეეძლოს კლასს",
+     "რამდენ მეხსიერებას იყენებს კლასი"
+    ],
+    "en": [
+     "How every method works inside",
+     "When an object is deleted",
+     "What a class must be able to do",
+     "How much memory a class uses"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რას აკეთებს DI კონტეინერი?",
+    "en": "What does the DI container do?"
+   },
+   "options": {
+    "ka": [
+     "ქმნის ობიექტებს და მათ დამოკიდებულებებს",
+     "ინახავს აპლიკაციის მონაცემებს დისკზე",
+     "C# კოდს HTML გვერდებად აქცევს",
+     "ყველა სერვისისთვის ტესტებს წერს"
+    ],
+    "en": [
+     "Creates objects and their dependencies",
+     "Stores the application data on disk",
+     "Turns C# code into HTML pages",
+     "Writes tests for every service"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რატომ აადვილებს DI ტესტირებას?",
+    "en": "Why does DI make testing easier?"
+   },
+   "options": {
+    "ka": [
+     "ტესტებს კოდის დაწერა საერთოდ აღარ სჭირდება",
+     "შეგვიძლია ყალბი (fake) ობიექტი გადავცეთ",
+     "ტესტებს კომპილატორი უშვებს",
+     "ყველა მეთოდი static ხდება"
+    ],
+    "en": [
+     "Tests stop needing any code",
+     "We can pass in a fake object",
+     "The compiler runs the tests",
+     "Every method becomes static"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რა მოხდება, თუ საჭირო სერვისი რეგისტრირებული არ არის?",
+    "en": "What happens if a needed service is not registered?"
+   },
+   "options": {
+    "ka": [
+     "კონტეინერი შემთხვევით კლასს გადასცემს",
+     "ინტერფეისი თავად შეიქმნება",
+     "მეთოდი უხმოდ გამოიტოვება",
+     "აპლიკაციის მუშაობისას შეცდომა ჩნდება"
+    ],
+    "en": [
+     "The container passes a random class",
+     "The interface creates itself",
+     "The method is silently skipped",
+     "An error appears when the app runs"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რას ნიშნავს ეს სტრიქონი?",
+    "en": "What does this line mean?"
+   },
+   "code": "builder.Services.AddScoped<IMessageSender, SmsSender>();",
+   "options": {
+    "ka": [
+     "SmsSender-ზე IMessageSender გასცეს",
+     "ახლავე შექმნას ერთი SmsSender",
+     "IMessageSender-ზე SmsSender გასცეს",
+     "ყოველ მოთხოვნაზე SMS გაგზავნოს"
+    ],
+    "en": [
+     "Give IMessageSender for SmsSender",
+     "Create one SmsSender right now",
+     "Give SmsSender for IMessageSender",
+     "Send an SMS for each request"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "რა დაიბეჭდება?",
+    "en": "What is printed?"
+   },
+   "code": "var fake = new FakeSender();          // saves texts in Sent\nvar service = new OrderService(fake); // calls Send once\nservice.PlaceOrder();\nConsole.WriteLine(fake.Sent.Count);",
+   "options": {
+    "ka": [
+     "1",
+     "0",
+     "2",
+     "True"
+    ],
+    "en": [
+     "1",
+     "0",
+     "2",
+     "True"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რა დაიბეჭდება?",
+    "en": "What is printed?"
+   },
+   "code": "// EmailSender prints \"Email: ...\", SmsSender prints \"SMS: ...\"\nvar service = new OrderService(new SmsSender());\nservice.PlaceOrder(); // calls sender.Send(\"Order placed\")",
+   "options": {
+    "ka": [
+     "Email: Order placed",
+     "Order placed",
+     "არაფერი დაიბეჭდება",
+     "SMS: Order placed"
+    ],
+    "en": [
+     "Email: Order placed",
+     "Order placed",
+     "Nothing is printed",
+     "SMS: Order placed"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "კლასის კონსტრუქტორს ძალიან ბევრი პარამეტრი აქვს. რას მიუთითებს ეს?",
+    "en": "A constructor has very many parameters. What does that suggest?"
+   },
+   "options": {
+    "ka": [
+     "კლასი ძალიან სწრაფად მუშაობს",
+     "კონტეინერი საჭირო არ არის",
+     "კლასი ზედმეტად ბევრ საქმეს აკეთებს",
+     "ინტერფეისები ზედმეტად პატარაა"
+    ],
+    "en": [
+     "The class is very fast",
+     "The container is not needed",
+     "The class does too many jobs",
+     "The interfaces are too small"
+    ]
+   },
+   "correct": 2
+  }
+ ]
+}

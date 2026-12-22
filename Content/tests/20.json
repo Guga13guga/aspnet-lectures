@@ -1,0 +1,217 @@
+{
+  "number": 20,
+  "questions": [
+    {
+      "text": {
+        "ka": "რას აკეთებს throw?",
+        "en": "What does throw do?"
+      },
+      "options": {
+        "ka": [
+          "თიშავს მთელ სერვერს და თავიდან უშვებს",
+          "აგზავნის გამონაკლისს ზემოთ, სანამ ვინმე დაიჭერს",
+          "წერს ტექსტს ლოგში და აგრძელებს მუშაობას",
+          "აბრუნებს null-ს და აგრძელებს შემდეგ ხაზზე"
+        ],
+        "en": [
+          "Shuts the whole server down and restarts it",
+          "Sends the exception up until someone catches it",
+          "Writes text to the log and keeps running",
+          "Returns null and goes on to the next line"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რატომ არ უნდა გავუგზავნოთ კლიენტს მოულოდნელი შეცდომის ex.Message?",
+        "en": "Why should the client not get ex.Message of an unexpected error?"
+      },
+      "options": {
+        "ka": [
+          "JSON-ში მისი ჩაწერა შეუძლებელია",
+          "ის ყოველთვის ცარიელი ტექსტია",
+          "ის პასუხის კოდს 200-ად აქცევს",
+          "შეიძლება შიდა დეტალები გაამჟღავნოს"
+        ],
+        "en": [
+          "It cannot be written into JSON",
+          "It is always an empty text",
+          "It turns the status code into 200",
+          "It can reveal internal details"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა არის ProblemDetails?",
+        "en": "What is ProblemDetails?"
+      },
+      "options": {
+        "ka": [
+          "შეცდომის პასუხის სტანდარტული ფორმა",
+          "ლოგების შესანახი მონაცემთა ბაზა",
+          "ატრიბუტი DTO-ს შესამოწმებლად",
+          "გამონაკლისების დასაჭერი ბლოკი"
+        ],
+        "en": [
+          "A standard shape for error answers",
+          "A database for storing logs",
+          "An attribute for checking a DTO",
+          "A block for catching exceptions"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას დაბეჭდავს კოდი?",
+        "en": "What does this code print?"
+      },
+      "code": "var taken = new Dictionary<int, bool> { [2] = true };\ntry\n{\n    if (!taken.TryGetValue(2, out var isTaken))\n        throw new NotFoundException(\"No book\");\n    if (isTaken) throw new ConflictException(\"Taken\");\n}\ncatch (Exception ex) { Console.WriteLine(ex.GetType().Name); }",
+      "options": {
+        "ka": [
+          "NotFoundException",
+          "Exception",
+          "ConflictException",
+          "არაფერს"
+        ],
+        "en": [
+          "NotFoundException",
+          "Exception",
+          "ConflictException",
+          "Nothing"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "სერვისმა NullReferenceException ისროლა. რას მიიღებს კლიენტი (ლექციის წესით)?",
+        "en": "A service throws NullReferenceException. What does the client get (by the lecture's rule)?"
+      },
+      "options": {
+        "ka": [
+          "404 და გამონაკლისის ტექსტს",
+          "500 და ზოგად ტექსტს",
+          "400 და კოდის ხაზის ნომერს",
+          "200 და ცარიელ პასუხს"
+        ],
+        "en": [
+          "404 and the exception text",
+          "500 and a general text",
+          "400 and the code line number",
+          "200 and an empty answer"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რას ნიშნავს, როცა TryHandleAsync აბრუნებს false-ს?",
+        "en": "What does it mean when TryHandleAsync returns false?"
+      },
+      "options": {
+        "ka": [
+          "„ჩემი არ არის, სხვამ სცადოს“",
+          "„შეცდომა უკვე დავამუშავე“",
+          "„სერვერი უნდა გაჩერდეს“",
+          "„მოთხოვნა თავიდან გაუშვით“"
+        ],
+        "en": [
+          "\"Not mine, let someone else try\"",
+          "\"I have already handled the error\"",
+          "\"The server must stop now\"",
+          "\"Run the request once again\""
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას მიიღებს კლიენტი NotFoundException-ის დროს ამ რიგით?",
+        "en": "With this order, what does the client get for NotFoundException?"
+      },
+      "code": "// Fallback handles every exception (500)\n// Domain maps NotFoundException to 404\nbuilder.Services\n    .AddExceptionHandler<FallbackExceptionHandler>();\nbuilder.Services\n    .AddExceptionHandler<DomainExceptionHandler>();",
+      "options": {
+        "ka": [
+          "404, რადგან Domain უფრო ზუსტია",
+          "409, რადგან ორივე ერთად მუშაობს",
+          "500, რადგან Fallback პირველი იჭერს",
+          "200, რადგან შეცდომა დამუშავდა"
+        ],
+        "en": [
+          "404, because Domain is more exact",
+          "409, because both work together",
+          "500, because Fallback catches it first",
+          "200, because the error was handled"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "სად უნდა იდგეს app.UseExceptionHandler()?",
+        "en": "Where should app.UseExceptionHandler() stand?"
+      },
+      "options": {
+        "ka": [
+          "MapControllers-ის შემდეგ",
+          "app.Run()-ის შემდეგ",
+          "builder.Build()-ის წინ",
+          "pipeline-ის დასაწყისში"
+        ],
+        "en": [
+          "After app.MapControllers()",
+          "After app.Run()",
+          "Before builder.Build()",
+          "At the start of the pipeline"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "სად უნდა მოხვდეს მოულოდნელი შეცდომის სრული დეტალები?",
+        "en": "Where should the full details of an unexpected error go?"
+      },
+      "options": {
+        "ka": [
+          "ლოგში",
+          "პასუხის body-ში",
+          "პასუხის header-ში",
+          "მისამართის ველში"
+        ],
+        "en": [
+          "Into the log",
+          "Into the response body",
+          "Into a response header",
+          "Into the address"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რისთვის არის საჭირო traceId?",
+        "en": "What is traceId for?"
+      },
+      "options": {
+        "ka": [
+          "მომხმარებლის ვინაობის დასადასტურებლად",
+          "შეცდომის ავტომატურად გასასწორებლად",
+          "კონკრეტული შეცდომის ლოგში საპოვნელად",
+          "პასუხის გაგზავნის დასაჩქარებლად"
+        ],
+        "en": [
+          "To prove who the user is",
+          "To fix the error automatically",
+          "To find that exact error in the log",
+          "To send the answer faster"
+        ]
+      },
+      "correct": 2
+    }
+  ]
+}

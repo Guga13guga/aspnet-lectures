@@ -1,0 +1,218 @@
+{
+  "number": 13,
+  "questions": [
+    {
+      "text": {
+        "ka": "რომელი სამი ნაწილისგან შედგება პასუხი?",
+        "en": "What are the three parts of a response?"
+      },
+      "options": {
+        "ka": [
+          "მარშრუტი, query და კონტროლერი",
+          "კლასი, მეთოდი და თვისება",
+          "მოთხოვნა, ფილტრი და სერვისი",
+          "სტატუს კოდი, სათაურები და ტანი"
+        ],
+        "en": [
+          "Route, query and controller",
+          "Class, method and property",
+          "Request, filter and service",
+          "Status code, headers and body"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "მომხმარებელი სისტემაში შესულია, მაგრამ მოქმედების უფლება არ აქვს. რომელი კოდია სწორი?",
+        "en": "The user is logged in but is not allowed to do the action. Which code is right?"
+      },
+      "options": {
+        "ka": [
+          "401",
+          "403",
+          "404",
+          "400"
+        ],
+        "en": [
+          "401",
+          "403",
+          "404",
+          "400"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რომელ კოდს აბრუნებს მეთოდი, თუ course არის null?",
+        "en": "Which code is returned if course is null?"
+      },
+      "code": "var course = await courses.FindAsync(id, ct);\nif (course is null)\n{\n    return NotFound();\n}\nreturn Ok(course);",
+      "options": {
+        "ka": [
+          "200",
+          "204",
+          "404",
+          "400"
+        ],
+        "en": [
+          "200",
+          "204",
+          "404",
+          "400"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას ამბობს კოდი, რომელიც 5-ით იწყება?",
+        "en": "What does a status code starting with 5 mean?"
+      },
+      "options": {
+        "ka": [
+          "სერვერზე მოხდა შეცდომა",
+          "კლიენტმა ცუდი მონაცემი გამოაგზავნა",
+          "მოთხოვნა წარმატებით შესრულდა",
+          "მისამართი გადატანილია"
+        ],
+        "en": [
+          "The server had an error",
+          "The client sent bad data",
+          "The request was successful",
+          "The address was moved"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას დააბრუნებს Book(10), თუ 10 საათი უკვე დაკავებულია?",
+        "en": "What does Book(10) return if hour 10 is already taken?"
+      },
+      "code": "public IActionResult Book(int hour)\n{\n    if (hour < 9 || hour > 17)\n        return BadRequest(\"Closed\");\n    if (!Taken.TryAdd(hour, true))\n        return Conflict(\"This hour is taken\");\n    return Created($\"/api/appointments/{hour}\", null);\n}",
+      "options": {
+        "ka": [
+          "400 Bad Request",
+          "409 Conflict",
+          "201 Created",
+          "404 Not Found"
+        ],
+        "en": [
+          "400 Bad Request",
+          "409 Conflict",
+          "201 Created",
+          "404 Not Found"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რას აბრუნებს Problem() მეთოდი?",
+        "en": "What does the Problem() method return?"
+      },
+      "options": {
+        "ka": [
+          "შეცდომის სრულ stack trace-ს",
+          "ცარიელ პასუხს სტატუს კოდით 200",
+          "ფაილს ლოგის ყველა ჩანაწერით",
+          "შეცდომას ProblemDetails ფორმით"
+        ],
+        "en": [
+          "A full stack trace of the exception",
+          "An empty answer with status code 200",
+          "A file with all the log messages",
+          "An error in the ProblemDetails shape"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რას ამბობს კლიენტი Accept სათაურით?",
+        "en": "What does the client say with the Accept header?"
+      },
+      "options": {
+        "ka": [
+          "რომელ ფორმატშია მისი გაგზავნილი ტანი",
+          "რომელი მომხმარებელი აგზავნის მოთხოვნას",
+          "რომელ ფორმატში უნდა პასუხის მიღება",
+          "რომელ სტატუს კოდს ელოდება"
+        ],
+        "en": [
+          "Which format its own body uses",
+          "Which user is sending the request",
+          "Which format it wants to get back",
+          "Which status code it expects"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "ReturnHttpNotAcceptable = true. კლიენტი ითხოვს ფორმატს, რომელიც სერვერს არ აქვს. რა კოდი დაბრუნდება?",
+        "en": "ReturnHttpNotAcceptable = true. The client asks for a format the server lacks. Which code comes back?"
+      },
+      "options": {
+        "ka": [
+          "406",
+          "415",
+          "404",
+          "200"
+        ],
+        "en": [
+          "406",
+          "415",
+          "404",
+          "200"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "action-ს აწერია [Consumes(\"application/json\")]. კლიენტი აგზავნის text/plain-ს. რა კოდი დაბრუნდება?",
+        "en": "An action has [Consumes(\"application/json\")]. The client sends text/plain. Which code comes back?"
+      },
+      "options": {
+        "ka": [
+          "406",
+          "401",
+          "415",
+          "201"
+        ],
+        "en": [
+          "406",
+          "401",
+          "415",
+          "201"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას აკეთებს ეს ხაზი?",
+        "en": "What does this line do?"
+      },
+      "code": "return File(bytes, \"text/csv\", \"courses.csv\");",
+      "options": {
+        "ka": [
+          "ინახავს ახალ CSV ფაილს სერვერის დისკზე",
+          "კითხულობს კლიენტის ატვირთულ CSV ფაილს",
+          "CSV ტექსტს ობიექტების სიად აქცევს",
+          "აბრუნებს ბაიტებს ჩამოსატვირთ CSV ფაილად"
+        ],
+        "en": [
+          "Saves a new CSV file on the server disk",
+          "Reads a CSV file that the client uploaded",
+          "Turns a CSV text into a list of objects",
+          "Returns the bytes as a CSV file download"
+        ]
+      },
+      "correct": 3
+    }
+  ]
+}

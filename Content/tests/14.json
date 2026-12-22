@@ -1,0 +1,217 @@
+{
+  "number": 14,
+  "questions": [
+    {
+      "text": {
+        "ka": "რა არის ფილტრი?",
+        "en": "What is a filter?"
+      },
+      "options": {
+        "ka": [
+          "კოდი, რომელიც action-ის წინ ან შემდეგ სრულდება",
+          "კოდი, რომელიც ბაზის ჩანაწერების სიას ალაგებს",
+          "კლასი, რომელიც აპლიკაციის მონაცემს ინახავს",
+          "წესი, რომელიც გვერდის მისამართს აგებს"
+        ],
+        "en": [
+          "Code that runs before or after an action",
+          "Code that sorts a list of database rows",
+          "A class that keeps the data of the app",
+          "A rule that builds the address of a page"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "ამ ფილტრებიდან რომელი სრულდება ყველაზე პირველი?",
+        "en": "Which of these filters runs first?"
+      },
+      "options": {
+        "ka": [
+          "Resource",
+          "Action",
+          "Result",
+          "Authorization"
+        ],
+        "en": [
+          "Resource",
+          "Action",
+          "Result",
+          "Authorization"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რომელი ფილტრი სრულდება model binding-ამდე?",
+        "en": "Which filter runs before model binding?"
+      },
+      "options": {
+        "ka": [
+          "Action ფილტრი",
+          "Resource ფილტრი",
+          "Result ფილტრი",
+          "Exception ფილტრი"
+        ],
+        "en": [
+          "Action filter",
+          "Resource filter",
+          "Result filter",
+          "Exception filter"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "კონსოლში რა რიგით დაიბეჭდება? action თვითონ ბეჭდავს „B“-ს.",
+        "en": "In what order is it printed? The action itself prints “B”."
+      },
+      "code": "public async Task OnActionExecutionAsync(\n    ActionExecutingContext context, ActionExecutionDelegate next)\n{\n    Console.WriteLine(\"A\");\n    await next();\n    Console.WriteLine(\"C\");\n}",
+      "options": {
+        "ka": [
+          "B, A, C",
+          "A, C, B",
+          "A, B, C",
+          "C, B, A"
+        ],
+        "en": [
+          "B, A, C",
+          "A, C, B",
+          "A, B, C",
+          "C, B, A"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "action ფილტრში await next() აღარ დავწერეთ. რა მოხდება?",
+        "en": "We removed await next() from an action filter. What happens?"
+      },
+      "options": {
+        "ka": [
+          "action არ შესრულდება",
+          "action ორჯერ შესრულდება",
+          "action ძველებურად შესრულდება",
+          "პროექტი არ აიგება"
+        ],
+        "en": [
+          "The action does not run",
+          "The action runs two times",
+          "The action runs as before",
+          "The project does not compile"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რა მოხდება, თუ X-Client სათაური არ არის?",
+        "en": "What happens if the X-Client header is missing?"
+      },
+      "code": "var headers = context.HttpContext.Request.Headers;\n\nif (!headers.ContainsKey(\"X-Client\"))\n{\n    context.Result = new BadRequestResult();\n}",
+      "options": {
+        "ka": [
+          "action ორჯერ შესრულდება",
+          "action აღარ შესრულდება",
+          "სათაური თავისით დაემატება",
+          "აპლიკაცია გაითიშება"
+        ],
+        "en": [
+          "The action runs twice",
+          "The action is skipped",
+          "The header is added",
+          "The app shuts down"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "როგორ ჩავრთოთ ფილტრი ყველა action-ზე?",
+        "en": "How do we switch a filter on for every action?"
+      },
+      "options": {
+        "ka": [
+          "app.MapControllers<TimingFilter>()",
+          "[Route(\"TimingFilter\")]",
+          "builder.Filters.Run<TimingFilter>()",
+          "options.Filters.Add<TimingFilter>()"
+        ],
+        "en": [
+          "app.MapControllers<TimingFilter>()",
+          "[Route(\"TimingFilter\")]",
+          "builder.Filters.Run<TimingFilter>()",
+          "options.Filters.Add<TimingFilter>()"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "[ServiceFilter<MyFilter>]-ისთვის რა არის აუცილებელი?",
+        "en": "What is needed for [ServiceFilter<MyFilter>] to work?"
+      },
+      "options": {
+        "ka": [
+          "MyFilter-ს მარშრუტის შაბლონი უნდა ჰქონდეს",
+          "MyFilter view მოდელს უნდა აბრუნებდეს",
+          "MyFilter DI-ში უნდა იყოს რეგისტრირებული",
+          "MyFilter სტატიკური კლასი უნდა იყოს"
+        ],
+        "en": [
+          "MyFilter has a route pattern",
+          "MyFilter returns a view model",
+          "MyFilter is registered in DI",
+          "MyFilter is a static class"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რომელი ტიპის ფილტრი გამოდგება action-ში მომხდარი შეცდომის 409 პასუხად გადასაქცევად?",
+        "en": "Which filter type turns an error thrown by an action into a 409 answer?"
+      },
+      "options": {
+        "ka": [
+          "Resource ფილტრი",
+          "Exception ფილტრი",
+          "Authorization ფილტრი",
+          "Result ფილტრი"
+        ],
+        "en": [
+          "Resource filter",
+          "Exception filter",
+          "Authorization filter",
+          "Result filter"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "როდის უნდა დავამატოთ სათაური result ფილტრში?",
+        "en": "When must a result filter add a header?"
+      },
+      "options": {
+        "ka": [
+          "await next()-ის გამოძახებამდე",
+          "await next()-ის გამოძახების შემდეგ",
+          "აპლიკაციის გათიშვის შემდეგ",
+          "მოთხოვნის მოსვლამდე"
+        ],
+        "en": [
+          "Before calling await next()",
+          "After calling await next()",
+          "After the app has stopped",
+          "Before the request arrives"
+        ]
+      },
+      "correct": 0
+    }
+  ]
+}

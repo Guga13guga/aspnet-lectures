@@ -1,0 +1,217 @@
+{
+  "number": 26,
+  "questions": [
+    {
+      "text": {
+        "ka": "რა თვისება აქვს hash-ს?",
+        "en": "Which property does a hash have?"
+      },
+      "options": {
+        "ka": [
+          "გასაღებით ადვილად იშიფრება უკან",
+          "ყოველთვის პაროლის სიგრძისაა",
+          "შედეგიდან პაროლი ვერ აღდგება",
+          "ბრაუზერში ავტომატურად იშლება"
+        ],
+        "en": [
+          "It is easy to decrypt it with a key",
+          "It is always as long as the password",
+          "The password cannot be got back from it",
+          "The browser deletes it automatically"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას დაბეჭდავს კოდი?",
+        "en": "What does this code print?"
+      },
+      "code": "var hidden = Convert.ToBase64String(\n    Encoding.UTF8.GetBytes(\"demo\"));\nConsole.WriteLine(Encoding.UTF8.GetString(\n    Convert.FromBase64String(hidden)));",
+      "options": {
+        "ka": [
+          "ZGVtbw==",
+          "შეცდომას",
+          "ცარიელ სტრიქონს",
+          "demo"
+        ],
+        "en": [
+          "ZGVtbw==",
+          "An error",
+          "An empty string",
+          "demo"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რისთვისაა salt?",
+        "en": "What is a salt for?"
+      },
+      "options": {
+        "ka": [
+          "ერთნაირ პაროლებს სხვადასხვა hash ჰქონდეს",
+          "პაროლი უკან აღდგეს, თუ დაგვავიწყდა",
+          "პაროლი უფრო მოკლე გახდეს შესანახად",
+          "მომხმარებელი პაროლის გარეშე შევიდეს"
+        ],
+        "en": [
+          "So equal passwords get different hashes",
+          "So a forgotten password can be restored",
+          "So the password is shorter to store",
+          "So the user can sign in without it"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რატომ არ ვარგა SHA-256 პაროლებისთვის?",
+        "en": "Why is SHA-256 not good for passwords?"
+      },
+      "options": {
+        "ka": [
+          "ძალიან ნელია და სერვერს აჩერებს",
+          "მისი შედეგის უკან გაშიფვრა შეიძლება",
+          "ძალიან სწრაფია და გამოცნობა ადვილდება",
+          "ის .NET-ში საერთოდ არ არსებობს"
+        ],
+        "en": [
+          "It is very slow and blocks the server",
+          "Its result can be decrypted back",
+          "It is very fast, so guessing is easy",
+          "It does not exist in .NET at all"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა გამოვიყენოთ პაროლის hash-ისთვის ASP.NET Core-ში?",
+        "en": "What should we use to hash passwords in ASP.NET Core?"
+      },
+      "options": {
+        "ka": [
+          "Convert.ToBase64String",
+          "PasswordHasher<T>",
+          "SHA256.HashData",
+          "Guid.NewGuid"
+        ],
+        "en": [
+          "Convert.ToBase64String",
+          "PasswordHasher<T>",
+          "SHA256.HashData",
+          "Guid.NewGuid"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რას დაბეჭდავს კოდი?",
+        "en": "What does this code print?"
+      },
+      "code": "var hasher = new PasswordHasher<object>();\nvar user = new object();\nvar hash = hasher.HashPassword(user, \"demo text one\");\n\nConsole.WriteLine(\n    hasher.VerifyHashedPassword(user, hash, \"demo text two\"));",
+      "options": {
+        "ka": [
+          "Success",
+          "True",
+          "SuccessRehashNeeded",
+          "Failed"
+        ],
+        "en": [
+          "Success",
+          "True",
+          "SuccessRehashNeeded",
+          "Failed"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "როგორ ვამოწმებთ პაროლს შესვლისას?",
+        "en": "How do we check a password at sign-in?"
+      },
+      "options": {
+        "ka": [
+          "VerifyHashedPassword მეთოდით",
+          "ახალი hash-ის ძველთან შედარებით",
+          "hash-ის უკან გაშიფვრით",
+          "ბაზაში პაროლის ტექსტის ძებნით"
+        ],
+        "en": [
+          "With the VerifyHashedPassword method",
+          "By comparing a new hash with the old",
+          "By decrypting the stored hash",
+          "By searching the database for its text"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "მომხმარებელი არ არსებობს. რა პასუხი გავცეთ?",
+        "en": "The user does not exist. What should we answer?"
+      },
+      "options": {
+        "ka": [
+          "„ასეთი მომხმარებელი არ არის“",
+          "შენახული მომხმარებლების სია",
+          "იგივე, რაც არასწორ პაროლზე",
+          "201 და ახალი ანგარიში"
+        ],
+        "en": [
+          "\"There is no such user here\"",
+          "The list of saved users",
+          "Same as for a wrong password",
+          "201 and a new account"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რა არის მთავარი პაროლის წესებში ლექციის მიხედვით?",
+        "en": "What matters most in password rules, according to the lecture?"
+      },
+      "options": {
+        "ka": [
+          "ხშირი სავალდებულო შეცვლა ყოველ თვე",
+          "სიგრძე, სავალდებულო სიმბოლოებზე მეტად",
+          "ერთი დიდი ასო და ერთი ციფრი",
+          "მოკლე და ადვილად ასაკრეფი ტექსტი"
+        ],
+        "en": [
+          "Forced changes every single month",
+          "Length, more than required symbols",
+          "One capital letter and one digit",
+          "A short text that is easy to type"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რას არ უნდა აბრუნებდეს API?",
+        "en": "What must the API never return?"
+      },
+      "options": {
+        "ka": [
+          "User ობიექტს PasswordHash-ით",
+          "201 კოდს რეგისტრაციის შემდეგ",
+          "409 კოდს დაკავებულ სახელზე",
+          "400 კოდს მოკლე პაროლზე"
+        ],
+        "en": [
+          "The User object with PasswordHash",
+          "A 201 code after registration",
+          "A 409 code for a taken name",
+          "A 400 code for a short password"
+        ]
+      },
+      "correct": 0
+    }
+  ]
+}

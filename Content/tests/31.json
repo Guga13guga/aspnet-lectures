@@ -1,0 +1,218 @@
+{
+  "number": 31,
+  "questions": [
+    {
+      "text": {
+        "ka": "რა სჭირდება Minimal API-ში endpoint-ის შექმნას?",
+        "en": "What do you need to create an endpoint in a Minimal API?"
+      },
+      "options": {
+        "ka": [
+          "ცალკე კონტროლერის კლასი",
+          "ცალკე XML ფაილი",
+          "მისამართი და ფუნქცია",
+          "მონაცემთა ბაზა"
+        ],
+        "en": [
+          "A separate controller class",
+          "A separate XML file",
+          "An address and a function",
+          "A database"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "მარშრუტი არის /api/books/{id:int}. რა მოხდება GET /api/books/abc მოთხოვნაზე?",
+        "en": "The route is /api/books/{id:int}. What happens on GET /api/books/abc?"
+      },
+      "options": {
+        "ka": [
+          "400, რადგან id რიცხვი არ არის",
+          "200, id კი 0 იქნება",
+          "500, სერვერის შეცდომა",
+          "404, რადგან მარშრუტი არ ემთხვევა"
+        ],
+        "en": [
+          "400, because the id is not a number",
+          "200, and id becomes 0",
+          "500, a server error",
+          "404, because the route does not match"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "საიდან მოდის take პარამეტრი?",
+        "en": "Where does the take parameter come from?"
+      },
+      "code": "app.MapGet(\"/api/doctors/{doctorId:int}/slots\",\n    (int doctorId, int take) => new { doctorId, take });",
+      "options": {
+        "ka": [
+          "მარშრუტიდან",
+          "query string-იდან",
+          "მოთხოვნის body-დან",
+          "DI კონტეინერიდან"
+        ],
+        "en": [
+          "From the route",
+          "From the query string",
+          "From the request body",
+          "From the DI container"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რა პასუხი დაბრუნდება, თუ გამოვიძახებთ GET /slots მისამართს take-ის გარეშე?",
+        "en": "What comes back if you call GET /slots without take?"
+      },
+      "code": "string[] hours = [\"09:00\", \"10:00\", \"11:00\"];\n\napp.MapGet(\"/slots\", (int take) => hours.Take(take));",
+      "options": {
+        "ka": [
+          "400",
+          "404",
+          "200, 0 ჩანაწერით",
+          "200, ორი ჩანაწერით"
+        ],
+        "en": [
+          "400",
+          "404",
+          "200 with 0 items",
+          "200 with two items"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რომელი სტატუს კოდით ვპასუხობთ, როცა ახალი რესურსი შეიქმნა?",
+        "en": "Which status code should you return after creating a new resource?"
+      },
+      "options": {
+        "ka": [
+          "204 No Content",
+          "202 Accepted",
+          "302 Found",
+          "201 Created"
+        ],
+        "en": [
+          "204 No Content",
+          "202 Accepted",
+          "302 Found",
+          "201 Created"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რისთვის გამოიყენება MapGroup?",
+        "en": "What is MapGroup used for?"
+      },
+      "options": {
+        "ka": [
+          "მომხმარებლების როლების ჯგუფებად დასაყოფად",
+          "ბაზაში ჩანაწერების დასაჯგუფებლად",
+          "endpoint-ების საერთო საწყისი მისამართისთვის",
+          "რამდენიმე აპლიკაციის ერთად გასაშვებად"
+        ],
+        "en": [
+          "To split the users into groups by their roles",
+          "To group records in a database",
+          "To give endpoints a shared start of address",
+          "To run several applications together"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას გვაძლევს Results<Ok<BookDto>, NotFound> დაბრუნების ტიპი?",
+        "en": "What does the return type Results<Ok<BookDto>, NotFound> give you?"
+      },
+      "options": {
+        "ka": [
+          "ორივე პასუხი ავტომატურად ინახება ქეშში",
+          "შესაძლო პასუხების სია ტიპშივე ჩანს",
+          "endpoint ავტომატურად დაცული ხდება",
+          "ყოველთვის ბრუნდება ორივე პასუხი"
+        ],
+        "en": [
+          "Both of the answers are cached automatically",
+          "The possible answers are listed in the type",
+          "The endpoint becomes protected",
+          "Both answers are always returned"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რა დაბრუნდება GET /api/classes/15 მოთხოვნაზე?",
+        "en": "What is returned for GET /api/classes/15?"
+      },
+      "code": ".AddEndpointFilter(async (context, next) =>\n{\n    var grade = context.GetArgument<int>(0);\n    if (grade is < 1 or > 12)\n        return Results.BadRequest(\"Grade must be 1-12\");\n\n    return await next(context);\n});",
+      "options": {
+        "ka": [
+          "Class 15",
+          "404",
+          "Class 12",
+          "400"
+        ],
+        "en": [
+          "Class 15",
+          "404",
+          "Class 12",
+          "400"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რა არის OpenAPI დოკუმენტი?",
+        "en": "What is an OpenAPI document?"
+      },
+      "options": {
+        "ka": [
+          "API-ს აღწერა, რომელსაც პროგრამები კითხულობენ",
+          "აპლიკაციის გაშვების ყველა პარამეტრის ფაილი",
+          "სერვერის შეცდომების ჟურნალი",
+          "მონაცემთა ბაზის ცხრილების ასლი"
+        ],
+        "en": [
+          "A description of an API that programs can read",
+          "The file with the settings of the application",
+          "The error log of the server",
+          "A copy of the database tables"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "სად უნდა იყოს ბიზნეს-ლოგიკა?",
+        "en": "Where should business logic live?"
+      },
+      "options": {
+        "ka": [
+          "service კლასში",
+          "endpoint-ის lambda-ში",
+          "Program.cs-ში",
+          "OpenAPI დოკუმენტში"
+        ],
+        "en": [
+          "In a service class",
+          "In the endpoint lambda",
+          "In Program.cs",
+          "In the OpenAPI document"
+        ]
+      },
+      "correct": 0
+    }
+  ]
+}

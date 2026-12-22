@@ -1,0 +1,218 @@
+{
+ "number": 1,
+ "questions": [
+  {
+   "text": {
+    "ka": "სად სრულდება back end?",
+    "en": "Where does the back end run?"
+   },
+   "options": {
+    "ka": [
+     "მომხმარებლის ბრაუზერში",
+     "მომხმარებლის კლავიატურაზე",
+     "სერვერზე",
+     "HTML ტეგის შიგნით"
+    ],
+    "en": [
+     "In the user's browser",
+     "On the user's keyboard",
+     "On a server",
+     "Inside an HTML tag"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "HTTP-ში ვინ იწყებს საუბარს?",
+    "en": "Who starts the conversation in HTTP?"
+   },
+   "options": {
+    "ka": [
+     "კლიენტი",
+     "სერვერი",
+     "მონაცემთა ბაზა",
+     "მონაცემთა საცავი"
+    ],
+    "en": [
+     "The client",
+     "The server",
+     "The database",
+     "The data store"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რას ნიშნავს სტატუს კოდი 404?",
+    "en": "What does status code 404 mean?"
+   },
+   "options": {
+    "ka": [
+     "ყველაფერი წარმატებით შესრულდა",
+     "სერვერი გამორთულია",
+     "ახალი ჩანაწერი შეიქმნა",
+     "ჩანაწერი ვერ მოიძებნა"
+    ],
+    "en": [
+     "Everything went well",
+     "The server is switched off",
+     "A new item was created",
+     "The item was not found"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რატომ არ არის საკმარისი ფასის შემოწმება მხოლოდ ბრაუზერში?",
+    "en": "Why is checking a price only in the browser not enough?"
+   },
+   "options": {
+    "ka": [
+     "ბრაუზერს რიცხვების შედარება არ შეუძლია",
+     "მოთხოვნის გაგზავნა საიტის გარეშეც შეიძლება",
+     "შემოწმება სერვერს აჩერებს",
+     "HTTP ფასის გაგზავნას კრძალავს"
+    ],
+    "en": [
+     "Browsers cannot compare any numbers",
+     "Requests can be sent without our site",
+     "The check makes the server stop",
+     "HTTP does not allow sending prices"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რას აგზავნის Web API, როგორც წესი?",
+    "en": "What does a Web API usually send?"
+   },
+   "options": {
+    "ka": [
+     "მონაცემებს, ჩვეულებრივ JSON-ად",
+     "მხოლოდ მზა და გაფორმებულ HTML გვერდებს",
+     "კომპილირებულ C# კლასებს",
+     "გვერდის სკრინშოტებს"
+    ],
+    "en": [
+     "Data, usually as JSON",
+     "Ready HTML pages only",
+     "Compiled C# classes",
+     "Screenshots of the page"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რომელ სისტემებზე მუშაობს ASP.NET Core?",
+    "en": "Which systems does ASP.NET Core run on?"
+   },
+   "options": {
+    "ka": [
+     "მხოლოდ Windows",
+     "მხოლოდ Windows და macOS",
+     "Windows, Linux და macOS",
+     "მხოლოდ Linux სერვერები"
+    ],
+    "en": [
+     "Only Windows",
+     "Only Windows and macOS",
+     "Windows, Linux and macOS",
+     "Only Linux servers"
+    ]
+   },
+   "correct": 2
+  },
+  {
+   "text": {
+    "ka": "ვებსაიტს და ტელეფონის აპს ერთი და იგივე მონაცემები სჭირდება. რას აირჩევთ?",
+    "en": "A website and a phone app need the same data. What do you choose?"
+   },
+   "options": {
+    "ka": [
+     "ცალკე სერვერს თითოეულისთვის",
+     "ერთ Web API-ს ორივესთვის",
+     "Classic ASP გვერდებს",
+     "მონაცემების ჩაწერას თითო აპში"
+    ],
+    "en": [
+     "A separate server for each",
+     "One Web API for both",
+     "Classic ASP pages",
+     "Data written into each app"
+    ]
+   },
+   "correct": 1
+  },
+  {
+   "text": {
+    "ka": "რას დააბრუნებს მოთხოვნა GET /hours?",
+    "en": "What does the request GET /hours return?"
+   },
+   "code": "app.MapGet(\"/hours\", () => \"Mon-Fri\");\napp.MapGet(\"/doctors\", () => new[] { \"Nino\", \"Ana\" });",
+   "options": {
+    "ka": [
+     "სახელების JSON მასივს",
+     "სტატუს კოდს 404",
+     "ტექსტს /hours",
+     "ტექსტს Mon-Fri"
+    ],
+    "en": [
+     "A JSON array of names",
+     "Status code 404",
+     "The text /hours",
+     "The text Mon-Fri"
+    ]
+   },
+   "correct": 3
+  },
+  {
+   "text": {
+    "ka": "რა სახით მიიღებს კლიენტი /doctors-ის პასუხს?",
+    "en": "In what form does the client get the /doctors answer?"
+   },
+   "code": "app.MapGet(\"/doctors\", () => new[] { \"Nino\", \"Giorgi\" });",
+   "options": {
+    "ka": [
+     "JSON მასივად",
+     "HTML ცხრილად",
+     "ერთ სახელად",
+     "XML ფაილად"
+    ],
+    "en": [
+     "A JSON array",
+     "An HTML table",
+     "One plain name",
+     "An XML file"
+    ]
+   },
+   "correct": 0
+  },
+  {
+   "text": {
+    "ka": "რას აკეთებს app.Run() ამ კოდში?",
+    "en": "What does app.Run() do in this code?"
+   },
+   "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\napp.MapGet(\"/\", () => \"Hello\");\napp.Run();",
+   "options": {
+    "ka": [
+     "ქმნის builder ობიექტს",
+     "იწყებს მოთხოვნების მოლოდინს",
+     "ამატებს ახალ მისამართს",
+     "საკუთარ თავს უგზავნის მოთხოვნას"
+    ],
+    "en": [
+     "Creates the builder object",
+     "Starts waiting for requests",
+     "Adds a new address",
+     "Sends one request to itself"
+    ]
+   },
+   "correct": 1
+  }
+ ]
+}
