@@ -3,216 +3,215 @@
   "questions": [
     {
       "text": {
-        "ka": "რას აკეთებს AutoMapper?",
-        "en": "What does AutoMapper do?"
+        "ka": "რა არის DTO?",
+        "en": "What is a DTO?"
       },
       "options": {
         "ka": [
-          "C# კლასებიდან მონაცემთა ბაზის ცხრილებს ქმნის",
-          "კონტროლერების მარშრუტებს აგებს",
-          "მომხმარებლების პაროლებს ამოწმებს",
-          "თვისებებს ობიექტიდან ობიექტში აკოპირებს"
+          "კლასი, რომელშიც ყველა ბიზნეს წესი წერია",
+          "ცხრილი, რომელიც მონაცემთა ბაზაში ინახება",
+          "კლასი, რომელსაც მხოლოდ მონაცემი გადააქვს",
+          "სერვისი, რომელიც მომხმარებლებს წერილს უგზავნის"
         ],
         "en": [
-          "Creates database tables from C# classes",
-          "Builds the routes of the controllers",
-          "Checks the passwords of the users",
-          "Copies properties from object to object"
-        ]
-      },
-      "correct": 3
-    },
-    {
-      "text": {
-        "ka": "სად უნდა შევინახოთ AutoMapper-ის ლიცენზიის გასაღები?",
-        "en": "Where should the AutoMapper license key be kept?"
-      },
-      "options": {
-        "ka": [
-          "პირდაპირ საწყის კოდში",
-          "ყველა response DTO კლასში",
-          "კონფიგურაციაში, კოდის გარეთ",
-          "ყოველი მოთხოვნის მისამართში"
-        ],
-        "en": [
-          "Directly inside the source code",
-          "Inside every response DTO class",
-          "In configuration, outside the code",
-          "In the address of each request"
+          "A class that holds all the business rules",
+          "A table that is stored in the database",
+          "A class that only carries data in or out",
+          "A service that sends emails to users"
         ]
       },
       "correct": 2
     },
     {
       "text": {
-        "ka": "რომელი ხაზი აღწერს წესს: Product შეიძლება გადაიქცეს ProductResponse-ად?",
-        "en": "Which line describes the rule that Product can become ProductResponse?"
+        "ka": "action აბრუნებს მთელ User მოდელს. რა საფრთხეა?",
+        "en": "An action returns the whole User model. What is the risk?"
       },
       "options": {
         "ka": [
-          "cfg.CreateMap<ProductResponse, Product>()",
-          "cfg.CreateMap<Product, ProductResponse>()",
-          "mapper.Map<ProductResponse>(product)",
-          "cfg.AddProfile<ProductResponse>()"
+          "პასუხს ყოველთვის 404 სტატუსი ექნება",
+          "საიდუმლო ველები, მაგალითად ჰეში, გაჟონავს",
+          "კლიენტი JSON-ს საერთოდ ვერ წაიკითხავს",
+          "მომხმარებელი მონაცემთა ბაზიდან წაიშლება"
         ],
         "en": [
-          "cfg.CreateMap<ProductResponse, Product>()",
-          "cfg.CreateMap<Product, ProductResponse>()",
-          "mapper.Map<ProductResponse>(product)",
-          "cfg.AddProfile<ProductResponse>()"
+          "The response always gets status 404",
+          "Secret fields such as the hash leak out",
+          "The client cannot read any JSON at all",
+          "The user is deleted from the database"
         ]
       },
       "correct": 1
     },
     {
       "text": {
-        "ka": "რა იქნება DoctorName-ში?",
-        "en": "What will DoctorName contain?"
+        "ka": "რა არის over-posting?",
+        "en": "What is over-posting?"
       },
-      "code": "// Visit: Room, Doctor.  Doctor: Name\n// VisitResponse: Room, DoctorName\ncfg.CreateMap<Visit, VisitResponse>();\nvar visit = new Visit\n    { Room = 4, Doctor = new() { Name = \"Dr. Beka\" } };\nvar response = mapper.Map<VisitResponse>(visit);",
       "options": {
         "ka": [
-          "Dr. Beka",
-          "Doctor",
-          "4",
-          "null"
+          "კლიენტი იმაზე მეტ ველს აგზავნის, ვიდრე ველით",
+          "კლიენტი ერთსა და იმავე მოთხოვნას ბევრჯერ აგზავნის",
+          "სერვერი მოთხოვნილზე მეტ ჩანაწერს აბრუნებს",
+          "სერვერი პასუხს ძალიან ნელა აბრუნებს"
         ],
         "en": [
-          "Dr. Beka",
-          "Doctor",
-          "4",
-          "null"
+          "A client sends more fields than we expect",
+          "A client sends the same request many times",
+          "A server returns more rows than were asked",
+          "A server sends the answer back too slowly"
         ]
       },
       "correct": 0
     },
     {
       "text": {
-        "ka": "Book-ს აქვს ShelfCode, BookCard-ს კი არა. რა მოხდება მაპინგისას Book -> BookCard?",
-        "en": "Book has ShelfCode but BookCard does not. What happens in Book -> BookCard?"
+        "ka": "რა პრობლემა აქვს ამ კოდს?",
+        "en": "What is wrong with this code?"
       },
+      "code": "// User has: Id, DisplayName, IsAdmin\n[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(int id, User user)\n{\n    user.Id = id;\n    await users.SaveAsync(user);\n    return NoContent();\n}",
       "options": {
         "ka": [
-          "მაპინგი შეცდომას ამოაგდებს",
-          "ShelfCode BookCard-ს დაემატება",
-          "ShelfCode უბრალოდ არ გადაიტანება",
-          "მთელი ბარათი null გახდება"
+          "id მარშრუტიდან ვერ მოვა",
+          "PUT action ვერ იქნება async",
+          "შენახვის შემდეგ NoContent არ შეიძლება",
+          "კლიენტს IsAdmin-ის შეცვლა შეუძლია"
         ],
         "en": [
-          "The mapping throws an exception",
-          "ShelfCode is added to BookCard",
-          "ShelfCode is simply not copied",
-          "The whole card becomes null"
-        ]
-      },
-      "correct": 2
-    },
-    {
-      "text": {
-        "ka": "რას აკეთებს ეს ხაზი?",
-        "en": "What does this line do?"
-      },
-      "code": "cfg.CreateMap<CreateProductRequest, Product>()\n    .ForMember(d => d.Id, o => o.Ignore());",
-      "options": {
-        "ka": [
-          "AutoMapper-ს ეუბნება, Id null გახადოს",
-          "კლასიდან Id თვისებას შლის",
-          "Id-ს request-იდან აკოპირებს",
-          "AutoMapper-ს ეუბნება, Id არ შეავსოს"
-        ],
-        "en": [
-          "Tells AutoMapper to set Id to null",
-          "Removes the Id property from the class",
-          "Copies the Id from the request",
-          "Tells AutoMapper not to fill Id"
+          "The id cannot come from the route",
+          "A PUT action cannot be async",
+          "NoContent cannot follow a save",
+          "The client can set IsAdmin"
         ]
       },
       "correct": 3
     },
     {
       "text": {
-        "ka": "რისთვის ვიყენებთ ForMember-ს?",
-        "en": "What do we use ForMember for?"
+        "ka": "ფორმაში isAdmin ველი არ ჩანს. რატომ არ არის ეს საკმარისი დაცვა?",
+        "en": "The form has no isAdmin field. Why is that not enough protection?"
       },
       "options": {
         "ka": [
-          "ერთ თვისებას საკუთარი წესი მივცეთ",
-          "სია თითო-თითო ელემენტად გადავწეროთ",
-          "კონტროლერი DI-ში დავარეგისტრიროთ",
-          "კლასს ახალი თვისება დავამატოთ"
+          "ფორმა isAdmin ველს ყოველთვის თვითონ ამატებს",
+          "მოთხოვნის ხელით, ფორმის გარეშე შედგენაც შეიძლება",
+          "სერვერი ფორმიდან გაგზავნილ მონაცემს ვერ კითხულობს",
+          "დამალული ველი ყოველთვის true მნიშვნელობით იგზავნება"
         ],
         "en": [
-          "To give one property its own rule",
-          "To copy a list one item at a time",
-          "To register a controller in DI",
-          "To add a new property to a class"
+          "The form always adds the isAdmin field by itself",
+          "A request can be written by hand, without the form",
+          "The server cannot read any data that a form sends",
+          "A hidden field is always sent with the value true"
         ]
       },
-      "correct": 0
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რომელი თვისება არ უნდა იყოს UpdateProfileRequest-ში?",
+        "en": "Which property must not be in UpdateProfileRequest?"
+      },
+      "options": {
+        "ka": [
+          "DisplayName",
+          "Bio",
+          "IsAdmin",
+          "City"
+        ],
+        "en": [
+          "DisplayName",
+          "Bio",
+          "IsAdmin",
+          "City"
+        ]
+      },
+      "correct": 2
     },
     {
       "text": {
         "ka": "რა დაიბეჭდება?",
         "en": "What is printed?"
       },
-      "code": "// cfg.CreateMap<UpdateItemRequest, Item>(MemberList.Source)\nvar item = new Item { Id = 7, Price = 2 };\nvar request = new UpdateItemRequest { Price = 3 };\n\nvar same = mapper.Map(request, item);\nConsole.WriteLine(ReferenceEquals(item, same));",
+      "code": "// Member: Name, IsAdmin.  Rename: only Name\nvar json = \"\"\"{ \"Name\": \"Nika\", \"IsAdmin\": true }\"\"\";\nvar dto = JsonSerializer.Deserialize<Rename>(json)!;\nvar member = new Member { Name = dto.Name };\nConsole.WriteLine(member.IsAdmin);",
       "options": {
         "ka": [
           "False",
           "True",
           "null",
-          "3"
+          "შეცდომა"
         ],
         "en": [
           "False",
           "True",
           "null",
-          "3"
+          "An error"
         ]
       },
-      "correct": 1
+      "correct": 0
     },
     {
       "text": {
-        "ka": "CreateMap დაგვავიწყდა და Map გამოვიძახეთ. როდის გამოჩნდება შეცდომა (კონფიგურაციის შემოწმების გარეშე)?",
-        "en": "We forgot CreateMap and call Map. When does the error show (with no configuration check)?"
+        "ka": "Id-ს სერვერი ქმნის. სად უნდა იყოს ის?",
+        "en": "The server creates the Id. Where should it appear?"
       },
       "options": {
         "ka": [
-          "კომპილაციისას, პროექტის აგების დროს",
-          "NuGet პაკეტის დამატების დროს",
-          "არასდროს, შედეგი უბრალოდ null იქნება",
-          "გაშვებისას, Map-ის გამოძახების დროს"
+          "შექმნის request-ში და არა response DTO-ში",
+          "შექმნის request-შიც და response DTO-შიც",
+          "არც შექმნის request-ში და არც პასუხში",
+          "response DTO-ში და არა შექმნის request-ში"
         ],
         "en": [
-          "At compile time, during the build",
-          "When the NuGet package is added",
-          "It never shows, the result is null",
-          "At run time, when Map is called"
+          "In the create request, not in the response DTO",
+          "In both the create request and the response DTO",
+          "In neither the create request nor the response",
+          "In the response DTO, not in the create request"
         ]
       },
       "correct": 3
     },
     {
       "text": {
-        "ka": "გვაქვს წესი CreateMap<Product, ProductResponse>(). რა გვჭირდება პროდუქტების სიის გადასაყვანად?",
-        "en": "We have CreateMap<Product, ProductResponse>(). What is needed to map a list of products?"
+        "ka": "რა სარგებელი აქვს DTO-ს, როცა მოდელს ახალი შიდა ველი ემატება?",
+        "en": "A new internal field is added to the model. How does a DTO help?"
       },
       "options": {
         "ka": [
-          "მეორე CreateMap List ტიპებისთვის",
-          "თითო ForMember სიის ყოველ ელემენტზე",
-          "მეტი არაფერი, ელემენტის წესი საკმარისია",
-          "ციკლი, რომელიც CreateMap-ს თავიდან იძახებს"
+          "ველი მაშინვე დაემატება პასუხს",
+          "ველი მოდელიდან ისევ წაიშლება",
+          "ველს კლიენტის აპლიკაცია შეავსებს",
+          "ველი პასუხში არ გამოჩნდება"
         ],
         "en": [
-          "A second CreateMap for the List types",
-          "One ForMember for every list item",
-          "Nothing more, the item rule is enough",
-          "A loop that calls CreateMap again"
+          "The field is added to the response at once",
+          "The field is removed from the model again",
+          "The field is filled in by the client app",
+          "The field does not appear in the response"
         ]
       },
-      "correct": 2
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რატომ არის ცუდი, როცა DTO მოდელის მემკვიდრეა?",
+        "en": "Why is it bad for a DTO to inherit from the model?"
+      },
+      "options": {
+        "ka": [
+          "DTO-ს აღარცერთი თვისება არ ექნება",
+          "მოდელის ყველა ველი თან მოჰყვება",
+          "C#-ში კლასის მემკვიდრეობა აკრძალულია",
+          "JSON ყოველთვის XML-ად გაიგზავნება"
+        ],
+        "en": [
+          "The DTO then has no properties at all",
+          "All the fields of the model come along",
+          "C# does not allow a class to inherit",
+          "The JSON is then always sent as XML"
+        ]
+      },
+      "correct": 1
     }
   ]
 }

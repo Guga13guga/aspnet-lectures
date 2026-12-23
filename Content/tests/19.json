@@ -3,212 +3,213 @@
   "questions": [
     {
       "text": {
-        "ka": "რატომ ამოწმებს სერვერი მონაცემებს თავად?",
-        "en": "Why does the server check the data itself?"
+        "ka": "რას აკეთებს AutoMapper?",
+        "en": "What does AutoMapper do?"
       },
       "options": {
         "ka": [
-          "ბრაუზერი JSON-ს ვერ აგზავნის",
-          "სერვერი უფრო ლამაზად აჩვენებს შეცდომას",
-          "API-ს ნებისმიერი პროგრამა გამოიძახებს",
-          "კლიენტს C# კოდის გაშვება არ შეუძლია"
+          "C# კლასებიდან მონაცემთა ბაზის ცხრილებს ქმნის",
+          "თვისებებს ობიექტიდან ობიექტში აკოპირებს",
+          "კონტროლერების მარშრუტებს აგებს",
+          "მომხმარებლების პაროლებს ამოწმებს"
         ],
         "en": [
-          "A browser cannot send JSON",
-          "The server shows errors more nicely",
-          "Any program can call the API",
-          "The client cannot run C# code"
-        ]
-      },
-      "correct": 2
-    },
-    {
-      "text": {
-        "ka": "რომელი ატრიბუტი ამოწმებს, რომ რიცხვი საზღვრებშია?",
-        "en": "Which attribute checks that a number is within limits?"
-      },
-      "options": {
-        "ka": [
-          "[StringLength]",
-          "[Range]",
-          "[Required]",
-          "[RegularExpression]"
-        ],
-        "en": [
-          "[StringLength]",
-          "[Range]",
-          "[Required]",
-          "[RegularExpression]"
+          "Creates database tables from C# classes",
+          "Copies properties from object to object",
+          "Builds the routes of the controllers",
+          "Checks the passwords of the users"
         ]
       },
       "correct": 1
     },
     {
       "text": {
-        "ka": "რას აკეთებს [ApiController], როცა მონაცემები წესს არღვევს?",
-        "en": "What does [ApiController] do when the data breaks a rule?"
+        "ka": "სად უნდა შევინახოთ AutoMapper-ის ლიცენზიის გასაღები?",
+        "en": "Where should the AutoMapper license key be kept?"
       },
       "options": {
         "ka": [
-          "აბრუნებს 500-ს და წერს შეცდომას ლოგში",
-          "ასწორებს მნიშვნელობას და აგრძელებს",
-          "უშვებს მეთოდს ცარიელი ობიექტით",
-          "აბრუნებს 400-ს და მეთოდი არ ეშვება"
+          "პირდაპირ საწყის კოდში",
+          "ყველა response DTO კლასში",
+          "ყოველი მოთხოვნის მისამართში",
+          "კონფიგურაციაში, კოდის გარეთ"
         ],
         "en": [
-          "Returns 500 and writes an error log",
-          "Fixes the value and carries on",
-          "Runs the method with an empty object",
-          "Returns 400 and the method does not run"
+          "Directly inside the source code",
+          "Inside every response DTO class",
+          "In the address of each request",
+          "In configuration, outside the code"
         ]
       },
       "correct": 3
     },
     {
       "text": {
-        "ka": "კლიენტმა year საერთოდ არ გამოგზავნა. რა მოხდება?",
-        "en": "The client did not send year at all. What happens?"
+        "ka": "რომელი ხაზი აღწერს წესს: Product შეიძლება გადაიქცეს ProductResponse-ად?",
+        "en": "Which line describes the rule that Product can become ProductResponse?"
       },
-      "code": "[Required]\npublic int Year { get; init; }",
       "options": {
         "ka": [
-          "Year იქნება 0 და [Required] გაატარებს",
-          "Year იქნება null და სერვერი 400-ს იტყვის",
-          "აპლიკაცია გაჩერდება შეცდომით",
-          "Year გახდება მიმდინარე წელი"
+          "cfg.CreateMap<Product, ProductResponse>()",
+          "cfg.CreateMap<ProductResponse, Product>()",
+          "mapper.Map<ProductResponse>(product)",
+          "cfg.AddProfile<ProductResponse>()"
         ],
         "en": [
-          "Year becomes 0 and [Required] accepts it",
-          "Year is null and a 400 comes back",
-          "The application stops with an error",
-          "Year becomes the current year"
+          "cfg.CreateMap<Product, ProductResponse>()",
+          "cfg.CreateMap<ProductResponse, Product>()",
+          "mapper.Map<ProductResponse>(product)",
+          "cfg.AddProfile<ProductResponse>()"
         ]
       },
       "correct": 0
     },
     {
       "text": {
-        "ka": "რას დაბეჭდავს კოდი?",
-        "en": "What does this code print?"
+        "ka": "რა იქნება DoctorName-ში?",
+        "en": "What will DoctorName contain?"
       },
-      "code": "var p = new Pupil { Email = \"nino.school\", Age = 30 };\nvar errors = new List<ValidationResult>();\nValidator.TryValidateObject(p, new ValidationContext(p),\n    errors, validateAllProperties: true);\nConsole.WriteLine(errors.Count);\n\n// Email: [Required, EmailAddress]\n// Age:   [Range(6, 18)]",
+      "code": "// Visit: Room, Doctor.  Doctor: Name\n// VisitResponse: Room, DoctorName\ncfg.CreateMap<Visit, VisitResponse>();\nvar visit = new Visit\n    { Room = 4, Doctor = new() { Name = \"Dr. Beka\" } };\nvar response = mapper.Map<VisitResponse>(visit);",
       "options": {
         "ka": [
-          "0",
-          "1",
-          "2",
-          "3"
+          "Doctor",
+          "4",
+          "Dr. Beka",
+          "null"
         ],
         "en": [
-          "0",
-          "1",
-          "2",
-          "3"
+          "Doctor",
+          "4",
+          "Dr. Beka",
+          "null"
         ]
       },
       "correct": 2
     },
     {
       "text": {
-        "ka": "რას აბრუნებს IsValid, როცა ყველაფერი რიგზეა?",
-        "en": "What does IsValid return when all is well?"
+        "ka": "CreateMap დაგვავიწყდა და Map გამოვიძახეთ. როდის გამოჩნდება შეცდომა (კონფიგურაციის შემოწმების გარეშე)?",
+        "en": "We forgot CreateMap and call Map. When does the error show (with no configuration check)?"
       },
       "options": {
         "ka": [
-          "false",
-          "true",
-          "null",
-          "200"
+          "კომპილაციისას, პროექტის აგების დროს",
+          "გაშვებისას, Map-ის გამოძახების დროს",
+          "NuGet პაკეტის დამატების დროს",
+          "არასდროს, შედეგი უბრალოდ null იქნება"
         ],
         "en": [
-          "false",
-          "true",
-          "null",
-          "200"
+          "At compile time, during the build",
+          "At run time, when Map is called",
+          "When the NuGet package is added",
+          "It never shows, the result is null"
         ]
       },
       "correct": 1
     },
     {
       "text": {
-        "ka": "რისთვის გამოიყენება IValidatableObject?",
-        "en": "What is IValidatableObject used for?"
+        "ka": "რა არის AutoMapper-ის პროფილი?",
+        "en": "What is an AutoMapper profile?"
       },
       "options": {
         "ka": [
-          "ორი ველის ერთმანეთთან შესადარებლად",
-          "JSON-ის ობიექტად გადასაქცევად",
-          "მონაცემების ბაზაში შესანახად",
-          "შეცდომების ლოგში ჩასაწერად"
+          "ფაილი, რომელშიც ლიცენზიის გასაღები ინახება",
+          "მომხმარებლის ანგარიში სახელით და ელფოსტით",
+          "კლასი, რომელიც ერთი თემის მაპებს აერთიანებს",
+          "ანგარიში იმის შესახებ, რა სწრაფია მაპები"
         ],
         "en": [
-          "To compare two fields with each other",
-          "To turn a JSON text into an object",
-          "To save data in a database",
-          "To write errors into the log"
-        ]
-      },
-      "correct": 0
-    },
-    {
-      "text": {
-        "ka": "სად ვამოწმებთ, რომ ასეთი სათაურის წიგნი უკვე არსებობს?",
-        "en": "Where do we check that a book with this title already exists?"
-      },
-      "options": {
-        "ka": [
-          "DTO-ს ატრიბუტში",
-          "Program.cs-ში",
-          "სერვისში",
-          "ბრაუზერის ფორმაში"
-        ],
-        "en": [
-          "In a DTO attribute",
-          "In Program.cs",
-          "In a service",
-          "In the browser form"
+          "A file that keeps the licence key inside",
+          "A user account with its name and email",
+          "A class that groups related maps together",
+          "A report about how fast the maps run"
         ]
       },
       "correct": 2
     },
     {
       "text": {
-        "ka": "რომელ კოდს ვაბრუნებთ, როცა სათაური უკვე დაკავებულია?",
-        "en": "Which code do we return when the title is already taken?"
+        "ka": "რას აკეთებს AssertConfigurationIsValid()?",
+        "en": "What does AssertConfigurationIsValid() do?"
       },
       "options": {
         "ka": [
-          "404",
-          "401",
-          "201",
-          "409"
+          "პოულობს შეუვსებლად დარჩენილ თვისებებს",
+          "ყველა მაპს ნამდვილ მონაცემზე უშვებს",
+          "ნაკლულ თვისებებს თვითონ ამატებს",
+          "ამოწმებს, მუშაობს თუ არა ბაზა"
         ],
         "en": [
-          "404",
-          "401",
-          "201",
-          "409"
+          "Finds members that were left unmapped",
+          "Runs every map on the real user data",
+          "Creates the missing properties itself",
+          "Checks that the database is running"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას ამოწმებს MemberList.Source?",
+        "en": "What does MemberList.Source check?"
+      },
+      "options": {
+        "ka": [
+          "რომ მიმღების ყველა თვისება შევსებულია",
+          "რომ წყაროს ყველა თვისება გამოყენებულია",
+          "რომ არცერთი თვისება არ არის null",
+          "რომ ორივე კლასს ერთნაირი სახელი აქვს"
+        ],
+        "en": [
+          "That every target property is filled",
+          "That every source property is used",
+          "That no property can ever be null",
+          "That both classes have equal names"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "პროდუქტში Stock = 5. PATCH-ით მოვიდა მხოლოდ Name. რა იქნება Stock?",
+        "en": "The product has Stock = 5. A PATCH sends only Name. What is Stock?"
+      },
+      "code": "// PatchProductRequest: string? Name, int? Stock\nCreateMap<PatchProductRequest, Product>(MemberList.Source)\n    .ForMember(d => d.Name, o => o.PreCondition(\n        (PatchProductRequest s) => s.Name is not null))\n    .ForMember(d => d.Stock, o => o.PreCondition(\n        (PatchProductRequest s) => s.Stock.HasValue));",
+      "options": {
+        "ka": [
+          "0",
+          "null",
+          "1",
+          "5"
+        ],
+        "en": [
+          "0",
+          "null",
+          "1",
+          "5"
         ]
       },
       "correct": 3
     },
     {
       "text": {
-        "ka": "რა ჩართავს ვალიდაციას Minimal API-ში (.NET 10-დან)?",
-        "en": "What turns validation on in Minimal APIs (since .NET 10)?"
+        "ka": "რა დაიბეჭდება?",
+        "en": "What is printed?"
       },
+      "code": "// cfg.CreateMap<UpdateItemRequest, Item>(MemberList.Source)\nvar item = new Item { Id = 7, Price = 2 };\nvar request = new UpdateItemRequest { Price = 3 };\n\nvar same = mapper.Map(request, item);\nConsole.WriteLine(ReferenceEquals(item, same));",
       "options": {
         "ka": [
-          "builder.Services.AddValidation()",
-          "app.UseValidation()",
-          "builder.Services.AddControllers()",
-          "app.UseStatusCodePages()"
+          "True",
+          "False",
+          "null",
+          "3"
         ],
         "en": [
-          "builder.Services.AddValidation()",
-          "app.UseValidation()",
-          "builder.Services.AddControllers()",
-          "app.UseStatusCodePages()"
+          "True",
+          "False",
+          "null",
+          "3"
         ]
       },
       "correct": 0

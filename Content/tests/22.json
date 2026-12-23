@@ -3,216 +3,215 @@
   "questions": [
     {
       "text": {
-        "ka": "რას აკეთებს UseHttpsRedirection?",
-        "en": "What does UseHttpsRedirection do?"
+        "ka": "რა არის middleware?",
+        "en": "What is middleware?"
       },
       "options": {
         "ka": [
-          "HTTP მოთხოვნას HTTPS-ზე გადაამისამართებს",
-          "wwwroot-ის ფაილებს დაშიფრულად ინახავს",
-          "მომხმარებლის პაროლს ამოწმებს",
-          "სხვა საიტების მოთხოვნებს ბლოკავს"
+          "ცხრილი მონაცემთა ბაზის შიგნით",
+          "კლასი, რომელიც აღწერს JSON-ს",
+          "ბრაუზერში გაშვებული სკრიპტი",
+          "კოდი მოთხოვნასა და endpoint-ს შორის"
         ],
         "en": [
-          "Redirects HTTP requests to HTTPS",
-          "Keeps wwwroot files encrypted",
-          "Checks the user's password",
-          "Blocks requests from other sites"
-        ]
-      },
-      "correct": 0
-    },
-    {
-      "text": {
-        "ka": "რატომ დგას UseExceptionHandler პირველი?",
-        "en": "Why does UseExceptionHandler come first?"
-      },
-      "options": {
-        "ka": [
-          "მის გარეშე აპლიკაცია ვერ დაკომპილირდება",
-          "ის ირჩევს, რომელი endpoint შესრულდეს",
-          "იჭერს მხოლოდ მის შემდეგ მომხდარ შეცდომებს",
-          "ის ადგენს, ვინ არის მომხმარებელი"
-        ],
-        "en": [
-          "The app cannot compile without it there",
-          "It chooses which endpoint will run",
-          "It catches only errors from parts after it",
-          "It finds out who the user is"
-        ]
-      },
-      "correct": 2
-    },
-    {
-      "text": {
-        "ka": "რას აკეთებს UseRouting?",
-        "en": "What does UseRouting do?"
-      },
-      "options": {
-        "ka": [
-          "უშვებს endpoint-ს და აბრუნებს პასუხს",
-          "ირჩევს endpoint-ს, მაგრამ ჯერ არ უშვებს",
-          "გასცემს ფაილებს wwwroot საქაღალდიდან",
-          "ამოწმებს მომხმარებლის როლს"
-        ],
-        "en": [
-          "Runs the endpoint and returns the answer",
-          "Chooses the endpoint but does not run it yet",
-          "Serves files from the wwwroot folder",
-          "Checks the role of the user"
-        ]
-      },
-      "correct": 1
-    },
-    {
-      "text": {
-        "ka": "საიდან გასცემს UseStaticFiles ფაილებს?",
-        "en": "From which folder does UseStaticFiles serve files?"
-      },
-      "options": {
-        "ka": [
-          "wwwroot",
-          "Controllers",
-          "Properties",
-          "bin"
-        ],
-        "en": [
-          "wwwroot",
-          "Controllers",
-          "Properties",
-          "bin"
-        ]
-      },
-      "correct": 0
-    },
-    {
-      "text": {
-        "ka": "რას აბრუნებს GET /marks.xlsx, თუ ფაილი მხოლოდ data/marks.xlsx-ში დევს?",
-        "en": "What does GET /marks.xlsx return if the file is only in data/marks.xlsx?"
-      },
-      "code": "app.UseStaticFiles();\napp.Run();",
-      "options": {
-        "ka": [
-          "200",
-          "401",
-          "404",
-          "500"
-        ],
-        "en": [
-          "200",
-          "401",
-          "404",
-          "500"
-        ]
-      },
-      "correct": 2
-    },
-    {
-      "text": {
-        "ka": "რა არის CORS?",
-        "en": "What is CORS?"
-      },
-      "options": {
-        "ka": [
-          "პაროლის დაშიფვრის საიმედო ალგორითმი",
-          "სერვერზე ფაილების შენახვის წესი",
-          "ტოკენის ხელმოწერის შემოწმება",
-          "ბრაუზერის წესი სხვა საიტიდან გამოძახებაზე"
-        ],
-        "en": [
-          "A strong algorithm for hashing passwords",
-          "A rule for storing files on the server",
-          "The check of a token's signature",
-          "A browser rule for calls from other sites"
+          "A table inside the database",
+          "A class describing the JSON of a client",
+          "A script running in the browser",
+          "Code between the request and the endpoint"
         ]
       },
       "correct": 3
     },
     {
       "text": {
-        "ka": "რომელი რიგია სწორი?",
-        "en": "Which order is correct?"
+        "ka": "რა განსაზღვრავს middleware-ების მუშაობის რიგს?",
+        "en": "What decides the order in which middleware run?"
       },
       "options": {
         "ka": [
-          "UseRouting, UseCors, UseAuthentication, UseAuthorization",
-          "UseRouting, UseAuthorization, UseAuthentication, UseCors",
-          "UseAuthorization, UseRouting, UseCors, UseAuthentication",
-          "UseAuthentication, UseAuthorization, UseRouting, UseCors"
+          "Program.cs-ში ჩაწერის რიგი",
+          "კლასების სახელების ანბანი",
+          "ფაილების შექმნის თარიღი",
+          "მოთხოვნის body-ს ზომა"
         ],
         "en": [
-          "UseRouting, UseCors, UseAuthentication, UseAuthorization",
-          "UseRouting, UseAuthorization, UseAuthentication, UseCors",
-          "UseAuthorization, UseRouting, UseCors, UseAuthentication",
-          "UseAuthentication, UseAuthorization, UseRouting, UseCors"
+          "The order written in Program.cs",
+          "The alphabet of the class names",
+          "The date the files were created",
+          "The size of the request body"
         ]
       },
       "correct": 0
     },
     {
       "text": {
-        "ka": "რა შედეგი აქვს ამ რიგს დაცულ endpoint-ზე?",
-        "en": "What is the effect of this order on a protected endpoint?"
+        "ka": "რას აკეთებს await next(context)?",
+        "en": "What does await next(context) do?"
       },
-      "code": "app.UseRouting();\napp.UseAuthorization();\napp.UseAuthentication();\napp.MapControllers();",
       "options": {
         "ka": [
-          "ყველა შედის შემოწმების გარეშე",
-          "სერვერი ორჯერ ითხოვს პაროლს",
-          "შესული მომხმარებელიც უარს იღებს",
-          "არაფერი იცვლება, რიგი სულ ერთია"
+          "აჩერებს pipeline-ს და აბრუნებს პასუხს",
+          "იწყებს მოთხოვნის დამუშავებას თავიდან",
+          "გადასცემს მოთხოვნას შემდეგს და ელოდება",
+          "შლის მოთხოვნის ყველა header-ს"
         ],
         "en": [
-          "Everyone gets in without checks",
-          "The server asks for a password twice",
-          "Even signed-in users are refused",
-          "Nothing changes, order does not matter"
+          "Stops the pipeline and answers",
+          "Starts the request over again",
+          "Passes the request on and waits",
+          "Removes all request headers"
         ]
       },
       "correct": 2
     },
     {
       "text": {
-        "ka": "რას ბეჭდავს middleware GET /api/books მოთხოვნისას?",
-        "en": "What does the middleware know for GET /api/books?"
+        "ka": "რას დაბეჭდავს GET / მოთხოვნა?",
+        "en": "What does a GET / request print?"
       },
-      "code": "app.UseRouting();\napp.Use(async (context, next) =>\n{\n    var e = context.GetEndpoint();\n    Console.WriteLine(e?.DisplayName ?? \"no match\");\n    await next(context);\n});\napp.MapGet(\"/api/books\", () => Array.Empty<string>());",
+      "code": "app.Use(async (c, next) => { Console.Write(\"A \");\n    await next(c); Console.Write(\"D \"); });\napp.Use(async (c, next) => { Console.Write(\"B \");\n    await next(c); Console.Write(\"C \"); });\napp.MapGet(\"/\", () => \"Hello\");",
       "options": {
         "ka": [
-          "\"no match\"",
-          "არჩეული endpoint-ის სახელს",
-          "არაფერს, კოდი ჩერდება",
-          "მომხმარებლის სახელს"
+          "A B D C",
+          "A B C D",
+          "B A C D",
+          "A C B D"
         ],
         "en": [
-          "The text \"no match\"",
-          "The chosen endpoint's name",
-          "Nothing, the code stops",
-          "The name of the user"
+          "A B D C",
+          "A B C D",
+          "B A C D",
+          "A C B D"
         ]
       },
       "correct": 1
     },
     {
       "text": {
-        "ka": "მკითხველს აქვს ტოკენი, წაშლა კი მხოლოდ ბიბლიოთეკარს შეუძლია. რა კოდი დაბრუნდება?",
-        "en": "A reader has a token, but only a librarian may delete. Which code comes back?"
+        "ka": "რას მიიღებს კლიენტი POST /items-ზე?",
+        "en": "What does the client get for POST /items?"
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    if (!HttpMethods.IsGet(context.Request.Method))\n    { context.Response.StatusCode = 405; return; }\n    await next(context);\n});\napp.MapGet(\"/items\", () => \"Lamp\");",
+      "options": {
+        "ka": [
+          "405",
+          "200",
+          "404",
+          "500"
+        ],
+        "en": [
+          "405",
+          "200",
+          "404",
+          "500"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რას ნიშნავს short-circuiting?",
+        "en": "What does short-circuiting mean?"
       },
       "options": {
         "ka": [
-          "401",
-          "204",
-          "404",
-          "403"
+          "მოთხოვნა ორჯერ მუშავდება",
+          "პასუხი იკუმშება გაგზავნამდე",
+          "middleware არ იძახებს next-ს",
+          "endpoint ორჯერ სრულდება"
         ],
         "en": [
-          "401",
-          "204",
-          "404",
-          "403"
+          "The request is processed twice",
+          "The answer is compressed first",
+          "A middleware does not call next",
+          "The endpoint runs two times"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "სად ინახება ერთი მოთხოვნის ჩანაწერები middleware-ებსა და endpoint-ს შორის?",
+        "en": "Where do notes of one request live, shared by middleware and endpoint?"
+      },
+      "options": {
+        "ka": [
+          "context.User",
+          "context.RequestAborted",
+          "app.Environment",
+          "context.Items"
+        ],
+        "en": [
+          "context.User",
+          "context.RequestAborted",
+          "app.Environment",
+          "context.Items"
         ]
       },
       "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რას გვეუბნება context.RequestAborted?",
+        "en": "What does context.RequestAborted tell us?"
+      },
+      "options": {
+        "ka": [
+          "კლიენტმა კავშირი გაწყვიტა თუ არა",
+          "მომხმარებელს აქვს თუ არა უფლება",
+          "მოთხოვნას აქვს თუ არა body",
+          "მისამართი სწორია თუ არა"
+        ],
+        "en": [
+          "Whether the client has left",
+          "Whether the user has permission",
+          "Whether the request has a body",
+          "Whether the address is correct"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "პასუხის გაგზავნა უკვე დაიწყო. რისი შეცვლა აღარ შეიძლება?",
+        "en": "The answer has started going out. What can no longer be changed?"
+      },
+      "options": {
+        "ka": [
+          "ლოგში ჩასაწერი ტექსტის",
+          "ლოკალური ცვლადის მნიშვნელობის",
+          "სტატუს კოდის და header-ების",
+          "კონსოლში დასაბეჭდი სტრიქონის"
+        ],
+        "en": [
+          "The text written to the log",
+          "The value of a local variable",
+          "The status code and the headers",
+          "The line printed to the console"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "გამოგვრჩა await next(context) და პასუხიც არ ჩაგვიწერია. რა მოხდება?",
+        "en": "We forgot await next(context) and wrote no answer. What happens?"
+      },
+      "options": {
+        "ka": [
+          "endpoint შესრულდება ჩვეულებრივად",
+          "endpoint არ შესრულდება, პასუხი ცარიელია",
+          "ASP.NET Core თავად გამოიძახებს next-ს",
+          "კოდი საერთოდ არ დაკომპილირდება"
+        ],
+        "en": [
+          "The endpoint runs and answers as usual",
+          "The endpoint does not run, the answer is empty",
+          "ASP.NET Core calls next for us",
+          "The code does not compile at all"
+        ]
+      },
+      "correct": 1
     }
   ]
 }

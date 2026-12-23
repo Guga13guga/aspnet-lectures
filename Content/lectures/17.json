@@ -2,8 +2,8 @@
   "number": 17,
   "module": 4,
   "title": {
-    "ka": "AutoMapper-ის საფუძვლები",
-    "en": "AutoMapper basics"
+    "ka": "რატომ DTO",
+    "en": "Why DTOs"
   },
   "slides": [
     {
@@ -13,126 +13,228 @@
       },
       "bullets": {
         "ka": [
-          "რას აკეთებს AutoMapper",
-          "ლიცენზია",
-          "პირველი მაპი",
-          "როცა სახელები არ ემთხვევა",
-          "კონტროლერში გამოყენება"
+          "მოდელი და DTO",
+          "როგორ ჟონავს საიდუმლო",
+          "რა არის over-posting",
+          "Request და response DTO"
         ],
         "en": [
-          "What AutoMapper does",
-          "The licence",
-          "Your first map",
-          "When names do not match",
-          "Using it in a controller"
+          "Model and DTO",
+          "How secrets leak",
+          "What over-posting is",
+          "Request and response DTOs"
         ]
       }
     },
     {
       "title": {
-        "ka": "წარმოიდგინეთ დამხმარე რობოტი",
-        "en": "Imagine a helper robot"
+        "ka": "წარმოიდგინეთ რესტორნის მენიუ",
+        "en": "Imagine a restaurant menu"
       },
       "text": {
-        "ka": "რობოტს აძლევთ ორ ანკეტას. ერთნაირი სახელის უჯრებს ის თვითონ გადაწერს. უცნაურ უჯრებზე წესს თქვენ ეუბნებით.",
-        "en": "You give a robot two forms. Boxes with the same name it copies by itself. For unusual boxes you tell it the rule."
+        "ka": "სამზარეულოს წიგნში რეცეპტები და საიდუმლო შენიშვნებია. სტუმარს მხოლოდ მენიუს აძლევენ.",
+        "en": "The kitchen book has recipes and private notes. A guest only gets the menu."
       },
       "note": {
-        "ka": "AutoMapper ეს რობოტია: ობიექტიდან ობიექტში ველებს ავტომატურად აკოპირებს.",
-        "en": "AutoMapper is that robot: it copies properties from object to object automatically."
+        "ka": "მენიუ აჩვენებს მხოლოდ იმას, რაც სტუმარმა უნდა ნახოს.",
+        "en": "The menu shows only what the guest should see."
       }
     },
     {
       "title": {
-        "ka": "როგორ მუშაობს",
-        "en": "How it works"
+        "ka": "რესტორანი და API",
+        "en": "Restaurant and API"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "რესტორანში",
+            "ჩვენს API-ში",
+            "ვინ ხედავს"
+          ],
+          "en": [
+            "In the restaurant",
+            "In our API",
+            "Who sees it"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "სამზარეულოს წიგნი",
+              "მოდელი",
+              "მხოლოდ ჩვენ"
+            ],
+            [
+              "მენიუ",
+              "Response DTO",
+              "კლიენტი"
+            ],
+            [
+              "შეკვეთის ფურცელი",
+              "Request DTO",
+              "კლიენტი ავსებს"
+            ]
+          ],
+          "en": [
+            [
+              "Kitchen book",
+              "Model",
+              "Only us"
+            ],
+            [
+              "Menu",
+              "Response DTO",
+              "The client"
+            ],
+            [
+              "Order slip",
+              "Request DTO",
+              "The client fills it"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "ჩვენი შიდა მოდელი",
+        "en": "Our internal model"
+      },
+      "text": {
+        "ka": "ეს კლასი აპლიკაციის შიგნით ცხოვრობს.",
+        "en": "This class lives inside the application."
+      },
+      "code": "public class User\n{\n    public int Id { get; set; }\n    public required string Email { get; set; }\n    public required string DisplayName { get; set; }\n\n    // Secret or private: the client must not see or change these\n    public required string PasswordHash { get; set; }\n    public bool IsAdmin { get; set; }\n    public string? InternalNote { get; set; }\n}",
+      "note": {
+        "ka": "მოდელი ჩვენი შიდა მონაცემია. ჰეში პაროლის არეული ჩანაწერია.",
+        "en": "A model is our internal data. A hash is a scrambled password."
+      }
+    },
+    {
+      "title": {
+        "ka": "რა არის DTO",
+        "en": "What a DTO is"
+      },
+      "text": {
+        "ka": "Data Transfer Object: კლასი, რომელსაც მხოლოდ მონაცემი გადააქვს.",
+        "en": "Data Transfer Object: a class that only carries data."
+      },
+      "note": {
+        "ka": "ლოგიკა მასში არ არის. Request შემოდის, response გადის.",
+        "en": "It has no logic. A request comes in, a response goes out."
+      }
+    },
+    {
+      "title": {
+        "ka": "მონაცემის გზა",
+        "en": "The path of the data"
       },
       "diagram": {
         "ka": [
-          "წესი: CreateMap",
-          "IMapper",
-          "Map<T>(source)",
-          "მზა DTO"
+          "Request DTO",
+          "მოდელი (სერვერის შიგნით)",
+          "Response DTO",
+          "კლიენტი"
         ],
         "en": [
-          "Rule: CreateMap",
-          "IMapper",
-          "Map<T>(source)",
-          "Ready DTO"
+          "Request DTO",
+          "Model (inside the server)",
+          "Response DTO",
+          "Client"
         ]
       },
       "note": {
-        "ka": "ბიბლიოთეკა არის მზა კოდი, რომელსაც პროექტში ვამატებთ. source კი საწყისი ობიექტია.",
-        "en": "A library is ready-made code we add to a project. The source is the object we copy from."
+        "ka": "მოდელი გარეთ არასდროს გადის.",
+        "en": "The model never goes outside."
       }
     },
     {
       "title": {
-        "ka": "მნიშვნელოვანი: ლიცენზია",
-        "en": "Important: licensing"
+        "ka": "მანამდე: მოდელს ვაბრუნებთ",
+        "en": "Before: we return the model"
       },
-      "bullets": {
+      "text": {
+        "ka": "მუშაობს, მაგრამ სახიფათოა.",
+        "en": "It works, but it is dangerous."
+      },
+      "code": "// BAD: the whole model goes out\n[HttpGet(\"{id:int}\")]\npublic async Task<ActionResult<User>> Get(\n    int id, CancellationToken ct)\n{\n    var user = await users.FindAsync(id, ct);\n    if (user is null) return NotFound();\n\n    return user;\n}",
+      "note": {
+        "ka": "async და await წინა ლექციიდან უკვე ვიცით.",
+        "en": "We know async and await from an earlier lecture."
+      }
+    },
+    {
+      "title": {
+        "ka": "რას ხედავს კლიენტი",
+        "en": "What the client sees"
+      },
+      "text": {
+        "ka": "JSON-ში ყველა საჯარო თვისება ხვდება.",
+        "en": "Every public property lands in the JSON."
+      },
+      "code": "GET /api/bad-users/5\n\n{\n  \"id\": 5,\n  \"email\": \"student@example.test\",\n  \"displayName\": \"Nino\",\n  \"passwordHash\": \"<hash leaked>\",\n  \"isAdmin\": false,\n  \"internalNote\": \"<private note leaked>\"\n}",
+      "note": {
+        "ka": "ამას ჰქვია მონაცემის გაჟონვა: გარეთ გავიდა ის, რაც არ უნდა გასულიყო.",
+        "en": "This is a data leak: something went out that should not have."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ეკრანი კლინიკის დერეფანში",
+        "en": "Example: the screen in a clinic hall"
+      },
+      "text": {
+        "ka": "დერეფნის ეკრანზე რიგში მყოფი პაციენტის სახელი ჩანს. დიაგნოზი იქ არ უნდა მოხვდეს.",
+        "en": "A screen in the hall shows the name of the next patient. The diagnosis must not appear there."
+      },
+      "code": "public class Patient          // our internal model\n{\n    public required string Name { get; set; }\n    public required string Diagnosis { get; set; }\n}\n\npublic class QueueItem        // DTO for the screen in the hall\n{\n    public required string Name { get; set; }\n}\n\nvar patient = new Patient { Name = \"Nino\", Diagnosis = \"flu\" };\nvar item = new QueueItem { Name = patient.Name };\n\nConsole.WriteLine(JsonSerializer.Serialize(patient));\nConsole.WriteLine(JsonSerializer.Serialize(item));",
+      "note": {
+        "ka": "იბეჭდება ორი ხაზი: პირველში დიაგნოზი ჩანს, მეორეში არა. სცადეთ: Patient-ს ტელეფონი დაუმატეთ.",
+        "en": "Two lines are printed: the first shows the diagnosis, the second does not. Try adding a phone to Patient."
+      }
+    },
+    {
+      "title": {
+        "ka": "საშიში კოდი: მოდელს ვიღებთ",
+        "en": "Dangerous code: we accept the model"
+      },
+      "text": {
+        "ka": "action მთელ მოდელს იღებს.",
+        "en": "The action accepts the whole model."
+      },
+      "code": "// BAD: the client can set every property\n[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, User user, CancellationToken ct)\n{\n    user.Id = id;\n    await users.SaveAsync(user, ct);   // saves IsAdmin too!\n    return NoContent();\n}",
+      "note": {
+        "ka": "კლიენტს ნებისმიერი ველის შევსება შეუძლია, IsAdmin-ისაც.",
+        "en": "The client can fill any field, even IsAdmin."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეტევა: over-posting",
+        "en": "The attack: over-posting"
+      },
+      "text": {
+        "ka": "ფორმაში მხოლოდ სახელია. მაგრამ მოთხოვნას ხელითაც წერენ.",
+        "en": "The form shows only a name. But anyone can write a request by hand."
+      },
+      "diagram": {
         "ka": [
-          "AutoMapper-ის ახალ ვერსიებს ლიცენზიის გასაღები სჭირდება",
-          "უფასოა მხოლოდ მათთვის, ვინც პირობებს აკმაყოფილებს",
-          "ვრცელდება ორმაგი ლიცენზიით: RPL-1.5 ან კომერციული",
-          "პროექტში დამატებამდე წაიკითხეთ მოქმედი პირობები (luckypennysoftware.com)",
-          "გასაღები საიდუმლოა: შეინახეთ კონფიგურაციაში და არა კოდში",
-          "ალტერნატივა ყოველთვის არსებობს: ხელით მაპინგი"
+          "ზედმეტი ველი isAdmin",
+          "binding ავსებს მოდელს",
+          "სერვისი ინახავს",
+          "მომხმარებელი ადმინია"
         ],
         "en": [
-          "Current AutoMapper versions need a license key",
-          "It is free only for qualifying users",
-          "It is dual licensed: RPL-1.5 or commercial",
-          "Read the current terms before adding it (luckypennysoftware.com)",
-          "The key is a secret: keep it in configuration, not in code",
-          "There is always an alternative: manual mapping"
+          "Extra field isAdmin",
+          "Binding fills the model",
+          "The service saves it",
+          "The user is now admin"
         ]
       },
       "note": {
-        "ka": "ლიცენზია არის წესი, რა პირობით შეგიძლიათ კოდის გამოყენება.",
-        "en": "A licence is the rule about when you are allowed to use the code."
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 1: კლასები",
-        "en": "Step 1: the classes"
-      },
-      "code": "public class ProductResponse          // what we send\n{\n    public int Id { get; set; }\n    public string Name { get; set; } = \"\";\n    public decimal Price { get; set; }\n    public string? CategoryName { get; set; } // from Category.Name\n}\n\npublic class CreateProductRequest     // what we accept\n{\n    public string Name { get; set; } = \"\";\n    public decimal Price { get; set; }\n    public int Stock { get; set; }\n}",
-      "note": {
-        "ka": "CategoryName-ს AutoMapper თვითონ აავსებს Category.Name-იდან. ამას flattening (გაბრტყელება) ჰქვია.",
-        "en": "AutoMapper fills CategoryName from Category.Name by itself. This is called flattening."
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 2: დაყენება და რეგისტრაცია",
-        "en": "Step 2: install and register"
-      },
-      "text": {
-        "ka": "ჯერ პაკეტი: dotnet add package AutoMapper",
-        "en": "First the package: dotnet add package AutoMapper"
-      },
-      "code": "builder.Services.AddAutoMapper(cfg =>\n{\n    // 1. The key comes from settings, never from the code\n    cfg.LicenseKey =\n        builder.Configuration[\"AutoMapper:LicenseKey\"];\n\n    // 2. The rule: Product can become ProductResponse\n    cfg.CreateMap<Product, ProductResponse>();\n});",
-      "note": {
-        "ka": "პაკეტი არის ბიბლიოთეკის ჩამოსატვირთი ყუთი. რეგისტრაციის შემდეგ IMapper DI-დან მოდის.",
-        "en": "A package is the box a library comes in. After registering, IMapper comes from DI."
-      }
-    },
-    {
-      "title": {
-        "ka": "პირველი მაპი ნაბიჯ-ნაბიჯ",
-        "en": "First map step by step"
-      },
-      "text": {
-        "ka": "აპლიკაციის გარეშეც შეგიძლიათ სცადოთ.",
-        "en": "You can try it even without an application."
-      },
-      "code": "// 1. Write the rules\nvar configuration = new MapperConfiguration(\n    cfg => cfg.CreateMap<Product, ProductResponse>(),\n    NullLoggerFactory.Instance);   // no logging here\n\n// 2. Create the helper\nIMapper mapper = configuration.CreateMapper();\n\n// 3. Ask it to convert\nvar response = mapper.Map<ProductResponse>(product);",
-      "note": {
-        "ka": "ეს ფორმა კარგია ტესტებში და სასწავლად.",
-        "en": "This form is good for tests and for learning."
+        "ka": "over-posting (mass assignment) ნიშნავს: იმაზე მეტის გამოგზავნა, ვიდრე ველოდით.",
+        "en": "Over-posting (mass assignment) means sending more than we expected."
       }
     },
     {
@@ -141,100 +243,123 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "Product-ს აქვს Name, ProductResponse-საც აქვს Name. უნდა დავწეროთ ცალკე წესი?",
-        "en": "Product has Name and ProductResponse has Name. Do we write a special rule?"
+        "ka": "რატომ არ გვიშველის, რომ ფორმაში isAdmin ველი არ ჩანს?",
+        "en": "Why does it not help that the form has no isAdmin field?"
       },
       "answer": {
-        "ka": "არა. ერთნაირ სახელებს AutoMapper თვითონ აკოპირებს. საკმარისია CreateMap.",
-        "en": "No. AutoMapper copies equal names by itself. CreateMap is enough."
+        "ka": "მოთხოვნის გაგზავნა ფორმის გარეშეც შეიძლება. დაცვა სერვერზე უნდა იყოს.",
+        "en": "A request can be sent without the form. The protection must be on the server."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: წიგნის ბარათი",
-        "en": "Example: a book card"
+        "ka": "მაგალითი: ბიბლიოთეკის „ადმინისტრატორი“",
+        "en": "Example: the self-made library admin"
       },
       "text": {
-        "ka": "მკითხველს ვაჩვენებთ სათაურს და ავტორს. Book-ს აქვს კიდევ ShelfCode, რომელიც მხოლოდ თანამშრომლებისთვისაა.",
-        "en": "We show a reader the title and the author. Book also has a ShelfCode that is only for staff."
+        "ka": "მკითხველი სახელის შეცვლისას ფარულად ამატებს IsAdmin: true-ს.",
+        "en": "While changing their name, a reader secretly adds IsAdmin: true."
       },
-      "code": "var mapper = new MapperConfiguration(\n    cfg => cfg.CreateMap<Book, BookCard>(),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar book = new Book\n{\n    Title = \"Dune\", Author = \"Herbert\", ShelfCode = \"B-12\"\n};\nvar card = mapper.Map<BookCard>(book);\nConsole.WriteLine($\"{card.Title} by {card.Author}\");",
+      "code": "public class Member           // our model\n{\n    public string Name { get; set; } = \"\";\n    public bool IsAdmin { get; set; }\n}\npublic class RenameRequest    // DTO: only what may change\n{\n    public string Name { get; set; } = \"\";\n}\n\nvar json = \"\"\"{ \"Name\": \"Nika\", \"IsAdmin\": true }\"\"\";\n\nvar bad = JsonSerializer.Deserialize<Member>(json)!;\nConsole.WriteLine($\"Model: IsAdmin = {bad.IsAdmin}\");\nvar safe = JsonSerializer.Deserialize<RenameRequest>(json)!;\nvar member = new Member { Name = safe.Name };\nConsole.WriteLine($\"DTO:   IsAdmin = {member.IsAdmin}\");",
       "note": {
-        "ka": "იბეჭდება „Dune by Herbert“. ShelfCode არ გადადის, რადგან BookCard-ში ასეთი ველი არ არის. სცადეთ: დაამატეთ ის BookCard-ში.",
-        "en": "It prints “Dune by Herbert”. ShelfCode is not copied because BookCard has no such property. Try changing this: add it to BookCard."
+        "ka": "იბეჭდება „Model: IsAdmin = True“ და „DTO: IsAdmin = False“. სცადეთ: დაამატეთ IsAdmin RenameRequest-ში და ხვრელი დაბრუნდება (მაშინ თუ გადააკოპირებთ).",
+        "en": "It prints “Model: IsAdmin = True” and “DTO: IsAdmin = False”. Try changing this: add IsAdmin to RenameRequest and copy it too, and the hole is back."
       }
     },
     {
       "title": {
-        "ka": "რას აკეთებს თვითონ",
-        "en": "What it does by itself"
+        "ka": "ნაბიჯი 1: რას ვიღებთ",
+        "en": "Step 1: what we accept"
+      },
+      "code": "public class RegisterUserRequest   // what we ACCEPT\n{\n    [Required, EmailAddress]\n    public required string Email { get; set; }\n\n    [Required, StringLength(50)]\n    public required string DisplayName { get; set; }\n\n    [Required, StringLength(100, MinimumLength = 8)]\n    public required string Password { get; set; }\n}\n\npublic class UpdateProfileRequest  // only what a user may change\n{\n    [Required, StringLength(50)]\n    public required string DisplayName { get; set; }\n}",
+      "note": {
+        "ka": "Id, IsAdmin და PasswordHash აქ არ არის. რაც კლასში არ არის, კლიენტი ვერ ჩაწერს.",
+        "en": "No Id, IsAdmin or PasswordHash here. What is not in the class cannot be set."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 2: რას ვაბრუნებთ",
+        "en": "Step 2: what we send"
+      },
+      "code": "public class UserResponse          // what we SEND\n{\n    public required int Id { get; init; }\n    public required string Email { get; init; }\n    public required string DisplayName { get; init; }\n    // No password hash, no IsAdmin, no private note\n}",
+      "note": {
+        "ka": "init ნიშნავს: მნიშვნელობა მხოლოდ შექმნისას იწერება.",
+        "en": "init means the value can be set only when the object is created."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 3: შემდეგ, უსაფრთხო კოდი",
+        "en": "Step 3: after, the safe code"
+      },
+      "code": "[HttpGet(\"{id:int}\")]\npublic async Task<ActionResult<UserResponse>> Get(\n    int id, CancellationToken ct)\n{\n    // 1. Get our internal object\n    var user = await users.FindAsync(id, ct);\n    if (user is null) return NotFound();\n\n    // 2. Copy only the safe fields into the DTO\n    return new UserResponse\n    {\n        Id = user.Id,\n        Email = user.Email,\n        DisplayName = user.DisplayName\n    };\n}",
+      "note": {
+        "ka": "მოდელიდან DTO-ში გადაწერას მაპინგი ჰქვია. ეს შემდეგი ლექციაა.",
+        "en": "Copying a model into a DTO is called mapping. That is the next lecture."
+      }
+    },
+    {
+      "title": {
+        "ka": "მანამდე და შემდეგ",
+        "en": "Before and after"
       },
       "table": {
         "headers": {
           "ka": [
-            "წყარო",
-            "დანიშნულება",
-            "შედეგი"
+            "JSON-ის ველი",
+            "მოდელი",
+            "DTO"
           ],
           "en": [
-            "Source",
-            "Destination",
-            "Result"
+            "JSON field",
+            "Model",
+            "DTO"
           ]
         },
         "rows": {
           "ka": [
             [
-              "Name",
-              "Name",
-              "კოპირდება"
+              "id, email, displayName",
+              "ჩანს",
+              "ჩანს"
             ],
             [
-              "Category.Name",
-              "CategoryName",
-              "გაბრტყელება"
+              "passwordHash",
+              "ჟონავს",
+              "არ არის"
             ],
             [
-              "GetTotal()",
-              "Total",
-              "მეთოდის შედეგი"
+              "isAdmin",
+              "ჟონავს",
+              "არ არის"
             ],
             [
-              "Category = null",
-              "CategoryName",
-              "null, შეცდომის გარეშე"
-            ],
-            [
-              "SupplierNote",
-              "(არ არის)",
-              "იგნორირდება"
+              "internalNote",
+              "ჟონავს",
+              "არ არის"
             ]
           ],
           "en": [
             [
-              "Name",
-              "Name",
-              "Copied"
+              "id, email, displayName",
+              "Visible",
+              "Visible"
             ],
             [
-              "Category.Name",
-              "CategoryName",
-              "Flattened"
+              "passwordHash",
+              "Leaks",
+              "Not there"
             ],
             [
-              "GetTotal()",
-              "Total",
-              "Method result"
+              "isAdmin",
+              "Leaks",
+              "Not there"
             ],
             [
-              "Category = null",
-              "CategoryName",
-              "null, no error"
-            ],
-            [
-              "SupplierNote",
-              "(missing)",
-              "Ignored"
+              "internalNote",
+              "Leaks",
+              "Not there"
             ]
           ]
         }
@@ -242,98 +367,227 @@
     },
     {
       "title": {
-        "ka": "მაგალითი: ვიზიტი ექიმთან",
-        "en": "Example: a visit to the doctor"
+        "ka": "მაგალითი: რომელი ველი სად მიდის?",
+        "en": "Example: which field goes where?"
       },
       "text": {
-        "ka": "ვიზიტს აქვს ოთახი და ექიმის ობიექტი. პასუხში ექიმის სახელი ერთ ველად გვინდა: DoctorName.",
-        "en": "A visit has a room and a doctor object. In the response we want the doctor’s name in one field: DoctorName."
+        "ka": "ყოველ ველზე ორი კითხვა: ჩაწეროს? ნახოს?",
+        "en": "Two questions per field: may the client write it? See it?"
       },
-      "code": "var mapper = new MapperConfiguration(\n    cfg => cfg.CreateMap<Visit, VisitResponse>(),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar visit = new Visit\n{\n    Room = 4, Doctor = new Doctor { Name = \"Dr. Kapanadze\" }\n};\nvar response = mapper.Map<VisitResponse>(visit);\nConsole.WriteLine($\"Room {response.Room}: {response.DoctorName}\");",
+      "table": {
+        "headers": {
+          "ka": [
+            "Book-ის ველი",
+            "მოთხოვნაში",
+            "პასუხში"
+          ],
+          "en": [
+            "Book field",
+            "In the request",
+            "In the response"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Id",
+              "არა",
+              "კი"
+            ],
+            [
+              "Title",
+              "კი",
+              "კი"
+            ],
+            [
+              "Author",
+              "კი",
+              "კი"
+            ],
+            [
+              "PurchasePrice",
+              "არა",
+              "არა"
+            ],
+            [
+              "CreatedAt",
+              "არა",
+              "კი"
+            ]
+          ],
+          "en": [
+            [
+              "Id",
+              "No",
+              "Yes"
+            ],
+            [
+              "Title",
+              "Yes",
+              "Yes"
+            ],
+            [
+              "Author",
+              "Yes",
+              "Yes"
+            ],
+            [
+              "PurchasePrice",
+              "No",
+              "No"
+            ],
+            [
+              "CreatedAt",
+              "No",
+              "Yes"
+            ]
+          ]
+        }
+      },
       "note": {
-        "ka": "იბეჭდება „Room 4: Dr. Kapanadze“, წესი ხელით არ დაგვიწერია. სცადეთ Doctor = null: შეცდომა არ მოხდება, DoctorName იქნება null.",
-        "en": "It prints “Room 4: Dr. Kapanadze” and we wrote no rule for it. Try Doctor = null: there is no error, DoctorName is null."
+        "ka": "Id-ს სერვერი ირჩევს, შესყიდვის ფასი კი გარეთ არ გადის. სცადეთ: დაამატეთ ველი ShelfNumber და გადაწყვიტეთ ერთად.",
+        "en": "The server picks Id, and the purchase price never goes out. Try changing this: add a ShelfNumber field and decide together."
       }
     },
     {
       "title": {
-        "ka": "საკუთარი წესი: ForMember",
-        "en": "Your own rule: ForMember"
+        "ka": "რომელ ოპერაციას რა სჭირდება",
+        "en": "What each operation needs"
       },
-      "code": "cfg.CreateMap<Product, ProductSummary>()\n    // Label = name and price together\n    .ForMember(d => d.Label, o => o.MapFrom(\n        s => $\"{s.Name} ({s.Price:0.00})\"))\n    // InStock = is there at least one?\n    .ForMember(d => d.InStock, o => o.MapFrom(\n        s => s.Stock > 0))\n    // Leave this one alone\n    .ForMember(d => d.Highlighted, o => o.Ignore());",
-      "note": {
-        "ka": "d არის დანიშნულება (destination), s წყარო (source). Ignore ნიშნავს „ნუ შეეხები“.",
-        "en": "d is the destination, s is the source. Ignore means “do not touch”."
+      "table": {
+        "headers": {
+          "ka": [
+            "ოპერაცია",
+            "შემოდის",
+            "გადის"
+          ],
+          "en": [
+            "Operation",
+            "In",
+            "Out"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "რეგისტრაცია",
+              "RegisterUserRequest",
+              "UserResponse"
+            ],
+            [
+              "პროფილის შეცვლა",
+              "UpdateProfileRequest",
+              "204 ტანის გარეშე"
+            ],
+            [
+              "ერთის წაკითხვა",
+              "id მისამართში",
+              "UserResponse"
+            ],
+            [
+              "სია",
+              "query პარამეტრები",
+              "მოკლე list DTO"
+            ]
+          ],
+          "en": [
+            [
+              "Register",
+              "RegisterUserRequest",
+              "UserResponse"
+            ],
+            [
+              "Change profile",
+              "UpdateProfileRequest",
+              "204, no body"
+            ],
+            [
+              "Read one",
+              "id in the address",
+              "UserResponse"
+            ],
+            [
+              "List",
+              "Query parameters",
+              "A short list DTO"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: მოსწავლის შედეგი",
-        "en": "Example: a pupil’s result"
+        "ka": "კიდევ ერთი მიზეზი: კონტრაქტი",
+        "en": "One more reason: the contract"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "შიდა ცვლილება",
+            "მოდელს ვაბრუნებთ",
+            "DTO-ს ვაბრუნებთ"
+          ],
+          "en": [
+            "Internal change",
+            "We return the model",
+            "We return a DTO"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "თვისებას სახელი შეეცვალა",
+              "კლიენტები ტყდება",
+              "იცვლება მხოლოდ კოპირება"
+            ],
+            [
+              "დაემატა შიდა ველი",
+              "თავისით ქვეყნდება",
+              "არ ჩანს"
+            ],
+            [
+              "ტიპი შეიცვალა",
+              "JSON იცვლება",
+              "DTO უცვლელია"
+            ]
+          ],
+          "en": [
+            [
+              "A property is renamed",
+              "Clients break",
+              "Only the copying changes"
+            ],
+            [
+              "An internal field is added",
+              "Published by itself",
+              "Stays hidden"
+            ],
+            [
+              "A type changes",
+              "The JSON changes",
+              "The DTO stays"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "კონტრაქტი არის დაპირება კლიენტისთვის: რა ველები მოვა და რა სახელით.",
+        "en": "A contract is a promise to the client: which fields come, under which names."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: მოსწავლეების სია",
+        "en": "Example: the list of pupils"
       },
       "text": {
-        "ka": "სკოლას სურს სრული სახელი და პასუხი „ჩააბარა თუ არა“. ასეთი ველები Pupil-ში არ არის.",
-        "en": "A school wants a full name and a yes or no for “passed”. Pupil has no such properties."
+        "ka": "სიაში მასწავლებელს მხოლოდ სახელი და საშუალო ქულა სჭირდება.",
+        "en": "In the list a teacher needs only the name and the average score."
       },
-      "code": "var mapper = new MapperConfiguration(cfg =>\n    cfg.CreateMap<Pupil, PupilResult>()\n        .ForMember(d => d.FullName, o => o.MapFrom(\n            s => s.FirstName + \" \" + s.LastName))\n        .ForMember(d => d.Passed, o => o.MapFrom(\n            s => s.Score >= 51)),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar result = mapper.Map<PupilResult>(new Pupil\n{\n    FirstName = \"Saba\", LastName = \"Gelashvili\", Score = 64\n});\nConsole.WriteLine($\"{result.FullName}: {result.Passed}\");",
+      "code": "public class StudentListItem\n{\n    public required string Name { get; set; }\n    public required double Average { get; set; }\n}\n\nvar student = new Student\n{\n    Name = \"Luka\", ParentPhone = \"<private>\", Scores = [8, 9, 10]\n};\n\nvar row = new StudentListItem\n{\n    Name = student.Name, Average = student.Scores.Average()\n};\nConsole.WriteLine(JsonSerializer.Serialize(row));",
       "note": {
-        "ka": "იბეჭდება „Saba Gelashvili: True“. სცადეთ: Score = 40 და მიიღებთ False-ს.",
-        "en": "It prints “Saba Gelashvili: True”. Try changing this: set Score = 40 and you get False."
-      }
-    },
-    {
-      "title": {
-        "ka": "request-დან მოდელში",
-        "en": "From request to model"
-      },
-      "code": "cfg.CreateMap<CreateProductRequest, Product>()\n    // The server chooses the id\n    .ForMember(d => d.Id, o => o.Ignore())\n    // The service finds the category\n    .ForMember(d => d.Category, o => o.Ignore())\n    // Internal note: the client must not touch it\n    .ForMember(d => d.SupplierNote, o => o.Ignore());",
-      "note": {
-        "ka": "რასაც კლიენტი არ უნდა ეხებოდეს, ცხადად ვწერთ, რომ გამოვტოვეთ.",
-        "en": "What the client must not touch we skip openly, so everyone can see it."
-      }
-    },
-    {
-      "title": {
-        "ka": "კონტროლერში",
-        "en": "In a controller"
-      },
-      "code": "[ApiController]\n[Route(\"api/products\")]\npublic class ProductsController(IProducts products, IMapper mapper)\n    : ControllerBase\n{\n    [HttpGet(\"{id:int}\")]\n    public async Task<ActionResult<ProductResponse>> Get(\n        int id, CancellationToken ct)\n    {\n        var product = await products.FindAsync(id, ct);\n        if (product is null) return NotFound();\n\n        return mapper.Map<ProductResponse>(product);\n    }\n    // ...\n}",
-      "note": {
-        "ka": "IMapper კონსტრუქტორით შემოდის, ისევე როგორც სხვა სერვისები.",
-        "en": "IMapper arrives through the constructor, like any other service."
-      }
-    },
-    {
-      "title": {
-        "ka": "სიები",
-        "en": "Lists"
-      },
-      "code": "[HttpGet]\npublic async Task<ActionResult<List<ProductResponse>>> GetAll(\n    CancellationToken ct)\n{\n    var items = await products.GetAllAsync(ct);\n\n    // The rule for ONE item is enough for a whole list\n    return mapper.Map<List<ProductResponse>>(items);\n}"
-    },
-    {
-      "title": {
-        "ka": "არსებულის განახლება",
-        "en": "Updating an existing object"
-      },
-      "code": "[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, CreateProductRequest request, CancellationToken ct)\n{\n    var product = await products.FindAsync(id, ct);\n    if (product is null) return NotFound();\n\n    mapper.Map(request, product);   // changes the same object\n    await products.SaveAsync(product, ct);\n    return NoContent();\n}",
-      "note": {
-        "ka": "Map(source, destination) ახალს არ ქმნის. საჭიროა წინა სლაიდის CreateMap.",
-        "en": "Map(source, destination) creates nothing new. It needs the CreateMap from the request slide."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: პურის ფასი შეიცვალა",
-        "en": "Example: the price of bread changed"
-      },
-      "text": {
-        "ka": "მაღაზია ცვლის არსებული პროდუქტის ფასს. Id უნდა დარჩეს ძველი.",
-        "en": "A shop changes the price of an existing product. The Id must stay the same."
-      },
-      "code": "var mapper = new MapperConfiguration(cfg =>\n    cfg.CreateMap<UpdateItemRequest, Item>(MemberList.Source),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar item = new Item { Id = 7, Name = \"Bread\", Price = 2 };\nvar request = new UpdateItemRequest { Name = \"Bread\", Price = 3 };\n\nvar same = mapper.Map(request, item);   // no new object\n\nConsole.WriteLine($\"{item.Id} {item.Name} {item.Price}\");\nConsole.WriteLine(ReferenceEquals(item, same));",
-      "note": {
-        "ka": "იბეჭდება „7 Bread 3“ და „True“: ეს იგივე ობიექტია. სცადეთ Map<Item>(request): შეიქმნება ახალი ობიექტი, რომლის Id არის 0.",
-        "en": "It prints “7 Bread 3” and “True”: it is the same object. Try Map<Item>(request): you get a new object whose Id is 0."
+        "ka": "იბეჭდება {\"Name\":\"Luka\",\"Average\":9}. ტელეფონი არ ჩანს. სცადეთ: შეცვალეთ ქულები და ნახეთ ახალი საშუალო.",
+        "en": "It prints {\"Name\":\"Luka\",\"Average\":9}. The phone is not there. Try changing this: edit the scores and see the new average."
       }
     },
     {
@@ -357,46 +611,46 @@
         "rows": {
           "ka": [
             [
-              "CreateMap დაგავიწყდათ",
-              "შეცდომა მხოლოდ გაშვებისას",
-              "დაამატეთ წესი"
+              "ერთი DTO ყველაფრისთვის",
+              "ზედმეტი ველები ბრუნდება",
+              "ყოველ ოპერაციას თავისი"
             ],
             [
-              "ReverseMap request-ზე",
-              "over-posting ბრუნდება",
-              "დაწერეთ ცალკე წესი"
+              "DTO მოდელის მემკვიდრეა",
+              "ყველა ველი მოყვება",
+              "ცალკე კლასი"
             ],
             [
-              "გასაღები კოდში",
-              "საიდუმლო Git-ში ხვდება",
-              "კონფიგურაციაში შეინახეთ"
+              "[JsonIgnore]-ზე დაყრდნობა",
+              "ახალი ველი ღიაა",
+              "გამოიყენეთ DTO"
             ],
             [
-              "თვისებას სახელი შეუცვალეთ",
-              "მაპი ჩუმად ტყდება",
-              "შეამოწმეთ ტესტით"
+              "ჰეში response-ში",
+              "საიდუმლო ჟონავს",
+              "საერთოდ ნუ დაამატებთ"
             ]
           ],
           "en": [
             [
-              "Forgot CreateMap",
-              "Fails only at run time",
-              "Add the rule"
+              "One DTO for everything",
+              "Extra fields return",
+              "One per operation"
             ],
             [
-              "ReverseMap for a request",
-              "Over-posting returns",
-              "Write a separate rule"
+              "DTO inherits the model",
+              "All fields come along",
+              "A separate class"
             ],
             [
-              "Key in the code",
-              "The secret reaches Git",
-              "Keep it in configuration"
+              "Relying on [JsonIgnore]",
+              "A new field is exposed",
+              "Use a DTO"
             ],
             [
-              "Renamed a property",
-              "The map breaks silently",
-              "Check with a test"
+              "Hash in a response",
+              "A secret leaks",
+              "Never add it"
             ]
           ]
         }
@@ -408,12 +662,12 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "რით განსხვავდება Map<ProductResponse>(p) და Map(request, p)?",
-        "en": "How does Map<ProductResponse>(p) differ from Map(request, p)?"
+        "ka": "საჭიროა თუ არა Id ველი RegisterUserRequest-ში?",
+        "en": "Does RegisterUserRequest need an Id field?"
       },
       "answer": {
-        "ka": "პირველი ახალ ობიექტს ქმნის, მეორე არსებულს ცვლის.",
-        "en": "The first creates a new object; the second changes an existing one."
+        "ka": "არა. Id-ს სერვერი ქმნის, კლიენტი ვერ ირჩევს.",
+        "en": "No. The server creates the Id; the client cannot choose it."
       }
     },
     {
@@ -423,14 +677,14 @@
       },
       "bullets": {
         "ka": [
-          "CreateMap აღწერს წესს, Map ასრულებს",
-          "ერთნაირი სახელები თავისით კოპირდება",
-          "ჯერ ლიცენზია შეამოწმეთ, გასაღები კი დამალეთ"
+          "მოდელი შიდაა, DTO საჯარო",
+          "request-ში მხოლოდ ის, რისი შეცვლაც ნებადართულია",
+          "response-ში მხოლოდ ის, რისი ნახვაც ნებადართულია"
         ],
         "en": [
-          "CreateMap describes the rule, Map carries it out",
-          "Equal names are copied by themselves",
-          "Check the licence first and keep the key secret"
+          "The model is private, the DTO is public",
+          "A request holds only what may be changed",
+          "A response holds only what may be seen"
         ]
       }
     },
@@ -441,18 +695,18 @@
       },
       "bullets": {
         "ka": [
-          "1. შექმენით EmployeeResponse კლასი",
-          "2. დაწერეთ CreateMap პასუხისთვის",
-          "3. დაამატეთ განყოფილების სახელი flattening-ით",
-          "4. დაწერეთ ერთი ForMember",
-          "5. შეადარეთ კოდი ხელით მაპინგს"
+          "1. აიღეთ Employee კლასი: Id, FullName, Email, Salary, IsManager, Notes",
+          "2. გადაწყვიტეთ, რომელი ველია საიდუმლო",
+          "3. შექმენით create და update request DTO",
+          "4. შექმენით response DTO",
+          "5. თითო ველზე დაწერეთ, რატომ არის ან არ არის"
         ],
         "en": [
-          "1. Create an EmployeeResponse class",
-          "2. Write a CreateMap for the response",
-          "3. Add the department name with flattening",
-          "4. Write one ForMember",
-          "5. Compare the code with manual mapping"
+          "1. Take an Employee class: Id, FullName, Email, Salary, IsManager, Notes",
+          "2. Decide which fields are secret",
+          "3. Create the create and update request DTOs",
+          "4. Create the response DTO",
+          "5. For each field, write why it is or is not there"
         ]
       }
     }

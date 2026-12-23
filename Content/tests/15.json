@@ -3,215 +3,216 @@
   "questions": [
     {
       "text": {
-        "ka": "რა არის DTO?",
-        "en": "What is a DTO?"
+        "ka": "რატომ ვწერთ პარამეტრებს კოდის გარეთ?",
+        "en": "Why do we keep settings outside the code?"
       },
       "options": {
         "ka": [
-          "კლასი, რომელშიც ყველა ბიზნეს წესი წერია",
-          "ცხრილი, რომელიც მონაცემთა ბაზაში ინახება",
-          "კლასი, რომელსაც მხოლოდ მონაცემი გადააქვს",
-          "სერვისი, რომელიც მომხმარებლებს წერილს უგზავნის"
+          "რომ კოდი უფრო სწრაფად შესრულდეს",
+          "რომ შევცვალოთ კოდის თავიდან აწყობის გარეშე",
+          "რომ პროექტს კლასები აღარ დასჭირდეს",
+          "რომ მომხმარებელმა თვითონ დაწეროს კოდი"
         ],
         "en": [
-          "A class that holds all the business rules",
-          "A table that is stored in the database",
-          "A class that only carries data in or out",
-          "A service that sends emails to users"
-        ]
-      },
-      "correct": 2
-    },
-    {
-      "text": {
-        "ka": "action აბრუნებს მთელ User მოდელს. რა საფრთხეა?",
-        "en": "An action returns the whole User model. What is the risk?"
-      },
-      "options": {
-        "ka": [
-          "პასუხს ყოველთვის 404 სტატუსი ექნება",
-          "საიდუმლო ველები, მაგალითად ჰეში, გაჟონავს",
-          "კლიენტი JSON-ს საერთოდ ვერ წაიკითხავს",
-          "მომხმარებელი მონაცემთა ბაზიდან წაიშლება"
-        ],
-        "en": [
-          "The response always gets status 404",
-          "Secret fields such as the hash leak out",
-          "The client cannot read any JSON at all",
-          "The user is deleted from the database"
+          "So that the code runs much faster",
+          "So we can change them without a rebuild",
+          "So the project needs no classes at all",
+          "So that users can write their own code"
         ]
       },
       "correct": 1
     },
     {
       "text": {
-        "ka": "რა არის over-posting?",
-        "en": "What is over-posting?"
+        "ka": "რომელი გასაღებით წავიკითხავთ 5-ს?",
+        "en": "Which key reads the value 5?"
+      },
+      "code": "{\n  \"Shop\": {\n    \"Delivery\": { \"Price\": 5 }\n  }\n}",
+      "options": {
+        "ka": [
+          "Shop.Delivery.Price",
+          "Shop/Delivery/Price",
+          "Delivery:Price",
+          "Shop:Delivery:Price"
+        ],
+        "en": [
+          "Shop.Delivery.Price",
+          "Shop/Delivery/Price",
+          "Delivery:Price",
+          "Shop:Delivery:Price"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "ASPNETCORE_ENVIRONMENT არ არის მითითებული. რომელია გარემო?",
+        "en": "ASPNETCORE_ENVIRONMENT is not set. What is the environment?"
       },
       "options": {
         "ka": [
-          "კლიენტი იმაზე მეტ ველს აგზავნის, ვიდრე ველით",
-          "კლიენტი ერთსა და იმავე მოთხოვნას ბევრჯერ აგზავნის",
-          "სერვერი მოთხოვნილზე მეტ ჩანაწერს აბრუნებს",
-          "სერვერი პასუხს ძალიან ნელა აბრუნებს"
+          "Production",
+          "Development",
+          "Staging",
+          "Testing"
         ],
         "en": [
-          "A client sends more fields than we expect",
-          "A client sends the same request many times",
-          "A server returns more rows than were asked",
-          "A server sends the answer back too slowly"
+          "Production",
+          "Development",
+          "Staging",
+          "Testing"
         ]
       },
       "correct": 0
     },
     {
       "text": {
-        "ka": "რა პრობლემა აქვს ამ კოდს?",
-        "en": "What is wrong with this code?"
+        "ka": "რა დაიბეჭდება Development გარემოში?",
+        "en": "What is printed in Development?"
       },
-      "code": "// User has: Id, DisplayName, IsAdmin\n[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(int id, User user)\n{\n    user.Id = id;\n    await users.SaveAsync(user);\n    return NoContent();\n}",
+      "code": "// appsettings.json:              \"LoanDays\": 14\n// appsettings.Development.json:  \"LoanDays\": 30\n// Environment variable:          LoanDays = 7\n\nvar builder = WebApplication.CreateBuilder(args);\nvar days = builder.Configuration.GetValue<int>(\"LoanDays\");\nConsole.WriteLine(days);",
       "options": {
         "ka": [
-          "id მარშრუტიდან ვერ მოვა",
-          "PUT action ვერ იქნება async",
-          "შენახვის შემდეგ NoContent არ შეიძლება",
-          "კლიენტს IsAdmin-ის შეცვლა შეუძლია"
+          "14",
+          "30",
+          "7",
+          "51"
         ],
         "en": [
-          "The id cannot come from the route",
-          "A PUT action cannot be async",
-          "NoContent cannot follow a save",
-          "The client can set IsAdmin"
-        ]
-      },
-      "correct": 3
-    },
-    {
-      "text": {
-        "ka": "ფორმაში isAdmin ველი არ ჩანს. რატომ არ არის ეს საკმარისი დაცვა?",
-        "en": "The form has no isAdmin field. Why is that not enough protection?"
-      },
-      "options": {
-        "ka": [
-          "ფორმა isAdmin ველს ყოველთვის თვითონ ამატებს",
-          "მოთხოვნის ხელით, ფორმის გარეშე შედგენაც შეიძლება",
-          "სერვერი ფორმიდან გაგზავნილ მონაცემს ვერ კითხულობს",
-          "დამალული ველი ყოველთვის true მნიშვნელობით იგზავნება"
-        ],
-        "en": [
-          "The form always adds the isAdmin field by itself",
-          "A request can be written by hand, without the form",
-          "The server cannot read any data that a form sends",
-          "A hidden field is always sent with the value true"
-        ]
-      },
-      "correct": 1
-    },
-    {
-      "text": {
-        "ka": "რომელი თვისება არ უნდა იყოს UpdateProfileRequest-ში?",
-        "en": "Which property must not be in UpdateProfileRequest?"
-      },
-      "options": {
-        "ka": [
-          "DisplayName",
-          "Bio",
-          "IsAdmin",
-          "City"
-        ],
-        "en": [
-          "DisplayName",
-          "Bio",
-          "IsAdmin",
-          "City"
+          "14",
+          "30",
+          "7",
+          "51"
         ]
       },
       "correct": 2
     },
     {
       "text": {
-        "ka": "რა დაიბეჭდება?",
-        "en": "What is printed?"
+        "ka": "როგორ დავარქვათ გარემოს ცვლადს, რომ Shop:Name შეიცვალოს?",
+        "en": "How do we name an environment variable that changes Shop:Name?"
       },
-      "code": "// Member: Name, IsAdmin.  Rename: only Name\nvar json = \"\"\"{ \"Name\": \"Nika\", \"IsAdmin\": true }\"\"\";\nvar dto = JsonSerializer.Deserialize<Rename>(json)!;\nvar member = new Member { Name = dto.Name };\nConsole.WriteLine(member.IsAdmin);",
       "options": {
         "ka": [
-          "False",
-          "True",
-          "null",
-          "შეცდომა"
+          "Shop_Name",
+          "Shop__Name",
+          "Shop-Name",
+          "Shop.Name"
         ],
         "en": [
-          "False",
-          "True",
-          "null",
-          "An error"
+          "Shop_Name",
+          "Shop__Name",
+          "Shop-Name",
+          "Shop.Name"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "რომელია სწორი user secrets-ზე?",
+        "en": "Which is true about user secrets?"
+      },
+      "options": {
+        "ka": [
+          "განკუთვნილია მხოლოდ დეველოპმენტისთვის",
+          "ინახება appsettings.json ფაილის შიგნით",
+          "ავტომატურად იგზავნება Git რეპოზიტორიაში",
+          "დაშიფრული საცავია რეალური სერვერისთვის"
+        ],
+        "en": [
+          "They are meant only for development",
+          "They are stored inside appsettings.json",
+          "They are sent to the Git repository",
+          "They are an encrypted store for servers"
         ]
       },
       "correct": 0
     },
     {
       "text": {
-        "ka": "Id-ს სერვერი ქმნის. სად უნდა იყოს ის?",
-        "en": "The server creates the Id. Where should it appear?"
+        "ka": "პაროლი შემთხვევით ჩააკომიტეთ და გააზიარეთ. რა არის აუცილებელი?",
+        "en": "You committed and shared a password by mistake. What is a must?"
       },
       "options": {
         "ka": [
-          "შექმნის request-ში და არა response DTO-ში",
-          "შექმნის request-შიც და response DTO-შიც",
-          "არც შექმნის request-ში და არც პასუხში",
-          "response DTO-ში და არა შექმნის request-ში"
+          "სტრიქონის წაშლა შემდეგ კომიტში",
+          "ფაილისთვის სახელის გადარქმევა",
+          "გარემოს შეცვლა Production-ზე",
+          "ამ პაროლის მაშინვე შეცვლა"
         ],
         "en": [
-          "In the create request, not in the response DTO",
-          "In both the create request and the response DTO",
-          "In neither the create request nor the response",
-          "In the response DTO, not in the create request"
+          "Delete the line in the next commit",
+          "Give the file a different name",
+          "Switch the environment to Production",
+          "Replace that password at once"
         ]
       },
       "correct": 3
     },
     {
       "text": {
-        "ka": "რა სარგებელი აქვს DTO-ს, როცა მოდელს ახალი შიდა ველი ემატება?",
-        "en": "A new internal field is added to the model. How does a DTO help?"
+        "ka": "რა იქნება Minutes-ის მნიშვნელობა?",
+        "en": "What is the value of Minutes?"
       },
+      "code": "// appsettings.json: \"Clinic\": { \"Minute\": 20 }\n\npublic class ClinicOptions\n{\n    public int Minutes { get; set; }\n}\n\nbuilder.Services.Configure<ClinicOptions>(\n    builder.Configuration.GetSection(\"Clinic\"));",
       "options": {
         "ka": [
-          "ველი მაშინვე დაემატება პასუხს",
-          "ველი მოდელიდან ისევ წაიშლება",
-          "ველს კლიენტის აპლიკაცია შეავსებს",
-          "ველი პასუხში არ გამოჩნდება"
+          "20, რადგან სახელები ჰგავს",
+          "null, რადგან გასაღები არ არის",
+          "0, რადგან სახელები არ ემთხვევა",
+          "კოდი საერთოდ არ აიგება"
         ],
         "en": [
-          "The field is added to the response at once",
-          "The field is removed from the model again",
-          "The field is filled in by the client app",
-          "The field does not appear in the response"
+          "20, as the names look alike",
+          "null, as the key is missing",
+          "0, as the names do not match",
+          "The code does not compile"
         ]
       },
-      "correct": 3
+      "correct": 2
     },
     {
       "text": {
-        "ka": "რატომ არის ცუდი, როცა DTO მოდელის მემკვიდრეა?",
-        "en": "Why is it bad for a DTO to inherit from the model?"
+        "ka": "რას აკეთებს ValidateOnStart?",
+        "en": "What does ValidateOnStart do?"
       },
       "options": {
         "ka": [
-          "DTO-ს აღარცერთი თვისება არ ექნება",
-          "მოდელის ყველა ველი თან მოჰყვება",
-          "C#-ში კლასის მემკვიდრეობა აკრძალულია",
-          "JSON ყოველთვის XML-ად გაიგზავნება"
+          "ამოწმებს პარამეტრებს აპლიკაციის ჩართვისას",
+          "ასწორებს არასწორ მნიშვნელობებს თავისით",
+          "ამოწმებს მომხმარებლის ყველა მოთხოვნას",
+          "შიფრავს პარამეტრებს ფაილში ჩაწერამდე"
         ],
         "en": [
-          "The DTO then has no properties at all",
-          "All the fields of the model come along",
-          "C# does not allow a class to inherit",
-          "The JSON is then always sent as XML"
+          "Checks the settings when the app starts",
+          "Fixes the wrong values all by itself",
+          "Checks every request that a user sends",
+          "Encrypts the settings before saving them"
         ]
       },
-      "correct": 1
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "singleton სერვისს სჭირდება ახალი მნიშვნელობა აპლიკაციის გადატვირთვის გარეშე. რას ავირჩევთ?",
+        "en": "A singleton service needs new values without a restart. What do we choose?"
+      },
+      "options": {
+        "ka": [
+          "IOptions<T>",
+          "IOptionsSnapshot<T>",
+          "IOptionsMonitor<T>",
+          "IOptionsFactory<T>"
+        ],
+        "en": [
+          "IOptions<T>",
+          "IOptionsSnapshot<T>",
+          "IOptionsMonitor<T>",
+          "IOptionsFactory<T>"
+        ]
+      },
+      "correct": 2
     }
   ]
 }

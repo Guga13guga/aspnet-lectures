@@ -2,8 +2,8 @@
   "number": 23,
   "module": 6,
   "title": {
-    "ka": "საკუთარი Middleware",
-    "en": "Custom middleware"
+    "ka": "ჩაშენებული Middleware და მათი რიგი",
+    "en": "Built-in middleware and ordering"
   },
   "slides": [
     {
@@ -13,369 +13,281 @@
       },
       "bullets": {
         "ka": [
-          "Use, Run, Map და UseWhen",
-          "middleware როგორც ცალკე კლასი",
-          "გაფართოების მეთოდი",
-          "სერვისები და მათი სიცოცხლე",
-          "საერთო მონაცემების საფრთხე"
+          "რა middleware მოყვება ASP.NET Core-ს",
+          "შეცდომები და HTTPS",
+          "Routing და სტატიკური ფაილები",
+          "CORS, ავთენტიფიკაცია, ავტორიზაცია",
+          "სწორი რიგი"
         ],
         "en": [
-          "Use, Run, Map and UseWhen",
-          "Middleware as its own class",
-          "An extension method",
-          "Services and their lifetimes",
-          "The danger of shared data"
+          "Which middleware ASP.NET Core gives you",
+          "Errors and HTTPS",
+          "Routing and static files",
+          "CORS, authentication, authorization",
+          "The correct order"
         ]
       }
     },
     {
       "title": {
-        "ka": "წარმოიდგინეთ საკუთარი ხელსაწყო",
-        "en": "Imagine your own tool"
+        "ka": "წარმოიდგინეთ ჩაცმა",
+        "en": "Imagine getting dressed"
       },
       "text": {
-        "ka": "მაღაზიაში მზა ხელსაწყოებია. ზოგჯერ კი სწორედ თქვენი საქმისთვის საკუთარი გჭირდებათ. ყუთში ჩადებთ, სახელს დააწერთ და ბევრჯერ გამოიყენებთ.",
-        "en": "A shop sells ready tools. Sometimes you need your own for your job. You put it in a box, give it a name and use it many times."
+        "ka": "ჯერ წინდა, მერე ფეხსაცმელი. თუ რიგს შეცვლით, ნაწილები იგივეა, შედეგი კი სასაცილო.",
+        "en": "First socks, then shoes. Swap the order and you have the same parts but a silly result."
       },
       "note": {
-        "ka": "საკუთარი middleware ასეთი ხელსაწყოა: ერთხელ წერთ, სადაც გინდათ, იქ რთავთ.",
-        "en": "Your own middleware is such a tool: write it once, switch it on where you want."
+        "ka": "Middleware-ებიც ასეა: რიგი ცვლის ქცევას და უსაფრთხოებას.",
+        "en": "Middleware works the same way: order changes behaviour and safety."
       }
     },
     {
       "title": {
-        "ka": "ოთხი ხელსაწყო",
-        "en": "Four tools"
+        "ka": "მზა middleware-ები",
+        "en": "Ready-made middleware"
       },
       "table": {
         "headers": {
           "ka": [
             "მეთოდი",
-            "რას აკეთებს",
-            "ბრუნდება მთავარ გზაზე?"
+            "რას აკეთებს"
           ],
           "en": [
             "Method",
-            "What it does",
-            "Back to the main path?"
+            "What it does"
           ]
         },
         "rows": {
           "ka": [
             [
-              "Use",
-              "აკეთებს საქმეს და გადასცემს",
-              "კი"
+              "UseExceptionHandler",
+              "იჭერს შეცდომებს"
             ],
             [
-              "Run",
-              "ბოლო პუნქტი",
-              "არა"
+              "UseHttpsRedirection",
+              "გადაჰყავს HTTPS-ზე"
             ],
             [
-              "Map",
-              "განშტოება მისამართით",
-              "არა"
+              "UseStaticFiles",
+              "გასცემს ფაილებს"
             ],
             [
-              "UseWhen",
-              "განშტოება პირობით",
-              "კი"
+              "UseRouting",
+              "ირჩევს endpoint-ს"
+            ],
+            [
+              "UseCors",
+              "სხვა საიტების წესები"
+            ],
+            [
+              "UseAuthentication",
+              "ვინ ხართ"
+            ],
+            [
+              "UseAuthorization",
+              "რისი უფლება გაქვთ"
             ]
           ],
           "en": [
             [
-              "Use",
-              "Works and passes on",
-              "Yes"
+              "UseExceptionHandler",
+              "Catches errors"
             ],
             [
-              "Run",
-              "The last stop",
-              "No"
+              "UseHttpsRedirection",
+              "Sends you to HTTPS"
             ],
             [
-              "Map",
-              "A side road by address",
-              "No"
+              "UseStaticFiles",
+              "Serves files"
             ],
             [
-              "UseWhen",
-              "A side road by condition",
-              "Yes"
+              "UseRouting",
+              "Chooses the endpoint"
+            ],
+            [
+              "UseCors",
+              "Rules for other sites"
+            ],
+            [
+              "UseAuthentication",
+              "Who you are"
+            ],
+            [
+              "UseAuthorization",
+              "What you may do"
             ]
           ]
         }
       },
       "note": {
-        "ka": "განშტოება ნიშნავს გვერდით გზას, მხოლოდ ზოგი მოთხოვნისთვის.",
-        "en": "A branch means a side road, used only by some requests."
+        "ka": "მათი დაწერა თავიდან არ გჭირდებათ, მხოლოდ ჩართვა.",
+        "en": "You do not write them yourself. You only switch them on."
       }
     },
     {
       "title": {
-        "ka": "Use და Run",
-        "en": "Use and Run"
-      },
-      "code": "app.Use(async (context, next) =>\n{\n    await next(context); // pass it on first\n    Console.WriteLine(context.Response.StatusCode);\n});\n\napp.Run(async context =>   // no next: the last stop\n{\n    await context.Response.WriteAsync(\"End of the pipeline\");\n});\n\napp.Run();                 // starts the web server",
-      "note": {
-        "ka": "ორი სხვადასხვა Run: app.Run(...) ფუნქციით არის ბოლო middleware, app.Run() ფრჩხილებში ცარიელი კი სერვერს უშვებს.",
-        "en": "Two different Run calls: app.Run(...) with a function is the last middleware, while empty app.Run() starts the server."
-      }
-    },
-    {
-      "title": {
-        "ka": "Map და UseWhen",
-        "en": "Map and UseWhen"
-      },
-      "code": "// Only /status goes here, and ends here\napp.Map(\"/status\", branch => branch.Run(async context =>\n    await context.Response.WriteAsync(\"OK\")));\n\n// Only /api/... gets the header, then continues\napp.UseWhen(\n    context => context.Request.Path.StartsWithSegments(\"/api\"),\n    branch => branch.Use(async (context, next) =>\n    {\n        context.Response.Headers[\"X-Api\"] = \"true\";\n        await next(context);\n    }));"
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: სკოლის ინფო-დაფა",
-        "en": "Example: a school info board"
+        "ka": "რას ამატებს ASP.NET Core თავად",
+        "en": "What ASP.NET Core adds by itself"
       },
       "text": {
-        "ka": "სკოლაში /bell მისამართი ზარის დროს აჩვენებს, დანარჩენი ყველაფერი კი მთავარ გზაზე მიდის.",
-        "en": "At school the address /bell shows the bell time. Everything else goes along the main road."
-      },
-      "code": "app.Map(\"/bell\", branch => branch.Run(async context =>\n    await context.Response.WriteAsync(\"Next bell 10:45\")));\n\napp.Run(async context =>\n    await context.Response.WriteAsync(\"Main road\"));",
-      "note": {
-        "ka": "GET /bell აბრუნებს Next bell 10:45, ხოლო GET /rooms აბრუნებს Main road. სცადეთ: დაამატეთ /menu განშტოება.",
-        "en": "GET /bell returns Next bell 10:45, GET /rooms returns Main road. Try changing: add a /menu branch."
-      }
-    },
-    {
-      "title": {
-        "ka": "გზა სურათზე",
-        "en": "The roads as a picture"
-      },
-      "diagram": {
-        "ka": [
-          "მოთხოვნა",
-          "პირობა სრულდება?",
-          "გვერდითი ნაბიჯი",
-          "ისევ მთავარი გზა"
-        ],
-        "en": [
-          "Request",
-          "Condition true?",
-          "Side step",
-          "Back on the main road"
-        ]
-      },
-      "note": {
-        "ka": "ეს UseWhen-ის გზაა. Map-ისას ბოლო ნაბიჯი არ არის: უკან არ ბრუნდება.",
-        "en": "This is the road of UseWhen. With Map there is no last step: it does not come back."
-      }
-    },
-    {
-      "title": {
-        "ka": "რატომ ცალკე კლასი",
-        "en": "Why a separate class"
+        "ka": "ზოგი რამ ავტომატურად ირთვება. თუ რიგს გინდათ აკონტროლოთ, ცხადად დაწერეთ.",
+        "en": "Some things switch on automatically. Write them yourself when you want to control the order."
       },
       "bullets": {
         "ka": [
-          "Program.cs რჩება მოკლე და იკითხება",
-          "კოდს სხვა პროექტშიც გამოიყენებთ",
-          "ტესტირება ადვილია",
-          "სერვისები DI-დან მოდის"
+          "Development-ში: შეცდომის დეტალური გვერდი",
+          "Routing და endpoint-ის გაშვება",
+          "Authentication და Authorization, თუ სერვისები დარეგისტრირებულია"
         ],
         "en": [
-          "Program.cs stays short and readable",
-          "You can reuse the code",
-          "Testing is easier",
-          "Services come from DI"
+          "In Development: a detailed error page",
+          "Routing and running the endpoint",
+          "Authentication and Authorization, if their services are registered"
         ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 1: შეცდომები და HTTPS",
+        "en": "Step 1: errors and HTTPS"
       },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddProblemDetails();\n\nvar app = builder.Build();\n\n// 1. First, so it catches errors from everything below\napp.UseExceptionHandler();\n\n// 2. Tell browsers: always HTTPS (not on your own PC)\nif (!app.Environment.IsDevelopment())\n{\n    app.UseHsts();\n}\n\n// 3. Move HTTP requests to HTTPS\napp.UseHttpsRedirection();",
       "note": {
-        "ka": "DI (Dependency Injection): ის, რაც კლასს სჭირდება, გარედან ეწოდება.",
-        "en": "DI (Dependency Injection): what a class needs is given to it from outside."
+        "ka": "HTTPS არის დაშიფრული კავშირი: დალუქული კონვერტი ღია ბარათის ნაცვლად.",
+        "en": "HTTPS is an encrypted connection: a sealed envelope instead of a postcard."
       }
     },
     {
       "title": {
-        "ka": "ნაბიჯი 1: კლასი",
-        "en": "Step 1: the class"
+        "ka": "მაგალითი: გაფუჭებული სალარო",
+        "en": "Example: a broken cash desk"
       },
-      "code": "public class LanguageMiddleware(RequestDelegate next)\n{\n    // The method must be called InvokeAsync\n    public async Task InvokeAsync(HttpContext context)\n    {\n        // 1. Read ?lang= from the address\n        var lang = context.Request.Query[\"lang\"].ToString();\n\n        // 2. Allow known values only\n        context.Items[\"Lang\"] = lang == \"en\" ? \"en\" : \"ka\";\n\n        // 3. Pass it on\n        await next(context);\n    }\n}",
+      "text": {
+        "ka": "მაღაზიის API-ში ფასის დათვლისას შეცდომა ხდება. კლიენტმა შიდა დეტალები არ უნდა ნახოს.",
+        "en": "In a shop API the price calculation fails. The client must not see internal details."
+      },
+      "code": "app.UseExceptionHandler();   // first in the line\n\napp.MapGet(\"/api/total\", string () =>\n    throw new InvalidOperationException(\"Price table is empty\"));",
       "note": {
-        "ka": "RequestDelegate არის „შემდეგი middleware“. Items ამ მოთხოვნის ჩანაწერების რვეულია.",
-        "en": "RequestDelegate is “the next middleware”. Items is a notebook for this request."
+        "ka": "პასუხი: 500 და ზოგადი ProblemDetails. ტექსტი Price table is empty არ ჩანს. სცადეთ: წაშალეთ UseExceptionHandler და შეადარეთ.",
+        "en": "Answer: 500 and a general ProblemDetails. The text Price table is empty is not shown. Try changing: remove UseExceptionHandler and compare."
       }
     },
     {
       "title": {
-        "ka": "ნაბიჯი 2: ლამაზი სახელი",
-        "en": "Step 2: a friendly name"
+        "ka": "გაფრთხილება API-სთვის",
+        "en": "A warning for APIs"
       },
       "text": {
-        "ka": "გაფართოების მეთოდი საშუალებას გვაძლევს დავწეროთ app.UseLanguage().",
-        "en": "An extension method lets us write app.UseLanguage()."
+        "ka": "გადამისამართება გვიანია: პირველი მოთხოვნა უკვე დაუშიფრავად წავიდა. ზოგი კლიენტი მას არც მიჰყვება. API-მ საერთოდ არ უნდა მოუსმინოს HTTP-ს.",
+        "en": "A redirect comes too late: the first request has already travelled unencrypted. Some clients do not follow it at all. An API should not listen on HTTP."
       },
-      "code": "public static class LanguageMiddlewareExtensions\n{\n    // \"this\" adds the method to IApplicationBuilder\n    public static IApplicationBuilder UseLanguage(\n        this IApplicationBuilder app) =>\n        app.UseMiddleware<LanguageMiddleware>();\n}",
+      "diagram": {
+        "ka": [
+          "კლიენტი HTTP-ით აგზავნის",
+          "მონაცემი ღიად მიდის",
+          "მხოლოდ მერე მოდის გადამისამართება"
+        ],
+        "en": [
+          "Client sends over HTTP",
+          "Data travels in the open",
+          "Only then comes the redirect"
+        ]
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 2: Routing",
+        "en": "Step 2: Routing"
+      },
+      "text": {
+        "ka": "Routing ირჩევს endpoint-ს, მაგრამ ჯერ არ უშვებს. შემდეგმა middleware-მა უკვე იცის, სად მიდის მოთხოვნა.",
+        "en": "Routing chooses the endpoint but does not run it yet. Later middleware already know where the request is going."
+      },
+      "code": "app.UseRouting(); // 1. Choose\n\napp.Use(async (context, next) =>\n{\n    // 2. The choice is already known here\n    var endpoint = context.GetEndpoint();\n    Console.WriteLine(endpoint?.DisplayName ?? \"no match\");\n    await next(context);\n});\n\n// 3. This runs at the end\napp.MapGet(\"/api/books\", () => Array.Empty<string>());",
       "note": {
-        "ka": "გაფართოების მეთოდი არსებულ ტიპს ახალ მეთოდს „ამატებს“. სახელი ჩვეულებრივ Use-ით იწყება.",
-        "en": "An extension method “adds” a new method to an existing type. Its name usually starts with Use."
+        "ka": "რუკას ჰგავს: ჯერ მარშრუტს ირჩევთ, მერე მიდიხართ.",
+        "en": "Like a map: first you pick the route, then you travel."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: მისალმება მაღაზიაში",
-        "en": "Example: a shop greeting"
+        "ka": "სტატიკური ფაილები",
+        "en": "Static files"
       },
       "text": {
-        "ka": "მაღაზია კლიენტს მის ენაზე ესალმება. ენას ჩვენი middleware ადგენს.",
-        "en": "A shop greets the client in their language. Our middleware decides the language."
+        "ka": "სურათები ან დოკუმენტაცია wwwroot საქაღალდიდან გაიცემა.",
+        "en": "Pictures or documentation are served from the wwwroot folder."
       },
-      "code": "app.UseLanguage();   // our own middleware\n\napp.MapGet(\"/hello\", (HttpContext context) =>\n    context.Items[\"Lang\"] is \"en\" ? \"Hello\" : \"გამარჯობა\");",
+      "code": "// wwwroot/logo.png is available as /logo.png\napp.UseStaticFiles();",
       "note": {
-        "ka": "?lang=en აბრუნებს Hello, ?lang=de კი გამარჯობა, რადგან უცნობი მნიშვნელობა ka ხდება. სცადეთ: დაამატეთ de.",
-        "en": "?lang=en returns Hello, ?lang=de returns the Georgian greeting, because an unknown value becomes ka. Try changing: add de."
+        "ka": "wwwroot ვიტრინაა: რასაც შიგ ჩადებთ, ყველა დაინახავს. საიდუმლო იქ არასდროს.",
+        "en": "wwwroot is a shop window: everyone can see what you put there. Never put secrets in it."
       }
     },
     {
       "title": {
-        "ka": "შეამოწმეთ თავი",
-        "en": "Check yourself"
+        "ka": "მაგალითი: სკოლის განრიგი",
+        "en": "Example: a school timetable"
       },
       "text": {
-        "ka": "რა მოხდება, თუ InvokeAsync-ში await next(context) არ დავწერეთ?",
-        "en": "What happens if InvokeAsync does not contain await next(context)?"
-      },
-      "answer": {
-        "ka": "მოთხოვნა ამ კლასზე გაჩერდება და endpoint-ამდე ვერ მივა.",
-        "en": "The request stops at this class and never reaches the endpoint."
-      }
-    },
-    {
-      "title": {
-        "ka": "სერვისები: სად ვითხოვოთ",
-        "en": "Services: where to ask"
-      },
-      "text": {
-        "ka": "კლასი მხოლოდ ერთხელ იქმნება. ამიტომ Scoped სერვისს InvokeAsync-ის პარამეტრად ვითხოვთ.",
-        "en": "The class is created only once. So we ask for a scoped service as a parameter of InvokeAsync."
-      },
-      "code": "public class AuditMiddleware(\n    RequestDelegate next,                 // once\n    ILogger<AuditMiddleware> logger)      // singleton: fine\n{\n    // Scoped service: asked here, on every request\n    public async Task InvokeAsync(\n        HttpContext context, IAuditService audit)\n    {\n        await next(context);\n\n        await audit.SaveAsync(\n            context.Request.Path, context.RequestAborted);\n        logger.LogInformation(\"Saved {Path}\", context.Request.Path);\n    }\n}",
-      "note": {
-        "ka": "Singleton: ერთი ობიექტი მთელი აპლიკაციისთვის. Scoped: ახალი ყოველ მოთხოვნაზე.",
-        "en": "Singleton: one object for the whole application. Scoped: a new one for each request."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: ვინ არის მკითხველი",
-        "en": "Example: who is the reader"
-      },
-      "text": {
-        "ka": "ბიბლიოთეკაში middleware ბარათის ნომერს კითხულობს და მოთხოვნის scoped სერვისში წერს.",
-        "en": "In a library a middleware reads the card number and writes it into a scoped service of the request."
-      },
-      "code": "public class ReaderInfo { public string Card { get; set; } = \"none\"; }\n\npublic class CardMiddleware(RequestDelegate next)\n{\n    public async Task InvokeAsync(HttpContext context, ReaderInfo reader)\n    {\n        if (context.Request.Headers.TryGetValue(\"X-Card\", out var card))\n            reader.Card = card.ToString();\n\n        await next(context);\n    }\n}\n\n// builder.Services.AddScoped<ReaderInfo>();\napp.UseMiddleware<CardMiddleware>();\napp.MapGet(\"/me\", (ReaderInfo reader) => $\"Card: {reader.Card}\");",
-      "note": {
-        "ka": "X-Card: 15 ჰედერით პასუხია Card: 15. მის გარეშე Card: none. ეს მხოლოდ საჩვენებელია: ჰედერი ვინაობას არ ამტკიცებს.",
-        "en": "With header X-Card: 15 the answer is Card: 15, without it Card: none. This is a demo only: a header does not prove who you are."
-      }
-    },
-    {
-      "title": {
-        "ka": "სხვა გზა: IMiddleware",
-        "en": "Another way: IMiddleware"
-      },
-      "text": {
-        "ka": "ასეთი კლასი ყოველ მოთხოვნაზე DI-დან მოდის, ამიტომ Scoped სერვისი კონსტრუქტორშიც შეიძლება. DI-ში რეგისტრაცია აუცილებელია.",
-        "en": "Such a class comes from DI on each request, so a scoped service may go into the constructor. You must register it in DI."
-      },
-      "code": "public class AuditByFactory(IAuditService audit) : IMiddleware\n{\n    public async Task InvokeAsync(\n        HttpContext context, RequestDelegate next)\n    {\n        await next(context);\n        await audit.SaveAsync(\n            context.Request.Path, context.RequestAborted);\n    }\n}\n\n// Program.cs:\n// builder.Services.AddScoped<AuditByFactory>();\n// app.UseMiddleware<AuditByFactory>();"
-    },
-    {
-      "title": {
-        "ka": "საერთო მონაცემები",
-        "en": "Shared data"
-      },
-      "text": {
-        "ka": "ერთი ობიექტი ბევრ მოთხოვნას ერთდროულად ემსახურება. მომხმარებლის მონაცემი ველში არ შეინახოთ.",
-        "en": "One object serves many requests at once. Never keep user data in a field."
-      },
-      "code": "public class CounterMiddleware(RequestDelegate next)\n{\n    private long _count; // shared by all requests\n\n    public async Task InvokeAsync(HttpContext context)\n    {\n        // Safe: adds 1 as a single step\n        var number = Interlocked.Increment(ref _count);\n        context.Response.Headers[\"X-Number\"] = number.ToString();\n\n        await next(context);\n    }\n}",
-      "note": {
-        "ka": "საერთო დაფას ჰგავს: ორი ადამიანი ერთდროულად რომ წერდეს, აირევა. Interlocked რიგს იცავს.",
-        "en": "Like a shared board: two people writing at once make a mess. Interlocked keeps them in turn."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: ორი პაციენტი ერთად",
-        "en": "Example: two patients at once"
-      },
-      "text": {
-        "ka": "კლინიკაში middleware პაციენტის სახელს ველში ინახავს. ორი მოთხოვნა ერთდროულად მოდის.",
-        "en": "In a clinic a middleware keeps the patient name in a field. Two requests arrive together."
+        "ka": "სკოლა განრიგის PDF-ს აქვეყნებს. ფაილს ყველა ხედავს, ამიტომ პირადი სია იქ არ იდება.",
+        "en": "A school publishes its timetable PDF. Everyone can see the file, so no private list goes there."
       },
       "table": {
         "headers": {
           "ka": [
-            "ნაბიჯი",
-            "რა ხდება",
-            "ველი _name"
+            "მოთხოვნა",
+            "ფაილი დისკზე",
+            "შედეგი"
           ],
           "en": [
-            "Step",
-            "What happens",
-            "Field _name"
+            "Request",
+            "File on disk",
+            "Result"
           ]
         },
         "rows": {
           "ka": [
             [
-              "1",
-              "ნინოს მოთხოვნა წერს სახელს",
-              "ნინო"
+              "/timetable.pdf",
+              "wwwroot/timetable.pdf",
+              "200"
             ],
             [
-              "2",
-              "ნინოს მოთხოვნა ელოდება",
-              "ნინო"
+              "/menu.pdf",
+              "არ არსებობს",
+              "404"
             ],
             [
-              "3",
-              "გიორგის მოთხოვნა წერს სახელს",
-              "გიორგი"
-            ],
-            [
-              "4",
-              "ნინოს პასუხი კითხულობს ველს",
-              "გიორგი"
+              "/marks.xlsx",
+              "data/marks.xlsx",
+              "404: wwwroot-ის გარეთაა"
             ]
           ],
           "en": [
             [
-              "1",
-              "Nino's request writes the name",
-              "Nino"
+              "/timetable.pdf",
+              "wwwroot/timetable.pdf",
+              "200"
             ],
             [
-              "2",
-              "Nino's request is waiting",
-              "Nino"
+              "/menu.pdf",
+              "does not exist",
+              "404"
             ],
             [
-              "3",
-              "Giorgi's request writes the name",
-              "Giorgi"
-            ],
-            [
-              "4",
-              "Nino's answer reads the field",
-              "Giorgi"
+              "/marks.xlsx",
+              "data/marks.xlsx",
+              "404: outside wwwroot"
             ]
           ]
         }
       },
       "note": {
-        "ka": "ნინო გიორგის სახელს ხედავს: ეს მონაცემის გაჟონვაა. context.Items-ით თითოეულს თავისი მნიშვნელობა ექნებოდა.",
-        "en": "Nino sees Giorgi's name: that is a data leak. With context.Items each request would keep its own value."
+        "ka": "პირველი ორი სტრიქონი ფაილს აბრუნებს ან 404-ს. სცადეთ: ჩადეთ საკუთარი საცდელი ფაილი wwwroot-ში და გახსენით.",
+        "en": "The first two rows give the file or 404. Try changing: put your own test file into wwwroot and open it."
       }
     },
     {
@@ -384,12 +296,170 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "შეიძლება თუ არა Scoped სერვისი ჩვეულებრივი middleware-ის კონსტრუქტორში?",
-        "en": "May a scoped service go into the constructor of an ordinary middleware?"
+        "ka": "რატომ უნდა იდგეს UseExceptionHandler პირველი?",
+        "en": "Why must UseExceptionHandler come first?"
       },
       "answer": {
-        "ka": "არა. middleware ერთხელ იქმნება და სერვისი სამუდამოდ დარჩებოდა. მოითხოვეთ InvokeAsync-ში.",
-        "en": "No. The middleware is created once and would keep the service forever. Ask in InvokeAsync."
+        "ka": "ის იჭერს მხოლოდ იმ შეცდომებს, რომლებიც მის შემდეგ მდგომ ნაწილებში მოხდა.",
+        "en": "It only catches errors that happen in the parts that come after it."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 3: CORS და უსაფრთხოება",
+        "en": "Step 3: CORS and security"
+      },
+      "code": "app.UseRouting();\n\n// 1. May a browser page from another site call us?\napp.UseCors(\"spa\");\n\n// 2. Who is the user?\napp.UseAuthentication();\n\n// 3. What is the user allowed to do?\napp.UseAuthorization();",
+      "note": {
+        "ka": "CORS ბრაუზერის წესია. ბრაუზერი ჯერ „საცდელ“ მოთხოვნას აგზავნის ტოკენის გარეშე, ამიტომ CORS ავთენტიფიკაციამდე დგას. ის ავტორიზაციას არ ცვლის.",
+        "en": "CORS is a browser rule. The browser first sends a “trial” request without a token, so CORS comes before authentication. It does not replace authorization."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: კლინიკის ვებ-გვერდი",
+        "en": "Example: a clinic web page"
+      },
+      "text": {
+        "ka": "კლინიკის API-ს ბრაუზერიდან მხოლოდ კლინიკის საკუთარმა საიტმა უნდა მიმართოს.",
+        "en": "Only the clinic's own web site should call the clinic API from a browser."
+      },
+      "code": "builder.Services.AddCors(options => options.AddPolicy(\"clinic\",\n    policy => policy.WithOrigins(\"https://clinic.example.com\")));\n\nvar app = builder.Build();\n\napp.UseCors(\"clinic\");\napp.MapGet(\"/api/hours\", () => \"09:00 - 18:00\");",
+      "note": {
+        "ka": "საკუთარი საიტი იღებს Access-Control-Allow-Origin ჰედერს, უცხო საიტი ვერ. CORS ბრაუზერის წესია და ავტორიზაციას არ ცვლის.",
+        "en": "The clinic site gets the Access-Control-Allow-Origin header, a foreign site does not. CORS is a browser rule, it does not replace authorization."
+      }
+    },
+    {
+      "title": {
+        "ka": "სწორი რიგი სურათზე",
+        "en": "The correct order as a picture"
+      },
+      "diagram": {
+        "ka": [
+          "შეცდომები და HTTPS",
+          "Routing",
+          "CORS",
+          "ვინ ხარ?",
+          "შეიძლება?",
+          "Endpoint"
+        ],
+        "en": [
+          "Errors and HTTPS",
+          "Routing",
+          "CORS",
+          "Who are you?",
+          "Allowed?",
+          "Endpoint"
+        ]
+      },
+      "note": {
+        "ka": "ეს ხუთ-ექვს ნაბიჯიანი რეცეპტია. დაიმახსოვრეთ ზემოდან ქვემოთ.",
+        "en": "It is a short recipe. Remember it from first to last."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: წიგნის წაშლა",
+        "en": "Example: deleting a book"
+      },
+      "text": {
+        "ka": "სამი ადამიანი აგზავნის DELETE /api/books/5 მოთხოვნას. წაშლა მხოლოდ ბიბლიოთეკარს შეუძლია.",
+        "en": "Three people send DELETE /api/books/5. Only a librarian may delete."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "ვინ",
+            "სად ჩერდება",
+            "კოდი"
+          ],
+          "en": [
+            "Who",
+            "Where it stops",
+            "Code"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ტოკენის გარეშე",
+              "Authorization",
+              "401"
+            ],
+            [
+              "მკითხველი",
+              "Authorization",
+              "403"
+            ],
+            [
+              "ბიბლიოთეკარი",
+              "აღწევს endpoint-ს",
+              "204"
+            ]
+          ],
+          "en": [
+            [
+              "No token",
+              "Authorization",
+              "401"
+            ],
+            [
+              "A reader",
+              "Authorization",
+              "403"
+            ],
+            [
+              "A librarian",
+              "Reaches the endpoint",
+              "204"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "თითოეული მოთხოვნა იქ ჩერდება, სადაც წესი არ სრულდება. სცადეთ: თქვით, სად გაჩერდება ვადაგასული ტოკენი.",
+        "en": "Each request stops where a rule is not met. Try changing: say where an expired token would stop."
+      }
+    },
+    {
+      "title": {
+        "ka": "სერვისები",
+        "en": "The services"
+      },
+      "text": {
+        "ka": "ჯერ სერვისებს ვარეგისტრირებთ.",
+        "en": "First we register the services."
+      },
+      "code": "builder.Services.AddControllers();\nbuilder.Services.AddProblemDetails();\n\n// Only this one web site may call us from a browser\nbuilder.Services.AddCors(options => options.AddPolicy(\"spa\", policy =>\n    policy.WithOrigins(\"https://app.example.com\")\n        .AllowAnyHeader()\n        .AllowAnyMethod()));\n\nbuilder.Services.AddAuthentication().AddJwtBearer(); // module 7\nbuilder.Services.AddAuthorization();",
+      "note": {
+        "ka": "ნუ დაუშვებთ ყველა საიტს: ჩამოწერეთ მხოლოდ ისინი, რომლებიც გჭირდებათ.",
+        "en": "Do not allow every site: list only the ones you need."
+      }
+    },
+    {
+      "title": {
+        "ka": "კონვეიერი",
+        "en": "The pipeline"
+      },
+      "text": {
+        "ka": "მერე კონვეიერს ვაწყობთ.",
+        "en": "Then we build the pipeline."
+      },
+      "code": "var app = builder.Build();\n\napp.UseExceptionHandler();\napp.UseHttpsRedirection();\napp.UseRouting();\napp.UseCors(\"spa\");\napp.UseAuthentication();\napp.UseAuthorization();\napp.MapControllers();\napp.Run();"
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "ვინმემ UseAuthorization დაწერა UseAuthentication-ზე ადრე. რა გაფუჭდება?",
+        "en": "Someone wrote UseAuthorization before UseAuthentication. What breaks?"
+      },
+      "answer": {
+        "ka": "უფლების შემოწმებისას ჯერ არ ვიცით, ვინ არის მომხმარებელი, ამიტომ შესულსაც კი უარი ეთქმება.",
+        "en": "When permission is checked we do not yet know the user, so even signed-in users are refused."
       }
     },
     {
@@ -413,46 +483,46 @@
         "rows": {
           "ka": [
             [
-              "Scoped სერვისი კონსტრუქტორში",
-              "შეცდომა ან ძველი მონაცემი",
-              "InvokeAsync-ის პარამეტრი"
+              "Authorization Authentication-ზე ადრე",
+              "მომხმარებელი უცნობია",
+              "ჯერ Authentication"
             ],
             [
-              "მომხმარებლის მონაცემი ველში",
-              "სხვა მომხმარებელი დაინახავს",
-              "context.Items"
+              "ExceptionHandler ბოლოს",
+              "შეცდომები იპარება",
+              "პირველად დავსვათ"
             ],
             [
-              "IMiddleware DI-ს გარეშე",
-              "შეცდომა მოთხოვნისას",
-              "დავარეგისტრიროთ"
+              "CORS ავტორიზაციის შემდეგ",
+              "ბრაუზერის მოთხოვნა იბლოკება",
+              "CORS უფრო ადრე"
             ],
             [
-              "ბიზნეს ლოგიკა middleware-ში",
-              "ძნელი გასაგები და სატესტო",
-              "გადავიტანოთ სერვისში"
+              "საიდუმლო wwwroot-ში",
+              "ყველა წაიკითხავს",
+              "წავშალოთ და შევცვალოთ საიდუმლო"
             ]
           ],
           "en": [
             [
-              "Scoped service in the constructor",
-              "An error or stale data",
-              "An InvokeAsync parameter"
+              "Authorization before Authentication",
+              "The user is unknown",
+              "Authentication first"
             ],
             [
-              "User data in a field",
-              "Another user may see it",
-              "context.Items"
+              "Exception handler at the end",
+              "Errors slip past",
+              "Put it first"
             ],
             [
-              "IMiddleware not in DI",
-              "Error on the request",
-              "Register it"
+              "CORS after authorization",
+              "Browser calls are blocked",
+              "Move CORS earlier"
             ],
             [
-              "Business logic in middleware",
-              "Hard to follow and test",
-              "Move it to a service"
+              "A secret in wwwroot",
+              "Anyone can read it",
+              "Remove it and change the secret"
             ]
           ]
         }
@@ -465,14 +535,14 @@
       },
       "bullets": {
         "ka": [
-          "მოკლე კოდი: app.Use. ხშირად საჭირო: ცალკე კლასი",
-          "კლასი ერთხელ იქმნება, Scoped სერვისი InvokeAsync-ში",
-          "ველებში მოთხოვნის მონაცემს არ ვინახავთ"
+          "რიგი უსაფრთხოებაზე მოქმედებს",
+          "შეცდომების დამმუშავებელი პირველია",
+          "Routing, CORS, Authentication, Authorization: ამ რიგით"
         ],
         "en": [
-          "Short code: app.Use. Reused code: its own class",
-          "The class is created once; scoped services go to InvokeAsync",
-          "Never keep request data in fields"
+          "Order affects security",
+          "Error handling comes first",
+          "Routing, CORS, Authentication, Authorization: in this order"
         ]
       }
     },
@@ -483,18 +553,18 @@
       },
       "bullets": {
         "ka": [
-          "1. შექმენით კლასი HeaderMiddleware",
-          "2. კონსტრუქტორში მიიღეთ სახელი და მნიშვნელობა",
-          "3. დაამატეთ header პასუხს და გამოიძახეთ next",
-          "4. დაწერეთ UseHeader გაფართოება (UseMiddleware-ს გადაეცით არგუმენტები)",
-          "5. შეამოწმეთ header ბრაუზერის Network ჩანართში"
+          "1. გახსენით თქვენი Program.cs",
+          "2. ყოველ middleware-ს მიუწერეთ კომენტარი",
+          "3. შეადარეთ სწორ რიგს",
+          "4. დროებით გაუცვალეთ ადგილი CORS-ს და Authorization-ს",
+          "5. ახსენით, რა გაფუჭდა, და დააბრუნეთ"
         ],
         "en": [
-          "1. Create a HeaderMiddleware class",
-          "2. Take a name and a value in the constructor",
-          "3. Add the header to the answer and call next",
-          "4. Write a UseHeader extension (pass arguments to UseMiddleware)",
-          "5. Check the header in the browser Network tab"
+          "1. Open your Program.cs",
+          "2. Write a comment next to each middleware",
+          "3. Compare with the correct order",
+          "4. Temporarily swap CORS and Authorization",
+          "5. Explain what broke and put it back"
         ]
       }
     }

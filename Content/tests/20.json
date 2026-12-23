@@ -3,63 +3,85 @@
   "questions": [
     {
       "text": {
-        "ka": "რას აკეთებს throw?",
-        "en": "What does throw do?"
+        "ka": "რატომ ამოწმებს სერვერი მონაცემებს თავად?",
+        "en": "Why does the server check the data itself?"
       },
       "options": {
         "ka": [
-          "თიშავს მთელ სერვერს და თავიდან უშვებს",
-          "აგზავნის გამონაკლისს ზემოთ, სანამ ვინმე დაიჭერს",
-          "წერს ტექსტს ლოგში და აგრძელებს მუშაობას",
-          "აბრუნებს null-ს და აგრძელებს შემდეგ ხაზზე"
+          "ბრაუზერი JSON-ს ვერ აგზავნის",
+          "სერვერი უფრო ლამაზად აჩვენებს შეცდომას",
+          "API-ს ნებისმიერი პროგრამა გამოიძახებს",
+          "კლიენტს C# კოდის გაშვება არ შეუძლია"
         ],
         "en": [
-          "Shuts the whole server down and restarts it",
-          "Sends the exception up until someone catches it",
-          "Writes text to the log and keeps running",
-          "Returns null and goes on to the next line"
+          "A browser cannot send JSON",
+          "The server shows errors more nicely",
+          "Any program can call the API",
+          "The client cannot run C# code"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რომელი ატრიბუტი ამოწმებს, რომ რიცხვი საზღვრებშია?",
+        "en": "Which attribute checks that a number is within limits?"
+      },
+      "options": {
+        "ka": [
+          "[StringLength]",
+          "[Range]",
+          "[Required]",
+          "[RegularExpression]"
+        ],
+        "en": [
+          "[StringLength]",
+          "[Range]",
+          "[Required]",
+          "[RegularExpression]"
         ]
       },
       "correct": 1
     },
     {
       "text": {
-        "ka": "რატომ არ უნდა გავუგზავნოთ კლიენტს მოულოდნელი შეცდომის ex.Message?",
-        "en": "Why should the client not get ex.Message of an unexpected error?"
+        "ka": "რას აკეთებს [ApiController], როცა მონაცემები წესს არღვევს?",
+        "en": "What does [ApiController] do when the data breaks a rule?"
       },
       "options": {
         "ka": [
-          "JSON-ში მისი ჩაწერა შეუძლებელია",
-          "ის ყოველთვის ცარიელი ტექსტია",
-          "ის პასუხის კოდს 200-ად აქცევს",
-          "შეიძლება შიდა დეტალები გაამჟღავნოს"
+          "აბრუნებს 500-ს და წერს შეცდომას ლოგში",
+          "ასწორებს მნიშვნელობას და აგრძელებს",
+          "უშვებს მეთოდს ცარიელი ობიექტით",
+          "აბრუნებს 400-ს და მეთოდი არ ეშვება"
         ],
         "en": [
-          "It cannot be written into JSON",
-          "It is always an empty text",
-          "It turns the status code into 200",
-          "It can reveal internal details"
+          "Returns 500 and writes an error log",
+          "Fixes the value and carries on",
+          "Runs the method with an empty object",
+          "Returns 400 and the method does not run"
         ]
       },
       "correct": 3
     },
     {
       "text": {
-        "ka": "რა არის ProblemDetails?",
-        "en": "What is ProblemDetails?"
+        "ka": "კლიენტმა year საერთოდ არ გამოგზავნა. რა მოხდება?",
+        "en": "The client did not send year at all. What happens?"
       },
+      "code": "[Required]\npublic int Year { get; init; }",
       "options": {
         "ka": [
-          "შეცდომის პასუხის სტანდარტული ფორმა",
-          "ლოგების შესანახი მონაცემთა ბაზა",
-          "ატრიბუტი DTO-ს შესამოწმებლად",
-          "გამონაკლისების დასაჭერი ბლოკი"
+          "Year იქნება 0 და [Required] გაატარებს",
+          "Year იქნება null და სერვერი 400-ს იტყვის",
+          "აპლიკაცია გაჩერდება შეცდომით",
+          "Year გახდება მიმდინარე წელი"
         ],
         "en": [
-          "A standard shape for error answers",
-          "A database for storing logs",
-          "An attribute for checking a DTO",
-          "A block for catching exceptions"
+          "Year becomes 0 and [Required] accepts it",
+          "Year is null and a 400 comes back",
+          "The application stops with an error",
+          "Year becomes the current year"
         ]
       },
       "correct": 0
@@ -69,149 +91,127 @@
         "ka": "რას დაბეჭდავს კოდი?",
         "en": "What does this code print?"
       },
-      "code": "var taken = new Dictionary<int, bool> { [2] = true };\ntry\n{\n    if (!taken.TryGetValue(2, out var isTaken))\n        throw new NotFoundException(\"No book\");\n    if (isTaken) throw new ConflictException(\"Taken\");\n}\ncatch (Exception ex) { Console.WriteLine(ex.GetType().Name); }",
+      "code": "var p = new Pupil { Email = \"nino.school\", Age = 30 };\nvar errors = new List<ValidationResult>();\nValidator.TryValidateObject(p, new ValidationContext(p),\n    errors, validateAllProperties: true);\nConsole.WriteLine(errors.Count);\n\n// Email: [Required, EmailAddress]\n// Age:   [Range(6, 18)]",
       "options": {
         "ka": [
-          "NotFoundException",
-          "Exception",
-          "ConflictException",
-          "არაფერს"
+          "0",
+          "1",
+          "2",
+          "3"
         ],
         "en": [
-          "NotFoundException",
-          "Exception",
-          "ConflictException",
-          "Nothing"
+          "0",
+          "1",
+          "2",
+          "3"
         ]
       },
       "correct": 2
     },
     {
       "text": {
-        "ka": "სერვისმა NullReferenceException ისროლა. რას მიიღებს კლიენტი (ლექციის წესით)?",
-        "en": "A service throws NullReferenceException. What does the client get (by the lecture's rule)?"
+        "ka": "რას აბრუნებს IsValid, როცა ყველაფერი რიგზეა?",
+        "en": "What does IsValid return when all is well?"
       },
       "options": {
         "ka": [
-          "404 და გამონაკლისის ტექსტს",
-          "500 და ზოგად ტექსტს",
-          "400 და კოდის ხაზის ნომერს",
-          "200 და ცარიელ პასუხს"
+          "false",
+          "true",
+          "null",
+          "200"
         ],
         "en": [
-          "404 and the exception text",
-          "500 and a general text",
-          "400 and the code line number",
-          "200 and an empty answer"
+          "false",
+          "true",
+          "null",
+          "200"
         ]
       },
       "correct": 1
     },
     {
       "text": {
-        "ka": "რას ნიშნავს, როცა TryHandleAsync აბრუნებს false-ს?",
-        "en": "What does it mean when TryHandleAsync returns false?"
+        "ka": "რისთვის გამოიყენება IValidatableObject?",
+        "en": "What is IValidatableObject used for?"
       },
       "options": {
         "ka": [
-          "„ჩემი არ არის, სხვამ სცადოს“",
-          "„შეცდომა უკვე დავამუშავე“",
-          "„სერვერი უნდა გაჩერდეს“",
-          "„მოთხოვნა თავიდან გაუშვით“"
+          "ორი ველის ერთმანეთთან შესადარებლად",
+          "JSON-ის ობიექტად გადასაქცევად",
+          "მონაცემების ბაზაში შესანახად",
+          "შეცდომების ლოგში ჩასაწერად"
         ],
         "en": [
-          "\"Not mine, let someone else try\"",
-          "\"I have already handled the error\"",
-          "\"The server must stop now\"",
-          "\"Run the request once again\""
+          "To compare two fields with each other",
+          "To turn a JSON text into an object",
+          "To save data in a database",
+          "To write errors into the log"
         ]
       },
       "correct": 0
     },
     {
       "text": {
-        "ka": "რას მიიღებს კლიენტი NotFoundException-ის დროს ამ რიგით?",
-        "en": "With this order, what does the client get for NotFoundException?"
+        "ka": "სად ვამოწმებთ, რომ ასეთი სათაურის წიგნი უკვე არსებობს?",
+        "en": "Where do we check that a book with this title already exists?"
       },
-      "code": "// Fallback handles every exception (500)\n// Domain maps NotFoundException to 404\nbuilder.Services\n    .AddExceptionHandler<FallbackExceptionHandler>();\nbuilder.Services\n    .AddExceptionHandler<DomainExceptionHandler>();",
       "options": {
         "ka": [
-          "404, რადგან Domain უფრო ზუსტია",
-          "409, რადგან ორივე ერთად მუშაობს",
-          "500, რადგან Fallback პირველი იჭერს",
-          "200, რადგან შეცდომა დამუშავდა"
+          "DTO-ს ატრიბუტში",
+          "Program.cs-ში",
+          "სერვისში",
+          "ბრაუზერის ფორმაში"
         ],
         "en": [
-          "404, because Domain is more exact",
-          "409, because both work together",
-          "500, because Fallback catches it first",
-          "200, because the error was handled"
+          "In a DTO attribute",
+          "In Program.cs",
+          "In a service",
+          "In the browser form"
         ]
       },
       "correct": 2
     },
     {
       "text": {
-        "ka": "სად უნდა იდგეს app.UseExceptionHandler()?",
-        "en": "Where should app.UseExceptionHandler() stand?"
+        "ka": "რომელ კოდს ვაბრუნებთ, როცა სათაური უკვე დაკავებულია?",
+        "en": "Which code do we return when the title is already taken?"
       },
       "options": {
         "ka": [
-          "MapControllers-ის შემდეგ",
-          "app.Run()-ის შემდეგ",
-          "builder.Build()-ის წინ",
-          "pipeline-ის დასაწყისში"
+          "404",
+          "401",
+          "201",
+          "409"
         ],
         "en": [
-          "After app.MapControllers()",
-          "After app.Run()",
-          "Before builder.Build()",
-          "At the start of the pipeline"
+          "404",
+          "401",
+          "201",
+          "409"
         ]
       },
       "correct": 3
     },
     {
       "text": {
-        "ka": "სად უნდა მოხვდეს მოულოდნელი შეცდომის სრული დეტალები?",
-        "en": "Where should the full details of an unexpected error go?"
+        "ka": "რა ჩართავს ვალიდაციას Minimal API-ში (.NET 10-დან)?",
+        "en": "What turns validation on in Minimal APIs (since .NET 10)?"
       },
       "options": {
         "ka": [
-          "ლოგში",
-          "პასუხის body-ში",
-          "პასუხის header-ში",
-          "მისამართის ველში"
+          "builder.Services.AddValidation()",
+          "app.UseValidation()",
+          "builder.Services.AddControllers()",
+          "app.UseStatusCodePages()"
         ],
         "en": [
-          "Into the log",
-          "Into the response body",
-          "Into a response header",
-          "Into the address"
+          "builder.Services.AddValidation()",
+          "app.UseValidation()",
+          "builder.Services.AddControllers()",
+          "app.UseStatusCodePages()"
         ]
       },
       "correct": 0
-    },
-    {
-      "text": {
-        "ka": "რისთვის არის საჭირო traceId?",
-        "en": "What is traceId for?"
-      },
-      "options": {
-        "ka": [
-          "მომხმარებლის ვინაობის დასადასტურებლად",
-          "შეცდომის ავტომატურად გასასწორებლად",
-          "კონკრეტული შეცდომის ლოგში საპოვნელად",
-          "პასუხის გაგზავნის დასაჩქარებლად"
-        ],
-        "en": [
-          "To prove who the user is",
-          "To fix the error automatically",
-          "To find that exact error in the log",
-          "To send the answer faster"
-        ]
-      },
-      "correct": 2
     }
   ]
 }

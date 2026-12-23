@@ -3,216 +3,216 @@
   "questions": [
     {
       "text": {
-        "ka": "რა არის მაპინგი?",
-        "en": "What is mapping?"
+        "ka": "რას აკეთებს await, სანამ პასუხს ველოდებით?",
+        "en": "What does await do while we wait for an answer?"
       },
       "options": {
         "ka": [
-          "ბაზის ცხრილების დახატვა დიაგრამაზე",
-          "მონაცემის გადაწერა ერთი ობიექტიდან მეორეში",
-          "ვებ მისამართის დაკავშირება კონტროლერთან",
-          "საწყისი კოდის გაშვებულ აპლიკაციად ქცევა"
+          "ყოველთვის ახალ ნაკადს ქმნის",
+          "ნაკადს პასუხის მოსვლამდე აჩერებს",
+          "ნაკადს სხვა საქმისთვის ათავისუფლებს",
+          "ლოდინის დროს ორჯერ ამოკლებს"
         ],
         "en": [
-          "Drawing the database tables on a diagram",
-          "Copying data from one object into another",
-          "Matching a web address to a controller",
-          "Turning source code into a running app"
-        ]
-      },
-      "correct": 1
-    },
-    {
-      "text": {
-        "ka": "რას ნიშნავს this ამ მეთოდის პარამეტრში?",
-        "en": "What does this mean in this method parameter?"
-      },
-      "code": "public static BookResponse ToResponse(this Book book) => new()\n{\n    Id = book.Id,\n    Title = book.Title\n};",
-      "options": {
-        "ka": [
-          "შეგვიძლია დავწეროთ book.ToResponse()",
-          "მეთოდი ცვლის თვითონ Book კლასის კოდს",
-          "მეთოდი მხოლოდ ერთხელ სრულდება",
-          "book ვერასდროს იქნება null"
-        ],
-        "en": [
-          "We can write book.ToResponse()",
-          "The method changes the class Book",
-          "The method runs only one time",
-          "The book cannot ever be null"
-        ]
-      },
-      "correct": 0
-    },
-    {
-      "text": {
-        "ka": "required თვისება მაპინგში აღარ შევავსეთ. რა მოხდება?",
-        "en": "We forgot to set a required property in the mapping. What happens?"
-      },
-      "options": {
-        "ka": [
-          "თვისება ცარიელი დარჩება",
-          "აპლიკაცია გაშვებისას ჩავარდება",
-          "კოდი არ აიგება",
-          "კლიენტი 404-ს მიიღებს"
-        ],
-        "en": [
-          "The property becomes empty",
-          "The app fails at run time",
-          "The code does not compile",
-          "The client receives 404"
+          "Always creates a brand new thread",
+          "Keeps the thread until the answer",
+          "Frees the thread for other work",
+          "Makes the waiting twice as short"
         ]
       },
       "correct": 2
+    },
+    {
+      "text": {
+        "ka": "რას ნიშნავს Task<int>?",
+        "en": "What does Task<int> mean?"
+      },
+      "options": {
+        "ka": [
+          "საქმე, რომელიც მერე რიცხვს მოგვცემს",
+          "საქმე, რომელიც შედეგს არ იძლევა",
+          "რიცხვი, რომელიც უკვე მზად არის",
+          "ნაკადი, რომელსაც თავისი ნომერი აქვს"
+        ],
+        "en": [
+          "Work that will give a number later",
+          "Work that never gives any result",
+          "A number that is ready right now",
+          "A thread that has its own number"
+        ]
+      },
+      "correct": 0
     },
     {
       "text": {
         "ka": "რა დაიბეჭდება?",
         "en": "What is printed?"
       },
-      "code": "var p = new { First = \"Ana\", Last = \"Beridze\", Born = 2000 };\nvar year = 2026;\nvar name = $\"{p.First} {p.Last}\";\nvar age = year - p.Born;\nConsole.WriteLine($\"{name}, {age}\");",
+      "code": "async Task WorkAsync()\n{\n    Console.Write(\"A \");\n    await Task.Delay(500);\n    Console.Write(\"B \");\n}\n\nTask work = WorkAsync();\nConsole.Write(\"C \");\nawait work;\nConsole.Write(\"D\");",
       "options": {
         "ka": [
-          "Beridze Ana, 26",
-          "Ana Beridze, 2000",
-          "Ana, 26",
-          "Ana Beridze, 26"
+          "A B C D",
+          "A C B D",
+          "A B D C",
+          "B A C D"
         ],
         "en": [
-          "Beridze Ana, 26",
-          "Ana Beridze, 2000",
-          "Ana, 26",
-          "Ana Beridze, 26"
-        ]
-      },
-      "correct": 3
-    },
-    {
-      "text": {
-        "ka": "რას აკეთებს Select, როცა წიგნების სიას DTO-ებად ვაქცევთ?",
-        "en": "What does Select do when we turn a list of books into DTOs?"
-      },
-      "options": {
-        "ka": [
-          "მხოლოდ პირველ ელემენტს ტოვებს",
-          "შლის განმეორებულ ელემენტებს",
-          "თითო ელემენტს ახალ ობიექტად აქცევს",
-          "ელემენტებს სათაურით ალაგებს"
-        ],
-        "en": [
-          "Keeps only the very first item",
-          "Removes items that are repeated",
-          "Turns each item into a new object",
-          "Sorts the items by their title"
-        ]
-      },
-      "correct": 2
-    },
-    {
-      "text": {
-        "ka": "რატომ ვცვლით განახლებისას არსებულ ობიექტს და არ ვქმნით ახალს?",
-        "en": "Why do we change the existing object on update instead of creating a new one?"
-      },
-      "options": {
-        "ka": [
-          "რომ დაცული ველები არ დაიკარგოს",
-          "რომ კლიენტმა ახალი Id აირჩიოს",
-          "რომ request DTO საერთოდ აღარ დაგვჭირდეს",
-          "რომ ყველა ველი ისევ null გახდეს"
-        ],
-        "en": [
-          "So the protected fields are not lost",
-          "So the client can choose a new Id",
-          "So the request DTO is not needed",
-          "So every field becomes null again"
-        ]
-      },
-      "correct": 0
-    },
-    {
-      "text": {
-        "ka": "PATCH მოთხოვნაში გაიგზავნა მხოლოდ Price. რა მოუვა Title-ს?",
-        "en": "A PATCH request sends only Price. What happens to Title?"
-      },
-      "code": "public static void ApplyPatch(this Book book, PatchBook patch)\n{\n    if (patch.Title is not null)\n        book.Title = patch.Title;\n\n    if (patch.Price is { } price)\n        book.Price = price;\n}",
-      "options": {
-        "ka": [
-          "ცარიელი ტექსტი გახდება",
-          "ძველი მნიშვნელობა რჩება",
-          "null გახდება",
-          "Price-ის ტოლი გახდება"
-        ],
-        "en": [
-          "It becomes empty text",
-          "It keeps its old value",
-          "It becomes null",
-          "It becomes the Price"
+          "A B C D",
+          "A C B D",
+          "A B D C",
+          "B A C D"
         ]
       },
       "correct": 1
     },
     {
       "text": {
-        "ka": "სად უნდა მოიძებნოს ავტორი ბაზაში, სანამ request-ს Book-ად ვაქცევთ?",
-        "en": "Where should the author be looked up before mapping a request to a Book?"
+        "ka": "დაახლოებით რამდენ ხანს გაგრძელდება ეს კოდი?",
+        "en": "About how long does this code take?"
       },
+      "code": "Task first = Task.Delay(2000);\nTask second = Task.Delay(1000);\nawait Task.WhenAll(first, second);",
       "options": {
         "ka": [
-          "თვითონ მაპინგის მეთოდში",
-          "response DTO კლასში",
-          "კლიენტის აპლიკაციაში",
-          "სერვისში და არა მაპინგში"
+          "0 s",
+          "3 s",
+          "1 s",
+          "2 s"
         ],
         "en": [
-          "In the mapping method itself",
-          "In the response DTO class",
-          "In the client application",
-          "In the service, not in the mapping"
+          "0 s",
+          "3 s",
+          "1 s",
+          "2 s"
         ]
       },
       "correct": 3
     },
     {
       "text": {
-        "ka": "რა შეზღუდვა აქვს extension მეთოდით მაპინგს?",
-        "en": "What limit does mapping with an extension method have?"
+        "ka": "რა არის ცუდი ამ action-ში?",
+        "en": "What is wrong in this action?"
       },
+      "code": "[HttpGet]\npublic int Count()\n{\n    return service.CountAsync().Result;\n}",
       "options": {
         "ka": [
-          "DI-დან სერვისს ვერ იღებს",
-          "ახალ ობიექტს ვერ აბრუნებს",
-          "სიასთან ვერ მუშაობს",
-          "ტესტით ვერ მოწმდება"
+          ".Result ლოდინისას ნაკადს ბლოკავს",
+          "action-ს int-ის დაბრუნება არ შეუძლია",
+          "HttpGet-ს async მეთოდი სჭირდება",
+          ".Result მთავარ შედეგს კარგავს"
         ],
         "en": [
-          "It cannot get services from DI",
-          "It cannot return a new object",
-          "It cannot work with any kind of list",
-          "It cannot be checked by a test"
+          ".Result blocks the thread while waiting",
+          "An action is not allowed to return int",
+          "HttpGet only works on async methods",
+          ".Result throws away the real result"
         ]
       },
       "correct": 0
     },
     {
       "text": {
-        "ka": "რას აკეთებს Assert.Equal ტესტში?",
-        "en": "What does Assert.Equal do in a test?"
+        "ka": "რატომ არის async void სახიფათო?",
+        "en": "Why is async void dangerous?"
       },
       "options": {
         "ka": [
-          "ერთ მნიშვნელობას მეორე ცვლადში აკოპირებს",
-          "ტესტის დაწყებამდე სერვერს რთავს",
-          "ამოწმებს, რომ შედეგი ისაა, რასაც ველოდით",
-          "ორ ობიექტს ერთ მეხსიერებას აძლევს"
+          "კომპილატორი ასეთ მეთოდს არ აგებს",
+          "გამომძახებელი ვერ დაელოდება და ვერ დაიჭერს",
+          "მეთოდში await-ის წერა იკრძალება",
+          "მეთოდი ყოველთვის ორჯერ სრულდება"
         ],
         "en": [
-          "Copies one value into the other variable",
-          "Starts a server before the test can run",
-          "Checks that the result is the expected one",
-          "Makes two objects use the same memory"
+          "The compiler refuses to build it",
+          "The caller cannot await it or catch",
+          "You may not write await inside it",
+          "The method always runs two times"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "text": {
+        "ka": "საიდან ვიღებთ HttpClient-ს ASP.NET Core აპში?",
+        "en": "Where do we get an HttpClient in an ASP.NET Core app?"
+      },
+      "options": {
+        "ka": [
+          "ყოველ მოთხოვნაზე new HttpClient()-ით",
+          "კონტროლერის საბაზო კლასიდან",
+          "CancellationToken-ის თვისებიდან",
+          "IHttpClientFactory-დან, DI-ის გავლით"
+        ],
+        "en": [
+          "From new HttpClient() in every request",
+          "From the base class of the controller",
+          "From a property of CancellationToken",
+          "From IHttpClientFactory, through DI"
+        ]
+      },
+      "correct": 3
+    },
+    {
+      "text": {
+        "ka": "რაში გვეხმარება CancellationToken API-ში?",
+        "en": "What does a CancellationToken help with in an API?"
+      },
+      "options": {
+        "ka": [
+          "მოთხოვნის ხელახლა გაგზავნაში",
+          "მომხმარებლის პაროლის შემოწმებაში",
+          "საქმის შეწყვეტაში, თუ კლიენტი წავიდა",
+          "პასუხის მეხსიერებაში შენახვაში"
+        ],
+        "en": [
+          "Sending the same request again",
+          "Checking the password of a user",
+          "Stopping work if the client is gone",
+          "Keeping the response in memory"
         ]
       },
       "correct": 2
+    },
+    {
+      "text": {
+        "ka": "სერვისის მეთოდი await-ით ელოდება ფაილს. როგორი უნდა იყოს მისი გამომძახებელი action?",
+        "en": "A service method awaits a file. What should the action that calls it look like?"
+      },
+      "options": {
+        "ka": [
+          "async, და სერვისს await-ით იძახებდეს",
+          "async void, რომ სწრაფად დაბრუნდეს",
+          "სინქრონული და .Wait()-ის გამომყენებელი",
+          "Task.Run-ში გახვეული სინქრონული"
+        ],
+        "en": [
+          "async, and it awaits the service",
+          "async void, so it returns quickly",
+          "Synchronous, and it uses .Wait()",
+          "Synchronous and wrapped in Task.Run"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "ერთი ნელი გამოძახება async გავხადეთ. რა შეიცვლება?",
+        "en": "We made one slow call async. What changes?"
+      },
+      "options": {
+        "ka": [
+          "თვითონ გამოძახება გაცილებით სწრაფი გახდება",
+          "ლოდინისას ნაკადი სხვას მოემსახურება",
+          "პასუხი კლიენტს ლოდინის გარეშე მიუვა",
+          "პროცესორი გამოთვლას ორჯერ აჩქარებს"
+        ],
+        "en": [
+          "The call itself becomes much faster",
+          "The thread can serve others meanwhile",
+          "The client gets the answer at once",
+          "The processor calculates twice as fast"
+        ]
+      },
+      "correct": 1
     }
   ]
 }

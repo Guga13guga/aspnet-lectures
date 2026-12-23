@@ -76,23 +76,25 @@
     },
     {
       "number": 4,
-      "lectureCount": 4,
+      "lectureCount": 5,
       "title": {
-        "ka": "DTO და ობიექტების მაპინგი",
-        "en": "DTOs and object mapping"
+        "ka": "კონფიგურაცია, async და DTO",
+        "en": "Configuration, async and DTOs"
       },
       "topics": {
         "ka": [
-          "რატომ DTO",
-          "ხელით მაპინგი",
-          "AutoMapper-ის საფუძვლები",
-          "AutoMapper: პროფილები, კონფიგურაცია, ტესტირება"
+          "კონფიგურაცია: appsettings.json, გარემოები, საიდუმლოებები",
+          "Options pattern",
+          "ასინქრონული პროგრამირება Web API-ში",
+          "რატომ DTO და ხელით მაპინგი",
+          "AutoMapper"
         ],
         "en": [
-          "Why DTOs",
-          "Manual mapping",
-          "AutoMapper basics",
-          "AutoMapper: profiles, configuration, testing"
+          "Configuration: appsettings.json, environments, secrets",
+          "The Options pattern",
+          "Asynchronous programming in Web API",
+          "Why DTOs and manual mapping",
+          "AutoMapper"
         ]
       }
     },
@@ -116,7 +118,7 @@
     },
     {
       "number": 6,
-      "lectureCount": 4,
+      "lectureCount": 3,
       "title": {
         "ka": "Middleware",
         "en": "Middleware"
@@ -124,15 +126,13 @@
       "topics": {
         "ka": [
           "რა არის Middleware",
-          "Application Middleware და რიგითობა",
-          "Custom Middleware",
-          "პრაქტიკული მაგალითები"
+          "ჩაშენებული Middleware და რიგითობა",
+          "Custom middleware პრაქტიკაში"
         ],
         "en": [
           "What middleware is",
-          "Application middleware and ordering",
-          "Custom middleware",
-          "Practical examples"
+          "Built-in middleware and ordering",
+          "Custom middleware in practice"
         ]
       }
     },

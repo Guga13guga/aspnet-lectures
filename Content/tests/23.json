@@ -3,216 +3,216 @@
   "questions": [
     {
       "text": {
-        "ka": "რით განსხვავდება app.Run(...) ფუნქციით app.Use(...)-სგან?",
-        "en": "How does app.Run(...) with a function differ from app.Use(...)?"
+        "ka": "რას აკეთებს UseHttpsRedirection?",
+        "en": "What does UseHttpsRedirection do?"
       },
       "options": {
         "ka": [
-          "ის ყოველთვის პირველი სრულდება",
-          "ის მხოლოდ Development-ში მუშაობს",
-          "ის ბოლო რგოლია და next არ აქვს",
-          "ის მხოლოდ POST მოთხოვნებს იღებს"
+          "HTTP მოთხოვნას HTTPS-ზე გადაამისამართებს",
+          "wwwroot-ის ფაილებს დაშიფრულად ინახავს",
+          "მომხმარებლის პაროლს ამოწმებს",
+          "სხვა საიტების მოთხოვნებს ბლოკავს"
         ],
         "en": [
-          "It always runs first of all",
-          "It works only in Development",
-          "It is the last stop and has no next",
-          "It accepts only POST requests"
+          "Redirects HTTP requests to HTTPS",
+          "Keeps wwwroot files encrypted",
+          "Checks the user's password",
+          "Blocks requests from other sites"
+        ]
+      },
+      "correct": 0
+    },
+    {
+      "text": {
+        "ka": "რატომ დგას UseExceptionHandler პირველი?",
+        "en": "Why does UseExceptionHandler come first?"
+      },
+      "options": {
+        "ka": [
+          "მის გარეშე აპლიკაცია ვერ დაკომპილირდება",
+          "ის ირჩევს, რომელი endpoint შესრულდეს",
+          "იჭერს მხოლოდ მის შემდეგ მომხდარ შეცდომებს",
+          "ის ადგენს, ვინ არის მომხმარებელი"
+        ],
+        "en": [
+          "The app cannot compile without it there",
+          "It chooses which endpoint will run",
+          "It catches only errors from parts after it",
+          "It finds out who the user is"
         ]
       },
       "correct": 2
     },
     {
       "text": {
-        "ka": "რომელი ქმნის განშტოებას პირობით და შემდეგ ბრუნდება მთავარ გზაზე?",
-        "en": "Which one branches by a condition and then returns to the main path?"
+        "ka": "რას აკეთებს UseRouting?",
+        "en": "What does UseRouting do?"
       },
       "options": {
         "ka": [
-          "Map",
-          "UseWhen",
-          "Run",
-          "MapGet"
+          "უშვებს endpoint-ს და აბრუნებს პასუხს",
+          "ირჩევს endpoint-ს, მაგრამ ჯერ არ უშვებს",
+          "გასცემს ფაილებს wwwroot საქაღალდიდან",
+          "ამოწმებს მომხმარებლის როლს"
         ],
         "en": [
-          "Map",
-          "UseWhen",
-          "Run",
-          "MapGet"
+          "Runs the endpoint and returns the answer",
+          "Chooses the endpoint but does not run it yet",
+          "Serves files from the wwwroot folder",
+          "Checks the role of the user"
         ]
       },
       "correct": 1
     },
     {
       "text": {
-        "ka": "რას დააბრუნებს GET /bell?",
-        "en": "What does GET /bell return?"
+        "ka": "საიდან გასცემს UseStaticFiles ფაილებს?",
+        "en": "From which folder does UseStaticFiles serve files?"
       },
-      "code": "app.Map(\"/bell\", branch => branch.Run(async context =>\n    await context.Response.WriteAsync(\"Bell\")));\n\napp.Run(async context =>\n    await context.Response.WriteAsync(\"Main\"));",
       "options": {
         "ka": [
-          "Bell",
-          "Main",
-          "BellMain",
-          "404"
+          "wwwroot",
+          "Controllers",
+          "Properties",
+          "bin"
         ],
         "en": [
-          "Bell",
-          "Main",
-          "BellMain",
-          "404"
+          "wwwroot",
+          "Controllers",
+          "Properties",
+          "bin"
         ]
       },
       "correct": 0
     },
     {
       "text": {
-        "ka": "რა ჰქვია middleware კლასის მთავარ მეთოდს?",
-        "en": "What is the main method of a middleware class called?"
+        "ka": "რას აბრუნებს GET /marks.xlsx, თუ ფაილი მხოლოდ data/marks.xlsx-ში დევს?",
+        "en": "What does GET /marks.xlsx return if the file is only in data/marks.xlsx?"
       },
+      "code": "app.UseStaticFiles();\napp.Run();",
       "options": {
         "ka": [
-          "ExecuteAsync",
-          "HandleRequest",
-          "InvokeAsync",
-          "Main"
+          "200",
+          "401",
+          "404",
+          "500"
         ],
         "en": [
-          "ExecuteAsync",
-          "HandleRequest",
-          "InvokeAsync",
-          "Main"
+          "200",
+          "401",
+          "404",
+          "500"
         ]
       },
       "correct": 2
     },
     {
       "text": {
-        "ka": "რა არის RequestDelegate next middleware-ის კონსტრუქტორში?",
-        "en": "What is RequestDelegate next in a middleware constructor?"
+        "ka": "რა არის CORS?",
+        "en": "What is CORS?"
       },
       "options": {
         "ka": [
-          "მოთხოვნის body-ის ასლი",
-          "მომხმარებლის მონაცემები",
-          "აპლიკაციის პარამეტრები",
-          "pipeline-ის შემდეგი რგოლი"
+          "პაროლის დაშიფვრის საიმედო ალგორითმი",
+          "სერვერზე ფაილების შენახვის წესი",
+          "ტოკენის ხელმოწერის შემოწმება",
+          "ბრაუზერის წესი სხვა საიტიდან გამოძახებაზე"
         ],
         "en": [
-          "A copy of the request body",
-          "The data about the user",
-          "The application settings",
-          "The next step of the pipeline"
+          "A strong algorithm for hashing passwords",
+          "A rule for storing files on the server",
+          "The check of a token's signature",
+          "A browser rule for calls from other sites"
         ]
       },
       "correct": 3
     },
     {
       "text": {
-        "ka": "რას აბრუნებს GET /hello?lang=de?",
-        "en": "What does GET /hello?lang=de return?"
+        "ka": "რომელი რიგია სწორი?",
+        "en": "Which order is correct?"
       },
-      "code": "// inside LanguageMiddleware\nvar lang = context.Request.Query[\"lang\"].ToString();\ncontext.Items[\"Lang\"] = lang == \"en\" ? \"en\" : \"ka\";\n\n// endpoint\napp.MapGet(\"/hello\", (HttpContext c) =>\n    c.Items[\"Lang\"] is \"en\" ? \"Hello\" : \"გამარჯობა\");",
       "options": {
         "ka": [
-          "გამარჯობა",
-          "Hello",
-          "de",
-          "400"
+          "UseRouting, UseCors, UseAuthentication, UseAuthorization",
+          "UseRouting, UseAuthorization, UseAuthentication, UseCors",
+          "UseAuthorization, UseRouting, UseCors, UseAuthentication",
+          "UseAuthentication, UseAuthorization, UseRouting, UseCors"
         ],
         "en": [
-          "გამარჯობა",
-          "Hello",
-          "de",
-          "400"
+          "UseRouting, UseCors, UseAuthentication, UseAuthorization",
+          "UseRouting, UseAuthorization, UseAuthentication, UseCors",
+          "UseAuthorization, UseRouting, UseCors, UseAuthentication",
+          "UseAuthentication, UseAuthorization, UseRouting, UseCors"
         ]
       },
       "correct": 0
     },
     {
       "text": {
-        "ka": "სად ვითხოვთ scoped სერვისს ჩვეულებრივ middleware კლასში?",
-        "en": "Where do we ask for a scoped service in an ordinary middleware class?"
+        "ka": "რა შედეგი აქვს ამ რიგს დაცულ endpoint-ზე?",
+        "en": "What is the effect of this order on a protected endpoint?"
       },
+      "code": "app.UseRouting();\napp.UseAuthorization();\napp.UseAuthentication();\napp.MapControllers();",
       "options": {
         "ka": [
-          "კონსტრუქტორის პარამეტრად",
-          "სტატიკურ ველში",
-          "InvokeAsync-ის პარამეტრად",
-          "extension მეთოდში"
+          "ყველა შედის შემოწმების გარეშე",
+          "სერვერი ორჯერ ითხოვს პაროლს",
+          "შესული მომხმარებელიც უარს იღებს",
+          "არაფერი იცვლება, რიგი სულ ერთია"
         ],
         "en": [
-          "As a parameter of the constructor",
-          "In a static field",
-          "As a parameter of InvokeAsync",
-          "In the extension method"
+          "Everyone gets in without checks",
+          "The server asks for a password twice",
+          "Even signed-in users are refused",
+          "Nothing changes, order does not matter"
         ]
       },
       "correct": 2
     },
     {
       "text": {
-        "ka": "რა სჭირდება IMiddleware-ის იმპლემენტაციას?",
-        "en": "What does an IMiddleware implementation need?"
+        "ka": "რას ბეჭდავს middleware GET /api/books მოთხოვნისას?",
+        "en": "What does the middleware know for GET /api/books?"
       },
+      "code": "app.UseRouting();\napp.Use(async (context, next) =>\n{\n    var e = context.GetEndpoint();\n    Console.WriteLine(e?.DisplayName ?? \"no match\");\n    await next(context);\n});\napp.MapGet(\"/api/books\", () => Array.Empty<string>());",
       "options": {
         "ka": [
-          "სტატიკური კლასი",
-          "DI-ში რეგისტრაცია",
-          "[ApiController] ატრიბუტი",
-          "საკუთარი Program.cs"
+          "\"no match\"",
+          "არჩეული endpoint-ის სახელს",
+          "არაფერს, კოდი ჩერდება",
+          "მომხმარებლის სახელს"
         ],
         "en": [
-          "A static class",
-          "Registration in DI",
-          "The [ApiController] attribute",
-          "Its own Program.cs"
+          "The text \"no match\"",
+          "The chosen endpoint's name",
+          "Nothing, the code stops",
+          "The name of the user"
         ]
       },
       "correct": 1
     },
     {
       "text": {
-        "ka": "რა პრობლემა აქვს ამ კოდს, როცა ბევრი მოთხოვნა ერთად მოდის?",
-        "en": "What is wrong here when many requests arrive at once?"
+        "ka": "მკითხველს აქვს ტოკენი, წაშლა კი მხოლოდ ბიბლიოთეკარს შეუძლია. რა კოდი დაბრუნდება?",
+        "en": "A reader has a token, but only a librarian may delete. Which code comes back?"
       },
-      "code": "private string _name = \"\";\n\npublic async Task InvokeAsync(HttpContext context)\n{\n    _name = context.Request.Query[\"name\"].ToString();\n    await next(context);\n    context.Items[\"Greeting\"] = _name;\n}",
       "options": {
         "ka": [
-          "ყოველ მოთხოვნაზე ახალი ველი იქმნება",
-          "next-ის გამოძახება აკრძალულია",
-          "string-ის ველში შენახვა ვერ კომპილირდება",
-          "სხვისი სახელი შეიძლება გამოჩნდეს"
+          "401",
+          "204",
+          "404",
+          "403"
         ],
         "en": [
-          "A new field is made for each request",
-          "Calling next is not allowed here",
-          "A string field does not compile",
-          "Another user's name may appear"
+          "401",
+          "204",
+          "404",
+          "403"
         ]
       },
       "correct": 3
-    },
-    {
-      "text": {
-        "ka": "რას გვაძლევს extension მეთოდი UseLanguage()?",
-        "en": "What does the extension method UseLanguage() give us?"
-      },
-      "options": {
-        "ka": [
-          "middleware-ის ჩართვას გასაგები სახელით",
-          "middleware-ის გაშვებას ცალკე სერვერზე",
-          "კლასის ავტომატურ ტესტირებას",
-          "scoped სერვისის singleton-ად ქცევას"
-        ],
-        "en": [
-          "Switching the middleware on by a clear name",
-          "Running the middleware on another server",
-          "Automatic testing of the class",
-          "Turning a scoped service into a singleton"
-        ]
-      },
-      "correct": 0
     }
   ]
 }

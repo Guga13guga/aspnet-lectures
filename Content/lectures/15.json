@@ -2,8 +2,8 @@
   "number": 15,
   "module": 4,
   "title": {
-    "ka": "რატომ DTO",
-    "en": "Why DTOs"
+    "ka": "კონფიგურაცია და appsettings",
+    "en": "Configuration and appsettings"
   },
   "slides": [
     {
@@ -13,119 +13,134 @@
       },
       "bullets": {
         "ka": [
-          "რა არის მოდელი და რა არის DTO",
-          "როგორ ჟონავს საიდუმლო ველები",
-          "რა არის over-posting",
-          "Request და response DTO"
+          "რატომ ვწერთ პარამეტრებს კოდის გარეთ",
+          "appsettings.json და IConfiguration",
+          "გარემოები: Development და Production",
+          "საიდუმლო მნიშვნელობების შენახვა",
+          "Options pattern და მისი შემოწმება"
         ],
         "en": [
-          "What a model is and what a DTO is",
-          "How secret fields leak",
-          "What over-posting is",
-          "Request and response DTOs"
+          "Why settings live outside the code",
+          "appsettings.json and IConfiguration",
+          "Environments: Development and Production",
+          "Keeping secret values safe",
+          "The Options pattern and its validation"
         ]
       }
     },
     {
       "title": {
-        "ka": "წარმოიდგინეთ რესტორნის მენიუ",
-        "en": "Imagine a restaurant menu"
+        "ka": "წარმოიდგინეთ სარეცხი მანქანა",
+        "en": "Imagine a washing machine"
       },
       "text": {
-        "ka": "სამზარეულოს წიგნში რეცეპტები, ფასები და შენიშვნებია. სტუმარს წიგნს არ აძლევენ, აძლევენ მენიუს.",
-        "en": "The kitchen book holds recipes, costs and private notes. A guest is not given that book, only the menu."
+        "ka": "ერთი და იგივე მანქანა რეცხავს 30 ან 60 გრადუსზე. მანქანას არ შლით. უბრალოდ ღილაკს ატრიალებთ.",
+        "en": "The same machine washes at 30 or 60 degrees. You do not take it apart. You just turn a knob."
       },
       "note": {
-        "ka": "მოდელი სამზარეულოს წიგნია, DTO კი მენიუ: მხოლოდ ის, რაც გარეთ უნდა გავიდეს.",
-        "en": "The model is the kitchen book; the DTO is the menu: only what may go outside."
+        "ka": "კონფიგურაცია აპლიკაციის ღილაკებია: კოდი იგივეა, პარამეტრები იცვლება.",
+        "en": "Configuration is the knobs of your app: the code stays, the settings change."
       }
     },
     {
       "title": {
-        "ka": "ჩვენი შიდა მოდელი",
-        "en": "Our internal model"
+        "ka": "რატომ კოდის გარეთ",
+        "en": "Why outside the code"
       },
-      "text": {
-        "ka": "ეს კლასი აპლიკაციის შიგნით გვჭირდება.",
-        "en": "We need this class inside the application."
-      },
-      "code": "public class User\n{\n    public int Id { get; set; }\n    public required string Email { get; set; }\n    public required string DisplayName { get; set; }\n\n    // Secret or private: the client must not see or change these\n    public required string PasswordHash { get; set; }\n    public bool IsAdmin { get; set; }\n    public string? InternalNote { get; set; }\n}",
-      "note": {
-        "ka": "მოდელი (domain model) არის ჩვენი შიდა მონაცემი. hash კი პაროლის გადაქცეული, დაუკითხავი ფორმაა.",
-        "en": "A domain model is our internal data. A hash is a scrambled form of a password."
+      "table": {
+        "headers": {
+          "ka": [
+            "კითხვა",
+            "კოდში ჩაწერილი",
+            "კოდის გარეთ"
+          ],
+          "en": [
+            "Question",
+            "Written in code",
+            "Outside the code"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ფასი შეიცვალა",
+              "თავიდან ვაწყობთ",
+              "ფაილს ვცვლით"
+            ],
+            [
+              "სატესტო და რეალური სერვერი",
+              "ორი სხვადასხვა კოდი",
+              "ერთი კოდი"
+            ],
+            [
+              "პაროლი",
+              "ყველა ხედავს",
+              "ცალკე ინახება"
+            ]
+          ],
+          "en": [
+            [
+              "The price changed",
+              "Build again",
+              "Edit a file"
+            ],
+            [
+              "Test and real server",
+              "Two versions of code",
+              "One version of code"
+            ],
+            [
+              "A password",
+              "Everyone sees it",
+              "Kept separately"
+            ]
+          ]
+        }
       }
     },
     {
       "title": {
-        "ka": "რა ხდება, თუ მოდელს დავაბრუნებთ",
-        "en": "What if we return the model"
+        "ka": "appsettings.json",
+        "en": "appsettings.json"
       },
       "text": {
-        "ka": "JSON-ში ყველა საჯარო თვისება მოხვდება.",
-        "en": "Every public property ends up in the JSON."
+        "ka": "ეს პროექტის მთავარი პარამეტრების ფაილია. ფორმატი JSON-ია: სახელი და მნიშვნელობა.",
+        "en": "This is the main settings file of the project. The format is JSON: a name and a value."
       },
-      "code": "GET /api/bad-users/5\n\n{\n  \"id\": 5,\n  \"email\": \"student@example.test\",\n  \"displayName\": \"Nino\",\n  \"passwordHash\": \"<hash leaked>\",\n  \"isAdmin\": false,\n  \"internalNote\": \"<private note leaked>\"\n}",
+      "code": "{\n  \"Shop\": {\n    \"Name\": \"Green Market\",\n    \"Delivery\": {\n      \"Price\": 5,\n      \"FreeFrom\": 50\n    }\n  }\n}",
       "note": {
-        "ka": "ამას ჰქვია მონაცემის გაჟონვა: გარეთ გავიდა ის, რაც არ უნდა გასულიყო.",
-        "en": "This is a data leak: something went out that should not have."
+        "ka": "ფიგურული ფრჩხილები ჯგუფს ქმნის. ასეთ ჯგუფს სექცია ჰქვია.",
+        "en": "Curly braces make a group. Such a group is called a section."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: ეკრანი კლინიკის დერეფანში",
-        "en": "Example: the screen in a clinic hall"
+        "ka": "წაკითხვა: IConfiguration",
+        "en": "Reading with IConfiguration"
       },
       "text": {
-        "ka": "დერეფნის ეკრანზე რიგში მყოფი პაციენტის სახელი ჩანს. დიაგნოზი იქ არ უნდა მოხვდეს.",
-        "en": "A screen in the hall shows the name of the next patient. The diagnosis must not appear there."
+        "ka": "ჩადგმულ გასაღებს ორწერტილით ვწერთ: სექცია:სახელი.",
+        "en": "A nested key is written with a colon: Section:Name."
       },
-      "code": "public class Patient          // our internal model\n{\n    public required string Name { get; set; }\n    public required string Diagnosis { get; set; }\n}\n\npublic class QueueItem        // DTO for the screen in the hall\n{\n    public required string Name { get; set; }\n}\n\nvar patient = new Patient { Name = \"Nino\", Diagnosis = \"flu\" };\nvar item = new QueueItem { Name = patient.Name };\n\nConsole.WriteLine(JsonSerializer.Serialize(patient));\nConsole.WriteLine(JsonSerializer.Serialize(item));",
+      "code": "var builder = WebApplication.CreateBuilder(args);\nIConfiguration config = builder.Configuration;\n\n// A text value\nstring? name = config[\"Shop:Name\"];\n\n// A number, converted for us\nint freeFrom = config.GetValue<int>(\"Shop:Delivery:FreeFrom\");\n\n// A whole section, then a key inside it\nvar delivery = config.GetSection(\"Shop:Delivery\");\nstring? price = delivery[\"Price\"];",
       "note": {
-        "ka": "იბეჭდება {\"Name\":\"Nino\",\"Diagnosis\":\"flu\"} და შემდეგ {\"Name\":\"Nino\"}. სცადეთ: Patient-ს დაამატეთ ტელეფონი და ნახეთ, რომელ სტრიქონში გამოჩნდება.",
-        "en": "It prints {\"Name\":\"Nino\",\"Diagnosis\":\"flu\"} and then {\"Name\":\"Nino\"}. Try changing this: add a phone to Patient and see which line shows it."
+        "ka": "თუ გასაღები არ არსებობს, config[...] აბრუნებს null-ს, GetValue<int> კი 0-ს. შეცდომა არ ამოვარდება.",
+        "en": "If a key does not exist, config[...] gives null and GetValue<int> gives 0. No error."
       }
     },
     {
       "title": {
-        "ka": "საშიში კოდი",
-        "en": "Dangerous code"
+        "ka": "მაგალითი: მიტანის ფასი მაღაზიაში",
+        "en": "Example: delivery price in a shop"
       },
       "text": {
-        "ka": "action მთელ მოდელს იღებს.",
-        "en": "The action accepts the whole model."
+        "ka": "ვიყენებთ წინა appsettings.json ფაილს.",
+        "en": "We use the appsettings.json file from before."
       },
-      "code": "// BAD: the client can set every property\n[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, User user, CancellationToken ct)\n{\n    user.Id = id;\n    await users.SaveAsync(user, ct);   // saves IsAdmin too!\n    return NoContent();\n}",
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar config = builder.Configuration;\n\nvar name = config[\"Shop:Name\"];\nvar price = config.GetValue<int>(\"Shop:Delivery:Price\");\n\nConsole.WriteLine($\"{name}: {price} GEL\");",
       "note": {
-        "ka": "კლიენტს ნებისმიერი თვისების შევსება შეუძლია, IsAdmin-ისაც.",
-        "en": "The client can fill any property, including IsAdmin."
-      }
-    },
-    {
-      "title": {
-        "ka": "შეტევა: over-posting",
-        "en": "The attack: over-posting"
-      },
-      "text": {
-        "ka": "ფორმაში მხოლოდ სახელია, მაგრამ მოთხოვნას ხელითაც შეადგენენ.",
-        "en": "The form shows only a name, but anyone can write a request by hand."
-      },
-      "diagram": {
-        "ka": [
-          "ზედმეტი ველი isAdmin",
-          "binding ავსებს მოდელს",
-          "სერვისი ინახავს",
-          "მომხმარებელი ადმინია"
-        ],
-        "en": [
-          "Extra field isAdmin",
-          "Binding fills the model",
-          "The service saves it",
-          "The user is now admin"
-        ]
-      },
-      "note": {
-        "ka": "over-posting (mass assignment) ნიშნავს: იმაზე მეტის გამოგზავნა, ვიდრე ველოდით.",
-        "en": "Over-posting (mass assignment) means sending more than we expected."
+        "ka": "იბეჭდება „Green Market: 5 GEL“. სცადეთ: ფაილში ფასი 8 გახადეთ და თავიდან გაუშვით.",
+        "en": "It prints “Green Market: 5 GEL”. Try changing this: set the price to 8 and run again."
       }
     },
     {
@@ -134,299 +149,341 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "რატომ არ გვიშველის, რომ ფორმაში isAdmin ველი არ ჩანს?",
-        "en": "Why does it not help that the form has no isAdmin field?"
+        "ka": "რომელი გასაღებით წავიკითხავთ FreeFrom მნიშვნელობას?",
+        "en": "Which key reads the FreeFrom value?"
       },
       "answer": {
-        "ka": "მოთხოვნის გაგზავნა ფორმის გარეშეც შეიძლება. დაცვა სერვერზე უნდა იყოს.",
-        "en": "A request can be sent without the form. The protection must be on the server."
+        "ka": "Shop:Delivery:FreeFrom. გზას ზემოდან ქვემოთ ვწერთ, ორწერტილებით.",
+        "en": "Shop:Delivery:FreeFrom. We write the path from top to bottom, with colons."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: ბიბლიოთეკის „ადმინისტრატორი“",
-        "en": "Example: the self-made library admin"
+        "ka": "გარემოები",
+        "en": "Environments"
       },
       "text": {
-        "ka": "მკითხველი სახელის შეცვლისას ფარულად ამატებს IsAdmin: true-ს.",
-        "en": "While changing their name, a reader secretly adds IsAdmin: true."
-      },
-      "code": "public class Member              // our model\n{\n    public string Name { get; set; } = \"\";\n    public bool IsAdmin { get; set; }\n}\n\npublic class RenameRequest       // DTO: only what may change\n{\n    public string Name { get; set; } = \"\";\n}\n\nvar json = \"\"\"{ \"Name\": \"Nika\", \"IsAdmin\": true }\"\"\";\n\nvar bad = JsonSerializer.Deserialize<Member>(json)!;\nConsole.WriteLine($\"Model: IsAdmin = {bad.IsAdmin}\");\n\nvar safe = JsonSerializer.Deserialize<RenameRequest>(json)!;\nvar member = new Member { Name = safe.Name };\nConsole.WriteLine($\"DTO:   IsAdmin = {member.IsAdmin}\");",
-      "note": {
-        "ka": "იბეჭდება „Model: IsAdmin = True“ და „DTO: IsAdmin = False“. სცადეთ: დაამატეთ IsAdmin RenameRequest-ში და ხვრელი დაბრუნდება (მაშინ თუ გადააკოპირებთ).",
-        "en": "It prints “Model: IsAdmin = True” and “DTO: IsAdmin = False”. Try changing this: add IsAdmin to RenameRequest and copy it too, and the hole is back."
-      }
-    },
-    {
-      "title": {
-        "ka": "კიდევ ერთი მიზეზი: კონტრაქტი",
-        "en": "One more reason: the contract"
+        "ka": "გარემო ეუბნება აპლიკაციას, სად მუშაობს. მას ASPNETCORE_ENVIRONMENT ცვლადი განსაზღვრავს.",
+        "en": "The environment tells the app where it runs. The ASPNETCORE_ENVIRONMENT variable sets it."
       },
       "table": {
         "headers": {
           "ka": [
-            "შიდა ცვლილება",
-            "მოდელს ვაბრუნებთ",
-            "DTO-ს ვაბრუნებთ"
+            "გარემო",
+            "სად",
+            "რისთვის"
           ],
           "en": [
-            "Internal change",
-            "We return the model",
-            "We return a DTO"
+            "Environment",
+            "Where",
+            "What for"
           ]
         },
         "rows": {
           "ka": [
             [
-              "თვისებას სახელი შეეცვალა",
-              "კლიენტები ტყდება",
-              "იცვლება მხოლოდ კოპირება"
+              "Development",
+              "თქვენი კომპიუტერი",
+              "კოდის წერა"
             ],
             [
-              "დაემატა შიდა ველი",
-              "თავისით ქვეყნდება",
-              "არ ჩანს"
+              "Staging",
+              "სატესტო სერვერი",
+              "შემოწმება"
             ],
             [
-              "ტიპი შეიცვალა",
-              "JSON იცვლება",
-              "DTO უცვლელია"
+              "Production",
+              "რეალური სერვერი",
+              "ნამდვილი მომხმარებლები"
             ]
           ],
           "en": [
             [
-              "A property is renamed",
-              "Clients break",
-              "Only the copying changes"
+              "Development",
+              "Your computer",
+              "Writing code"
             ],
             [
-              "An internal field is added",
-              "Published by itself",
-              "Stays hidden"
+              "Staging",
+              "A test server",
+              "Checking"
             ],
             [
-              "A type changes",
-              "The JSON changes",
-              "The DTO stays"
+              "Production",
+              "The real server",
+              "Real users"
             ]
           ]
         }
       },
       "note": {
-        "ka": "კონტრაქტი არის დაპირება კლიენტისთვის: რა ველები მოვა და რა სახელით.",
-        "en": "A contract is a promise to the client: which fields come, under which names."
+        "ka": "თუ ცვლადი საერთოდ არ არის მითითებული, გარემო Production-ია.",
+        "en": "If the variable is not set at all, the environment is Production."
       }
     },
     {
       "title": {
-        "ka": "რა არის DTO",
-        "en": "What a DTO is"
+        "ka": "appsettings.Development.json",
+        "en": "appsettings.Development.json"
       },
       "text": {
-        "ka": "Data Transfer Object: კლასი, რომელიც მხოლოდ მონაცემს გადაიტანს. ლოგიკა მასში არ არის.",
-        "en": "Data Transfer Object: a class that only carries data. It has no logic."
+        "ka": "ეს ფაილი მხოლოდ Development გარემოში იკითხება. მასში მხოლოდ განსხვავებებს ვწერთ.",
+        "en": "This file is read only in Development. We write only the differences in it."
       },
+      "code": "{\n  \"Shop\": {\n    \"Delivery\": {\n      \"Price\": 0\n    }\n  }\n}",
       "note": {
-        "ka": "request არის რაც შემოდის, response რაც გადის.",
-        "en": "A request is what comes in; a response is what goes out."
+        "ka": "Development-ში Price არის 0. Name და FreeFrom ისევ appsettings.json-იდან მოდის.",
+        "en": "In Development, Price is 0. Name and FreeFrom still come from appsettings.json."
       }
     },
     {
       "title": {
-        "ka": "ნაბიჯი 1: რას ვიღებთ",
-        "en": "Step 1: what we accept"
-      },
-      "code": "public class RegisterUserRequest   // what we ACCEPT\n{\n    [Required, EmailAddress]\n    public required string Email { get; set; }\n\n    [Required, StringLength(50)]\n    public required string DisplayName { get; set; }\n\n    [Required, StringLength(100, MinimumLength = 8)]\n    public required string Password { get; set; }\n}\n\npublic class UpdateProfileRequest  // only what a user may change\n{\n    [Required, StringLength(50)]\n    public required string DisplayName { get; set; }\n}",
-      "note": {
-        "ka": "აქ არ არის Id, IsAdmin და PasswordHash. რაც კლასში არ არის, კლიენტი ვერ ჩაწერს.",
-        "en": "There is no Id, IsAdmin or PasswordHash. What is not in the class cannot be set."
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 2: რას ვაბრუნებთ",
-        "en": "Step 2: what we send"
-      },
-      "code": "public class UserResponse          // what we SEND\n{\n    public required int Id { get; init; }\n    public required string Email { get; init; }\n    public required string DisplayName { get; init; }\n    // No password hash, no IsAdmin, no private note\n}",
-      "note": {
-        "ka": "init ნიშნავს: მნიშვნელობა მხოლოდ შექმნისას იწერება.",
-        "en": "init means the value can be set only when the object is created."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: რომელი ველი სად მიდის?",
-        "en": "Example: which field goes where?"
+        "ka": "launchSettings.json",
+        "en": "launchSettings.json"
       },
       "text": {
-        "ka": "ბიბლიოთეკის Book კლასს რამდენიმე ველი აქვს. თითოეულზე ვკითხულობთ: კლიენტმა უნდა ჩაწეროს? უნდა ნახოს?",
-        "en": "A library Book class has several fields. For each one we ask: may the client write it? May the client see it?"
+        "ka": "ფაილი Properties საქაღალდეშია. ის ამბობს, როგორ გაეშვას პროექტი თქვენს კომპიუტერზე.",
+        "en": "The file is in the Properties folder. It says how to start the project on your computer."
+      },
+      "code": "{\n  \"profiles\": {\n    \"http\": {\n      \"commandName\": \"Project\",\n      \"applicationUrl\": \"http://localhost:5080\",\n      \"environmentVariables\": {\n        \"ASPNETCORE_ENVIRONMENT\": \"Development\"\n      }\n    }\n  }\n}",
+      "note": {
+        "ka": "ამ ფაილს dotnet run და IDE იყენებს. რეალურ სერვერზე ის არ მოქმედებს.",
+        "en": "dotnet run and your IDE use this file. It has no effect on the real server."
+      }
+    },
+    {
+      "title": {
+        "ka": "რომელი წყარო იმარჯვებს",
+        "en": "Which source wins"
+      },
+      "text": {
+        "ka": "წყაროები რიგით იკითხება. ერთნაირი გასაღებისას გვიან წაკითხული იმარჯვებს.",
+        "en": "Sources are read in order. For the same key, the one read later wins."
+      },
+      "diagram": {
+        "ka": [
+          "appsettings.json",
+          "appsettings.{Environment}.json",
+          "User secrets (Development)",
+          "გარემოს ცვლადები",
+          "ბრძანების ხაზი"
+        ],
+        "en": [
+          "appsettings.json",
+          "appsettings.{Environment}.json",
+          "User secrets (Development)",
+          "Environment variables",
+          "Command line"
+        ]
+      },
+      "note": {
+        "ka": "იფიქრეთ სტიკერებზე: ზემოდან დაკრული ფარავს ქვედას.",
+        "en": "Think of stickers: the one put on top covers the one below."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: წიგნის დაბრუნების ვადა",
+        "en": "Example: loan days in a library"
+      },
+      "text": {
+        "ka": "ერთი გასაღები სამ ადგილასაა. გარემო Development-ია.",
+        "en": "One key is in three places. The environment is Development."
+      },
+      "code": "// appsettings.json:              \"Library\": { \"LoanDays\": 14 }\n// appsettings.Development.json:  \"Library\": { \"LoanDays\": 30 }\n// Environment variable:          Library__LoanDays = 7\n\nvar builder = WebApplication.CreateBuilder(args);\nvar days = builder.Configuration.GetValue<int>(\"Library:LoanDays\");\n\nConsole.WriteLine($\"Return in {days} days\");",
+      "note": {
+        "ka": "იბეჭდება „Return in 7 days“. სცადეთ: წაშალეთ ცვლადი და პასუხი 30 გახდება.",
+        "en": "It prints “Return in 7 days”. Try changing this: remove the variable and you get 30."
+      }
+    },
+    {
+      "title": {
+        "ka": "გარემოს ცვლადები",
+        "en": "Environment variables"
+      },
+      "text": {
+        "ka": "სერვერზე პარამეტრს ხშირად ცვლადით ვცვლით. ორწერტილის ნაცვლად ორი ქვედა ტირე იწერება: __",
+        "en": "On a server we often change a setting with a variable. Write two underscores, __, not a colon."
+      },
+      "code": "# PowerShell (Windows)\n$env:Shop__Delivery__Price = \"8\"\ndotnet run\n\n# Bash (Linux, macOS)\nexport Shop__Delivery__Price=8\ndotnet run",
+      "note": {
+        "ka": "Shop__Delivery__Price იგივეა, რაც Shop:Delivery:Price. ორწერტილი ყველა სისტემაში არ მუშაობს.",
+        "en": "Shop__Delivery__Price means Shop:Delivery:Price. A colon does not work on every system."
+      }
+    },
+    {
+      "title": {
+        "ka": "User secrets",
+        "en": "User secrets"
+      },
+      "text": {
+        "ka": "დეველოპმენტის პაროლები პროექტის საქაღალდის გარეთ შევინახოთ.",
+        "en": "Keep your development passwords outside the project folder."
+      },
+      "code": "# Run these in the project folder\ndotnet user-secrets init\ndotnet user-secrets set \"Email:Password\" \"<your-password>\"\ndotnet user-secrets list\n\n# In C# you read it like any other key:\n# builder.Configuration[\"Email:Password\"]",
+      "note": {
+        "ka": "ის მხოლოდ Development-ში იკითხება და დაშიფრული არ არის. რეალური სერვერისთვის არ გამოდგება.",
+        "en": "It is read only in Development and is not encrypted. It is not for the real server."
+      }
+    },
+    {
+      "title": {
+        "ka": "საიდუმლო არასდროს ჩააკომიტოთ",
+        "en": "Never commit secrets"
+      },
+      "bullets": {
+        "ka": [
+          "პაროლი, API key და token ფაილში არ ჩაწეროთ",
+          "appsettings.json-ში დატოვეთ ცარიელი ან <your-key>",
+          "დეველოპმენტში გამოიყენეთ user secrets",
+          "სერვერზე: გარემოს ცვლადი ან საიდუმლოების საცავი",
+          "თუ მაინც გაიპარა, მაშინვე შეცვალეთ"
+        ],
+        "en": [
+          "Do not write passwords, API keys or tokens in files",
+          "In appsettings.json leave it empty or <your-key>",
+          "In development use user secrets",
+          "On servers: environment variables or a secret vault",
+          "If one leaks anyway, replace it at once"
+        ]
+      },
+      "note": {
+        "ka": "Git-ს ისტორია ახსოვს: სტრიქონის შემდეგ წაშლა საკმარისი არ არის.",
+        "en": "Git remembers history: deleting the line later is not enough."
+      }
+    },
+    {
+      "title": {
+        "ka": "Options pattern: კლასი",
+        "en": "The Options pattern: a class"
+      },
+      "text": {
+        "ka": "ტექსტური გასაღებების ნაცვლად სექციას კლასში გადავიტანთ.",
+        "en": "Instead of text keys everywhere, we put a section into a class."
+      },
+      "code": "// appsettings.json:\n// \"Clinic\": { \"Name\": \"Happy Clinic\", \"MinutesPerVisit\": 20 }\n\npublic class ClinicOptions\n{\n    public string Name { get; set; } = \"\";\n    public int MinutesPerVisit { get; set; }\n}\n\n// Program.cs\nbuilder.Services.Configure<ClinicOptions>(\n    builder.Configuration.GetSection(\"Clinic\"));",
+      "note": {
+        "ka": "თვისების სახელი გასაღების სახელს უნდა ემთხვეოდეს. თვისებას set სჭირდება.",
+        "en": "A property name must match the key name. The property needs a set."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ვიზიტი კლინიკაში",
+        "en": "Example: a visit at a clinic"
+      },
+      "text": {
+        "ka": "კონტროლერი პარამეტრებს IOptions<T>-ით იღებს.",
+        "en": "The controller gets the settings through IOptions<T>."
+      },
+      "code": "[ApiController]\n[Route(\"clinic\")]\npublic class ClinicController(IOptions<ClinicOptions> options)\n    : ControllerBase\n{\n    [HttpGet]\n    public string Get()\n    {\n        var clinic = options.Value;\n        return $\"{clinic.Name}: {clinic.MinutesPerVisit} minutes\";\n    }\n}",
+      "note": {
+        "ka": "GET /clinic აბრუნებს „Happy Clinic: 20 minutes“. სცადეთ: ფაილში 30 ჩაწერეთ და თავიდან გაუშვით.",
+        "en": "GET /clinic returns “Happy Clinic: 20 minutes”. Try changing this: put 30 and restart."
+      }
+    },
+    {
+      "title": {
+        "ka": "შემოწმება გაშვებისას",
+        "en": "Validation at startup"
+      },
+      "text": {
+        "ka": "ცუდი პარამეტრი თავიდანვე გამოვაჩინოთ, და არა მომხმარებლის მოთხოვნისას.",
+        "en": "Find a bad setting at the start, not when a user sends a request."
+      },
+      "code": "public class SchoolOptions\n{\n    [Required]\n    public string Name { get; set; } = \"\";\n\n    [Range(1, 40)]\n    public int ClassSize { get; set; }\n}\n\n// Program.cs\nbuilder.Services.AddOptions<SchoolOptions>()\n    .BindConfiguration(\"School\")   // read the section\n    .ValidateDataAnnotations()     // check the attributes\n    .ValidateOnStart();            // check when the app starts",
+      "note": {
+        "ka": "ValidateOnStart-ის გარეშე შემოწმება მხოლოდ პირველი გამოყენებისას მოხდება.",
+        "en": "Without ValidateOnStart the check happens only at first use."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: კლასის ზომა სკოლაში",
+        "en": "Example: class size at a school"
+      },
+      "text": {
+        "ka": "ვიღაცამ შეცდომით 400 ჩაწერა, დასაშვები კი 1-დან 40-მდეა.",
+        "en": "Someone typed 400 by mistake, but only 1 to 40 is allowed."
+      },
+      "code": "{\n  \"School\": {\n    \"Name\": \"Sunny School\",\n    \"ClassSize\": 400\n  }\n}",
+      "note": {
+        "ka": "აპლიკაცია არ ჩაირთვება: OptionsValidationException. შეტყობინებაში ClassSize წერია. სცადეთ: ჩაწერეთ 25.",
+        "en": "The app does not start: OptionsValidationException. The message names ClassSize. Try 25."
+      }
+    },
+    {
+      "title": {
+        "ka": "სამი ინტერფეისი",
+        "en": "Three interfaces"
       },
       "table": {
         "headers": {
           "ka": [
-            "Book-ის ველი",
-            "მოთხოვნაში",
-            "პასუხში"
+            "ინტერფეისი",
+            "ხედავს ცვლილებას?",
+            "როდის გამოვიყენოთ"
           ],
           "en": [
-            "Book field",
-            "In the request",
-            "In the response"
+            "Interface",
+            "Sees changes?",
+            "When to use"
           ]
         },
         "rows": {
           "ka": [
             [
-              "Id",
+              "IOptions<T>",
               "არა",
-              "კი"
+              "ჩვეულებრივ შემთხვევაში"
             ],
             [
-              "Title",
-              "კი",
-              "კი"
+              "IOptionsSnapshot<T>",
+              "დიახ, ახალ მოთხოვნაზე",
+              "scoped სერვისში"
             ],
             [
-              "Author",
-              "კი",
-              "კი"
-            ],
-            [
-              "PurchasePrice",
-              "არა",
-              "არა"
-            ],
-            [
-              "CreatedAt",
-              "არა",
-              "კი"
+              "IOptionsMonitor<T>",
+              "დიახ, მაშინვე",
+              "singleton სერვისში"
             ]
           ],
           "en": [
             [
-              "Id",
+              "IOptions<T>",
               "No",
-              "Yes"
+              "The normal case"
             ],
             [
-              "Title",
-              "Yes",
-              "Yes"
+              "IOptionsSnapshot<T>",
+              "Yes, on a new request",
+              "In a scoped service"
             ],
             [
-              "Author",
-              "Yes",
-              "Yes"
-            ],
-            [
-              "PurchasePrice",
-              "No",
-              "No"
-            ],
-            [
-              "CreatedAt",
-              "No",
-              "Yes"
+              "IOptionsMonitor<T>",
+              "Yes, right away",
+              "In a singleton service"
             ]
           ]
         }
       },
       "note": {
-        "ka": "Id-ს სერვერი ირჩევს, შესყიდვის ფასი კი გარეთ არ გადის. სცადეთ: დაამატეთ ველი ShelfNumber და გადაწყვიტეთ ერთად.",
-        "en": "The server picks Id, and the purchase price never goes out. Try changing this: add a ShelfNumber field and decide together."
+        "ka": "დამწყებისთვის IOptions<T> საკმარისია. Monitor-ში მნიშვნელობა CurrentValue-შია.",
+        "en": "IOptions<T> is enough to begin with. In Monitor the value is in CurrentValue."
       }
     },
     {
       "title": {
-        "ka": "ნაბიჯი 3: კონტროლერი",
-        "en": "Step 3: the controller"
-      },
-      "code": "[HttpGet(\"{id:int}\")]\npublic async Task<ActionResult<UserResponse>> Get(\n    int id, CancellationToken ct)\n{\n    // 1. Get our internal object\n    var user = await users.FindAsync(id, ct);\n    if (user is null) return NotFound();\n\n    // 2. Copy only the safe fields into the DTO\n    return new UserResponse\n    {\n        Id = user.Id,\n        Email = user.Email,\n        DisplayName = user.DisplayName\n    };\n}",
-      "note": {
-        "ka": "მოდელიდან DTO-ში გადაწერას მაპინგი ჰქვია. მას შემდეგ ლექციაზე ვისწავლით.",
-        "en": "Copying from the model into a DTO is called mapping. That is the next lecture."
-      }
-    },
-    {
-      "title": {
-        "ka": "რომელ ოპერაციას რა სჭირდება",
-        "en": "What each operation needs"
-      },
-      "table": {
-        "headers": {
-          "ka": [
-            "ოპერაცია",
-            "შემოდის",
-            "გადის"
-          ],
-          "en": [
-            "Operation",
-            "In",
-            "Out"
-          ]
-        },
-        "rows": {
-          "ka": [
-            [
-              "რეგისტრაცია",
-              "RegisterUserRequest",
-              "UserResponse"
-            ],
-            [
-              "პროფილის შეცვლა",
-              "UpdateProfileRequest",
-              "204 ტანის გარეშე"
-            ],
-            [
-              "ერთის წაკითხვა",
-              "id მისამართში",
-              "UserResponse"
-            ],
-            [
-              "სია",
-              "query პარამეტრები",
-              "მოკლე list DTO"
-            ]
-          ],
-          "en": [
-            [
-              "Register",
-              "RegisterUserRequest",
-              "UserResponse"
-            ],
-            [
-              "Change profile",
-              "UpdateProfileRequest",
-              "204, no body"
-            ],
-            [
-              "Read one",
-              "id in the address",
-              "UserResponse"
-            ],
-            [
-              "List",
-              "Query parameters",
-              "A short list DTO"
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: მოსწავლეების სია",
-        "en": "Example: the list of pupils"
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
       },
       "text": {
-        "ka": "მასწავლებელს სიაში მხოლოდ სახელი და საშუალო ქულა სჭირდება. student არის ობიექტი სახელით, მშობლის ტელეფონით და ქულებით 8, 9, 10.",
-        "en": "A teacher needs only the name and average score in the list. student is an object with a name, a parent’s phone and scores 8, 9, 10."
+        "ka": "აპლიკაცია მუშაობს. ფაილში ფასი შეცვალეთ. IOptions<T> ახალ ფასს დაინახავს?",
+        "en": "The app is running. You change the price in the file. Will IOptions<T> see it?"
       },
-      "code": "public class StudentListItem\n{\n    public required string Name { get; set; }\n    public required double Average { get; set; }\n}\n\nvar student = new Student\n{\n    Name = \"Luka\", ParentPhone = \"<private>\", Scores = [8, 9, 10]\n};\n\nvar row = new StudentListItem\n{\n    Name = student.Name, Average = student.Scores.Average()\n};\nConsole.WriteLine(JsonSerializer.Serialize(row));",
-      "note": {
-        "ka": "იბეჭდება {\"Name\":\"Luka\",\"Average\":9}. ტელეფონი არ ჩანს. სცადეთ: შეცვალეთ ქულები და ნახეთ ახალი საშუალო.",
-        "en": "It prints {\"Name\":\"Luka\",\"Average\":9}. The phone is not there. Try changing this: edit the scores and see the new average."
+      "answer": {
+        "ka": "არა. საჭიროა თავიდან გაშვება, ან IOptionsSnapshot<T> / IOptionsMonitor<T>.",
+        "en": "No. You need a restart, or IOptionsSnapshot<T> / IOptionsMonitor<T>."
       }
     },
     {
@@ -450,46 +507,46 @@
         "rows": {
           "ka": [
             [
-              "ერთი DTO ყველაფრისთვის",
-              "ზედმეტი ველები ბრუნდება",
-              "ყოველ ოპერაციას თავისი"
+              "გასაღებში ბეჭდვითი შეცდომა",
+              "null ან 0, შეცდომის გარეშე",
+              "Options და შემოწმება"
             ],
             [
-              "DTO მოდელის მემკვიდრეა",
-              "ყველა ველი მოყვება",
-              "ცალკე კლასი"
+              "პაროლი appsettings.json-ში",
+              "Git-ში ხვდება",
+              "User secrets"
             ],
             [
-              "[JsonIgnore]-ზე დაყრდნობა",
-              "ახალი ველი ღიაა",
-              "გამოიყენეთ DTO"
+              "ერთი _ ცვლადის სახელში",
+              "მნიშვნელობა არ იცვლება",
+              "ორი: __"
             ],
             [
-              "ჰეში response-ში",
-              "საიდუმლო ჟონავს",
-              "საერთოდ ნუ დაამატებთ"
+              "Snapshot singleton-ში",
+              "DI შეცდომას აგდებს",
+              "IOptionsMonitor<T>"
             ]
           ],
           "en": [
             [
-              "One DTO for everything",
-              "Extra fields return",
-              "One per operation"
+              "A typo in a key",
+              "null or 0, with no error",
+              "Options and validation"
             ],
             [
-              "DTO inherits the model",
-              "All fields come along",
-              "A separate class"
+              "Password in appsettings.json",
+              "It ends up in Git",
+              "User secrets"
             ],
             [
-              "Relying on [JsonIgnore]",
-              "A new field is exposed",
-              "Use a DTO"
+              "One _ in a variable name",
+              "The value does not change",
+              "Use two: __"
             ],
             [
-              "Hash in a response",
-              "A secret leaks",
-              "Never add it"
+              "Snapshot in a singleton",
+              "DI reports an error",
+              "IOptionsMonitor<T>"
             ]
           ]
         }
@@ -501,12 +558,12 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "საჭიროა თუ არა Id ველი RegisterUserRequest-ში?",
-        "en": "Does RegisterUserRequest need an Id field?"
+        "ka": "სერვერზე ფასი ფაილში 5-ია, ცვლადი Shop__Delivery__Price კი 8. რომელი იმუშავებს?",
+        "en": "On a server the file says price 5, the variable Shop__Delivery__Price says 8. Which is used?"
       },
       "answer": {
-        "ka": "არა. Id-ს სერვერი ქმნის, კლიენტი ვერ ირჩევს.",
-        "en": "No. The server creates the Id; the client cannot choose it."
+        "ka": "8. გარემოს ცვლადი ფაილზე გვიან იკითხება, ამიტომ იმარჯვებს.",
+        "en": "8. Environment variables are read after the files, so they win."
       }
     },
     {
@@ -516,14 +573,14 @@
       },
       "bullets": {
         "ka": [
-          "მოდელი შიდაა, DTO საჯარო",
-          "request-ში მხოლოდ ის, რისი შეცვლაც ნებადართულია",
-          "response-ში მხოლოდ ის, რისი ნახვაც ნებადართულია"
+          "პარამეტრები კოდის გარეთ, გვიან წაკითხული იმარჯვებს",
+          "საიდუმლო არასდროს ჩააკომიტოთ",
+          "გამოიყენეთ Options კლასი და შეამოწმეთ გაშვებისას"
         ],
         "en": [
-          "The model is private, the DTO is public",
-          "A request holds only what may be changed",
-          "A response holds only what may be seen"
+          "Settings live outside code; the later source wins",
+          "Never commit a secret",
+          "Use an options class and validate it at startup"
         ]
       }
     },
@@ -534,18 +591,18 @@
       },
       "bullets": {
         "ka": [
-          "1. აიღეთ Employee კლასი: Id, FullName, Email, Salary, IsManager, Notes",
-          "2. გადაწყვიტეთ, რომელი ველია საიდუმლო",
-          "3. შექმენით create და update request DTO",
-          "4. შექმენით response DTO",
-          "5. თითო ველზე დაწერეთ, რატომ არის ან არ არის"
+          "1. appsettings.json-ში დაამატეთ Cafe სექცია",
+          "2. წაიკითხეთ Cafe:Name IConfiguration-ით",
+          "3. შეცვალეთ ის გარემოს ცვლადით",
+          "4. შექმენით CafeOptions და გამოიყენეთ IOptions<T>",
+          "5. დაამატეთ [Range] და ValidateOnStart"
         ],
         "en": [
-          "1. Take an Employee class: Id, FullName, Email, Salary, IsManager, Notes",
-          "2. Decide which fields are secret",
-          "3. Create the create and update request DTOs",
-          "4. Create the response DTO",
-          "5. For each field, write why it is or is not there"
+          "1. Add a Cafe section to appsettings.json",
+          "2. Read Cafe:Name with IConfiguration",
+          "3. Override it with an environment variable",
+          "4. Create CafeOptions and use IOptions<T>",
+          "5. Add [Range] and ValidateOnStart"
         ]
       }
     }

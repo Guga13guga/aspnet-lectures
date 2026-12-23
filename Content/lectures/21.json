@@ -1,9 +1,9 @@
 {
   "number": 21,
-  "module": 6,
+  "module": 5,
   "title": {
-    "ka": "რა არის Middleware",
-    "en": "What middleware is"
+    "ka": "შეცდომების გლობალური დამუშავება და ProblemDetails",
+    "en": "Global error handling and ProblemDetails"
   },
   "slides": [
     {
@@ -13,186 +13,260 @@
       },
       "bullets": {
         "ka": [
-          "რა არის Middleware",
-          "მოთხოვნის გზა: შესვლა და უკან დაბრუნება",
-          "როგორ დავწეროთ პატარა middleware",
-          "როგორ შევაჩეროთ მოთხოვნა",
-          "რა არის HttpContext"
+          "რა არის გამონაკლისი",
+          "რატომ ვამუშავებთ შეცდომებს ერთ ადგილას",
+          "ProblemDetails: შეცდომის სტანდარტული პასუხი",
+          "საკუთარი გამონაკლისები და დამმუშავებელი",
+          "რას ვწერთ ჟურნალში"
         ],
         "en": [
-          "What middleware is",
-          "The path of a request: in and back out",
-          "How to write a small middleware",
-          "How to stop a request",
-          "What HttpContext is"
+          "What an exception is",
+          "Why we handle errors in one place",
+          "ProblemDetails: a standard error answer",
+          "Your own exceptions and a handler",
+          "What goes into the log"
         ]
       }
     },
     {
       "title": {
-        "ka": "წარმოიდგინეთ აეროპორტი",
-        "en": "Imagine an airport"
+        "ka": "წარმოიდგინეთ რესტორანი",
+        "en": "Imagine a restaurant"
       },
       "text": {
-        "ka": "თვითმფრინავამდე რამდენიმე პუნქტს გადიხართ: რეგისტრაცია, უსაფრთხოება, პასპორტი. თითოეული თავის საქმეს აკეთებს. ზოგს შეუძლია გაგაჩეროთ.",
-        "en": "Before the plane you pass several desks: check-in, security, passport. Each does its own job. Some can stop you."
+        "ka": "სამზარეულოში რაღაც გაფუჭდა. სტუმარს მზარეული არ უყვირის. მიმტანი მიდის და მშვიდად ეუბნება: „ბოდიში, ეს კერძი ახლა არ გვაქვს“.",
+        "en": "Something goes wrong in the kitchen. The cook does not shout at the guest. A waiter comes and calmly says: “Sorry, we cannot serve this dish now”."
       },
       "note": {
-        "ka": "Middleware ასეთი პუნქტია: ყველა მოთხოვნა მას გაივლის.",
-        "en": "A middleware is such a desk: every request passes through it."
+        "ka": "ჩვენს API-საც ასეთი მიმტანი სჭირდება: ერთი ადგილი, რომელიც შეცდომას გასაგებ პასუხად აქცევს.",
+        "en": "Our API needs that waiter too: one place that turns an error into a clear answer."
       }
     },
     {
       "title": {
-        "ka": "რა არის Middleware",
-        "en": "What is middleware"
+        "ka": "რა არის გამონაკლისი",
+        "en": "What is an exception"
       },
       "text": {
-        "ka": "Middleware არის კოდის პატარა ნაწილი მოთხოვნასა და თქვენს endpoint-ს შორის.",
-        "en": "Middleware is a small piece of code between the request and your endpoint."
-      },
-      "bullets": {
-        "ka": [
-          "კითხულობს მოთხოვნას",
-          "გადასცემს შემდეგს, ან აჩერებს",
-          "ცვლის ან ამატებს პასუხს"
-        ],
-        "en": [
-          "It can read the request",
-          "It passes it on, or stops it",
-          "It can change or add to the answer"
-        ]
-      },
-      "note": {
-        "ka": "Endpoint არის ადგილი, სადაც მოთხოვნა საბოლოოდ მიდის: თქვენი მეთოდი.",
-        "en": "An endpoint is where the request finally arrives: your method."
-      }
-    },
-    {
-      "title": {
-        "ka": "კონვეიერი",
-        "en": "The pipeline"
-      },
-      "text": {
-        "ka": "Middleware-ები ერთმანეთის მიყოლებით დგას. ამ ჯაჭვს კონვეიერი ჰქვია.",
-        "en": "Middleware stand one after another. This chain is called the pipeline."
+        "ka": "გამონაკლისი არის სიგნალი: „აქ ვეღარ ვაგრძელებ“. throw აგზავნის მას ზემოთ, სანამ ვინმე არ დაიჭერს.",
+        "en": "An exception is a signal: “I cannot continue here”. throw sends it upwards until someone catches it."
       },
       "diagram": {
         "ka": [
-          "მოთხოვნა",
-          "Logging",
-          "Authentication",
-          "Authorization",
-          "Endpoint"
+          "სერვისი აგდებს",
+          "კონტროლერი ვერ იჭერს",
+          "ცენტრალური დამმუშავებელი",
+          "გასაგები პასუხი"
         ],
         "en": [
-          "Request",
-          "Logging",
-          "Authentication",
-          "Authorization",
-          "Endpoint"
+          "The service throws",
+          "The controller does not catch",
+          "The central handler",
+          "A clear answer"
         ]
-      },
-      "note": {
-        "ka": "რიგი განისაზღვრება იმით, თუ რა თანმიმდევრობით დაწერეთ ისინი Program.cs-ში.",
-        "en": "The order is the order in which you write them in Program.cs."
       }
     },
     {
       "title": {
-        "ka": "გზა უკან",
-        "en": "The way back"
+        "ka": "პრობლემა: try/catch ყველგან",
+        "en": "The problem: try/catch everywhere"
       },
       "text": {
-        "ka": "პასუხი იმავე პუნქტებს საპირისპირო რიგით გადის. როგორც სახლში: ბოლოს ჩაცმულს პირველად იხდით.",
-        "en": "The answer passes the same points in reverse. Like clothes: what you put on last comes off first."
+        "ka": "ყოველ მეთოდში ერთი და იგივე კოდი. კიდევ უარესი: ex.Message კლიენტთან მიდის.",
+        "en": "The same code in every method. Even worse: ex.Message goes to the client."
+      },
+      "code": "[HttpGet(\"{id:int}\")]\npublic IActionResult Get(int id)\n{\n    try\n    {\n        return Ok(books.Get(id));\n    }\n    catch (Exception ex)\n    {\n        // Do not do this: it can reveal internal details\n        return BadRequest(ex.Message);\n    }\n}",
+      "note": {
+        "ka": "შიდა შეცდომის ტექსტში შეიძლება იყოს ფაილის გზა ან სერვერის სახელი. ეს თავდამსხმელს ეხმარება.",
+        "en": "An internal error text may contain a file path or a server name. That helps an attacker."
+      }
+    },
+    {
+      "title": {
+        "ka": "ProblemDetails: ერთი ფორმა",
+        "en": "ProblemDetails: one shape"
+      },
+      "text": {
+        "ka": "ეს არის სტანდარტი (RFC 9457): ყველა შეცდომა ერთნაირად გამოიყურება.",
+        "en": "This is a standard (RFC 9457): every error looks the same."
       },
       "table": {
         "headers": {
           "ka": [
-            "კომპონენტი",
-            "შესვლისას",
-            "გამოსვლისას"
+            "ველი",
+            "რას ნიშნავს"
           ],
           "en": [
-            "Component",
-            "On the way in",
-            "On the way out"
+            "Field",
+            "Meaning"
           ]
         },
         "rows": {
           "ka": [
             [
-              "Logging",
-              "რთავს წამზომს",
-              "წერს დროს და კოდს"
+              "type",
+              "შეცდომის ტიპის ბმული"
             ],
             [
-              "Authentication",
-              "ადგენს, ვინ ხართ",
-              "არაფერს"
+              "title",
+              "მოკლე სათაური"
             ],
             [
-              "Authorization",
-              "ამოწმებს უფლებას",
-              "არაფერს"
+              "status",
+              "HTTP კოდი"
+            ],
+            [
+              "detail",
+              "რა მოხდა ამჯერად"
+            ],
+            [
+              "instance",
+              "რომელ მისამართზე"
             ]
           ],
           "en": [
             [
-              "Logging",
-              "Starts a timer",
-              "Writes time and code"
+              "type",
+              "Link for the error type"
             ],
             [
-              "Authentication",
-              "Finds out who you are",
-              "Nothing"
+              "title",
+              "Short title"
             ],
             [
-              "Authorization",
-              "Checks permission",
-              "Nothing"
+              "status",
+              "HTTP code"
+            ],
+            [
+              "detail",
+              "What happened this time"
+            ],
+            [
+              "instance",
+              "At which address"
             ]
           ]
         }
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 1: პირველი middleware",
-        "en": "Step 1: your first middleware"
       },
-      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.Use(async (context, next) =>\n{\n    // 1. On the way in\n    Console.WriteLine(\"Before\");\n\n    // 2. Pass the request on and wait\n    await next(context);\n\n    // 3. On the way out\n    Console.WriteLine(\"After\");\n});\n\napp.MapGet(\"/\", () => \"Hello\");\napp.Run();",
       "note": {
-        "ka": "next ნიშნავს: „შემდეგი, შენი ჯერია“. await ნიშნავს: „დაველოდები, სანამ დაასრულებ“.",
-        "en": "next means: “next one, your turn”. await means: “I wait until you finish”."
+        "ka": "კლიენტის პროგრამისტი ერთხელ სწავლობს ამ ფორმას და ყველა შეცდომას კითხულობს.",
+        "en": "The client developer learns this shape once and can read every error."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: ბიბლიოთეკის ჟურნალი",
-        "en": "Example: a library visitor log"
+        "ka": "მაგალითი: მარაგი არ არის",
+        "en": "Example: out of stock"
       },
       "text": {
-        "ka": "ბიბლიოთეკას სურს ჟურნალში ჩაწეროს, ვინ რა მისამართზე შემოვიდა და რა პასუხი მიიღო.",
-        "en": "A library wants a log: which address was asked for and what answer was given."
+        "ka": "მაღაზიაში დარჩა 2 ნათურა, კლიენტი კი 5-ს ითხოვს.",
+        "en": "A shop has 2 lamps left, but the client asks for 5."
       },
-      "code": "app.Use(async (context, next) =>\n{\n    var request = context.Request;\n    Console.WriteLine($\"IN  {request.Method} {request.Path}\");\n\n    await next(context);\n\n    Console.WriteLine($\"OUT {context.Response.StatusCode}\");\n});\n\napp.MapGet(\"/books\", () => \"All books\");",
+      "code": "// GET /api/lamps/order?count=5\napp.MapGet(\"/api/lamps/order\", (int count) =>\n{\n    var left = 2;\n\n    return count <= left\n        ? Results.Ok(\"Ordered\")\n        : Results.Problem(\n            title: \"Out of stock\",\n            detail: $\"Only {left} lamps are left.\",\n            statusCode: 409);\n});",
       "note": {
-        "ka": "GET /books ბეჭდავს: IN GET /books, მერე OUT 200. სცადეთ: გახსენით /nothing და ნახავთ OUT 404.",
-        "en": "GET /books prints: IN GET /books, then OUT 200. Try changing: open /nothing and you see OUT 404."
+        "ka": "პასუხი: კოდი 409 და {\"title\":\"Out of stock\",\"status\":409,\"detail\":\"Only 2 lamps are left.\",...}. სცადეთ: count=1, პასუხი იქნება 200.",
+        "en": "Answer: code 409 and {\"title\":\"Out of stock\",\"status\":409,\"detail\":\"Only 2 lamps are left.\",...}. Try changing: count=1 gives 200."
       }
     },
     {
       "title": {
-        "ka": "ნაბიჯი 2: ორი middleware",
-        "en": "Step 2: two middleware"
+        "ka": "ნაბიჯი 1: ჩართვა",
+        "en": "Step 1: switch it on"
       },
-      "code": "app.Use(async (context, next) =>\n{\n    Console.WriteLine(\"1\"); // outer, before\n    await next(context);\n    Console.WriteLine(\"4\"); // outer, after\n});\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"2\"); // inner, before\n    await next(context);\n    Console.WriteLine(\"3\"); // inner, after\n});\n\napp.MapGet(\"/\", () => \"Hello\");",
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddControllers();\n// 1. Errors are written as ProblemDetails\nbuilder.Services.AddProblemDetails();\n\nvar app = builder.Build();\n\n// 2. Catches exceptions: put it first\napp.UseExceptionHandler();\n// 3. Adds a body to an empty 404, 405 and so on\napp.UseStatusCodePages();\n\napp.MapControllers();\napp.Run();",
       "note": {
-        "ka": "თოჯინა თოჯინაში: პირველი middleware გარე ფენაა, მეორე შიგნითაა.",
-        "en": "Like nesting dolls: the first middleware is the outer layer, the second sits inside."
+        "ka": "ახლა მოულოდნელი შეცდომა იქცევა 500 პასუხად, შიდა დეტალების გარეშე.",
+        "en": "Now an unexpected error becomes a 500 answer without internal details."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 2: საკუთარი გამონაკლისები",
+        "en": "Step 2: your own exceptions"
+      },
+      "text": {
+        "ka": "სახელი თვითონ ამბობს, რა მოხდა.",
+        "en": "The name itself says what happened."
+      },
+      "code": "// Something was not found\npublic class NotFoundException(string message) : Exception(message);\n\n// The data clashes with existing data\npublic class ConflictException(string message) : Exception(message);\n\npublic class BookService\n{\n    private readonly Dictionary<int, string> _books =\n        new() { [1] = \"Clean Code\" };\n\n    public string Get(int id) =>\n        _books.TryGetValue(id, out var title)\n            ? title\n            : throw new NotFoundException($\"Book {id} was not found.\");\n}",
+      "note": {
+        "ka": "სერვისმა არაფერი იცის 404-ზე. ის მხოლოდ ამბობს: „ვერ ვიპოვე“.",
+        "en": "The service knows nothing about 404. It only says: “I did not find it”."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: წიგნის გატანა",
+        "en": "Example: borrowing a book"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკარი წიგნს გასცემს. წიგნი შეიძლება არ არსებობდეს ან უკვე გატანილი იყოს.",
+        "en": "A librarian lends a book. The book may not exist, or it may already be taken."
+      },
+      "code": "public class NotFoundException(string message) : Exception(message);\npublic class ConflictException(string message) : Exception(message);\n\nvar taken = new Dictionary<int, bool> { [1] = false, [2] = true };\n\nvoid Borrow(int id)\n{\n    if (!taken.TryGetValue(id, out var isTaken))\n        throw new NotFoundException($\"Book {id} not found.\");\n    if (isTaken)\n        throw new ConflictException($\"Book {id} is taken.\");\n}\n\nforeach (var id in new[] { 2, 9 })\n    try { Borrow(id); }\n    catch (Exception ex)\n    { Console.WriteLine($\"{ex.GetType().Name}: {ex.Message}\"); }",
+      "note": {
+        "ka": "იბეჭდება: ConflictException: Book 2 is taken. და NotFoundException: Book 9 not found. სცადეთ: Borrow(1), შეცდომა აღარ იქნება.",
+        "en": "Prints: ConflictException: Book 2 is taken. and NotFoundException: Book 9 not found. Try changing: Borrow(1) works without an error."
+      }
+    },
+    {
+      "title": {
+        "ka": "რომელი გამონაკლისი რომელ კოდს იღებს",
+        "en": "Which exception gets which code"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "გამონაკლისი",
+            "კოდი",
+            "რას ხედავს კლიენტი"
+          ],
+          "en": [
+            "Exception",
+            "Code",
+            "What the client sees"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "NotFoundException",
+              "404",
+              "ჩვენს შეტყობინებას"
+            ],
+            [
+              "ConflictException",
+              "409",
+              "ჩვენს შეტყობინებას"
+            ],
+            [
+              "ყველა დანარჩენი",
+              "500",
+              "მხოლოდ ზოგად ტექსტს"
+            ]
+          ],
+          "en": [
+            [
+              "NotFoundException",
+              "404",
+              "Our message"
+            ],
+            [
+              "ConflictException",
+              "409",
+              "Our message"
+            ],
+            [
+              "Everything else",
+              "500",
+              "Only a general text"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "წესი: კლიენტს ვაჩვენებთ მხოლოდ იმ ტექსტს, რომელიც მისთვის თავად დავწერეთ.",
+        "en": "Rule: we show the client only text that we wrote for them."
       }
     },
     {
@@ -201,140 +275,79 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "წინა კოდში GET / გავაგზავნეთ. რა რიგით დაიბეჭდება რიცხვები და როდის სრულდება endpoint?",
-        "en": "We send GET / to the previous code. In which order are the numbers printed, and when does the endpoint run?"
+        "ka": "სერვისმა ჩააგდო NullReferenceException. რა კოდს მიიღებს კლიენტი და რა ტექსტს?",
+        "en": "A service throws NullReferenceException. Which code and which text does the client get?"
       },
       "answer": {
-        "ka": "1, 2, 3, 4. Endpoint სრულდება 2-სა და 3-ს შორის.",
-        "en": "1, 2, 3, 4. The endpoint runs between 2 and 3."
+        "ka": "500 და მხოლოდ ზოგად ტექსტს. ეს ჩვენი შეცდომაა, დეტალები ჟურნალში რჩება.",
+        "en": "500 and only a general text. It is our bug; the details stay in the log."
       }
     },
     {
       "title": {
-        "ka": "გაჩერება: next-ს არ ვიძახებთ",
-        "en": "Stopping: we do not call next"
+        "ka": "ნაბიჯი 3: დამმუშავებელი",
+        "en": "Step 3: the handler"
       },
       "text": {
-        "ka": "მცველს შეუძლია თქვას: „აქ ჩერდები“.",
-        "en": "A guard can say: “you stop here”."
+        "ka": "IExceptionHandler არის ჩვენი „მიმტანი“.",
+        "en": "IExceptionHandler is our “waiter”."
       },
-      "code": "app.Use(async (context, next) =>\n{\n    // 1. Is the header missing?\n    if (!context.Request.Headers.ContainsKey(\"X-Demo-Client\"))\n    {\n        // 2. Answer ourselves\n        context.Response.StatusCode = 400;\n        await context.Response.WriteAsync(\"X-Demo-Client required\");\n        return; // 3. Stop: next is not called\n    }\n\n    await next(context);\n});",
+      "code": "public class DomainExceptionHandler(IProblemDetailsService problems)\n    : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(\n        HttpContext http, Exception ex, CancellationToken ct)\n    {\n        // 1. Choose the status code\n        int status;\n        if (ex is NotFoundException) status = 404;\n        else if (ex is ConflictException) status = 409;\n        else return false; // 2. Not mine\n        // 3. Write the answer\n        http.Response.StatusCode = status;\n        return await problems.TryWriteAsync(new ProblemDetailsContext\n        {\n            HttpContext = http,\n            ProblemDetails = { Status = status, Detail = ex.Message }\n        });\n    }\n}",
       "note": {
-        "ka": "ამას ინგლისურად short-circuit ჰქვია. Header არის მოთხოვნის თან მიმაგრებული პატარა წარწერა.",
-        "en": "This is called short-circuiting. A header is a small label attached to a request."
+        "ka": "true ნიშნავს: „მე მოვაგვარე“. false ნიშნავს: „სხვამ სცადოს“.",
+        "en": "true means: “I dealt with it”. false means: “let someone else try”."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: ვიტრინა",
-        "en": "Example: a shop window"
+        "ka": "ნაბიჯი 4: ყველა დანარჩენი და ჟურნალი",
+        "en": "Step 4: everything else, and the log"
       },
-      "text": {
-        "ka": "მაღაზიის ვიტრინაში ყურება შეიძლება, შეცვლა კი არა. API მხოლოდ GET-ს იღებს.",
-        "en": "In a shop window you may look but not touch. The API accepts GET only."
-      },
-      "code": "app.Use(async (context, next) =>\n{\n    if (!HttpMethods.IsGet(context.Request.Method))\n    {\n        context.Response.StatusCode = 405; // Method Not Allowed\n        await context.Response.WriteAsync(\"Look only\");\n        return;                            // the endpoint is not reached\n    }\n\n    await next(context);\n});\n\napp.MapGet(\"/items\", () => \"Lamp, Chair\");",
+      "code": "public class FallbackExceptionHandler(\n    ILogger<FallbackExceptionHandler> logger,\n    IProblemDetailsService problems) : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(\n        HttpContext http, Exception ex, CancellationToken ct)\n    {\n        // 1. Full details go to the log only\n        logger.LogError(ex, \"Unhandled error on {Path}\",\n            http.Request.Path);\n        // 2. The client gets a general answer\n        http.Response.StatusCode = 500;\n        return await problems.TryWriteAsync(new ProblemDetailsContext\n        {\n            HttpContext = http,\n            ProblemDetails = { Status = 500, Title = \"Server error\" }\n        });\n    }\n}",
       "note": {
-        "ka": "GET /items აბრუნებს 200-ს. POST /items აბრუნებს 405-ს და ტექსტს Look only. სცადეთ: წაშალეთ return და ნახეთ, რა მოხდება.",
-        "en": "GET /items returns 200. POST /items returns 405 with the text Look only. Try changing: remove return and see what happens."
+        "ka": "ჟურნალი (log) აპლიკაციის დღიურია. .NET 10-იდან დამმუშავებლის მიერ მოგვარებული შეცდომა ავტომატურად აღარ იწერება, ამიტომ თავად ვწერთ.",
+        "en": "A log is the diary of the application. Since .NET 10 an error solved by a handler is not logged automatically, so we log it ourselves."
       }
     },
     {
       "title": {
-        "ka": "HttpContext: მოთხოვნის საქაღალდე",
-        "en": "HttpContext: the folder of a request"
+        "ka": "ნაბიჯი 5: რეგისტრაცია, რიგი მნიშვნელოვანია",
+        "en": "Step 5: register, the order matters"
       },
-      "text": {
-        "ka": "ყოველ მოთხოვნას საკუთარი საქაღალდე აქვს. მასში ყველაფერია.",
-        "en": "Every request has its own folder. Everything is inside."
-      },
-      "table": {
-        "headers": {
-          "ka": [
-            "თვისება",
-            "რა დევს შიგნით"
-          ],
-          "en": [
-            "Property",
-            "What is inside"
-          ]
-        },
-        "rows": {
-          "ka": [
-            [
-              "Request",
-              "მეთოდი, მისამართი, headers, სხეული"
-            ],
-            [
-              "Response",
-              "კოდი, headers, სხეული"
-            ],
-            [
-              "User",
-              "ვინ აგზავნის"
-            ],
-            [
-              "Items",
-              "ჩანაწერები ამ მოთხოვნისთვის"
-            ],
-            [
-              "RequestAborted",
-              "კლიენტი გაითიშა?"
-            ]
-          ],
-          "en": [
-            [
-              "Request",
-              "Method, path, headers, body"
-            ],
-            [
-              "Response",
-              "Code, headers, body"
-            ],
-            [
-              "User",
-              "Who is sending"
-            ],
-            [
-              "Items",
-              "Notes for this request"
-            ],
-            [
-              "RequestAborted",
-              "Did the client leave?"
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: რიგის ნომერი",
-        "en": "Example: a queue number"
-      },
-      "text": {
-        "ka": "კლინიკის შესასვლელში პაციენტს ნომერს აძლევენ, ექიმი კი ამ ნომერს კითხულობს.",
-        "en": "At the clinic door a patient gets a number, and the doctor reads that number."
-      },
-      "code": "var last = 0;\n\napp.Use(async (context, next) =>\n{\n    // Put a note into this request's folder\n    context.Items[\"Number\"] = Interlocked.Increment(ref last);\n    await next(context);\n});\n\napp.MapGet(\"/visit\", (HttpContext context) =>\n    $\"Your number is {context.Items[\"Number\"]}\");",
+      "code": "builder.Services.AddProblemDetails();\n\n// Asked first: handles the errors we know\nbuilder.Services.AddExceptionHandler<DomainExceptionHandler>();\n\n// Asked last: catches everything else\nbuilder.Services.AddExceptionHandler<FallbackExceptionHandler>();",
       "note": {
-        "ka": "პირველი მოთხოვნა აბრუნებს Your number is 1, მეორე Your number is 2. Items მხოლოდ ერთ მოთხოვნას ეკუთვნის.",
-        "en": "The first request returns Your number is 1, the second Your number is 2. Items belongs to one request only."
+        "ka": "ზოგადი დამმუშავებელი რომ პირველი იყოს, 404 აღარასდროს დაბრუნდება.",
+        "en": "If the general handler came first, you would never get a 404."
       }
     },
     {
       "title": {
-        "ka": "წესი: გაგზავნილ წერილს ვერ შეცვლი",
-        "en": "Rule: a sent letter cannot be changed"
+        "ka": "მაგალითი: ექიმი ვერ მოიძებნა",
+        "en": "Example: doctor not found"
       },
       "text": {
-        "ka": "როცა პასუხის გაგზავნა დაიწყო, კოდს და headers-ს ვეღარ შეცვლით. header-ის დასამატებლად გამოიყენეთ OnStarting.",
-        "en": "Once the answer starts going out, you cannot change the code or headers. To add a header, use OnStarting."
+        "ka": "კლინიკის API-ში პაციენტი ეძებს ექიმს ნომრით 7, რომელიც არ არსებობს.",
+        "en": "In a clinic API a patient asks for doctor number 7, who does not exist."
       },
-      "code": "app.Use(async (context, next) =>\n{\n    // Runs just before the answer is sent\n    context.Response.OnStarting(() =>\n    {\n        context.Response.Headers[\"X-Course\"] = \"ASP.NET\";\n        return Task.CompletedTask;\n    });\n\n    await next(context);\n});",
+      "code": "app.UseExceptionHandler();\n\napp.MapGet(\"/api/doctors/{id:int}\", string (int id) =>\n    id == 1\n        ? \"Dr. Demo\"\n        : throw new NotFoundException($\"Doctor {id} was not found.\"));",
       "note": {
-        "ka": "კონვერტზე წარწერა გაგზავნამდე უნდა დააწეროთ.",
-        "en": "Write on the envelope before you post it."
+        "ka": "პასუხი: კოდი 404 და \"detail\":\"Doctor 7 was not found.\". try/catch არ დაგვიწერია. სცადეთ: ისროლეთ ConflictException და ნახეთ 409.",
+        "en": "Answer: code 404 and \"detail\":\"Doctor 7 was not found.\". We wrote no try/catch. Try changing: throw ConflictException and see 409."
+      }
+    },
+    {
+      "title": {
+        "ka": "traceId: შეცდომის ნომერი",
+        "en": "traceId: the number of an error"
+      },
+      "text": {
+        "ka": "ნაგულისხმევ პასუხს traceId აქვს. კლიენტი გვეუბნება ამ ნომერს და ჩვენ ჟურნალში ვპოულობთ ზუსტად იმ შემთხვევას.",
+        "en": "The default answer has a traceId. The client tells us this number and we find that exact case in the log."
+      },
+      "code": "builder.Services.AddProblemDetails(options =>\n{\n    // Runs for every ProblemDetails answer\n    options.CustomizeProblemDetails = context =>\n    {\n        context.ProblemDetails.Instance =\n            context.HttpContext.Request.Path;\n    };\n});",
+      "note": {
+        "ka": "traceId ქვითრის ნომერივითაა: მცირეა, მაგრამ ყველაფერს აპოვნინებს.",
+        "en": "A traceId is like a receipt number: small, yet it finds everything."
       }
     },
     {
@@ -343,12 +356,12 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "middleware-ში await next(context) დაგვავიწყდა და არც პასუხი ჩავწერეთ. მიაღწევს თუ არა მოთხოვნა endpoint-ს?",
-        "en": "We forgot await next(context) and wrote no answer. Does the request reach the endpoint?"
+        "ka": "რატომ არის DomainExceptionHandler რეგისტრირებული Fallback-ზე ადრე?",
+        "en": "Why is DomainExceptionHandler registered before the fallback one?"
       },
       "answer": {
-        "ka": "არა. კონვეიერი ამ ადგილას ჩერდება, კლიენტი კი ცარიელ პასუხს იღებს.",
-        "en": "No. The pipeline stops there and the client gets an empty answer."
+        "ka": "დამმუშავებლები რიგით იკითხება. Fallback ყველაფერს იღებს, ამიტომ ბოლოს უნდა იდგეს.",
+        "en": "Handlers are asked in order. The fallback takes everything, so it must be last."
       }
     },
     {
@@ -372,46 +385,46 @@
         "rows": {
           "ka": [
             [
-              "next await-ის გარეშე",
-              "რიგი და შეცდომები ირევა",
-              "await next(context)"
+              "ex.Message 500 პასუხში",
+              "შიდა დეტალები გაჟონავს",
+              "ზოგადი ტექსტი, დეტალები ჟურნალში"
             ],
             [
-              "header-ის შეცვლა next-ის შემდეგ",
-              "შეცდომა: პასუხი უკვე წავიდა",
-              "OnStarting"
+              "შეცდომაზე 200 კოდი",
+              "კლიენტს ჰგონია, რომ გამოვიდა",
+              "სწორი 4xx ან 5xx"
             ],
             [
-              ".Result ან .Wait()",
-              "სერვერის ნაკადი იბლოკება",
-              "async/await"
+              "ცარიელი catch ბლოკი",
+              "შეცდომა ჩუმად იკარგება",
+              "დავწეროთ ჟურნალში ან არ დავიჭიროთ"
             ],
             [
-              "შემთხვევითი რიგი",
-              "დაცვა არ მუშაობს",
-              "რიგი გავიაზროთ"
+              "UseExceptionHandler ბოლოს",
+              "ადრინდელ შეცდომებს ვერ იჭერს",
+              "დავსვათ პირველად"
             ]
           ],
           "en": [
             [
-              "next without await",
-              "Order and errors get mixed up",
-              "await next(context)"
+              "ex.Message in a 500",
+              "Internal details leak",
+              "General text, details in the log"
             ],
             [
-              "Changing a header after next",
-              "Error: already sent",
-              "OnStarting"
+              "Code 200 for an error",
+              "The client thinks it worked",
+              "A proper 4xx or 5xx"
             ],
             [
-              ".Result or .Wait()",
-              "A server thread is blocked",
-              "async/await"
+              "An empty catch block",
+              "The error silently disappears",
+              "Log it or do not catch it"
             ],
             [
-              "Random order",
-              "Protection fails",
-              "Plan the order"
+              "UseExceptionHandler at the end",
+              "It misses earlier errors",
+              "Put it first"
             ]
           ]
         }
@@ -424,14 +437,14 @@
       },
       "bullets": {
         "ka": [
-          "Middleware ყველა მოთხოვნის გზაზე დგას",
-          "შესვლა ხდება რიგით, დაბრუნება უკუღმა",
-          "next-ის გარეშე მოთხოვნა ჩერდება"
+          "შეცდომებს ერთ ადგილას ვამუშავებთ",
+          "პასუხის ფორმაა ProblemDetails",
+          "დეტალები ჟურნალისთვისაა და არა კლიენტისთვის"
         ],
         "en": [
-          "Middleware stands on the path of every request",
-          "In goes in order, out goes in reverse",
-          "Without next the request stops"
+          "Handle errors in one place",
+          "Answer with ProblemDetails",
+          "Details are for the log, not for the client"
         ]
       }
     },
@@ -442,18 +455,18 @@
       },
       "bullets": {
         "ka": [
-          "1. შექმენით სამი middleware app.Use-ით",
-          "2. თითოეულში დაბეჭდეთ ტექსტი next-მდე და შემდეგ",
-          "3. ჯერ ფურცელზე დაწერეთ მოსალოდნელი რიგი",
-          "4. გაუშვით და შეადარეთ",
-          "5. მეორეში ამოიღეთ next და ახსენით შედეგი"
+          "1. ჩართეთ AddProblemDetails და UseExceptionHandler",
+          "2. შექმენით ForbiddenException",
+          "3. დამმუშავებელში დაუკავშირეთ ის კოდს 403",
+          "4. შექმენით endpoint, რომელიც მოულოდნელ გამონაკლისს აგდებს",
+          "5. შეამოწმეთ: პასუხში დეტალები არ ჩანს, ჟურნალში ჩანს"
         ],
         "en": [
-          "1. Create three middleware with app.Use",
-          "2. In each, print a text before and after next",
-          "3. First write the expected order on paper",
-          "4. Run it and compare",
-          "5. Remove next from the second one and explain"
+          "1. Turn on AddProblemDetails and UseExceptionHandler",
+          "2. Create a ForbiddenException",
+          "3. Map it to code 403 in your handler",
+          "4. Make an endpoint that throws an unexpected exception",
+          "5. Check: no details in the answer, details in the log"
         ]
       }
     }

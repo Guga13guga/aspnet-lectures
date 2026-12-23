@@ -2,8 +2,8 @@
   "number": 16,
   "module": 4,
   "title": {
-    "ka": "ხელით მაპინგი",
-    "en": "Manual mapping"
+    "ka": "ასინქრონული პროგრამირება Web API-ში",
+    "en": "Asynchronous programming in Web API"
   },
   "slides": [
     {
@@ -13,124 +13,144 @@
       },
       "bullets": {
         "ka": [
-          "რა არის მაპინგი",
-          "სად დავწეროთ ის",
-          "მოდელიდან DTO-ში და პირიქით",
-          "არსებული ობიექტის განახლება",
-          "როგორ შევამოწმოთ ტესტით"
+          "რა არის ლოდინი",
+          "სინქრონული და ასინქრონული კოდი",
+          "Task, async და await",
+          "async Web API-ში თავიდან ბოლომდე",
+          "CancellationToken და Task.WhenAll",
+          "ხშირი შეცდომები"
         ],
         "en": [
-          "What mapping is",
-          "Where to write it",
-          "From model to DTO and back",
-          "Updating an existing object",
-          "How to check it with a test"
+          "What waiting is",
+          "Synchronous and asynchronous code",
+          "Task, async and await",
+          "async in a Web API from start to end",
+          "CancellationToken and Task.WhenAll",
+          "Common mistakes"
         ]
       }
     },
     {
       "title": {
-        "ka": "წარმოიდგინეთ ღია ბარათი",
-        "en": "Imagine a postcard"
+        "ka": "წარმოიდგინეთ ოფიციანტი",
+        "en": "Imagine a waiter"
       },
       "text": {
-        "ka": "თქვენს რვეულში ბევრი რამ წერია. ღია ბარათზე მხოლოდ საჭირო ხაზებს გადაწერთ.",
-        "en": "Your notebook holds many things. On a postcard you copy only the lines that are needed."
+        "ka": "ოფიციანტი შეკვეთას სამზარეულოში გადასცემს. ის კარებთან არ დგას. სანამ კერძი მზადდება, სხვა მაგიდას ემსახურება.",
+        "en": "A waiter gives an order to the kitchen. He does not stand at the door. While the food cooks, he serves another table."
       },
       "note": {
-        "ka": "მაპინგი სწორედ ეს გადაწერაა: ერთი ობიექტიდან მეორეში.",
-        "en": "Mapping is exactly that copying: from one object into another."
+        "ka": "ოფიციანტი ნაკადია, კერძის მომზადება კი ლოდინი. კერძი უფრო სწრაფად არ მზადდება.",
+        "en": "The waiter is a thread and the cooking is the waiting. The food does not cook any faster."
       }
     },
     {
       "title": {
-        "ka": "რა არის მაპინგი",
-        "en": "What mapping is"
+        "ka": "რა არის ლოდინი",
+        "en": "What waiting is"
       },
       "text": {
-        "ka": "მონაცემი ორივე მიმართულებით გადადის.",
-        "en": "Data travels in both directions."
-      },
-      "diagram": {
-        "ka": [
-          "Request DTO",
-          "მოდელი",
-          "სერვისი",
-          "Response DTO"
-        ],
-        "en": [
-          "Request DTO",
-          "Model",
-          "Service",
-          "Response DTO"
-        ]
-      },
-      "note": {
-        "ka": "DTO გარეთ გასატანი კლასია, მოდელი კი შიდა.",
-        "en": "A DTO is the class for the outside; the model is for the inside."
-      }
-    },
-    {
-      "title": {
-        "ka": "სად დავწეროთ",
-        "en": "Where to write it"
+        "ka": "ხშირად ჩვენი კოდი არაფერს ითვლის. ის უბრალოდ პასუხს ელოდება.",
+        "en": "Often our code calculates nothing. It just waits for an answer."
       },
       "table": {
         "headers": {
           "ka": [
-            "ვარიანტი",
-            "კარგი",
-            "ცუდი"
+            "ვის ველოდებით",
+            "მაგალითი"
           ],
           "en": [
-            "Option",
-            "Good",
-            "Bad"
+            "Who we wait for",
+            "Example"
           ]
         },
         "rows": {
           "ka": [
             [
-              "პირდაპირ action-ში",
-              "სწრაფია",
-              "მეორდება"
+              "ბაზა",
+              "მაღაზიის შეკვეთების წამოღება"
             ],
             [
-              "Extension მეთოდი",
-              "ერთ ადგილას, მარტივი",
-              "DI სერვისს ვერ იღებს"
+              "სხვა API",
+              "ამინდის სერვისის პასუხი"
             ],
             [
-              "From მეთოდი DTO-ში",
-              "DTO-სთან ახლოსაა",
-              "DTO მოდელზეა დამოკიდებული"
-            ],
-            [
-              "Mapper სერვისი",
-              "DI-ს იყენებს",
-              "მეტი კოდი"
+              "ფაილი",
+              "კლინიკის ანგარიშის წაკითხვა"
             ]
           ],
           "en": [
             [
-              "Inside the action",
-              "Quick",
-              "Gets repeated"
+              "A database",
+              "Getting the orders of a shop"
             ],
             [
-              "Extension method",
-              "One place, simple",
-              "Cannot get DI services"
+              "Another API",
+              "A reply from a weather service"
             ],
             [
-              "From method on the DTO",
-              "Close to the DTO",
-              "DTO depends on the model"
+              "A file",
+              "Reading a clinic report"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "ამას I/O (შეტანა-გამოტანა) ჰქვია: პროცესორი თავისუფალია, პასუხი კი გზაშია.",
+        "en": "This is called I/O (input and output): the processor is free while the answer is on its way."
+      }
+    },
+    {
+      "title": {
+        "ka": "სინქრონული და ასინქრონული",
+        "en": "Synchronous and asynchronous"
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "",
+            "სინქრონული",
+            "ასინქრონული"
+          ],
+          "en": [
+            "",
+            "Synchronous",
+            "Asynchronous"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "ლოდინისას",
+              "ნაკადი დგას",
+              "ნაკადი თავისუფლდება"
             ],
             [
-              "Mapper service",
-              "Can use DI",
-              "More code"
+              "ბევრი მოთხოვნა",
+              "ნაკადები მალე თავდება",
+              "ნაკადები საკმარისია"
+            ],
+            [
+              "კოდში",
+              "Thread.Sleep, ReadAllText",
+              "await Task.Delay, ReadAllTextAsync"
+            ]
+          ],
+          "en": [
+            [
+              "While waiting",
+              "The thread stands still",
+              "The thread is set free"
+            ],
+            [
+              "Many requests",
+              "Threads run out soon",
+              "Threads are enough"
+            ],
+            [
+              "In code",
+              "Thread.Sleep, ReadAllText",
+              "await Task.Delay, ReadAllTextAsync"
             ]
           ]
         }
@@ -138,73 +158,111 @@
     },
     {
       "title": {
-        "ka": "ნაბიჯი 1: რა გვინდა მივიღოთ",
-        "en": "Step 1: what we want to get"
-      },
-      "code": "public class BookResponse\n{\n    public required int Id { get; init; }\n    public required string Title { get; init; }\n    public required decimal Price { get; init; }\n    public required string AuthorName { get; init; }\n}",
-      "note": {
-        "ka": "required ნიშნავს: ეს ველი აუცილებლად უნდა შეავსო, თორემ კოდი არ აიგება.",
-        "en": "required means you must fill this property or the code will not compile."
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 2: extension მეთოდი",
-        "en": "Step 2: an extension method"
-      },
-      "code": "public static class BookMappings\n{\n    // \"this Book book\" lets us write book.ToResponse()\n    public static BookResponse ToResponse(this Book book) => new()\n    {\n        Id = book.Id,\n        Title = book.Title,\n        Price = book.Price,\n        AuthorName = book.Author.Name\n    };\n    // ...\n}",
-      "note": {
-        "ka": "extension მეთოდი არსებულ კლასს „ახალ ღილაკს“ ამატებს, კლასის შეცვლის გარეშე.",
-        "en": "An extension method adds a “new button” to a class without editing the class."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: პაციენტის ბარათი",
-        "en": "Example: a patient card"
+        "ka": "ნაკადი და ნაკადების აუზი",
+        "en": "Threads and the thread pool"
       },
       "text": {
-        "ka": "რეგისტრატურას სჭირდება სრული სახელი და ასაკი. ბაზისური ობიექტი ინახავს სახელს, გვარს და დაბადების წელს.",
-        "en": "The front desk needs a full name and an age. The model keeps the first name, last name and birth year."
+        "ka": "ნაკადი (thread) მუშაა, რომელიც კოდს ასრულებს. აუზი (thread pool) ასეთი მუშების მზა გუნდია. მათი რაოდენობა შეზღუდულია.",
+        "en": "A thread is a worker that runs code. The thread pool is a ready team of such workers. There are not endlessly many."
       },
-      "code": "public class PatientCard\n{\n    public required string FullName { get; set; }\n    public required int Age { get; set; }\n}\n\npublic static class PatientMappings\n{\n    public static PatientCard ToCard(this Patient p, int year) => new()\n    {\n        FullName = $\"{p.FirstName} {p.LastName}\",\n        Age = year - p.BirthYear\n    };\n}\n\nvar patient = new Patient\n{\n    FirstName = \"Ana\", LastName = \"Beridze\", BirthYear = 2000\n};\nvar card = patient.ToCard(2026);\nConsole.WriteLine($\"{card.FullName}, {card.Age}\");",
+      "diagram": {
+        "ka": [
+          "მოვიდა მოთხოვნა",
+          "აუზის ნაკადი იწყებს",
+          "await: ნაკადი ბრუნდება აუზში",
+          "პასუხი მოვიდა",
+          "თავისუფალი ნაკადი აგრძელებს"
+        ],
+        "en": [
+          "A request arrives",
+          "A pool thread starts",
+          "await: the thread goes back",
+          "The answer arrives",
+          "A free thread continues"
+        ]
+      },
       "note": {
-        "ka": "patient.ToCard(2026) ბეჭდავს „Ana Beridze, 26“. სცადეთ: შეცვალეთ დაბადების წელი.",
-        "en": "patient.ToCard(2026) prints “Ana Beridze, 26”. Try changing this: edit the birth year."
+        "ka": "გაგრძელება შეიძლება სხვა ნაკადმა შეასრულოს. ეს ნორმალურია.",
+        "en": "Another thread may do the rest. That is normal."
       }
     },
     {
       "title": {
-        "ka": "ნაბიჯი 3: სიის გადაწერა",
-        "en": "Step 3: converting a list"
-      },
-      "code": "// A list: convert the books one by one\npublic static List<BookResponse> ToResponses(\n    this IEnumerable<Book> books) =>\n    books.Select(ToResponse).ToList();",
-      "note": {
-        "ka": "Select ნიშნავს: „თითო ელემენტი აიღე და გადააქციე“.",
-        "en": "Select means: “take each item and turn it into something else”."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: ფასების ეტიკეტები",
-        "en": "Example: price tags in a shop"
+        "ka": "Task და Task<T>",
+        "en": "Task and Task<T>"
       },
       "text": {
-        "ka": "მაღაზია ბეჭდავს ეტიკეტებს. Fruit-ს აქვს Name, Price და საიდუმლო BuyPrice, PriceTag-ს კი მხოლოდ Label.",
-        "en": "A shop prints price tags. Fruit has Name, Price and a secret BuyPrice; PriceTag has only Label."
+        "ka": "Task არის „დაპირება“: საქმე დასრულდება. Task<T> დასრულებისას შედეგსაც მოგვცემს.",
+        "en": "A Task is a “promise” that the work will finish. A Task<T> also gives a result when it finishes."
       },
-      "code": "List<Fruit> fruits =\n[\n    new() { Name = \"Apple\", Price = 3, BuyPrice = 2 },\n    new() { Name = \"Kiwi\", Price = 7, BuyPrice = 5 }\n];\n\nvar tags = fruits\n    .Select(f => new PriceTag { Label = $\"{f.Name}: {f.Price} GEL\" })\n    .ToList();\n\nforeach (var tag in tags) Console.WriteLine(tag.Label);",
+      "code": "// Task: work with no result\nTask SendReminderAsync() => Task.Delay(500);\n\n// Task<int>: work that gives back a number\nasync Task<int> CountPatientsAsync()\n{\n    await Task.Delay(500);   // pretend we read the data\n    return 12;\n}\n\nawait SendReminderAsync();\nint count = await CountPatientsAsync();\nConsole.WriteLine(count);    // 12",
       "note": {
-        "ka": "იბეჭდება „Apple: 3 GEL“ და „Kiwi: 7 GEL“. სცადეთ: დაამატეთ მესამე ხილი, კოდის დანარჩენი ნაწილი არ იცვლება.",
-        "en": "It prints “Apple: 3 GEL” and “Kiwi: 7 GEL”. Try changing this: add a third fruit; the rest of the code stays."
+        "ka": "Task.Delay აქ ნამდვილ ლოდინს ცვლის. სახელის ბოლოს Async შეთანხმებაა.",
+        "en": "Task.Delay stands in for real waiting here. Ending a name with Async is a convention."
       }
     },
     {
       "title": {
-        "ka": "კონტროლერი მოკლე რჩება",
-        "en": "The controller stays short"
+        "ka": "async და await",
+        "en": "async and await"
       },
-      "code": "[HttpGet]\npublic async Task<ActionResult<List<BookResponse>>> GetAll(\n    CancellationToken ct)\n{\n    var items = await books.GetAllAsync(ct);   // 1. models\n    return items.ToResponses();                // 2. DTOs\n}"
+      "table": {
+        "headers": {
+          "ka": [
+            "სიტყვა",
+            "რას ნიშნავს"
+          ],
+          "en": [
+            "Word",
+            "What it means"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "async",
+              "ამ მეთოდში await-ის გამოყენება შეიძლება"
+            ],
+            [
+              "await",
+              "დაელოდე შედეგს, ნაკადი კი გაათავისუფლე"
+            ],
+            [
+              "Task<T>",
+              "შედეგი მოგვიანებით მოვა"
+            ]
+          ],
+          "en": [
+            [
+              "async",
+              "This method may use await"
+            ],
+            [
+              "await",
+              "Wait for the result and free the thread"
+            ],
+            [
+              "Task<T>",
+              "The result comes later"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "async მარტო კოდს ასინქრონულს არ ხდის. ლოდინისას ნაკადს await ათავისუფლებს.",
+        "en": "async alone does not make code asynchronous. It is await that frees the thread while waiting."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: წიგნის ძებნა ბიბლიოთეკაში",
+        "en": "Example: finding a book in a library"
+      },
+      "code": "async Task<string> FindBookAsync()\n{\n    Console.WriteLine(\"2. Searching...\");\n    await Task.Delay(1000);      // the slow part\n    return \"The Knight's Skin\";\n}\n\nConsole.WriteLine(\"1. Start\");\nTask<string> search = FindBookAsync();   // starts now\nConsole.WriteLine(\"3. I can do other things\");\nstring title = await search;             // wait here\nConsole.WriteLine($\"4. Found: {title}\");",
+      "note": {
+        "ka": "ნომრები რიგით იბეჭდება: 1, 2, 3 და დაახლოებით 1 წამის შემდეგ 4.",
+        "en": "The numbers print in order: 1, 2, 3, and about 1 second later 4."
+      }
     },
     {
       "title": {
@@ -212,105 +270,135 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "რა მოხდება, თუ BookResponse-ს დავუმატებთ required ველს და ToResponse-ში დაგვავიწყდება?",
-        "en": "What happens if we add a required property to BookResponse and forget it in ToResponse?"
+        "ka": "წინა კოდში await search რომ დაგვეწერა „3.“ ხაზის წინ, რა რიგით დაიბეჭდებოდა?",
+        "en": "In the code above, if await search stood before the “3.” line, what would the order be?"
       },
       "answer": {
-        "ka": "კოდი არ აიგება: კომპილატორი თვითონ გვეტყვის.",
-        "en": "The code does not compile: the compiler tells us."
+        "ka": "1, 2, 4, 3. await-ის შემდეგ კოდი მხოლოდ შედეგის მოსვლისას გრძელდება.",
+        "en": "1, 2, 4, 3. The code after await continues only when the result has arrived."
       }
     },
     {
       "title": {
-        "ka": "request-დან მოდელში",
-        "en": "From request to model"
+        "ka": "async action კონტროლერში",
+        "en": "An async controller action"
       },
-      "code": "public static Book ToBook(\n    this CreateBookRequest request, int id, Author author) => new()\n{\n    Id = id,                     // the server chooses it\n    Title = request.Title.Trim(),\n    Price = request.Price,\n    Author = author              // the service finds it\n};",
+      "code": "[ApiController]\n[Route(\"api/patients\")]\npublic class PatientsController : ControllerBase\n{\n    [HttpGet(\"count\")]\n    public async Task<ActionResult<int>> Count()\n    {\n        await Task.Delay(200);   // pretend: slow data source\n        return 12;\n    }\n}",
       "note": {
-        "ka": "Id-სა და ავტორს სერვერი ირჩევს, კლიენტი არა. Trim შლის ზედმეტ შორისებს.",
-        "en": "The server picks the id and author, not the client. Trim removes extra spaces."
+        "ka": "წესი მარტივია: დაწერეთ async, დააბრუნეთ Task<...> და შიგნით გამოიყენეთ await.",
+        "en": "The rule is simple: write async, return Task<...> and use await inside."
       }
     },
     {
       "title": {
-        "ka": "არსებულის განახლება",
-        "en": "Updating an existing one"
-      },
-      "code": "public static void Apply(this Book book, CreateBookRequest request)\n{\n    // Change only what the client may change\n    book.Title = request.Title.Trim();\n    book.Price = request.Price;\n    // Id and Author stay as they are\n}",
-      "note": {
-        "ka": "ახალ ობიექტს არ ვქმნით, ამიტომ დაცული ველები არ იკარგება.",
-        "en": "We do not create a new object, so protected fields are not lost."
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაწილობრივი განახლება (PATCH)",
-        "en": "Partial update (PATCH)"
+        "ka": "async Minimal API-ში",
+        "en": "async in a Minimal API"
       },
       "text": {
-        "ka": "კლიენტი მხოლოდ იმას აგზავნის, რისი შეცვლაც უნდა.",
-        "en": "The client sends only what it wants to change."
+        "ka": "იგივე აზრი: ლამბდას წინ async ეწერება.",
+        "en": "The same idea: write async before the lambda."
       },
-      "code": "public static void ApplyPatch(this Book book, PatchBookRequest patch)\n{\n    // null means \"the client did not send it\"\n    if (patch.Title is not null)\n        book.Title = patch.Title.Trim();\n\n    if (patch.Price is { } price)\n        book.Price = price;\n}",
+      "code": "app.MapGet(\"/menu\", async () =>\n{\n    // read a file without blocking the thread\n    string menu = await File.ReadAllTextAsync(\"menu.txt\");\n    return Results.Text(menu);\n});",
       "note": {
-        "ka": "ეს მარტივი ხერხი ვერ განასხვავებს „არ გამომიგზავნია“-ს და „null გავხადე“-ს.",
-        "en": "This simple way cannot tell “not sent” apart from “make it null”."
+        "ka": "ASP.NET Core თვითონ დაელოდება Task-ს და მერე გაგზავნის პასუხს.",
+        "en": "ASP.NET Core waits for the Task itself and then sends the response."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: მკითხველმა ნომერი შეიცვალა",
-        "en": "Example: a reader changed their number"
+        "ka": "async მთელ ჯაჭვში",
+        "en": "async through the whole chain"
       },
       "text": {
-        "ka": "ბიბლიოთეკის მკითხველი აგზავნის მხოლოდ ახალ ტელეფონს. სახელი უნდა დარჩეს.",
-        "en": "A library reader sends only a new phone number. The name must stay."
+        "ka": "თუ ყველაზე ქვედა ფენა ელოდება, ყველა ფენა მის ზემოთ async უნდა იყოს.",
+        "en": "If the lowest layer waits, every layer above it should be async."
       },
-      "code": "public class Reader\n{\n    public required string Name { get; set; }\n    public required string Phone { get; set; }\n}\n\npublic class PatchReader\n{\n    public string? Name { get; set; }\n    public string? Phone { get; set; }\n}\n\npublic static void ApplyPatch(this Reader reader, PatchReader patch)\n{\n    reader.Name = patch.Name ?? reader.Name;    // null: keep\n    reader.Phone = patch.Phone ?? reader.Phone;\n}\n\nvar reader = new Reader { Name = \"Gio\", Phone = \"old phone\" };\nreader.ApplyPatch(new PatchReader { Phone = \"new phone\" });\nConsole.WriteLine($\"{reader.Name}, {reader.Phone}\");",
+      "diagram": {
+        "ka": [
+          "Controller: await service",
+          "Service: await repository",
+          "Repository: await file / HTTP"
+        ],
+        "en": [
+          "Controller: await service",
+          "Service: await repository",
+          "Repository: await file / HTTP"
+        ]
+      },
       "note": {
-        "ka": "იბეჭდება „Gio, new phone“. სცადეთ: გაგზავნეთ Name-იც და ორივე შეიცვლება.",
-        "en": "It prints “Gio, new phone”. Try changing this: send Name too and both change."
+        "ka": "ერთი დამბლოკავი რგოლი საკმარისია, რომ სარგებელი დაიკარგოს.",
+        "en": "One blocking link is enough to lose the benefit."
       }
     },
     {
       "title": {
-        "ka": "ჩადგმული და გამოთვლილი ველები",
-        "en": "Nested and computed fields"
+        "ka": "მაგალითი: კლინიკის ექიმები",
+        "en": "Example: doctors of a clinic"
       },
-      "code": "public class AuthorResponse\n{\n    public required int Id { get; init; }\n    public required string Name { get; init; }\n}\n\npublic class BookDetailsResponse\n{\n    public required AuthorResponse Author { get; init; } // inner DTO\n    public required string Tags { get; init; }          // computed\n\n    public static BookDetailsResponse From(Book book) => new()\n    {\n        Author = new() { Id = book.Author.Id, Name = book.Author.Name },\n        Tags = string.Join(\", \", book.Tags)   // list -> one text\n    };\n}",
+      "code": "public class DoctorRepository\n{\n    public Task<string[]> GetAllAsync() =>\n        File.ReadAllLinesAsync(\"doctors.txt\");\n}\n\npublic class DoctorService(DoctorRepository repository)\n{\n    public async Task<int> CountAsync()\n    {\n        string[] doctors = await repository.GetAllAsync();\n        return doctors.Length;\n    }\n}\n\n// in the controller:\n// return await service.CountAsync();",
       "note": {
-        "ka": "ჩადგმულ ობიექტს თავისი DTO სჭირდება. გამოთვლილი ველი ბაზაში არ ინახება, ვითვლით.",
-        "en": "A nested object needs its own DTO. A computed field is not stored; we work it out."
+        "ka": "თუ მეთოდი სხვა Task-ს მხოლოდ გადასცემს (როგორც რეპოზიტორი აქ), async და await საჭირო არ არის.",
+        "en": "If a method only passes another Task on (like the repository here), it needs no async or await."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: საგანი სკოლაში",
-        "en": "Example: a school subject"
+        "ka": "სხვა API-ის გამოძახება",
+        "en": "Calling another API"
       },
       "text": {
-        "ka": "საიტზე საგნის ბარათზე ჩანს მასწავლებლის სახელი და მოსწავლეების რაოდენობა, და არა მთელი სია.",
-        "en": "On a school site the subject card shows the teacher’s name and the number of pupils, not the whole list."
+        "ka": "HttpClient-ს ხელით ნუ შექმნით ყოველ მოთხოვნაზე. სთხოვეთ IHttpClientFactory-ს.",
+        "en": "Do not create a new HttpClient by hand for every request. Ask IHttpClientFactory for one."
       },
-      "code": "public class SubjectResponse\n{\n    public required string Title { get; set; }\n    public required string TeacherName { get; set; }  // from inside\n    public required int PupilCount { get; set; }      // computed\n}\n\nvar math = new Subject\n{\n    Title = \"Math\",\n    Teacher = new Teacher { Name = \"Mrs. Maia\" },\n    Pupils = [\"Nino\", \"Luka\", \"Ana\"]\n};\nvar r = new SubjectResponse\n{\n    Title = math.Title,\n    TeacherName = math.Teacher.Name,\n    PupilCount = math.Pupils.Count\n};\nConsole.WriteLine($\"{r.Title}: {r.TeacherName}, {r.PupilCount}\");",
+      "code": "// Program.cs\nbuilder.Services.AddHttpClient(\"weather\", client =>\n    client.BaseAddress = new Uri(\"https://weather.example/\"));\n\npublic class WeatherService(IHttpClientFactory factory)\n{\n    public async Task<string> TodayAsync()\n    {\n        HttpClient client = factory.CreateClient(\"weather\");\n        return await client.GetStringAsync(\"today\");\n    }\n}",
       "note": {
-        "ka": "იბეჭდება „Math: Mrs. Maia, 3“. სცადეთ: დაამატეთ მოსწავლე და რიცხვი 4 გახდება.",
-        "en": "It prints “Math: Mrs. Maia, 3”. Try changing this: add a pupil and the number becomes 4."
+        "ka": "ქარხანა კავშირებს ხელახლა იყენებს. weather.example გამოგონილი მისამართია.",
+        "en": "The factory reuses connections. weather.example is a made-up address."
       }
     },
     {
       "title": {
-        "ka": "შევამოწმოთ ტესტით",
-        "en": "Check it with a test"
+        "ka": "CancellationToken",
+        "en": "CancellationToken"
       },
       "text": {
-        "ka": "ტესტი პატარა პროგრამაა, რომელიც ამოწმებს ჩვენს კოდს. სერვერი არ სჭირდება.",
-        "en": "A test is a small program that checks our code. It needs no server."
+        "ka": "მომხმარებელმა გვერდი დახურა. პასუხს აღარავინ ელოდება. token ამას გვატყობინებს.",
+        "en": "The user closed the page. Nobody waits for the answer any more. The token tells us that."
       },
-      "code": "[Fact]\npublic void ToResponse_copies_fields()\n{\n    // 1. Prepare a book\n    var book = new Book\n    {\n        Id = 7,\n        Title = \"Clean Code\",\n        Author = new Author { Id = 1, Name = \"R. Martin\" }\n    };\n\n    // 2. Map it\n    var response = book.ToResponse();\n\n    // 3. Check the result\n    Assert.Equal(\"Clean Code\", response.Title);\n    Assert.Equal(\"R. Martin\", response.AuthorName);\n}",
+      "code": "app.MapGet(\"/report\", async (CancellationToken ct) =>\n{\n    // stops early if the client goes away\n    await Task.Delay(5000, ct);\n    return \"Report is ready\";\n});",
       "note": {
-        "ka": "[Fact] xUnit-ში ტესტს ნიშნავს. Assert.Equal: ველოდი ამას, მივიღე ეს?",
-        "en": "[Fact] marks a test in xUnit. Assert.Equal asks: did I get what I expected?"
+        "ka": "ASP.NET Core token-ს თვითონ გვაწვდის. გადაეცით ის შემდეგ async მეთოდს, თორემ არაფერი გაჩერდება.",
+        "en": "ASP.NET Core supplies the token. Pass it on to the next async method, or nothing will stop."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ფასი და მარაგი მაღაზიაში",
+        "en": "Example: price and stock in a shop"
+      },
+      "text": {
+        "ka": "ორი გამოძახება ერთმანეთზე არ არის დამოკიდებული. ორივე ერთად დავიწყოთ.",
+        "en": "Two calls do not depend on each other. Let us start both together."
+      },
+      "code": "async Task<decimal> GetPriceAsync()\n{\n    await Task.Delay(1000);\n    return 3.50m;\n}\nasync Task<int> GetStockAsync()\n{\n    await Task.Delay(1000);\n    return 8;\n}\n\nTask<decimal> price = GetPriceAsync();   // start\nTask<int> stock = GetStockAsync();       // start\nawait Task.WhenAll(price, stock);        // wait for both\n\nConsole.WriteLine($\"{await price} GEL, {await stock} left\");",
+      "note": {
+        "ka": "დაახლოებით 1 წამი გადის და არა 2. ერთსა და იმავე EF DbContext-ზე ასე ნუ იზამთ: ის ერთდროულად რამდენიმე ოპერაციას ვერ ასრულებს.",
+        "en": "It takes about 1 second, not 2. Do not do this on the same EF DbContext: it cannot run several operations at once."
+      }
+    },
+    {
+      "title": {
+        "ka": "გამონაკლისები await-თან",
+        "en": "Exceptions with await"
+      },
+      "text": {
+        "ka": "await შეცდომას ჩვეულებრივად გვიბრუნებს. try/catch ისე მუშაობს, როგორც ყოველთვის.",
+        "en": "await gives the error back in the usual way. try/catch works as it always does."
+      },
+      "code": "async Task<string> ReadGradesAsync()\n{\n    try\n    {\n        return await File.ReadAllTextAsync(\"grades.txt\");\n    }\n    catch (FileNotFoundException)\n    {\n        return \"No grades yet\";\n    }\n}",
+      "note": {
+        "ka": "await რომ არ დაგვეწერა და Task პირდაპირ დაგვებრუნებინა, ეს catch გვიანდელ შეცდომას ვერ დაიჭერდა.",
+        "en": "If we returned the Task without await, this catch would miss an error that happens later."
       }
     },
     {
@@ -334,49 +422,84 @@
         "rows": {
           "ka": [
             [
-              "კოპირება ბევრ action-ში",
-              "ერთგან გამოგრჩებათ",
-              "ერთ ადგილას დაწერეთ"
+              ".Result / .Wait()",
+              "ნაკადი იბლოკება",
+              "await"
             ],
             [
-              "ბაზის ძებნა მაპინგში",
-              "კოდი ნელი და რთულია",
-              "ძებნა სერვისში"
+              "async void",
+              "შეცდომას ვერ დაიჭერთ, აპი შეიძლება გაითიშოს",
+              "async Task"
             ],
             [
-              "ჩადგმული null",
-              "NullReferenceException",
-              "შეამოწმეთ ან დატვირთეთ"
+              "await დაგვავიწყდა",
+              "კოდი არ ელოდება, შეცდომა იკარგება",
+              "დაწერეთ await"
             ],
             [
-              "განახლებისას ახალი ობიექტი",
-              "ველები იკარგება",
-              "შეცვალეთ არსებული"
+              "Task.Run I/O-სთვის",
+              "აუზის სხვა ნაკადი იკავებს ადგილს",
+              "გამოიყენეთ ...Async მეთოდი"
             ]
           ],
           "en": [
             [
-              "Copying in many actions",
-              "You miss one place",
-              "Write it once"
+              ".Result / .Wait()",
+              "The thread is blocked",
+              "await"
             ],
             [
-              "Data lookups in a mapping",
-              "Slow and confusing code",
-              "Look up in the service"
+              "async void",
+              "You cannot catch the error; the app may crash",
+              "async Task"
             ],
             [
-              "A null nested object",
-              "NullReferenceException",
-              "Check it or load it"
+              "Forgotten await",
+              "Code does not wait; errors get lost",
+              "Write await"
             ],
             [
-              "A new object on update",
-              "Fields are lost",
-              "Change the existing one"
+              "Task.Run for I/O",
+              "Another pool thread gets busy",
+              "Use the ...Async method"
             ]
           ]
         }
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: სკოლის შეტყობინება",
+        "en": "Example: a school message"
+      },
+      "code": "async Task SendToParentAsync()\n{\n    await Task.Delay(1000);\n    Console.WriteLine(\"Message sent\");\n}\n\n// Bad: nobody waits for the message\n_ = SendToParentAsync();\nConsole.WriteLine(\"Done\");          // printed too early\n\n// Good: wait, then report\nawait SendToParentAsync();\nConsole.WriteLine(\"Done\");",
+      "note": {
+        "ka": "async მეთოდში await-ის გარეშე გამოძახებაზე კომპილატორი გაფრთხილებას (CS4014) იძლევა. _ = ამ გაფრთხილებას მალავს.",
+        "en": "Inside an async method, the compiler warns (CS4014) about a call without await. Writing _ = hides that warning."
+      }
+    },
+    {
+      "title": {
+        "ka": "როდის არ გვეხმარება async",
+        "en": "When async does not help"
+      },
+      "bullets": {
+        "ka": [
+          "ერთი გამოძახება უფრო სწრაფი არ ხდება",
+          "მძიმე გამოთვლა ნაკადს მაინც იკავებს",
+          "ერთი მომხმარებლისთვის განსხვავება თითქმის არ ჩანს",
+          "სარგებელი ბევრი ერთდროული მოთხოვნისას ჩანს"
+        ],
+        "en": [
+          "One query does not get faster",
+          "Heavy calculation still keeps a thread busy",
+          "With one user you hardly see a difference",
+          "The gain shows with many requests at once"
+        ]
+      },
+      "note": {
+        "ka": "async სერვერს მეტი მოთხოვნის მომსახურებაში ეხმარება.",
+        "en": "async helps the server to serve more requests."
       }
     },
     {
@@ -385,12 +508,12 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "PATCH-ით გაიგზავნა მხოლოდ Price. შეიცვლება Title?",
-        "en": "A PATCH sends only Price. Does Title change?"
+        "ka": "სამი დამოუკიდებელი გამოძახება თითო 2 წამი გრძელდება. რამდენ ხანს გაგრძელდება Task.WhenAll-ით?",
+        "en": "Three independent calls take 2 seconds each. How long do they take with Task.WhenAll?"
       },
       "answer": {
-        "ka": "არა. Title null-ია, ანუ არ გამოუგზავნიათ.",
-        "en": "No. Title is null, meaning it was not sent."
+        "ka": "დაახლოებით 2 წამი. რიგრიგობით await-ით დაახლოებით 6 წამი იქნებოდა.",
+        "en": "About 2 seconds. Awaiting them one by one would take about 6 seconds."
       }
     },
     {
@@ -400,14 +523,14 @@
       },
       "bullets": {
         "ka": [
-          "მაპინგი ერთ ადგილას დაწერეთ",
-          "მოდელში მხოლოდ ნებადართული ველები გადაიტანეთ",
-          "ხელით მაპინგი ადვილად იკითხება და იტესტება"
+          "I/O-ს ელოდეთ await-ით, თავიდან ბოლომდე",
+          "არასდროს დაბლოკოთ .Result-ით ან .Wait()-ით",
+          "გადაეცით CancellationToken შემდეგ მეთოდს"
         ],
         "en": [
-          "Write each mapping in one place",
-          "Copy only allowed fields into the model",
-          "Manual mapping is easy to read and test"
+          "Await I/O, all the way through",
+          "Never block with .Result or .Wait()",
+          "Pass the CancellationToken on"
         ]
       }
     },
@@ -418,18 +541,18 @@
       },
       "bullets": {
         "ka": [
-          "1. Employee-სთვის დაწერეთ ToResponse",
-          "2. დაწერეთ ToEmployee request-იდან",
-          "3. დაწერეთ Apply და ApplyPatch",
-          "4. დაამატეთ გამოთვლილი ველი YearsInCompany",
-          "5. დაწერეთ ორი ტესტი"
+          "1. დაწერეთ async endpoint, რომელიც ფაილს კითხულობს",
+          "2. გაიტანეთ კითხვა სერვისში",
+          "3. დაამატეთ CancellationToken",
+          "4. ორი Task.Delay გაუშვით რიგრიგობით და Task.WhenAll-ით",
+          "5. Stopwatch-ით შეადარეთ დრო"
         ],
         "en": [
-          "1. Write ToResponse for Employee",
-          "2. Write ToEmployee from the request",
-          "3. Write Apply and ApplyPatch",
-          "4. Add a computed YearsInCompany field",
-          "5. Write two tests"
+          "1. Write an async endpoint that reads a file",
+          "2. Move the reading into a service",
+          "3. Add a CancellationToken",
+          "4. Run two Task.Delay calls one by one and with Task.WhenAll",
+          "5. Compare the times with a Stopwatch"
         ]
       }
     }

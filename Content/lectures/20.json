@@ -2,8 +2,8 @@
   "number": 20,
   "module": 5,
   "title": {
-    "ka": "შეცდომების გლობალური დამუშავება და ProblemDetails",
-    "en": "Global error handling and ProblemDetails"
+    "ka": "მოთხოვნის ვალიდაცია",
+    "en": "Request validation"
   },
   "slides": [
     {
@@ -13,260 +13,204 @@
       },
       "bullets": {
         "ka": [
-          "რა არის გამონაკლისი",
-          "რატომ ვამუშავებთ შეცდომებს ერთ ადგილას",
-          "ProblemDetails: შეცდომის სტანდარტული პასუხი",
-          "საკუთარი გამონაკლისები და დამმუშავებელი",
-          "რას ვწერთ ჟურნალში"
+          "რატომ ვამოწმებთ შემოსულ მონაცემებს",
+          "წესების დაწერა ატრიბუტებით",
+          "ავტომატური პასუხი 400",
+          "საკუთარი წესები",
+          "რა უნდა შემოწმდეს სერვისში"
         ],
         "en": [
-          "What an exception is",
-          "Why we handle errors in one place",
-          "ProblemDetails: a standard error answer",
-          "Your own exceptions and a handler",
-          "What goes into the log"
+          "Why we check incoming data",
+          "Writing rules with attributes",
+          "The automatic 400 answer",
+          "Your own rules",
+          "What to check in a service"
         ]
       }
     },
     {
       "title": {
-        "ka": "წარმოიდგინეთ რესტორანი",
-        "en": "Imagine a restaurant"
+        "ka": "წარმოიდგინეთ კარის მცველი",
+        "en": "Imagine a doorman"
       },
       "text": {
-        "ka": "სამზარეულოში რაღაც გაფუჭდა. სტუმარს მზარეული არ უყვირის. მიმტანი მიდის და მშვიდად ეუბნება: „ბოდიში, ეს კერძი ახლა არ გვაქვს“.",
-        "en": "Something goes wrong in the kitchen. The cook does not shout at the guest. A waiter comes and calmly says: “Sorry, we cannot serve this dish now”."
+        "ka": "კლუბის კარზე მცველი დგას. ის ბილეთს ამოწმებს. უბილეთო შიგნით ვერ შედის.",
+        "en": "A doorman stands at the club door. He checks tickets. No ticket, no entry."
       },
       "note": {
-        "ka": "ჩვენს API-საც ასეთი მიმტანი სჭირდება: ერთი ადგილი, რომელიც შეცდომას გასაგებ პასუხად აქცევს.",
-        "en": "Our API needs that waiter too: one place that turns an error into a clear answer."
+        "ka": "ვალიდაცია ჩვენი აპლიკაციის კარის მცველია: ცუდი მონაცემები შიგნით არ შემოდის.",
+        "en": "Validation is the doorman of our application: bad data does not get in."
       }
     },
     {
       "title": {
-        "ka": "რა არის გამონაკლისი",
-        "en": "What is an exception"
+        "ka": "რატომ არ ვენდობით კლიენტს",
+        "en": "Why we do not trust the client"
       },
       "text": {
-        "ka": "გამონაკლისი არის სიგნალი: „აქ ვეღარ ვაგრძელებ“. throw აგზავნის მას ზემოთ, სანამ ვინმე არ დაიჭერს.",
-        "en": "An exception is a signal: “I cannot continue here”. throw sends it upwards until someone catches it."
+        "ka": "API-ს ნებისმიერი პროგრამა გამოიძახებს. ვიღაცამ შეიძლება ფორმა საერთოდ გვერდი აუაროს. ამიტომ სერვერი ყველაფერს თავად ამოწმებს.",
+        "en": "Any program can call an API. Someone can skip your web form completely. So the server checks everything itself."
       },
       "diagram": {
         "ka": [
-          "სერვისი აგდებს",
-          "კონტროლერი ვერ იჭერს",
-          "ცენტრალური დამმუშავებელი",
-          "გასაგები პასუხი"
+          "მოთხოვნა",
+          "JSON ხდება ობიექტი",
+          "ვალიდაცია",
+          "თქვენი კოდი"
         ],
         "en": [
-          "The service throws",
-          "The controller does not catch",
-          "The central handler",
-          "A clear answer"
+          "Request",
+          "JSON becomes an object",
+          "Validation",
+          "Your code"
         ]
-      }
-    },
-    {
-      "title": {
-        "ka": "პრობლემა: try/catch ყველგან",
-        "en": "The problem: try/catch everywhere"
       },
-      "text": {
-        "ka": "ყოველ მეთოდში ერთი და იგივე კოდი. კიდევ უარესი: ex.Message კლიენტთან მიდის.",
-        "en": "The same code in every method. Even worse: ex.Message goes to the client."
-      },
-      "code": "[HttpGet(\"{id:int}\")]\npublic IActionResult Get(int id)\n{\n    try\n    {\n        return Ok(books.Get(id));\n    }\n    catch (Exception ex)\n    {\n        // Do not do this: it can reveal internal details\n        return BadRequest(ex.Message);\n    }\n}",
       "note": {
-        "ka": "შიდა შეცდომის ტექსტში შეიძლება იყოს ფაილის გზა ან სერვერის სახელი. ეს თავდამსხმელს ეხმარება.",
-        "en": "An internal error text may contain a file path or a server name. That helps an attacker."
+        "ka": "ვალიდაცია ნიშნავს: შემოწმება, სწორია თუ არა მონაცემი.",
+        "en": "Validation means: checking whether the data is correct."
       }
     },
     {
       "title": {
-        "ka": "ProblemDetails: ერთი ფორმა",
-        "en": "ProblemDetails: one shape"
+        "ka": "ცუდი მოთხოვნა",
+        "en": "A bad request"
       },
       "text": {
-        "ka": "ეს არის სტანდარტი (RFC 9457): ყველა შეცდომა ერთნაირად გამოიყურება.",
-        "en": "This is a standard (RFC 9457): every error looks the same."
+        "ka": "წარმოიდგინეთ, რომ ასეთი რამ მოვიდა. შემოწმების გარეშე ის ჩაიწერება.",
+        "en": "Imagine this arrives. Without a check, it would be saved."
+      },
+      "code": "{\n  \"title\": \"\",\n  \"author\": \"\",\n  \"year\": -50\n}",
+      "note": {
+        "ka": "ცარიელი სათაური და უარყოფითი წელი: კომპიუტერისთვის ეს ჩვეულებრივი მნიშვნელობებია.",
+        "en": "An empty title and a negative year: to a computer these are ordinary values."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 1: DTO და პირველი წესები",
+        "en": "Step 1: a DTO and the first rules"
+      },
+      "text": {
+        "ka": "წესებს პირდაპირ თვისებების თავზე ვწერთ.",
+        "en": "We write the rules right above the properties."
+      },
+      "code": "public class CreateBookRequest\n{\n    // 1. Must be filled, 2 to 200 characters\n    [Required]\n    [StringLength(200, MinimumLength = 2)]\n    public string Title { get; init; } = \"\";\n\n    // 2. Must be filled\n    [Required]\n    public string Author { get; init; } = \"\";\n\n    // 3. int? lets us notice a missing value\n    [Required]\n    [Range(1450, 2100)]\n    public int? Year { get; init; }\n}",
+      "note": {
+        "ka": "DTO არის კლასი, რომელიც აღწერს, რას გვიგზავნის კლიენტი. ატრიბუტი კვადრატულ ფრჩხილებში ჩაწერილი ეტიკეტია.",
+        "en": "A DTO is a class that describes what the client sends. An attribute is a label written in square brackets."
+      }
+    },
+    {
+      "title": {
+        "ka": "სასარგებლო ატრიბუტები",
+        "en": "Useful attributes"
       },
       "table": {
         "headers": {
           "ka": [
-            "ველი",
-            "რას ნიშნავს"
+            "ატრიბუტი",
+            "რას ამოწმებს"
           ],
           "en": [
-            "Field",
-            "Meaning"
+            "Attribute",
+            "What it checks"
           ]
         },
         "rows": {
           "ka": [
             [
-              "type",
-              "შეცდომის ტიპის ბმული"
+              "[Required]",
+              "მნიშვნელობა აუცილებელია"
             ],
             [
-              "title",
-              "მოკლე სათაური"
+              "[StringLength]",
+              "ტექსტის სიგრძე"
             ],
             [
-              "status",
-              "HTTP კოდი"
+              "[Range]",
+              "რიცხვი საზღვრებში"
             ],
             [
-              "detail",
-              "რა მოხდა ამჯერად"
+              "[EmailAddress]",
+              "ელფოსტის ფორმა"
             ],
             [
-              "instance",
-              "რომელ მისამართზე"
+              "[RegularExpression]",
+              "ტექსტის ნიმუში"
             ]
           ],
           "en": [
             [
-              "type",
-              "Link for the error type"
+              "[Required]",
+              "A value must be present"
             ],
             [
-              "title",
-              "Short title"
+              "[StringLength]",
+              "Length of a text"
             ],
             [
-              "status",
-              "HTTP code"
+              "[Range]",
+              "A number within limits"
             ],
             [
-              "detail",
-              "What happened this time"
+              "[EmailAddress]",
+              "Looks like an e-mail"
             ],
             [
-              "instance",
-              "At which address"
+              "[RegularExpression]",
+              "A text pattern"
             ]
           ]
         }
       },
       "note": {
-        "ka": "კლიენტის პროგრამისტი ერთხელ სწავლობს ამ ფორმას და ყველა შეცდომას კითხულობს.",
-        "en": "The client developer learns this shape once and can read every error."
+        "ka": "ეს მზა წესებია. ხშირად საკუთარი კოდის წერა არც გჭირდებათ.",
+        "en": "These rules are ready made. Often you need no code of your own."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: მარაგი არ არის",
-        "en": "Example: out of stock"
+        "ka": "მაგალითი: სკოლაში რეგისტრაცია",
+        "en": "Example: school registration"
       },
       "text": {
-        "ka": "მაღაზიაში დარჩა 2 ნათურა, კლიენტი კი 5-ს ითხოვს.",
-        "en": "A shop has 2 lamps left, but the client asks for 5."
+        "ka": "სკოლა ახალ მოსწავლეს არეგისტრირებს. ასაკი 6-დან 18-მდე უნდა იყოს, ელფოსტა კი სწორი ფორმის.",
+        "en": "A school registers a new pupil. The age must be 6 to 18 and the e-mail must look right."
       },
-      "code": "// GET /api/lamps/order?count=5\napp.MapGet(\"/api/lamps/order\", (int count) =>\n{\n    var left = 2;\n\n    return count <= left\n        ? Results.Ok(\"Ordered\")\n        : Results.Problem(\n            title: \"Out of stock\",\n            detail: $\"Only {left} lamps are left.\",\n            statusCode: 409);\n});",
+      "code": "public class PupilRequest\n{\n    [Required, EmailAddress]\n    public string Email { get; init; } = \"\";\n\n    [Range(6, 18)]\n    public int Age { get; init; }\n}\n\nvar pupil = new PupilRequest { Email = \"nino.school\", Age = 30 };\n\nvar errors = new List<ValidationResult>();\nValidator.TryValidateObject(pupil, new ValidationContext(pupil),\n    errors, validateAllProperties: true);\n\nforeach (var error in errors)\n    Console.WriteLine(error.ErrorMessage);",
       "note": {
-        "ka": "პასუხი: კოდი 409 და {\"title\":\"Out of stock\",\"status\":409,\"detail\":\"Only 2 lamps are left.\",...}. სცადეთ: count=1, პასუხი იქნება 200.",
-        "en": "Answer: code 409 and {\"title\":\"Out of stock\",\"status\":409,\"detail\":\"Only 2 lamps are left.\",...}. Try changing: count=1 gives 200."
+        "ka": "იბეჭდება ორი შეცდომა: ელფოსტისა და ასაკის. სცადეთ: Age = 10 და სწორი ელფოსტა. არაფერი დაიბეჭდება.",
+        "en": "Two errors are printed: one for the e-mail, one for the age. Try changing: Age = 10 and a correct e-mail. Nothing is printed."
       }
     },
     {
       "title": {
-        "ka": "ნაბიჯი 1: ჩართვა",
-        "en": "Step 1: switch it on"
-      },
-      "code": "var builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddControllers();\n// 1. Errors are written as ProblemDetails\nbuilder.Services.AddProblemDetails();\n\nvar app = builder.Build();\n\n// 2. Catches exceptions: put it first\napp.UseExceptionHandler();\n// 3. Adds a body to an empty 404, 405 and so on\napp.UseStatusCodePages();\n\napp.MapControllers();\napp.Run();",
-      "note": {
-        "ka": "ახლა მოულოდნელი შეცდომა იქცევა 500 პასუხად, შიდა დეტალების გარეშე.",
-        "en": "Now an unexpected error becomes a 500 answer without internal details."
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 2: საკუთარი გამონაკლისები",
-        "en": "Step 2: your own exceptions"
+        "ka": "ნაბიჯი 2: [ApiController]",
+        "en": "Step 2: [ApiController]"
       },
       "text": {
-        "ka": "სახელი თვითონ ამბობს, რა მოხდა.",
-        "en": "The name itself says what happened."
+        "ka": "ეს ატრიბუტი წესებს თავად ამოწმებს. თუ რამე არასწორია, თქვენი მეთოდი საერთოდ არ გაეშვება.",
+        "en": "This attribute checks the rules for you. If something is wrong, your method does not run at all."
       },
-      "code": "// Something was not found\npublic class NotFoundException(string message) : Exception(message);\n\n// The data clashes with existing data\npublic class ConflictException(string message) : Exception(message);\n\npublic class BookService\n{\n    private readonly Dictionary<int, string> _books =\n        new() { [1] = \"Clean Code\" };\n\n    public string Get(int id) =>\n        _books.TryGetValue(id, out var title)\n            ? title\n            : throw new NotFoundException($\"Book {id} was not found.\");\n}",
+      "code": "[ApiController]                 // 1. Turns the checks on\n[Route(\"api/books\")]\npublic class BooksController : ControllerBase\n{\n    [HttpPost]\n    public IActionResult Create(CreateBookRequest request)\n    {\n        // 2. Here the data is already valid\n        return Created(\"/api/books/1\", request);\n    }\n}",
       "note": {
-        "ka": "სერვისმა არაფერი იცის 404-ზე. ის მხოლოდ ამბობს: „ვერ ვიპოვე“.",
-        "en": "The service knows nothing about 404. It only says: “I did not find it”."
+        "ka": "400 Bad Request ნიშნავს: „შენი მოთხოვნა არასწორია, გაასწორე და ისევ გამომიგზავნე“.",
+        "en": "400 Bad Request means: “your request is wrong, fix it and send it again”."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: წიგნის გატანა",
-        "en": "Example: borrowing a book"
+        "ka": "რას ხედავს კლიენტი",
+        "en": "What the client sees"
       },
       "text": {
-        "ka": "ბიბლიოთეკარი წიგნს გასცემს. წიგნი შეიძლება არ არსებობდეს ან უკვე გატანილი იყოს.",
-        "en": "A librarian lends a book. The book may not exist, or it may already be taken."
+        "ka": "პასუხი ყოველ არასწორ ველს ჩამოთვლის. ასე კლიენტმა იცის, რა გაასწოროს.",
+        "en": "The answer lists every wrong field, so the client knows what to fix."
       },
-      "code": "public class NotFoundException(string message) : Exception(message);\npublic class ConflictException(string message) : Exception(message);\n\nvar taken = new Dictionary<int, bool> { [1] = false, [2] = true };\n\nvoid Borrow(int id)\n{\n    if (!taken.TryGetValue(id, out var isTaken))\n        throw new NotFoundException($\"Book {id} not found.\");\n    if (isTaken)\n        throw new ConflictException($\"Book {id} is taken.\");\n}\n\nforeach (var id in new[] { 2, 9 })\n    try { Borrow(id); }\n    catch (Exception ex)\n    { Console.WriteLine($\"{ex.GetType().Name}: {ex.Message}\"); }",
+      "code": "{\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Title\": [ \"The Title field is required.\" ],\n    \"Year\": [ \"The field Year must be between 1450 and 2100.\" ]\n  }\n}",
       "note": {
-        "ka": "იბეჭდება: ConflictException: Book 2 is taken. და NotFoundException: Book 9 not found. სცადეთ: Borrow(1), შეცდომა აღარ იქნება.",
-        "en": "Prints: ConflictException: Book 2 is taken. and NotFoundException: Book 9 not found. Try changing: Borrow(1) works without an error."
-      }
-    },
-    {
-      "title": {
-        "ka": "რომელი გამონაკლისი რომელ კოდს იღებს",
-        "en": "Which exception gets which code"
-      },
-      "table": {
-        "headers": {
-          "ka": [
-            "გამონაკლისი",
-            "კოდი",
-            "რას ხედავს კლიენტი"
-          ],
-          "en": [
-            "Exception",
-            "Code",
-            "What the client sees"
-          ]
-        },
-        "rows": {
-          "ka": [
-            [
-              "NotFoundException",
-              "404",
-              "ჩვენს შეტყობინებას"
-            ],
-            [
-              "ConflictException",
-              "409",
-              "ჩვენს შეტყობინებას"
-            ],
-            [
-              "ყველა დანარჩენი",
-              "500",
-              "მხოლოდ ზოგად ტექსტს"
-            ]
-          ],
-          "en": [
-            [
-              "NotFoundException",
-              "404",
-              "Our message"
-            ],
-            [
-              "ConflictException",
-              "409",
-              "Our message"
-            ],
-            [
-              "Everything else",
-              "500",
-              "Only a general text"
-            ]
-          ]
-        }
-      },
-      "note": {
-        "ka": "წესი: კლიენტს ვაჩვენებთ მხოლოდ იმ ტექსტს, რომელიც მისთვის თავად დავწერეთ.",
-        "en": "Rule: we show the client only text that we wrote for them."
+        "ka": "ამ ფორმას ValidationProblemDetails ჰქვია. მისი აწყობა ხელით არ გჭირდებათ.",
+        "en": "This shape is called ValidationProblemDetails. You do not build it by hand."
       }
     },
     {
@@ -275,80 +219,129 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "სერვისმა ჩააგდო NullReferenceException. რა კოდს მიიღებს კლიენტი და რა ტექსტს?",
-        "en": "A service throws NullReferenceException. Which code and which text does the client get?"
+        "ka": "კლიენტმა year საერთოდ არ გამოგზავნა. თვისება რომ int იყოს (და არა int?), რა მოხდებოდა [Required]-ით?",
+        "en": "The client did not send year at all. If the property were int (not int?), what would [Required] do?"
       },
       "answer": {
-        "ka": "500 და მხოლოდ ზოგად ტექსტს. ეს ჩვენი შეცდომაა, დეტალები ჟურნალში რჩება.",
-        "en": "500 and only a general text. It is our bug; the details stay in the log."
+        "ka": "ვერაფერს შეამჩნევდა: int თავისით 0 ხდება, ანუ მნიშვნელობა „არსებობს“. int? კი რჩება null და [Required] მას იჭერს.",
+        "en": "It would not notice: an int becomes 0 by itself, so a value “exists”. An int? stays null and [Required] catches it."
       }
     },
     {
       "title": {
-        "ka": "ნაბიჯი 3: დამმუშავებელი",
-        "en": "Step 3: the handler"
+        "ka": "საკუთარი წესი",
+        "en": "Your own rule"
       },
       "text": {
-        "ka": "IExceptionHandler არის ჩვენი „მიმტანი“.",
-        "en": "IExceptionHandler is our “waiter”."
+        "ka": "როცა მზა ატრიბუტი არ გვყოფნის, ვწერთ საკუთარს. აქ: თარიღი მომავალში არ უნდა იყოს.",
+        "en": "When no ready attribute fits, we write our own. Here: a date must not be in the future."
       },
-      "code": "public class DomainExceptionHandler(IProblemDetailsService problems)\n    : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(\n        HttpContext http, Exception ex, CancellationToken ct)\n    {\n        // 1. Choose the status code\n        int status;\n        if (ex is NotFoundException) status = 404;\n        else if (ex is ConflictException) status = 409;\n        else return false; // 2. Not mine\n        // 3. Write the answer\n        http.Response.StatusCode = status;\n        return await problems.TryWriteAsync(new ProblemDetailsContext\n        {\n            HttpContext = http,\n            ProblemDetails = { Status = status, Detail = ex.Message }\n        });\n    }\n}",
+      "code": "public class NotInFutureAttribute : ValidationAttribute\n{\n    public override bool IsValid(object? value)\n    {\n        // 1. A missing value is the job of [Required]\n        if (value is not DateOnly date) return true;\n\n        // 2. Today or earlier is fine\n        return date <= DateOnly.FromDateTime(DateTime.UtcNow);\n    }\n}\n\npublic class AuthorRequest\n{\n    [NotInFuture(ErrorMessage = \"Birth date is in the future.\")]\n    public DateOnly? BirthDate { get; init; }\n}",
       "note": {
-        "ka": "true ნიშნავს: „მე მოვაგვარე“. false ნიშნავს: „სხვამ სცადოს“.",
-        "en": "true means: “I dealt with it”. false means: “let someone else try”."
+        "ka": "IsValid აბრუნებს true-ს, თუ ყველაფერი რიგზეა, და false-ს, თუ არა.",
+        "en": "IsValid returns true when all is well and false when it is not."
       }
     },
     {
       "title": {
-        "ka": "ნაბიჯი 4: ყველა დანარჩენი და ჟურნალი",
-        "en": "Step 4: everything else, and the log"
-      },
-      "code": "public class FallbackExceptionHandler(\n    ILogger<FallbackExceptionHandler> logger,\n    IProblemDetailsService problems) : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(\n        HttpContext http, Exception ex, CancellationToken ct)\n    {\n        // 1. Full details go to the log only\n        logger.LogError(ex, \"Unhandled error on {Path}\",\n            http.Request.Path);\n        // 2. The client gets a general answer\n        http.Response.StatusCode = 500;\n        return await problems.TryWriteAsync(new ProblemDetailsContext\n        {\n            HttpContext = http,\n            ProblemDetails = { Status = 500, Title = \"Server error\" }\n        });\n    }\n}",
-      "note": {
-        "ka": "ჟურნალი (log) აპლიკაციის დღიურია. .NET 10-იდან დამმუშავებლის მიერ მოგვარებული შეცდომა ავტომატურად აღარ იწერება, ამიტომ თავად ვწერთ.",
-        "en": "A log is the diary of the application. Since .NET 10 an error solved by a handler is not logged automatically, so we log it ourselves."
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 5: რეგისტრაცია, რიგი მნიშვნელოვანია",
-        "en": "Step 5: register, the order matters"
-      },
-      "code": "builder.Services.AddProblemDetails();\n\n// Asked first: handles the errors we know\nbuilder.Services.AddExceptionHandler<DomainExceptionHandler>();\n\n// Asked last: catches everything else\nbuilder.Services.AddExceptionHandler<FallbackExceptionHandler>();",
-      "note": {
-        "ka": "ზოგადი დამმუშავებელი რომ პირველი იყოს, 404 აღარასდროს დაბრუნდება.",
-        "en": "If the general handler came first, you would never get a 404."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: ექიმი ვერ მოიძებნა",
-        "en": "Example: doctor not found"
+        "ka": "მაგალითი: წამლის ვადა",
+        "en": "Example: medicine expiry date"
       },
       "text": {
-        "ka": "კლინიკის API-ში პაციენტი ეძებს ექიმს ნომრით 7, რომელიც არ არსებობს.",
-        "en": "In a clinic API a patient asks for doctor number 7, who does not exist."
+        "ka": "აფთიაქი ახალ წამალს იღებს. ვადაგასული წამლის დამატება არ შეიძლება.",
+        "en": "A pharmacy receives new medicine. An expired medicine must not be added."
       },
-      "code": "app.UseExceptionHandler();\n\napp.MapGet(\"/api/doctors/{id:int}\", string (int id) =>\n    id == 1\n        ? \"Dr. Demo\"\n        : throw new NotFoundException($\"Doctor {id} was not found.\"));",
+      "code": "public class NotExpiredAttribute : ValidationAttribute\n{\n    public override bool IsValid(object? value) =>\n        value is not DateOnly date\n        || date > DateOnly.FromDateTime(DateTime.UtcNow);\n}\n\nvar rule = new NotExpiredAttribute();\nvar today = DateOnly.FromDateTime(DateTime.UtcNow);\n\nConsole.WriteLine(rule.IsValid(today.AddDays(-1))); // yesterday\nConsole.WriteLine(rule.IsValid(today.AddYears(1)));  // next year",
       "note": {
-        "ka": "პასუხი: კოდი 404 და \"detail\":\"Doctor 7 was not found.\". try/catch არ დაგვიწერია. სცადეთ: ისროლეთ ConflictException და ნახეთ 409.",
-        "en": "Answer: code 404 and \"detail\":\"Doctor 7 was not found.\". We wrote no try/catch. Try changing: throw ConflictException and see 409."
+        "ka": "იბეჭდება False, შემდეგ True. სცადეთ: შეამოწმეთ rule.IsValid(today). პასუხი False იქნება.",
+        "en": "Prints False, then True. Try changing: check rule.IsValid(today). The answer is False."
       }
     },
     {
       "title": {
-        "ka": "traceId: შეცდომის ნომერი",
-        "en": "traceId: the number of an error"
+        "ka": "ორი ველი ერთად",
+        "en": "Two fields together"
       },
       "text": {
-        "ka": "ნაგულისხმევ პასუხს traceId აქვს. კლიენტი გვეუბნება ამ ნომერს და ჩვენ ჟურნალში ვპოულობთ ზუსტად იმ შემთხვევას.",
-        "en": "The default answer has a traceId. The client tells us this number and we find that exact case in the log."
+        "ka": "ზოგი წესი ორ მნიშვნელობას ადარებს. ამისთვის არის IValidatableObject.",
+        "en": "Some rules compare two values. IValidatableObject is made for that."
       },
-      "code": "builder.Services.AddProblemDetails(options =>\n{\n    // Runs for every ProblemDetails answer\n    options.CustomizeProblemDetails = context =>\n    {\n        context.ProblemDetails.Instance =\n            context.HttpContext.Request.Path;\n    };\n});",
+      "code": "public class LoanRequest : IValidatableObject\n{\n    public DateOnly From { get; init; }\n    public DateOnly To { get; init; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext ctx)\n    {\n        if (To < From)\n        {\n            yield return new ValidationResult(\n                \"To must not be earlier than From.\", [nameof(To)]);\n        }\n    }\n}",
       "note": {
-        "ka": "traceId ქვითრის ნომერივითაა: მცირეა, მაგრამ ყველაფერს აპოვნინებს.",
-        "en": "A traceId is like a receipt number: small, yet it finds everything."
+        "ka": "yield return ნიშნავს: „დაამატე ეს შეცდომა სიაში“. ეს წესი მაშინ მოწმდება, როცა ატრიბუტები უკვე გავლილია.",
+        "en": "yield return means: “add this error to the list”. This rule runs after the attribute checks pass."
       }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ფასდაკლება მაღაზიაში",
+        "en": "Example: a shop discount"
+      },
+      "text": {
+        "ka": "მაღაზია ფასდაკლებას აკეთებს. ახალი ფასი ძველზე ნაკლები უნდა იყოს.",
+        "en": "A shop makes a discount. The new price must be lower than the old one."
+      },
+      "code": "public class DiscountRequest : IValidatableObject\n{\n    public decimal OldPrice { get; init; }\n    public decimal NewPrice { get; init; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext ctx)\n    {\n        if (NewPrice >= OldPrice)\n            yield return new ValidationResult(\n                \"NewPrice must be lower than OldPrice.\");\n    }\n}\n\nvar sale = new DiscountRequest { OldPrice = 50, NewPrice = 60 };\n\nforeach (var error in sale.Validate(new ValidationContext(sale)))\n    Console.WriteLine(error.ErrorMessage);",
+      "note": {
+        "ka": "იბეჭდება: NewPrice must be lower than OldPrice. სცადეთ: NewPrice = 40. შეცდომა აღარ იქნება.",
+        "en": "Prints: NewPrice must be lower than OldPrice. Try changing: NewPrice = 40. No error is left."
+      }
+    },
+    {
+      "title": {
+        "ka": "წესი, რომელსაც მონაცემები სჭირდება",
+        "en": "A rule that needs data"
+      },
+      "text": {
+        "ka": "„ასეთი სათაური უკვე არსებობს?“ ამის გასაგებად შენახულ წიგნებს უნდა ჩავხედოთ. ამას სერვისი აკეთებს.",
+        "en": "“Does this title already exist?” We must look at the saved books. A service does that."
+      },
+      "code": "public class BookService\n{\n    // A simple in-memory list of titles\n    private readonly HashSet<string> _titles =\n        new(StringComparer.OrdinalIgnoreCase);\n\n    private readonly Lock _lock = new();\n\n    // false means: this title is already taken\n    public bool TryAdd(string title)\n    {\n        lock (_lock)\n        {\n            return _titles.Add(title);\n        }\n    }\n}",
+      "note": {
+        "ka": "lock არ აძლევს ორ მოთხოვნას ერთდროულად შეცვალოს სია. სერვისი Singleton-ად ვარეგისტრიროთ.",
+        "en": "lock stops two requests changing the list at once. Register this service as a Singleton."
+      }
+    },
+    {
+      "title": {
+        "ka": "დავაბრუნოთ 409",
+        "en": "Return 409"
+      },
+      "text": {
+        "ka": "კონტროლერი სერვისს ეკითხება და შესაბამის პასუხს ირჩევს.",
+        "en": "The controller asks the service and chooses the right answer."
+      },
+      "code": "[HttpPost]\npublic IActionResult Create(CreateBookRequest request)\n{\n    // 1. Format rules were already checked\n    if (!books.TryAdd(request.Title))\n    {\n        // 2. Business rule: the title is taken\n        return Problem(\n            title: \"A book with this title already exists.\",\n            statusCode: StatusCodes.Status409Conflict);\n    }\n\n    // 3. All good\n    return Created(\"/api/books/1\", request);\n}",
+      "note": {
+        "ka": "409 Conflict ნიშნავს: მოთხოვნა სწორადაა დაწერილი, მაგრამ არსებულ მონაცემებს ეჯახება.",
+        "en": "409 Conflict means: the request is well written but clashes with existing data."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: კლინიკაში ჯავშანი",
+        "en": "Example: a clinic booking"
+      },
+      "text": {
+        "ka": "კლინიკაში ერთ საათზე მხოლოდ ერთი პაციენტის ჩაწერა შეიძლება.",
+        "en": "A clinic can book only one patient for each hour."
+      },
+      "code": "public class BookingRequest\n{\n    [Required] public string Time { get; init; } = \"\";\n}\n\nvar taken = new ConcurrentDictionary<string, bool>();\n\napp.MapPost(\"/api/bookings\", (BookingRequest request) =>\n    taken.TryAdd(request.Time, true)          // false: already taken\n        ? Results.Created()\n        : Results.Conflict(\"This hour is taken.\"));",
+      "note": {
+        "ka": "POST 10:00-ზე პირველად აბრუნებს 201-ს, მეორედ 409-ს. სცადეთ: გამოგზავნეთ 11:00, ისევ 201 იქნება.",
+        "en": "The first POST for 10:00 returns 201, the second returns 409. Try changing: send 11:00 and you get 201 again."
+      }
+    },
+    {
+      "title": {
+        "ka": "ვალიდაცია Minimal API-ში",
+        "en": "Validation in Minimal APIs"
+      },
+      "text": {
+        "ka": ".NET 10-იდან ერთი ხაზია საჭირო.",
+        "en": "Since .NET 10 you need just one line."
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\n\n// 1. Turn the checks on\nbuilder.Services.AddValidation();\n\nvar app = builder.Build();\n\n// 2. A bad request gets 400 before your code runs\napp.MapPost(\"/api/books\", (CreateBookRequest request) =>\n    TypedResults.Created(\"/api/books/1\", request));\n\napp.Run();"
     },
     {
       "title": {
@@ -356,12 +349,12 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "რატომ არის DomainExceptionHandler რეგისტრირებული Fallback-ზე ადრე?",
-        "en": "Why is DomainExceptionHandler registered before the fallback one?"
+        "ka": "„სათაური ცარიელია“ და „ასეთი სათაური უკვე არსებობს“. სად ვამოწმებთ თითოეულს და რა კოდს ვაბრუნებთ?",
+        "en": "“The title is empty” and “this title already exists”. Where do we check each, and which code do we return?"
       },
       "answer": {
-        "ka": "დამმუშავებლები რიგით იკითხება. Fallback ყველაფერს იღებს, ამიტომ ბოლოს უნდა იდგეს.",
-        "en": "Handlers are asked in order. The fallback takes everything, so it must be last."
+        "ka": "ცარიელი სათაური: DTO-ს ატრიბუტი, 400. არსებული სათაური: სერვისი, 409.",
+        "en": "Empty title: an attribute on the DTO, 400. Existing title: a service, 409."
       }
     },
     {
@@ -385,46 +378,46 @@
         "rows": {
           "ka": [
             [
-              "ex.Message 500 პასუხში",
-              "შიდა დეტალები გაჟონავს",
-              "ზოგადი ტექსტი, დეტალები ჟურნალში"
+              "მხოლოდ ბრაუზერში შემოწმება",
+              "ცუდი მონაცემი სერვერამდე აღწევს",
+              "სერვერზეც შევამოწმოთ"
             ],
             [
-              "შეცდომაზე 200 კოდი",
-              "კლიენტს ჰგონია, რომ გამოვიდა",
-              "სწორი 4xx ან 5xx"
+              "შიდა კლასის პირდაპირ მიღება",
+              "კლიენტი ზედმეტ ველებს შეცვლის",
+              "მივიღოთ DTO"
             ],
             [
-              "ცარიელი catch ბლოკი",
-              "შეცდომა ჩუმად იკარგება",
-              "დავწეროთ ჟურნალში ან არ დავიჭიროთ"
+              "სავალდებულო int",
+              "გამოტოვებული ხდება 0",
+              "int? და [Required]"
             ],
             [
-              "UseExceptionHandler ბოლოს",
-              "ადრინდელ შეცდომებს ვერ იჭერს",
-              "დავსვათ პირველად"
+              "შიდა დეტალები შეცდომის ტექსტში",
+              "თავდამსხმელი ბევრს იგებს",
+              "მოკლე, ზოგადი ტექსტი"
             ]
           ],
           "en": [
             [
-              "ex.Message in a 500",
-              "Internal details leak",
-              "General text, details in the log"
+              "Checking only in the browser",
+              "Bad data reaches the server",
+              "Check on the server too"
             ],
             [
-              "Code 200 for an error",
-              "The client thinks it worked",
-              "A proper 4xx or 5xx"
+              "Accepting your internal class",
+              "The client can set extra fields",
+              "Accept a DTO"
             ],
             [
-              "An empty catch block",
-              "The error silently disappears",
-              "Log it or do not catch it"
+              "A required int",
+              "Missing becomes 0",
+              "int? with [Required]"
             ],
             [
-              "UseExceptionHandler at the end",
-              "It misses earlier errors",
-              "Put it first"
+              "Internal details in messages",
+              "An attacker learns a lot",
+              "Short, general text"
             ]
           ]
         }
@@ -437,14 +430,14 @@
       },
       "bullets": {
         "ka": [
-          "შეცდომებს ერთ ადგილას ვამუშავებთ",
-          "პასუხის ფორმაა ProblemDetails",
-          "დეტალები ჟურნალისთვისაა და არა კლიენტისთვის"
+          "სერვერი ყოველთვის ამოწმებს მონაცემებს",
+          "ფორმის წესები DTO-ზე იწერება და არასწორზე ბრუნდება 400",
+          "რასაც მონაცემები სჭირდება, სერვისში მოწმდება"
         ],
         "en": [
-          "Handle errors in one place",
-          "Answer with ProblemDetails",
-          "Details are for the log, not for the client"
+          "The server always checks the data",
+          "Format rules live on the DTO and a bad value gets 400",
+          "Rules that need data are checked in a service"
         ]
       }
     },
@@ -455,18 +448,18 @@
       },
       "bullets": {
         "ka": [
-          "1. ჩართეთ AddProblemDetails და UseExceptionHandler",
-          "2. შექმენით ForbiddenException",
-          "3. დამმუშავებელში დაუკავშირეთ ის კოდს 403",
-          "4. შექმენით endpoint, რომელიც მოულოდნელ გამონაკლისს აგდებს",
-          "5. შეამოწმეთ: პასუხში დეტალები არ ჩანს, ჟურნალში ჩანს"
+          "1. შექმენით CreateStudentRequest: Name და Email",
+          "2. დაამატეთ [Required], [StringLength(50, MinimumLength = 2)] და [EmailAddress]",
+          "3. გააგზავნეთ ცარიელი სახელი და წაიკითხეთ 400 პასუხი",
+          "4. დაამატეთ BirthDate და [NotInFuture]",
+          "5. სერვისით დააბრუნეთ 409 გამეორებულ ელფოსტაზე"
         ],
         "en": [
-          "1. Turn on AddProblemDetails and UseExceptionHandler",
-          "2. Create a ForbiddenException",
-          "3. Map it to code 403 in your handler",
-          "4. Make an endpoint that throws an unexpected exception",
-          "5. Check: no details in the answer, details in the log"
+          "1. Create CreateStudentRequest with Name and Email",
+          "2. Add [Required], [StringLength(50, MinimumLength = 2)] and [EmailAddress]",
+          "3. Send an empty name and read the 400 answer",
+          "4. Add BirthDate and [NotInFuture]",
+          "5. Use a service to return 409 for a repeated e-mail"
         ]
       }
     }

@@ -1,9 +1,9 @@
 {
   "number": 19,
-  "module": 5,
+  "module": 4,
   "title": {
-    "ka": "მოთხოვნის ვალიდაცია",
-    "en": "Request validation"
+    "ka": "AutoMapper",
+    "en": "AutoMapper"
   },
   "slides": [
     {
@@ -13,204 +13,212 @@
       },
       "bullets": {
         "ka": [
-          "რატომ ვამოწმებთ შემოსულ მონაცემებს",
-          "წესების დაწერა ატრიბუტებით",
-          "ავტომატური პასუხი 400",
-          "საკუთარი წესები",
-          "რა უნდა შემოწმდეს სერვისში"
+          "რას აკეთებს AutoMapper",
+          "ლიცენზია და დაყენება",
+          "წესები და პროფილები",
+          "შემოწმება და განახლება"
         ],
         "en": [
-          "Why we check incoming data",
-          "Writing rules with attributes",
-          "The automatic 400 answer",
-          "Your own rules",
-          "What to check in a service"
+          "What AutoMapper does",
+          "Licence and installation",
+          "Rules and profiles",
+          "Checking and updating"
         ]
       }
     },
     {
       "title": {
-        "ka": "წარმოიდგინეთ კარის მცველი",
-        "en": "Imagine a doorman"
+        "ka": "წარმოიდგინეთ დამხმარე რობოტი",
+        "en": "Imagine a helper robot"
       },
       "text": {
-        "ka": "კლუბის კარზე მცველი დგას. ის ბილეთს ამოწმებს. უბილეთო შიგნით ვერ შედის.",
-        "en": "A doorman stands at the club door. He checks tickets. No ticket, no entry."
+        "ka": "რობოტს ორ ანკეტას აძლევთ. ერთნაირ უჯრებს ის თვითონ გადაწერს.",
+        "en": "You give a robot two forms. It copies the boxes with equal names by itself."
       },
       "note": {
-        "ka": "ვალიდაცია ჩვენი აპლიკაციის კარის მცველია: ცუდი მონაცემები შიგნით არ შემოდის.",
-        "en": "Validation is the doorman of our application: bad data does not get in."
+        "ka": "უცნაურ უჯრაზე წესს თქვენ ეუბნებით.",
+        "en": "For an unusual box you tell it the rule."
       }
     },
     {
       "title": {
-        "ka": "რატომ არ ვენდობით კლიენტს",
-        "en": "Why we do not trust the client"
-      },
-      "text": {
-        "ka": "API-ს ნებისმიერი პროგრამა გამოიძახებს. ვიღაცამ შეიძლება ფორმა საერთოდ გვერდი აუაროს. ამიტომ სერვერი ყველაფერს თავად ამოწმებს.",
-        "en": "Any program can call an API. Someone can skip your web form completely. So the server checks everything itself."
+        "ka": "როგორ მუშაობს",
+        "en": "How it works"
       },
       "diagram": {
         "ka": [
-          "მოთხოვნა",
-          "JSON ხდება ობიექტი",
-          "ვალიდაცია",
-          "თქვენი კოდი"
+          "წესი: CreateMap",
+          "IMapper",
+          "Map<T>(source)",
+          "მზა DTO"
         ],
         "en": [
-          "Request",
-          "JSON becomes an object",
-          "Validation",
-          "Your code"
+          "Rule: CreateMap",
+          "IMapper",
+          "Map<T>(source)",
+          "Ready DTO"
         ]
       },
       "note": {
-        "ka": "ვალიდაცია ნიშნავს: შემოწმება, სწორია თუ არა მონაცემი.",
-        "en": "Validation means: checking whether the data is correct."
+        "ka": "source არის ობიექტი, საიდანაც ვაკოპირებთ.",
+        "en": "The source is the object we copy from."
       }
     },
     {
       "title": {
-        "ka": "ცუდი მოთხოვნა",
-        "en": "A bad request"
+        "ka": "მანამდე და შემდეგ",
+        "en": "Before and after"
+      },
+      "code": "// BEFORE: manual mapping, one line per property\nvar manual = new ProductResponse\n{\n    Id = product.Id,\n    Name = product.Name,\n    Price = product.Price,\n    CategoryName = product.Category?.Name\n};\n\n// AFTER: AutoMapper does the same copying\nvar mapped = mapper.Map<ProductResponse>(product);",
+      "note": {
+        "ka": "შედეგი ერთნაირია. კოდი კი უფრო მოკლეა.",
+        "en": "The result is the same. The code is shorter."
+      }
+    },
+    {
+      "title": {
+        "ka": "მნიშვნელოვანი: ლიცენზია",
+        "en": "Important: licensing"
+      },
+      "bullets": {
+        "ka": [
+          "ახალ ვერსიებს ლიცენზიის გასაღები სჭირდება",
+          "უფასოა მხოლოდ პირობების დაკმაყოფილებისას",
+          "ორმაგი ლიცენზია: RPL-1.5 ან კომერციული",
+          "ჯერ წაიკითხეთ პირობები: luckypennysoftware.com"
+        ],
+        "en": [
+          "Current versions need a licence key",
+          "It is free only for qualifying users",
+          "Dual licence: RPL-1.5 or commercial",
+          "Read the terms first: luckypennysoftware.com"
+        ]
+      },
+      "note": {
+        "ka": "ალტერნატივა ყოველთვის არის: ხელით მაპინგი.",
+        "en": "There is always another way: manual mapping."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 1: კლასები",
+        "en": "Step 1: the classes"
+      },
+      "code": "public class Product                  // our model\n{\n    public int Id { get; set; }\n    public string Name { get; set; } = \"\";\n    public decimal Price { get; set; }\n    public int Stock { get; set; }\n    public Category? Category { get; set; }\n    public string? SupplierNote { get; set; }   // private\n}\n\npublic class ProductResponse          // what we send\n{\n    public int Id { get; set; }\n    public string Name { get; set; } = \"\";\n    public decimal Price { get; set; }\n    public string? CategoryName { get; set; } // from Category.Name\n}"
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 2: დაყენება და რეგისტრაცია",
+        "en": "Step 2: install and register"
       },
       "text": {
-        "ka": "წარმოიდგინეთ, რომ ასეთი რამ მოვიდა. შემოწმების გარეშე ის ჩაიწერება.",
-        "en": "Imagine this arrives. Without a check, it would be saved."
+        "ka": "ჯერ პაკეტი: dotnet add package AutoMapper",
+        "en": "First the package: dotnet add package AutoMapper"
       },
-      "code": "{\n  \"title\": \"\",\n  \"author\": \"\",\n  \"year\": -50\n}",
+      "code": "// Program.cs\nbuilder.Services.AddAutoMapper(cfg =>\n{\n    // The key is a secret: it comes from configuration\n    cfg.LicenseKey =\n        builder.Configuration[\"AutoMapper:LicenseKey\"];\n\n    // The rule: Product can become ProductResponse\n    cfg.CreateMap<Product, ProductResponse>();\n});",
       "note": {
-        "ka": "ცარიელი სათაური და უარყოფითი წელი: კომპიუტერისთვის ეს ჩვეულებრივი მნიშვნელობებია.",
-        "en": "An empty title and a negative year: to a computer these are ordinary values."
+        "ka": "კონფიგურაცია უკვე ვისწავლეთ. გასაღები კოდში და Git-ში არ ჩაწეროთ.",
+        "en": "We already learned configuration. Never put the key in code or Git."
       }
     },
     {
       "title": {
-        "ka": "ნაბიჯი 1: DTO და პირველი წესები",
-        "en": "Step 1: a DTO and the first rules"
+        "ka": "ნაბიჯი 3: პირველი მაპი",
+        "en": "Step 3: your first map"
       },
       "text": {
-        "ka": "წესებს პირდაპირ თვისებების თავზე ვწერთ.",
-        "en": "We write the rules right above the properties."
+        "ka": "ეს ფორმა აპლიკაციის გარეშეც მუშაობს.",
+        "en": "This form works even without an application."
       },
-      "code": "public class CreateBookRequest\n{\n    // 1. Must be filled, 2 to 200 characters\n    [Required]\n    [StringLength(200, MinimumLength = 2)]\n    public string Title { get; init; } = \"\";\n\n    // 2. Must be filled\n    [Required]\n    public string Author { get; init; } = \"\";\n\n    // 3. int? lets us notice a missing value\n    [Required]\n    [Range(1450, 2100)]\n    public int? Year { get; init; }\n}",
+      "code": "// 1. Write the rule\nvar configuration = new MapperConfiguration(\n    cfg => cfg.CreateMap<Product, ProductResponse>(),\n    NullLoggerFactory.Instance);   // no logging here\n\n// 2. Create the helper\nIMapper mapper = configuration.CreateMapper();\n\n// 3. Ask it to convert\nvar response = mapper.Map<ProductResponse>(product);",
       "note": {
-        "ka": "DTO არის კლასი, რომელიც აღწერს, რას გვიგზავნის კლიენტი. ატრიბუტი კვადრატულ ფრჩხილებში ჩაწერილი ეტიკეტია.",
-        "en": "A DTO is a class that describes what the client sends. An attribute is a label written in square brackets."
+        "ka": "კარგია სასწავლად და ტესტებისთვის.",
+        "en": "Good for learning and for tests."
       }
     },
     {
       "title": {
-        "ka": "სასარგებლო ატრიბუტები",
-        "en": "Useful attributes"
+        "ka": "რას აკეთებს თვითონ",
+        "en": "What it does by itself"
       },
       "table": {
         "headers": {
           "ka": [
-            "ატრიბუტი",
-            "რას ამოწმებს"
+            "წყარო",
+            "დანიშნულება",
+            "შედეგი"
           ],
           "en": [
-            "Attribute",
-            "What it checks"
+            "Source",
+            "Destination",
+            "Result"
           ]
         },
         "rows": {
           "ka": [
             [
-              "[Required]",
-              "მნიშვნელობა აუცილებელია"
+              "Name",
+              "Name",
+              "კოპირდება"
             ],
             [
-              "[StringLength]",
-              "ტექსტის სიგრძე"
+              "Category.Name",
+              "CategoryName",
+              "გაბრტყელება"
             ],
             [
-              "[Range]",
-              "რიცხვი საზღვრებში"
+              "Category = null",
+              "CategoryName",
+              "null, შეცდომის გარეშე"
             ],
             [
-              "[EmailAddress]",
-              "ელფოსტის ფორმა"
-            ],
-            [
-              "[RegularExpression]",
-              "ტექსტის ნიმუში"
+              "SupplierNote",
+              "(არ არის)",
+              "არ გადადის"
             ]
           ],
           "en": [
             [
-              "[Required]",
-              "A value must be present"
+              "Name",
+              "Name",
+              "Copied"
             ],
             [
-              "[StringLength]",
-              "Length of a text"
+              "Category.Name",
+              "CategoryName",
+              "Flattened"
             ],
             [
-              "[Range]",
-              "A number within limits"
+              "Category = null",
+              "CategoryName",
+              "null, no error"
             ],
             [
-              "[EmailAddress]",
-              "Looks like an e-mail"
-            ],
-            [
-              "[RegularExpression]",
-              "A text pattern"
+              "SupplierNote",
+              "(missing)",
+              "Not copied"
             ]
           ]
         }
       },
       "note": {
-        "ka": "ეს მზა წესებია. ხშირად საკუთარი კოდის წერა არც გჭირდებათ.",
-        "en": "These rules are ready made. Often you need no code of your own."
+        "ka": "ამას კონვენცია ჰქვია: წესი სახელების მიხედვით.",
+        "en": "This is a convention: a rule based on names."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: სკოლაში რეგისტრაცია",
-        "en": "Example: school registration"
+        "ka": "მაგალითი: ვიზიტი ექიმთან",
+        "en": "Example: a visit to the doctor"
       },
       "text": {
-        "ka": "სკოლა ახალ მოსწავლეს არეგისტრირებს. ასაკი 6-დან 18-მდე უნდა იყოს, ელფოსტა კი სწორი ფორმის.",
-        "en": "A school registers a new pupil. The age must be 6 to 18 and the e-mail must look right."
+        "ka": "პასუხში ექიმის სახელი ერთ ველად გვინდა: DoctorName.",
+        "en": "We want the doctor’s name in one field: DoctorName."
       },
-      "code": "public class PupilRequest\n{\n    [Required, EmailAddress]\n    public string Email { get; init; } = \"\";\n\n    [Range(6, 18)]\n    public int Age { get; init; }\n}\n\nvar pupil = new PupilRequest { Email = \"nino.school\", Age = 30 };\n\nvar errors = new List<ValidationResult>();\nValidator.TryValidateObject(pupil, new ValidationContext(pupil),\n    errors, validateAllProperties: true);\n\nforeach (var error in errors)\n    Console.WriteLine(error.ErrorMessage);",
+      "code": "var mapper = new MapperConfiguration(\n    cfg => cfg.CreateMap<Visit, VisitResponse>(),\n    NullLoggerFactory.Instance).CreateMapper();\n\nvar visit = new Visit\n{\n    Room = 4, Doctor = new Doctor { Name = \"Dr. Kapanadze\" }\n};\nvar response = mapper.Map<VisitResponse>(visit);\nConsole.WriteLine($\"Room {response.Room}: {response.DoctorName}\");",
       "note": {
-        "ka": "იბეჭდება ორი შეცდომა: ელფოსტისა და ასაკის. სცადეთ: Age = 10 და სწორი ელფოსტა. არაფერი დაიბეჭდება.",
-        "en": "Two errors are printed: one for the e-mail, one for the age. Try changing: Age = 10 and a correct e-mail. Nothing is printed."
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 2: [ApiController]",
-        "en": "Step 2: [ApiController]"
-      },
-      "text": {
-        "ka": "ეს ატრიბუტი წესებს თავად ამოწმებს. თუ რამე არასწორია, თქვენი მეთოდი საერთოდ არ გაეშვება.",
-        "en": "This attribute checks the rules for you. If something is wrong, your method does not run at all."
-      },
-      "code": "[ApiController]                 // 1. Turns the checks on\n[Route(\"api/books\")]\npublic class BooksController : ControllerBase\n{\n    [HttpPost]\n    public IActionResult Create(CreateBookRequest request)\n    {\n        // 2. Here the data is already valid\n        return Created(\"/api/books/1\", request);\n    }\n}",
-      "note": {
-        "ka": "400 Bad Request ნიშნავს: „შენი მოთხოვნა არასწორია, გაასწორე და ისევ გამომიგზავნე“.",
-        "en": "400 Bad Request means: “your request is wrong, fix it and send it again”."
-      }
-    },
-    {
-      "title": {
-        "ka": "რას ხედავს კლიენტი",
-        "en": "What the client sees"
-      },
-      "text": {
-        "ka": "პასუხი ყოველ არასწორ ველს ჩამოთვლის. ასე კლიენტმა იცის, რა გაასწოროს.",
-        "en": "The answer lists every wrong field, so the client knows what to fix."
-      },
-      "code": "{\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Title\": [ \"The Title field is required.\" ],\n    \"Year\": [ \"The field Year must be between 1450 and 2100.\" ]\n  }\n}",
-      "note": {
-        "ka": "ამ ფორმას ValidationProblemDetails ჰქვია. მისი აწყობა ხელით არ გჭირდებათ.",
-        "en": "This shape is called ValidationProblemDetails. You do not build it by hand."
+        "ka": "იბეჭდება „Room 4: Dr. Kapanadze“. Doctor = null-ზე DoctorName იქნება null.",
+        "en": "It prints “Room 4: Dr. Kapanadze”. With Doctor = null, DoctorName is null."
       }
     },
     {
@@ -219,142 +227,230 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "კლიენტმა year საერთოდ არ გამოგზავნა. თვისება რომ int იყოს (და არა int?), რა მოხდებოდა [Required]-ით?",
-        "en": "The client did not send year at all. If the property were int (not int?), what would [Required] do?"
+        "ka": "ორივე კლასს აქვს Name. საჭიროა ცალკე წესი?",
+        "en": "Both classes have Name. Do we need a special rule?"
       },
       "answer": {
-        "ka": "ვერაფერს შეამჩნევდა: int თავისით 0 ხდება, ანუ მნიშვნელობა „არსებობს“. int? კი რჩება null და [Required] მას იჭერს.",
-        "en": "It would not notice: an int becomes 0 by itself, so a value “exists”. An int? stays null and [Required] catches it."
+        "ka": "არა. საკმარისია CreateMap.",
+        "en": "No. CreateMap is enough."
       }
     },
     {
       "title": {
-        "ka": "საკუთარი წესი",
-        "en": "Your own rule"
+        "ka": "საკუთარი წესი: ForMember",
+        "en": "Your own rule: ForMember"
       },
       "text": {
-        "ka": "როცა მზა ატრიბუტი არ გვყოფნის, ვწერთ საკუთარს. აქ: თარიღი მომავალში არ უნდა იყოს.",
-        "en": "When no ready attribute fits, we write our own. Here: a date must not be in the future."
+        "ka": "ProductSummary-ს აქვს Label, InStock და Highlighted.",
+        "en": "ProductSummary has Label, InStock and Highlighted."
       },
-      "code": "public class NotInFutureAttribute : ValidationAttribute\n{\n    public override bool IsValid(object? value)\n    {\n        // 1. A missing value is the job of [Required]\n        if (value is not DateOnly date) return true;\n\n        // 2. Today or earlier is fine\n        return date <= DateOnly.FromDateTime(DateTime.UtcNow);\n    }\n}\n\npublic class AuthorRequest\n{\n    [NotInFuture(ErrorMessage = \"Birth date is in the future.\")]\n    public DateOnly? BirthDate { get; init; }\n}",
+      "code": "cfg.CreateMap<Product, ProductSummary>()\n    // Label = name and price together\n    .ForMember(d => d.Label, o => o.MapFrom(\n        s => $\"{s.Name} ({s.Price:0.00})\"))\n    // InStock = is there at least one?\n    .ForMember(d => d.InStock, o => o.MapFrom(\n        s => s.Stock > 0))\n    // Leave this one alone\n    .ForMember(d => d.Highlighted, o => o.Ignore());",
       "note": {
-        "ka": "IsValid აბრუნებს true-ს, თუ ყველაფერი რიგზეა, და false-ს, თუ არა.",
-        "en": "IsValid returns true when all is well and false when it is not."
+        "ka": "d დანიშნულებაა, s წყარო. Ignore ნიშნავს „ნუ შეავსებ“.",
+        "en": "d is the destination, s the source. Ignore means “do not fill”."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: წამლის ვადა",
-        "en": "Example: medicine expiry date"
+        "ka": "request-დან მოდელში",
+        "en": "From request to model"
       },
       "text": {
-        "ka": "აფთიაქი ახალ წამალს იღებს. ვადაგასული წამლის დამატება არ შეიძლება.",
-        "en": "A pharmacy receives new medicine. An expired medicine must not be added."
+        "ka": "CreateProductRequest-ს აქვს Name, Price და Stock.",
+        "en": "CreateProductRequest has Name, Price and Stock."
       },
-      "code": "public class NotExpiredAttribute : ValidationAttribute\n{\n    public override bool IsValid(object? value) =>\n        value is not DateOnly date\n        || date > DateOnly.FromDateTime(DateTime.UtcNow);\n}\n\nvar rule = new NotExpiredAttribute();\nvar today = DateOnly.FromDateTime(DateTime.UtcNow);\n\nConsole.WriteLine(rule.IsValid(today.AddDays(-1))); // yesterday\nConsole.WriteLine(rule.IsValid(today.AddYears(1)));  // next year",
+      "code": "cfg.CreateMap<CreateProductRequest, Product>()\n    // The server chooses the id\n    .ForMember(d => d.Id, o => o.Ignore())\n    // The service finds the category\n    .ForMember(d => d.Category, o => o.Ignore())\n    // Internal note: the client must not touch it\n    .ForMember(d => d.SupplierNote, o => o.Ignore());",
       "note": {
-        "ka": "იბეჭდება False, შემდეგ True. სცადეთ: შეამოწმეთ rule.IsValid(today). პასუხი False იქნება.",
-        "en": "Prints False, then True. Try changing: check rule.IsValid(today). The answer is False."
+        "ka": "რასაც კლიენტი არ უნდა ეხებოდეს, ცხადად გამოვტოვებთ.",
+        "en": "What the client must not touch, we skip openly."
       }
     },
     {
       "title": {
-        "ka": "ორი ველი ერთად",
-        "en": "Two fields together"
+        "ka": "პროფილი: წესების საქაღალდე",
+        "en": "A profile: a folder of rules"
       },
-      "text": {
-        "ka": "ზოგი წესი ორ მნიშვნელობას ადარებს. ამისთვის არის IValidatableObject.",
-        "en": "Some rules compare two values. IValidatableObject is made for that."
-      },
-      "code": "public class LoanRequest : IValidatableObject\n{\n    public DateOnly From { get; init; }\n    public DateOnly To { get; init; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext ctx)\n    {\n        if (To < From)\n        {\n            yield return new ValidationResult(\n                \"To must not be earlier than From.\", [nameof(To)]);\n        }\n    }\n}",
+      "code": "public class ProductProfile : Profile\n{\n    public ProductProfile()\n    {\n        // Model -> what we send\n        CreateMap<Product, ProductResponse>();\n\n        // Request -> model: check the REQUEST's properties\n        CreateMap<CreateProductRequest, Product>(MemberList.Source);\n    }\n}",
       "note": {
-        "ka": "yield return ნიშნავს: „დაამატე ეს შეცდომა სიაში“. ეს წესი მაშინ მოწმდება, როცა ატრიბუტები უკვე გავლილია.",
-        "en": "yield return means: “add this error to the list”. This rule runs after the attribute checks pass."
+        "ka": "ერთი თემის ყველა მაპი ერთ კლასშია. ის Profile-ისგან მემკვიდრეობს.",
+        "en": "All maps of one topic sit in one class. It inherits from Profile."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: ფასდაკლება მაღაზიაში",
-        "en": "Example: a shop discount"
+        "ka": "პროფილების რეგისტრაცია",
+        "en": "Registering profiles"
       },
       "text": {
-        "ka": "მაღაზია ფასდაკლებას აკეთებს. ახალი ფასი ძველზე ნაკლები უნდა იყოს.",
-        "en": "A shop makes a discount. The new price must be lower than the old one."
+        "ka": "ეს კოდი ცვლის ნაბიჯ 2-ის რეგისტრაციას.",
+        "en": "This replaces the registration from step 2."
       },
-      "code": "public class DiscountRequest : IValidatableObject\n{\n    public decimal OldPrice { get; init; }\n    public decimal NewPrice { get; init; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext ctx)\n    {\n        if (NewPrice >= OldPrice)\n            yield return new ValidationResult(\n                \"NewPrice must be lower than OldPrice.\");\n    }\n}\n\nvar sale = new DiscountRequest { OldPrice = 50, NewPrice = 60 };\n\nforeach (var error in sale.Validate(new ValidationContext(sale)))\n    Console.WriteLine(error.ErrorMessage);",
+      "code": "builder.Services.AddAutoMapper(\n    cfg => cfg.LicenseKey =\n        builder.Configuration[\"AutoMapper:LicenseKey\"],\n    typeof(ProductProfile).Assembly); // finds all profiles",
       "note": {
-        "ka": "იბეჭდება: NewPrice must be lower than OldPrice. სცადეთ: NewPrice = 40. შეცდომა აღარ იქნება.",
-        "en": "Prints: NewPrice must be lower than OldPrice. Try changing: NewPrice = 40. No error is left."
+        "ka": "Assembly აგებული პროექტია. მასში პროფილები თავისით მოიძებნება.",
+        "en": "An assembly is your built project. Its profiles are found automatically."
       }
     },
     {
       "title": {
-        "ka": "წესი, რომელსაც მონაცემები სჭირდება",
-        "en": "A rule that needs data"
+        "ka": "რას ამოწმებს შემოწმება",
+        "en": "What the check looks at"
       },
-      "text": {
-        "ka": "„ასეთი სათაური უკვე არსებობს?“ ამის გასაგებად შენახულ წიგნებს უნდა ჩავხედოთ. ამას სერვისი აკეთებს.",
-        "en": "“Does this title already exist?” We must look at the saved books. A service does that."
+      "table": {
+        "headers": {
+          "ka": [
+            "MemberList",
+            "რა უნდა იყოს გამოყენებული",
+            "ჩვეულებრივ"
+          ],
+          "en": [
+            "MemberList",
+            "What must be used",
+            "Typical use"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Destination (ნაგულისხმევი)",
+              "მიმღების ყველა თვისება",
+              "მოდელი -> response"
+            ],
+            [
+              "Source",
+              "გამომგზავნის ყველა თვისება",
+              "request -> მოდელი"
+            ]
+          ],
+          "en": [
+            [
+              "Destination (default)",
+              "Every target property",
+              "Model -> response"
+            ],
+            [
+              "Source",
+              "Every source property",
+              "Request -> model"
+            ]
+          ]
+        }
       },
-      "code": "public class BookService\n{\n    // A simple in-memory list of titles\n    private readonly HashSet<string> _titles =\n        new(StringComparer.OrdinalIgnoreCase);\n\n    private readonly Lock _lock = new();\n\n    // false means: this title is already taken\n    public bool TryAdd(string title)\n    {\n        lock (_lock)\n        {\n            return _titles.Add(title);\n        }\n    }\n}",
       "note": {
-        "ka": "lock არ აძლევს ორ მოთხოვნას ერთდროულად შეცვალოს სია. სერვისი Singleton-ად ვარეგისტრიროთ.",
-        "en": "lock stops two requests changing the list at once. Register this service as a Singleton."
+        "ka": "Source-ის დროს Id-სთვის Ignore აღარ გვჭირდება.",
+        "en": "With Source we no longer need Ignore for Id."
       }
     },
     {
       "title": {
-        "ka": "დავაბრუნოთ 409",
-        "en": "Return 409"
+        "ka": "შემოწმება გაშვებისას",
+        "en": "Checking at startup"
       },
-      "text": {
-        "ka": "კონტროლერი სერვისს ეკითხება და შესაბამის პასუხს ირჩევს.",
-        "en": "The controller asks the service and chooses the right answer."
-      },
-      "code": "[HttpPost]\npublic IActionResult Create(CreateBookRequest request)\n{\n    // 1. Format rules were already checked\n    if (!books.TryAdd(request.Title))\n    {\n        // 2. Business rule: the title is taken\n        return Problem(\n            title: \"A book with this title already exists.\",\n            statusCode: StatusCodes.Status409Conflict);\n    }\n\n    // 3. All good\n    return Created(\"/api/books/1\", request);\n}",
+      "code": "// Find mistakes when the app starts, not later\nif (app.Environment.IsDevelopment())\n{\n    var mapper = app.Services.GetRequiredService<IMapper>();\n    mapper.ConfigurationProvider.AssertConfigurationIsValid();\n}",
       "note": {
-        "ka": "409 Conflict ნიშნავს: მოთხოვნა სწორადაა დაწერილი, მაგრამ არსებულ მონაცემებს ეჯახება.",
-        "en": "409 Conflict means: the request is well written but clashes with existing data."
+        "ka": "ის პოულობს თვისებას, რომელიც შეუვსებელი დარჩა.",
+        "en": "It finds a property that was left unfilled."
       }
     },
     {
       "title": {
-        "ka": "მაგალითი: კლინიკაში ჯავშანი",
-        "en": "Example: a clinic booking"
+        "ka": "იგივე შემოწმება ტესტში",
+        "en": "The same check in a test"
       },
-      "text": {
-        "ka": "კლინიკაში ერთ საათზე მხოლოდ ერთი პაციენტის ჩაწერა შეიძლება.",
-        "en": "A clinic can book only one patient for each hour."
-      },
-      "code": "public class BookingRequest\n{\n    [Required] public string Time { get; init; } = \"\";\n}\n\nvar taken = new ConcurrentDictionary<string, bool>();\n\napp.MapPost(\"/api/bookings\", (BookingRequest request) =>\n    taken.TryAdd(request.Time, true)          // false: already taken\n        ? Results.Created()\n        : Results.Conflict(\"This hour is taken.\"));",
+      "code": "[Fact]\npublic void Configuration_is_valid()\n{\n    var configuration = new MapperConfiguration(\n        cfg => cfg.AddProfile<ProductProfile>(),\n        NullLoggerFactory.Instance);\n\n    configuration.AssertConfigurationIsValid();\n}",
       "note": {
-        "ka": "POST 10:00-ზე პირველად აბრუნებს 201-ს, მეორედ 409-ს. სცადეთ: გამოგზავნეთ 11:00, ისევ 201 იქნება.",
-        "en": "The first POST for 10:00 returns 201, the second returns 409. Try changing: send 11:00 and you get 201 again."
+        "ka": "ერთი პატარა ტესტი შეცდომას მომხმარებლამდე იპოვის.",
+        "en": "One small test finds the mistake before users do."
       }
     },
     {
       "title": {
-        "ka": "ვალიდაცია Minimal API-ში",
-        "en": "Validation in Minimal APIs"
+        "ka": "არსებული ობიექტის განახლება",
+        "en": "Updating an existing object"
       },
-      "text": {
-        "ka": ".NET 10-იდან ერთი ხაზია საჭირო.",
-        "en": "Since .NET 10 you need just one line."
-      },
-      "code": "var builder = WebApplication.CreateBuilder(args);\n\n// 1. Turn the checks on\nbuilder.Services.AddValidation();\n\nvar app = builder.Build();\n\n// 2. A bad request gets 400 before your code runs\napp.MapPost(\"/api/books\", (CreateBookRequest request) =>\n    TypedResults.Created(\"/api/books/1\", request));\n\napp.Run();"
+      "code": "[HttpPut(\"{id:int}\")]\npublic async Task<IActionResult> Update(\n    int id, CreateProductRequest request, CancellationToken ct)\n{\n    var product = await products.FindAsync(id, ct);\n    if (product is null) return NotFound();\n\n    mapper.Map(request, product);   // changes the same object\n    await products.SaveAsync(product, ct);\n    return NoContent();\n}",
+      "note": {
+        "ka": "IMapper კონსტრუქტორით შემოდის. Map(source, destination) ახალ ობიექტს არ ქმნის.",
+        "en": "IMapper comes through the constructor. Map(source, destination) creates no new object."
+      }
     },
     {
       "title": {
-        "ka": "შეამოწმეთ თავი",
-        "en": "Check yourself"
+        "ka": "ნაწილობრივი განახლება",
+        "en": "Partial update"
       },
       "text": {
-        "ka": "„სათაური ცარიელია“ და „ასეთი სათაური უკვე არსებობს“. სად ვამოწმებთ თითოეულს და რა კოდს ვაბრუნებთ?",
-        "en": "“The title is empty” and “this title already exists”. Where do we check each, and which code do we return?"
+        "ka": "PreCondition კითხულობს: „გადავიტანო საერთოდ?“",
+        "en": "PreCondition asks: “should I copy this at all?”"
       },
-      "answer": {
-        "ka": "ცარიელი სათაური: DTO-ს ატრიბუტი, 400. არსებული სათაური: სერვისი, 409.",
-        "en": "Empty title: an attribute on the DTO, 400. Existing title: a service, 409."
+      "code": "// PatchProductRequest: string? Name, int? Stock\nCreateMap<PatchProductRequest, Product>(MemberList.Source)\n    // Copy the name only if it was sent\n    .ForMember(d => d.Name, o => o.PreCondition(\n        (PatchProductRequest s) => s.Name is not null))\n    // Copy the stock only if it was sent\n    .ForMember(d => d.Stock, o => o.PreCondition(\n        (PatchProductRequest s) => s.Stock.HasValue));",
+      "note": {
+        "ka": "ეს წესი პროფილის კონსტრუქტორში იწერება.",
+        "en": "This rule goes into the profile’s constructor."
+      }
+    },
+    {
+      "title": {
+        "ka": "შედეგი: რა შეიცვალა",
+        "en": "The result: what changed"
+      },
+      "text": {
+        "ka": "პროდუქტი: Name = \"Milk\", Stock = 5.",
+        "en": "The product: Name = \"Milk\", Stock = 5."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "გაგზავნილი",
+            "Name",
+            "Stock"
+          ],
+          "en": [
+            "Sent",
+            "Name",
+            "Stock"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Name = \"Juice\"",
+              "Juice",
+              "5"
+            ],
+            [
+              "Stock = 0",
+              "Milk",
+              "0"
+            ],
+            [
+              "არაფერი",
+              "Milk",
+              "5"
+            ]
+          ],
+          "en": [
+            [
+              "Name = \"Juice\"",
+              "Juice",
+              "5"
+            ],
+            [
+              "Stock = 0",
+              "Milk",
+              "0"
+            ],
+            [
+              "Nothing",
+              "Milk",
+              "5"
+            ]
+          ]
+        }
+      },
+      "note": {
+        "ka": "Stock = 0 ნამდვილი მნიშვნელობაა და იწერება. null კი არა.",
+        "en": "Stock = 0 is a real value and is copied. null is not."
       }
     },
     {
@@ -367,60 +463,78 @@
           "ka": [
             "შეცდომა",
             "რა მოხდება",
-            "როგორ გავასწოროთ"
+            "გასწორება"
           ],
           "en": [
             "Mistake",
             "What happens",
-            "How to fix"
+            "Fix"
           ]
         },
         "rows": {
           "ka": [
             [
-              "მხოლოდ ბრაუზერში შემოწმება",
-              "ცუდი მონაცემი სერვერამდე აღწევს",
-              "სერვერზეც შევამოწმოთ"
+              "CreateMap დაგავიწყდათ",
+              "შეცდომა გაშვებისას",
+              "დაამატეთ წესი"
             ],
             [
-              "შიდა კლასის პირდაპირ მიღება",
-              "კლიენტი ზედმეტ ველებს შეცვლის",
-              "მივიღოთ DTO"
+              "ReverseMap request-ზე",
+              "over-posting ბრუნდება",
+              "ცალკე წესი"
             ],
             [
-              "სავალდებულო int",
-              "გამოტოვებული ხდება 0",
-              "int? და [Required]"
+              "გასაღები კოდში",
+              "საიდუმლო Git-ში",
+              "კონფიგურაცია"
             ],
             [
-              "შიდა დეტალები შეცდომის ტექსტში",
-              "თავდამსხმელი ბევრს იგებს",
-              "მოკლე, ზოგადი ტექსტი"
+              "ტესტი არ გაქვთ",
+              "მომხმარებელი იპოვის",
+              "კონფიგურაციის ტესტი"
             ]
           ],
           "en": [
             [
-              "Checking only in the browser",
-              "Bad data reaches the server",
-              "Check on the server too"
+              "Forgot CreateMap",
+              "Fails at run time",
+              "Add the rule"
             ],
             [
-              "Accepting your internal class",
-              "The client can set extra fields",
-              "Accept a DTO"
+              "ReverseMap for a request",
+              "Over-posting returns",
+              "A separate rule"
             ],
             [
-              "A required int",
-              "Missing becomes 0",
-              "int? with [Required]"
+              "Key in the code",
+              "The secret reaches Git",
+              "Configuration"
             ],
             [
-              "Internal details in messages",
-              "An attacker learns a lot",
-              "Short, general text"
+              "No test",
+              "Users find the error",
+              "A configuration test"
             ]
           ]
         }
+      },
+      "note": {
+        "ka": "ReverseMap ერთი ხაზით შებრუნებულ წესს ქმნის.",
+        "en": "ReverseMap creates the opposite rule in one line."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "რით განსხვავდება Map<ProductResponse>(p) და Map(request, p)?",
+        "en": "How does Map<ProductResponse>(p) differ from Map(request, p)?"
+      },
+      "answer": {
+        "ka": "პირველი ახალ ობიექტს ქმნის, მეორე არსებულს ცვლის.",
+        "en": "The first creates a new object; the second changes an existing one."
       }
     },
     {
@@ -430,14 +544,14 @@
       },
       "bullets": {
         "ka": [
-          "სერვერი ყოველთვის ამოწმებს მონაცემებს",
-          "ფორმის წესები DTO-ზე იწერება და არასწორზე ბრუნდება 400",
-          "რასაც მონაცემები სჭირდება, სერვისში მოწმდება"
+          "CreateMap აღწერს წესს, Map ასრულებს",
+          "პროფილები შეამოწმეთ ტესტით",
+          "ჯერ ლიცენზია შეამოწმეთ, გასაღები დამალეთ"
         ],
         "en": [
-          "The server always checks the data",
-          "Format rules live on the DTO and a bad value gets 400",
-          "Rules that need data are checked in a service"
+          "CreateMap describes the rule, Map carries it out",
+          "Check your profiles with a test",
+          "Check the licence first and hide the key"
         ]
       }
     },
@@ -448,18 +562,18 @@
       },
       "bullets": {
         "ka": [
-          "1. შექმენით CreateStudentRequest: Name და Email",
-          "2. დაამატეთ [Required], [StringLength(50, MinimumLength = 2)] და [EmailAddress]",
-          "3. გააგზავნეთ ცარიელი სახელი და წაიკითხეთ 400 პასუხი",
-          "4. დაამატეთ BirthDate და [NotInFuture]",
-          "5. სერვისით დააბრუნეთ 409 გამეორებულ ელფოსტაზე"
+          "1. შექმენით EmployeeResponse",
+          "2. შექმენით EmployeeProfile",
+          "3. დაამატეთ განყოფილების სახელი flattening-ით",
+          "4. დაწერეთ ერთი ForMember",
+          "5. დაამატეთ კონფიგურაციის ტესტი"
         ],
         "en": [
-          "1. Create CreateStudentRequest with Name and Email",
-          "2. Add [Required], [StringLength(50, MinimumLength = 2)] and [EmailAddress]",
-          "3. Send an empty name and read the 400 answer",
-          "4. Add BirthDate and [NotInFuture]",
-          "5. Use a service to return 409 for a repeated e-mail"
+          "1. Create an EmployeeResponse",
+          "2. Create an EmployeeProfile",
+          "3. Add the department name with flattening",
+          "4. Write one ForMember",
+          "5. Add a configuration test"
         ]
       }
     }

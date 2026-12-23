@@ -2,8 +2,8 @@
   "number": 22,
   "module": 6,
   "title": {
-    "ka": "ჩაშენებული Middleware და მათი რიგი",
-    "en": "Built-in middleware and ordering"
+    "ka": "რა არის Middleware",
+    "en": "What middleware is"
   },
   "slides": [
     {
@@ -13,428 +13,59 @@
       },
       "bullets": {
         "ka": [
-          "რა middleware მოყვება ASP.NET Core-ს",
-          "შეცდომები და HTTPS",
-          "Routing და სტატიკური ფაილები",
-          "CORS, ავთენტიფიკაცია, ავტორიზაცია",
-          "სწორი რიგი"
+          "რა არის Middleware",
+          "მოთხოვნის გზა: შესვლა და უკან დაბრუნება",
+          "როგორ დავწეროთ პატარა middleware",
+          "როგორ შევაჩეროთ მოთხოვნა",
+          "რა არის HttpContext"
         ],
         "en": [
-          "Which middleware ASP.NET Core gives you",
-          "Errors and HTTPS",
-          "Routing and static files",
-          "CORS, authentication, authorization",
-          "The correct order"
+          "What middleware is",
+          "The path of a request: in and back out",
+          "How to write a small middleware",
+          "How to stop a request",
+          "What HttpContext is"
         ]
       }
     },
     {
       "title": {
-        "ka": "წარმოიდგინეთ ჩაცმა",
-        "en": "Imagine getting dressed"
+        "ka": "წარმოიდგინეთ აეროპორტი",
+        "en": "Imagine an airport"
       },
       "text": {
-        "ka": "ჯერ წინდა, მერე ფეხსაცმელი. თუ რიგს შეცვლით, ნაწილები იგივეა, შედეგი კი სასაცილო.",
-        "en": "First socks, then shoes. Swap the order and you have the same parts but a silly result."
+        "ka": "თვითმფრინავამდე რამდენიმე პუნქტს გადიხართ: რეგისტრაცია, უსაფრთხოება, პასპორტი. თითოეული თავის საქმეს აკეთებს. ზოგს შეუძლია გაგაჩეროთ.",
+        "en": "Before the plane you pass several desks: check-in, security, passport. Each does its own job. Some can stop you."
       },
       "note": {
-        "ka": "Middleware-ებიც ასეა: რიგი ცვლის ქცევას და უსაფრთხოებას.",
-        "en": "Middleware works the same way: order changes behaviour and safety."
+        "ka": "Middleware ასეთი პუნქტია: ყველა მოთხოვნა მას გაივლის.",
+        "en": "A middleware is such a desk: every request passes through it."
       }
     },
     {
       "title": {
-        "ka": "მზა middleware-ები",
-        "en": "Ready-made middleware"
-      },
-      "table": {
-        "headers": {
-          "ka": [
-            "მეთოდი",
-            "რას აკეთებს"
-          ],
-          "en": [
-            "Method",
-            "What it does"
-          ]
-        },
-        "rows": {
-          "ka": [
-            [
-              "UseExceptionHandler",
-              "იჭერს შეცდომებს"
-            ],
-            [
-              "UseHttpsRedirection",
-              "გადაჰყავს HTTPS-ზე"
-            ],
-            [
-              "UseStaticFiles",
-              "გასცემს ფაილებს"
-            ],
-            [
-              "UseRouting",
-              "ირჩევს endpoint-ს"
-            ],
-            [
-              "UseCors",
-              "სხვა საიტების წესები"
-            ],
-            [
-              "UseAuthentication",
-              "ვინ ხართ"
-            ],
-            [
-              "UseAuthorization",
-              "რისი უფლება გაქვთ"
-            ]
-          ],
-          "en": [
-            [
-              "UseExceptionHandler",
-              "Catches errors"
-            ],
-            [
-              "UseHttpsRedirection",
-              "Sends you to HTTPS"
-            ],
-            [
-              "UseStaticFiles",
-              "Serves files"
-            ],
-            [
-              "UseRouting",
-              "Chooses the endpoint"
-            ],
-            [
-              "UseCors",
-              "Rules for other sites"
-            ],
-            [
-              "UseAuthentication",
-              "Who you are"
-            ],
-            [
-              "UseAuthorization",
-              "What you may do"
-            ]
-          ]
-        }
-      },
-      "note": {
-        "ka": "მათი დაწერა თავიდან არ გჭირდებათ, მხოლოდ ჩართვა.",
-        "en": "You do not write them yourself. You only switch them on."
-      }
-    },
-    {
-      "title": {
-        "ka": "რას ამატებს ASP.NET Core თავად",
-        "en": "What ASP.NET Core adds by itself"
+        "ka": "რა არის Middleware",
+        "en": "What is middleware"
       },
       "text": {
-        "ka": "ზოგი რამ ავტომატურად ირთვება. თუ რიგს გინდათ აკონტროლოთ, ცხადად დაწერეთ.",
-        "en": "Some things switch on automatically. Write them yourself when you want to control the order."
+        "ka": "Middleware არის კოდის პატარა ნაწილი მოთხოვნასა და თქვენს endpoint-ს შორის.",
+        "en": "Middleware is a small piece of code between the request and your endpoint."
       },
       "bullets": {
         "ka": [
-          "Development-ში: შეცდომის დეტალური გვერდი",
-          "Routing და endpoint-ის გაშვება",
-          "Authentication და Authorization, თუ სერვისები დარეგისტრირებულია"
+          "კითხულობს მოთხოვნას",
+          "გადასცემს შემდეგს, ან აჩერებს",
+          "ცვლის ან ამატებს პასუხს"
         ],
         "en": [
-          "In Development: a detailed error page",
-          "Routing and running the endpoint",
-          "Authentication and Authorization, if their services are registered"
-        ]
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 1: შეცდომები და HTTPS",
-        "en": "Step 1: errors and HTTPS"
-      },
-      "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddProblemDetails();\n\nvar app = builder.Build();\n\n// 1. First, so it catches errors from everything below\napp.UseExceptionHandler();\n\n// 2. Tell browsers: always HTTPS (not on your own PC)\nif (!app.Environment.IsDevelopment())\n{\n    app.UseHsts();\n}\n\n// 3. Move HTTP requests to HTTPS\napp.UseHttpsRedirection();",
-      "note": {
-        "ka": "HTTPS არის დაშიფრული კავშირი: დალუქული კონვერტი ღია ბარათის ნაცვლად.",
-        "en": "HTTPS is an encrypted connection: a sealed envelope instead of a postcard."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: გაფუჭებული სალარო",
-        "en": "Example: a broken cash desk"
-      },
-      "text": {
-        "ka": "მაღაზიის API-ში ფასის დათვლისას შეცდომა ხდება. კლიენტმა შიდა დეტალები არ უნდა ნახოს.",
-        "en": "In a shop API the price calculation fails. The client must not see internal details."
-      },
-      "code": "app.UseExceptionHandler();   // first in the line\n\napp.MapGet(\"/api/total\", string () =>\n    throw new InvalidOperationException(\"Price table is empty\"));",
-      "note": {
-        "ka": "პასუხი: 500 და ზოგადი ProblemDetails. ტექსტი Price table is empty არ ჩანს. სცადეთ: წაშალეთ UseExceptionHandler და შეადარეთ.",
-        "en": "Answer: 500 and a general ProblemDetails. The text Price table is empty is not shown. Try changing: remove UseExceptionHandler and compare."
-      }
-    },
-    {
-      "title": {
-        "ka": "გაფრთხილება API-სთვის",
-        "en": "A warning for APIs"
-      },
-      "text": {
-        "ka": "გადამისამართება გვიანია: პირველი მოთხოვნა უკვე დაუშიფრავად წავიდა. ზოგი კლიენტი მას არც მიჰყვება. API-მ საერთოდ არ უნდა მოუსმინოს HTTP-ს.",
-        "en": "A redirect comes too late: the first request has already travelled unencrypted. Some clients do not follow it at all. An API should not listen on HTTP."
-      },
-      "diagram": {
-        "ka": [
-          "კლიენტი HTTP-ით აგზავნის",
-          "მონაცემი ღიად მიდის",
-          "მხოლოდ მერე მოდის გადამისამართება"
-        ],
-        "en": [
-          "Client sends over HTTP",
-          "Data travels in the open",
-          "Only then comes the redirect"
-        ]
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 2: Routing",
-        "en": "Step 2: Routing"
-      },
-      "text": {
-        "ka": "Routing ირჩევს endpoint-ს, მაგრამ ჯერ არ უშვებს. შემდეგმა middleware-მა უკვე იცის, სად მიდის მოთხოვნა.",
-        "en": "Routing chooses the endpoint but does not run it yet. Later middleware already know where the request is going."
-      },
-      "code": "app.UseRouting(); // 1. Choose\n\napp.Use(async (context, next) =>\n{\n    // 2. The choice is already known here\n    var endpoint = context.GetEndpoint();\n    Console.WriteLine(endpoint?.DisplayName ?? \"no match\");\n    await next(context);\n});\n\n// 3. This runs at the end\napp.MapGet(\"/api/books\", () => Array.Empty<string>());",
-      "note": {
-        "ka": "რუკას ჰგავს: ჯერ მარშრუტს ირჩევთ, მერე მიდიხართ.",
-        "en": "Like a map: first you pick the route, then you travel."
-      }
-    },
-    {
-      "title": {
-        "ka": "სტატიკური ფაილები",
-        "en": "Static files"
-      },
-      "text": {
-        "ka": "სურათები ან დოკუმენტაცია wwwroot საქაღალდიდან გაიცემა.",
-        "en": "Pictures or documentation are served from the wwwroot folder."
-      },
-      "code": "// wwwroot/logo.png is available as /logo.png\napp.UseStaticFiles();",
-      "note": {
-        "ka": "wwwroot ვიტრინაა: რასაც შიგ ჩადებთ, ყველა დაინახავს. საიდუმლო იქ არასდროს.",
-        "en": "wwwroot is a shop window: everyone can see what you put there. Never put secrets in it."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: სკოლის განრიგი",
-        "en": "Example: a school timetable"
-      },
-      "text": {
-        "ka": "სკოლა განრიგის PDF-ს აქვეყნებს. ფაილს ყველა ხედავს, ამიტომ პირადი სია იქ არ იდება.",
-        "en": "A school publishes its timetable PDF. Everyone can see the file, so no private list goes there."
-      },
-      "table": {
-        "headers": {
-          "ka": [
-            "მოთხოვნა",
-            "ფაილი დისკზე",
-            "შედეგი"
-          ],
-          "en": [
-            "Request",
-            "File on disk",
-            "Result"
-          ]
-        },
-        "rows": {
-          "ka": [
-            [
-              "/timetable.pdf",
-              "wwwroot/timetable.pdf",
-              "200"
-            ],
-            [
-              "/menu.pdf",
-              "არ არსებობს",
-              "404"
-            ],
-            [
-              "/marks.xlsx",
-              "data/marks.xlsx",
-              "404: wwwroot-ის გარეთაა"
-            ]
-          ],
-          "en": [
-            [
-              "/timetable.pdf",
-              "wwwroot/timetable.pdf",
-              "200"
-            ],
-            [
-              "/menu.pdf",
-              "does not exist",
-              "404"
-            ],
-            [
-              "/marks.xlsx",
-              "data/marks.xlsx",
-              "404: outside wwwroot"
-            ]
-          ]
-        }
-      },
-      "note": {
-        "ka": "პირველი ორი სტრიქონი ფაილს აბრუნებს ან 404-ს. სცადეთ: ჩადეთ საკუთარი საცდელი ფაილი wwwroot-ში და გახსენით.",
-        "en": "The first two rows give the file or 404. Try changing: put your own test file into wwwroot and open it."
-      }
-    },
-    {
-      "title": {
-        "ka": "შეამოწმეთ თავი",
-        "en": "Check yourself"
-      },
-      "text": {
-        "ka": "რატომ უნდა იდგეს UseExceptionHandler პირველი?",
-        "en": "Why must UseExceptionHandler come first?"
-      },
-      "answer": {
-        "ka": "ის იჭერს მხოლოდ იმ შეცდომებს, რომლებიც მის შემდეგ მდგომ ნაწილებში მოხდა.",
-        "en": "It only catches errors that happen in the parts that come after it."
-      }
-    },
-    {
-      "title": {
-        "ka": "ნაბიჯი 3: CORS და უსაფრთხოება",
-        "en": "Step 3: CORS and security"
-      },
-      "code": "app.UseRouting();\n\n// 1. May a browser page from another site call us?\napp.UseCors(\"spa\");\n\n// 2. Who is the user?\napp.UseAuthentication();\n\n// 3. What is the user allowed to do?\napp.UseAuthorization();",
-      "note": {
-        "ka": "CORS ბრაუზერის წესია. ბრაუზერი ჯერ „საცდელ“ მოთხოვნას აგზავნის ტოკენის გარეშე, ამიტომ CORS ავთენტიფიკაციამდე დგას. ის ავტორიზაციას არ ცვლის.",
-        "en": "CORS is a browser rule. The browser first sends a “trial” request without a token, so CORS comes before authentication. It does not replace authorization."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: კლინიკის ვებ-გვერდი",
-        "en": "Example: a clinic web page"
-      },
-      "text": {
-        "ka": "კლინიკის API-ს ბრაუზერიდან მხოლოდ კლინიკის საკუთარმა საიტმა უნდა მიმართოს.",
-        "en": "Only the clinic's own web site should call the clinic API from a browser."
-      },
-      "code": "builder.Services.AddCors(options => options.AddPolicy(\"clinic\",\n    policy => policy.WithOrigins(\"https://clinic.example.com\")));\n\nvar app = builder.Build();\n\napp.UseCors(\"clinic\");\napp.MapGet(\"/api/hours\", () => \"09:00 - 18:00\");",
-      "note": {
-        "ka": "საკუთარი საიტი იღებს Access-Control-Allow-Origin ჰედერს, უცხო საიტი ვერ. CORS ბრაუზერის წესია და ავტორიზაციას არ ცვლის.",
-        "en": "The clinic site gets the Access-Control-Allow-Origin header, a foreign site does not. CORS is a browser rule, it does not replace authorization."
-      }
-    },
-    {
-      "title": {
-        "ka": "სწორი რიგი სურათზე",
-        "en": "The correct order as a picture"
-      },
-      "diagram": {
-        "ka": [
-          "შეცდომები და HTTPS",
-          "Routing",
-          "CORS",
-          "ვინ ხარ?",
-          "შეიძლება?",
-          "Endpoint"
-        ],
-        "en": [
-          "Errors and HTTPS",
-          "Routing",
-          "CORS",
-          "Who are you?",
-          "Allowed?",
-          "Endpoint"
+          "It can read the request",
+          "It passes it on, or stops it",
+          "It can change or add to the answer"
         ]
       },
       "note": {
-        "ka": "ეს ხუთ-ექვს ნაბიჯიანი რეცეპტია. დაიმახსოვრეთ ზემოდან ქვემოთ.",
-        "en": "It is a short recipe. Remember it from first to last."
-      }
-    },
-    {
-      "title": {
-        "ka": "მაგალითი: წიგნის წაშლა",
-        "en": "Example: deleting a book"
-      },
-      "text": {
-        "ka": "სამი ადამიანი აგზავნის DELETE /api/books/5 მოთხოვნას. წაშლა მხოლოდ ბიბლიოთეკარს შეუძლია.",
-        "en": "Three people send DELETE /api/books/5. Only a librarian may delete."
-      },
-      "table": {
-        "headers": {
-          "ka": [
-            "ვინ",
-            "სად ჩერდება",
-            "კოდი"
-          ],
-          "en": [
-            "Who",
-            "Where it stops",
-            "Code"
-          ]
-        },
-        "rows": {
-          "ka": [
-            [
-              "ტოკენის გარეშე",
-              "Authorization",
-              "401"
-            ],
-            [
-              "მკითხველი",
-              "Authorization",
-              "403"
-            ],
-            [
-              "ბიბლიოთეკარი",
-              "აღწევს endpoint-ს",
-              "204"
-            ]
-          ],
-          "en": [
-            [
-              "No token",
-              "Authorization",
-              "401"
-            ],
-            [
-              "A reader",
-              "Authorization",
-              "403"
-            ],
-            [
-              "A librarian",
-              "Reaches the endpoint",
-              "204"
-            ]
-          ]
-        }
-      },
-      "note": {
-        "ka": "თითოეული მოთხოვნა იქ ჩერდება, სადაც წესი არ სრულდება. სცადეთ: თქვით, სად გაჩერდება ვადაგასული ტოკენი.",
-        "en": "Each request stops where a rule is not met. Try changing: say where an expired token would stop."
-      }
-    },
-    {
-      "title": {
-        "ka": "სერვისები",
-        "en": "The services"
-      },
-      "text": {
-        "ka": "ჯერ სერვისებს ვარეგისტრირებთ.",
-        "en": "First we register the services."
-      },
-      "code": "builder.Services.AddControllers();\nbuilder.Services.AddProblemDetails();\n\n// Only this one web site may call us from a browser\nbuilder.Services.AddCors(options => options.AddPolicy(\"spa\", policy =>\n    policy.WithOrigins(\"https://app.example.com\")\n        .AllowAnyHeader()\n        .AllowAnyMethod()));\n\nbuilder.Services.AddAuthentication().AddJwtBearer(); // module 7\nbuilder.Services.AddAuthorization();",
-      "note": {
-        "ka": "ნუ დაუშვებთ ყველა საიტს: ჩამოწერეთ მხოლოდ ისინი, რომლებიც გჭირდებათ.",
-        "en": "Do not allow every site: list only the ones you need."
+        "ka": "Endpoint არის ადგილი, სადაც მოთხოვნა საბოლოოდ მიდის: თქვენი მეთოდი.",
+        "en": "An endpoint is where the request finally arrives: your method."
       }
     },
     {
@@ -443,10 +74,126 @@
         "en": "The pipeline"
       },
       "text": {
-        "ka": "მერე კონვეიერს ვაწყობთ.",
-        "en": "Then we build the pipeline."
+        "ka": "Middleware-ები ერთმანეთის მიყოლებით დგას. ამ ჯაჭვს კონვეიერი ჰქვია.",
+        "en": "Middleware stand one after another. This chain is called the pipeline."
       },
-      "code": "var app = builder.Build();\n\napp.UseExceptionHandler();\napp.UseHttpsRedirection();\napp.UseRouting();\napp.UseCors(\"spa\");\napp.UseAuthentication();\napp.UseAuthorization();\napp.MapControllers();\napp.Run();"
+      "diagram": {
+        "ka": [
+          "მოთხოვნა",
+          "Logging",
+          "Authentication",
+          "Authorization",
+          "Endpoint"
+        ],
+        "en": [
+          "Request",
+          "Logging",
+          "Authentication",
+          "Authorization",
+          "Endpoint"
+        ]
+      },
+      "note": {
+        "ka": "რიგი განისაზღვრება იმით, თუ რა თანმიმდევრობით დაწერეთ ისინი Program.cs-ში.",
+        "en": "The order is the order in which you write them in Program.cs."
+      }
+    },
+    {
+      "title": {
+        "ka": "გზა უკან",
+        "en": "The way back"
+      },
+      "text": {
+        "ka": "პასუხი იმავე პუნქტებს საპირისპირო რიგით გადის. როგორც სახლში: ბოლოს ჩაცმულს პირველად იხდით.",
+        "en": "The answer passes the same points in reverse. Like clothes: what you put on last comes off first."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "კომპონენტი",
+            "შესვლისას",
+            "გამოსვლისას"
+          ],
+          "en": [
+            "Component",
+            "On the way in",
+            "On the way out"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Logging",
+              "რთავს წამზომს",
+              "წერს დროს და კოდს"
+            ],
+            [
+              "Authentication",
+              "ადგენს, ვინ ხართ",
+              "არაფერს"
+            ],
+            [
+              "Authorization",
+              "ამოწმებს უფლებას",
+              "არაფერს"
+            ]
+          ],
+          "en": [
+            [
+              "Logging",
+              "Starts a timer",
+              "Writes time and code"
+            ],
+            [
+              "Authentication",
+              "Finds out who you are",
+              "Nothing"
+            ],
+            [
+              "Authorization",
+              "Checks permission",
+              "Nothing"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 1: პირველი middleware",
+        "en": "Step 1: your first middleware"
+      },
+      "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.Use(async (context, next) =>\n{\n    // 1. On the way in\n    Console.WriteLine(\"Before\");\n\n    // 2. Pass the request on and wait\n    await next(context);\n\n    // 3. On the way out\n    Console.WriteLine(\"After\");\n});\n\napp.MapGet(\"/\", () => \"Hello\");\napp.Run();",
+      "note": {
+        "ka": "next ნიშნავს: „შემდეგი, შენი ჯერია“. await ნიშნავს: „დაველოდები, სანამ დაასრულებ“.",
+        "en": "next means: “next one, your turn”. await means: “I wait until you finish”."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ბიბლიოთეკის ჟურნალი",
+        "en": "Example: a library visitor log"
+      },
+      "text": {
+        "ka": "ბიბლიოთეკას სურს ჟურნალში ჩაწეროს, ვინ რა მისამართზე შემოვიდა და რა პასუხი მიიღო.",
+        "en": "A library wants a log: which address was asked for and what answer was given."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    var request = context.Request;\n    Console.WriteLine($\"IN  {request.Method} {request.Path}\");\n\n    await next(context);\n\n    Console.WriteLine($\"OUT {context.Response.StatusCode}\");\n});\n\napp.MapGet(\"/books\", () => \"All books\");",
+      "note": {
+        "ka": "GET /books ბეჭდავს: IN GET /books, მერე OUT 200. სცადეთ: გახსენით /nothing და ნახავთ OUT 404.",
+        "en": "GET /books prints: IN GET /books, then OUT 200. Try changing: open /nothing and you see OUT 404."
+      }
+    },
+    {
+      "title": {
+        "ka": "ნაბიჯი 2: ორი middleware",
+        "en": "Step 2: two middleware"
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    Console.WriteLine(\"1\"); // outer, before\n    await next(context);\n    Console.WriteLine(\"4\"); // outer, after\n});\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"2\"); // inner, before\n    await next(context);\n    Console.WriteLine(\"3\"); // inner, after\n});\n\napp.MapGet(\"/\", () => \"Hello\");",
+      "note": {
+        "ka": "თოჯინა თოჯინაში: პირველი middleware გარე ფენაა, მეორე შიგნითაა.",
+        "en": "Like nesting dolls: the first middleware is the outer layer, the second sits inside."
+      }
     },
     {
       "title": {
@@ -454,12 +201,154 @@
         "en": "Check yourself"
       },
       "text": {
-        "ka": "ვინმემ UseAuthorization დაწერა UseAuthentication-ზე ადრე. რა გაფუჭდება?",
-        "en": "Someone wrote UseAuthorization before UseAuthentication. What breaks?"
+        "ka": "წინა კოდში GET / გავაგზავნეთ. რა რიგით დაიბეჭდება რიცხვები და როდის სრულდება endpoint?",
+        "en": "We send GET / to the previous code. In which order are the numbers printed, and when does the endpoint run?"
       },
       "answer": {
-        "ka": "უფლების შემოწმებისას ჯერ არ ვიცით, ვინ არის მომხმარებელი, ამიტომ შესულსაც კი უარი ეთქმება.",
-        "en": "When permission is checked we do not yet know the user, so even signed-in users are refused."
+        "ka": "1, 2, 3, 4. Endpoint სრულდება 2-სა და 3-ს შორის.",
+        "en": "1, 2, 3, 4. The endpoint runs between 2 and 3."
+      }
+    },
+    {
+      "title": {
+        "ka": "გაჩერება: next-ს არ ვიძახებთ",
+        "en": "Stopping: we do not call next"
+      },
+      "text": {
+        "ka": "მცველს შეუძლია თქვას: „აქ ჩერდები“.",
+        "en": "A guard can say: “you stop here”."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    // 1. Is the header missing?\n    if (!context.Request.Headers.ContainsKey(\"X-Demo-Client\"))\n    {\n        // 2. Answer ourselves\n        context.Response.StatusCode = 400;\n        await context.Response.WriteAsync(\"X-Demo-Client required\");\n        return; // 3. Stop: next is not called\n    }\n\n    await next(context);\n});",
+      "note": {
+        "ka": "ამას ინგლისურად short-circuit ჰქვია. Header არის მოთხოვნის თან მიმაგრებული პატარა წარწერა.",
+        "en": "This is called short-circuiting. A header is a small label attached to a request."
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: ვიტრინა",
+        "en": "Example: a shop window"
+      },
+      "text": {
+        "ka": "მაღაზიის ვიტრინაში ყურება შეიძლება, შეცვლა კი არა. API მხოლოდ GET-ს იღებს.",
+        "en": "In a shop window you may look but not touch. The API accepts GET only."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    if (!HttpMethods.IsGet(context.Request.Method))\n    {\n        context.Response.StatusCode = 405; // Method Not Allowed\n        await context.Response.WriteAsync(\"Look only\");\n        return;                            // the endpoint is not reached\n    }\n\n    await next(context);\n});\n\napp.MapGet(\"/items\", () => \"Lamp, Chair\");",
+      "note": {
+        "ka": "GET /items აბრუნებს 200-ს. POST /items აბრუნებს 405-ს და ტექსტს Look only. სცადეთ: წაშალეთ return და ნახეთ, რა მოხდება.",
+        "en": "GET /items returns 200. POST /items returns 405 with the text Look only. Try changing: remove return and see what happens."
+      }
+    },
+    {
+      "title": {
+        "ka": "HttpContext: მოთხოვნის საქაღალდე",
+        "en": "HttpContext: the folder of a request"
+      },
+      "text": {
+        "ka": "ყოველ მოთხოვნას საკუთარი საქაღალდე აქვს. მასში ყველაფერია.",
+        "en": "Every request has its own folder. Everything is inside."
+      },
+      "table": {
+        "headers": {
+          "ka": [
+            "თვისება",
+            "რა დევს შიგნით"
+          ],
+          "en": [
+            "Property",
+            "What is inside"
+          ]
+        },
+        "rows": {
+          "ka": [
+            [
+              "Request",
+              "მეთოდი, მისამართი, headers, სხეული"
+            ],
+            [
+              "Response",
+              "კოდი, headers, სხეული"
+            ],
+            [
+              "User",
+              "ვინ აგზავნის"
+            ],
+            [
+              "Items",
+              "ჩანაწერები ამ მოთხოვნისთვის"
+            ],
+            [
+              "RequestAborted",
+              "კლიენტი გაითიშა?"
+            ]
+          ],
+          "en": [
+            [
+              "Request",
+              "Method, path, headers, body"
+            ],
+            [
+              "Response",
+              "Code, headers, body"
+            ],
+            [
+              "User",
+              "Who is sending"
+            ],
+            [
+              "Items",
+              "Notes for this request"
+            ],
+            [
+              "RequestAborted",
+              "Did the client leave?"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "title": {
+        "ka": "მაგალითი: რიგის ნომერი",
+        "en": "Example: a queue number"
+      },
+      "text": {
+        "ka": "კლინიკის შესასვლელში პაციენტს ნომერს აძლევენ, ექიმი კი ამ ნომერს კითხულობს.",
+        "en": "At the clinic door a patient gets a number, and the doctor reads that number."
+      },
+      "code": "var last = 0;\n\napp.Use(async (context, next) =>\n{\n    // Put a note into this request's folder\n    context.Items[\"Number\"] = Interlocked.Increment(ref last);\n    await next(context);\n});\n\napp.MapGet(\"/visit\", (HttpContext context) =>\n    $\"Your number is {context.Items[\"Number\"]}\");",
+      "note": {
+        "ka": "პირველი მოთხოვნა აბრუნებს Your number is 1, მეორე Your number is 2. Items მხოლოდ ერთ მოთხოვნას ეკუთვნის.",
+        "en": "The first request returns Your number is 1, the second Your number is 2. Items belongs to one request only."
+      }
+    },
+    {
+      "title": {
+        "ka": "წესი: გაგზავნილ წერილს ვერ შეცვლი",
+        "en": "Rule: a sent letter cannot be changed"
+      },
+      "text": {
+        "ka": "როცა პასუხის გაგზავნა დაიწყო, კოდს და headers-ს ვეღარ შეცვლით. header-ის დასამატებლად გამოიყენეთ OnStarting.",
+        "en": "Once the answer starts going out, you cannot change the code or headers. To add a header, use OnStarting."
+      },
+      "code": "app.Use(async (context, next) =>\n{\n    // Runs just before the answer is sent\n    context.Response.OnStarting(() =>\n    {\n        context.Response.Headers[\"X-Course\"] = \"ASP.NET\";\n        return Task.CompletedTask;\n    });\n\n    await next(context);\n});",
+      "note": {
+        "ka": "კონვერტზე წარწერა გაგზავნამდე უნდა დააწეროთ.",
+        "en": "Write on the envelope before you post it."
+      }
+    },
+    {
+      "title": {
+        "ka": "შეამოწმეთ თავი",
+        "en": "Check yourself"
+      },
+      "text": {
+        "ka": "middleware-ში await next(context) დაგვავიწყდა და არც პასუხი ჩავწერეთ. მიაღწევს თუ არა მოთხოვნა endpoint-ს?",
+        "en": "We forgot await next(context) and wrote no answer. Does the request reach the endpoint?"
+      },
+      "answer": {
+        "ka": "არა. კონვეიერი ამ ადგილას ჩერდება, კლიენტი კი ცარიელ პასუხს იღებს.",
+        "en": "No. The pipeline stops there and the client gets an empty answer."
       }
     },
     {
@@ -483,46 +372,46 @@
         "rows": {
           "ka": [
             [
-              "Authorization Authentication-ზე ადრე",
-              "მომხმარებელი უცნობია",
-              "ჯერ Authentication"
+              "next await-ის გარეშე",
+              "რიგი და შეცდომები ირევა",
+              "await next(context)"
             ],
             [
-              "ExceptionHandler ბოლოს",
-              "შეცდომები იპარება",
-              "პირველად დავსვათ"
+              "header-ის შეცვლა next-ის შემდეგ",
+              "შეცდომა: პასუხი უკვე წავიდა",
+              "OnStarting"
             ],
             [
-              "CORS ავტორიზაციის შემდეგ",
-              "ბრაუზერის მოთხოვნა იბლოკება",
-              "CORS უფრო ადრე"
+              ".Result ან .Wait()",
+              "სერვერის ნაკადი იბლოკება",
+              "async/await"
             ],
             [
-              "საიდუმლო wwwroot-ში",
-              "ყველა წაიკითხავს",
-              "წავშალოთ და შევცვალოთ საიდუმლო"
+              "შემთხვევითი რიგი",
+              "დაცვა არ მუშაობს",
+              "რიგი გავიაზროთ"
             ]
           ],
           "en": [
             [
-              "Authorization before Authentication",
-              "The user is unknown",
-              "Authentication first"
+              "next without await",
+              "Order and errors get mixed up",
+              "await next(context)"
             ],
             [
-              "Exception handler at the end",
-              "Errors slip past",
-              "Put it first"
+              "Changing a header after next",
+              "Error: already sent",
+              "OnStarting"
             ],
             [
-              "CORS after authorization",
-              "Browser calls are blocked",
-              "Move CORS earlier"
+              ".Result or .Wait()",
+              "A server thread is blocked",
+              "async/await"
             ],
             [
-              "A secret in wwwroot",
-              "Anyone can read it",
-              "Remove it and change the secret"
+              "Random order",
+              "Protection fails",
+              "Plan the order"
             ]
           ]
         }
@@ -535,14 +424,14 @@
       },
       "bullets": {
         "ka": [
-          "რიგი უსაფრთხოებაზე მოქმედებს",
-          "შეცდომების დამმუშავებელი პირველია",
-          "Routing, CORS, Authentication, Authorization: ამ რიგით"
+          "Middleware ყველა მოთხოვნის გზაზე დგას",
+          "შესვლა ხდება რიგით, დაბრუნება უკუღმა",
+          "next-ის გარეშე მოთხოვნა ჩერდება"
         ],
         "en": [
-          "Order affects security",
-          "Error handling comes first",
-          "Routing, CORS, Authentication, Authorization: in this order"
+          "Middleware stands on the path of every request",
+          "In goes in order, out goes in reverse",
+          "Without next the request stops"
         ]
       }
     },
@@ -553,18 +442,18 @@
       },
       "bullets": {
         "ka": [
-          "1. გახსენით თქვენი Program.cs",
-          "2. ყოველ middleware-ს მიუწერეთ კომენტარი",
-          "3. შეადარეთ სწორ რიგს",
-          "4. დროებით გაუცვალეთ ადგილი CORS-ს და Authorization-ს",
-          "5. ახსენით, რა გაფუჭდა, და დააბრუნეთ"
+          "1. შექმენით სამი middleware app.Use-ით",
+          "2. თითოეულში დაბეჭდეთ ტექსტი next-მდე და შემდეგ",
+          "3. ჯერ ფურცელზე დაწერეთ მოსალოდნელი რიგი",
+          "4. გაუშვით და შეადარეთ",
+          "5. მეორეში ამოიღეთ next და ახსენით შედეგი"
         ],
         "en": [
-          "1. Open your Program.cs",
-          "2. Write a comment next to each middleware",
-          "3. Compare with the correct order",
-          "4. Temporarily swap CORS and Authorization",
-          "5. Explain what broke and put it back"
+          "1. Create three middleware with app.Use",
+          "2. In each, print a text before and after next",
+          "3. First write the expected order on paper",
+          "4. Run it and compare",
+          "5. Remove next from the second one and explain"
         ]
       }
     }
